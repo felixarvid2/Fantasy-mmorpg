@@ -5,7 +5,7 @@ import { SKILLS, STATUS, lv, skillSp, skillCd, skillCast } from './skills.js';
 import { MOBS } from './monsters.js';
 import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, canWear, addMods } from './items.js';
 import { QUESTS } from './quests.js';
-import { MAPS, MAP_IDS, WARP_COST, buildMap, walkable, findPath, sight } from './maps.js';
+import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
 import { HOME_OPS, nearUse } from './home.js';
@@ -72,7 +72,7 @@ class Zone {
 }
 
 export class World {
-  constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360 } = {}) {
+  constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360, season = '' } = {}) { setSeason(season); this.season = season;
     Object.assign(this, { xpRate, dropRate, dev, onSave, onMeta, bossRespawn, meta: { guilds: {}, board: {}, ...meta }, spires: new Map(), rift: null, nextRift: 240 });
     this.now = 0; this.players = new Map(); this.zones = {}; this.parties = new Map(); this.scan = 0; this.slow = 0;
     for (const id of MAP_IDS) this.zones[id] = new Zone(this, id); setupKeep(this);
@@ -430,7 +430,7 @@ export class Player {
     let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || (z.def.pvp && !z.keep))) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
     if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
     Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); if (!z.inst && !this.c.visited.includes(map)) this.c.visited.push(map);
-    this.send({ t: 'map', id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 });
+    this.send({ t: 'map', ...(this.w.season ? { s: this.w.season } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 });
     for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
   }
   heal(a, quiet) { if (this.dead) return; a = Math.floor(a); const before = this.hp; this.hp = Math.min(this.hpMax, this.hp + a); if (!quiet || this.hp > before) this.z.near(this, { t: 'heal', i: this.id, a, hp: Math.ceil(this.hp), q: quiet ? 1 : 0 }); if (this.hp !== before) this.meHp(); }

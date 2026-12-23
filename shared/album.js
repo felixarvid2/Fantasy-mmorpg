@@ -7,6 +7,7 @@ export const PER_CARD = { hp: 8, sp: 1 };
 const PAGE = {
   meadow: ['Page of Glimmer', { hp: 120, luk: 1 }], coast: ['Page of Tides', { flee: 4, agi: 1 }], rustwood: ['Page of Rust', { atk: 8, str: 1 }], glowcap: ['Page of Spores', { matk: 8, int: 1 }], mire: ['Page of Lanterns', { hpregen: 0.2, vit: 1 }], choir: ['Page of Low Notes', { sp: 30, spregen: 3 }],
   dunes: ['Page of Chrome', { hit: 6, dex: 1 }], reliquary: ['Page of Hours', { aspdp: 1.5, castp: 1.5 }], underhull: ['Page of Sparks', { def: 8, hpp: 1 }], dome: ['Page of Green', { hpp: 1.5, vit: 1 }], frost: ['Page of Glass', { mdef: 8, res: { frost: 4 } }], warrens: ['Page of Neon', { crit: 2, dropp: 3 }],
+  yule: ['Page of Lights', { dropp: 2, luk: 2 }],
   foundry: ['Page of Embers', { atkp: 1, res: { fire: 4 } }], orbit: ['Page of Orbits', { matkp: 1, movep: 2 }], gloam: ['Page of Dusk', { luk: 3, xpp: 2 }], core: ['Page of the Hollow', { critdmg: 4, res: { void: 4 } }], dream: ['Page of Sleep', { atkp: 1.5, matkp: 1.5 }],
 };
 export const PAGES = Object.entries(PAGE).map(([map, [name, mods]]) => { const M = MAPS[map]; return { map, name, mods, mobs: [...Object.keys(M.mobs), ...[M.bossMob || (M.boss && M.boss[2])].filter(Boolean)].filter((k) => MOBS[k]) }; });

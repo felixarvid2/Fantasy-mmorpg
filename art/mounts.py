@@ -74,9 +74,25 @@ def mount(m, n):
         m.ellipsoid((0, 0.04, 0), (0.24, 0.07, 0.22), "white", k=0.02)
         for i, z in enumerate((-0.16, 0, 0.16)):
             m.capsule((-0.35, -0.02, z), (-0.78 + abs(z), 0.02, z * 1.5), 0.05, 0.012, ("cyan", "violet", "rose")[i])
+    elif n == "sleigh":                                    # Lanternfall mail, express
+        for s in (-1, 1):
+            pr = np.array((-0.6, -0.12, 0.17 * s))
+            for x, y in ((0.4, -0.12), (0.62, -0.05), (0.7, 0.08), (0.6, 0.15)):
+                q = np.array((x, y, 0.17 * s))
+                m.capsule(pr, q, 0.026, None, "gold")
+                pr = q
+            for x in (-0.36, 0.22):
+                m.capsule((x, -0.12, 0.17 * s), (x, 0.0, 0.15 * s), 0.02, None, "gold")
+            m.box((-0.06, 0.06, 0.22 * s), (0.42, 0.075, 0.03), "rose", r=0.03)
+            m.capsule((-0.48, 0.17, 0.22 * s), (0.38, 0.13, 0.22 * s), 0.026, None, "gold")
+        m.box((-0.06, 0.0, 0), (0.42, 0.03, 0.21), "wood", r=0.02)
+        m.box((-0.48, 0.14, 0), (0.04, 0.15, 0.21), "rose", r=0.04)
+        m.box((0.36, 0.08, 0), (0.04, 0.09, 0.21), "rose", r=0.04)
+        m.ellipsoid((-0.42, 0.19, 0), (0.13, 0.12, 0.17), "moss", k=0.02)
+        m.sphere((0.42, 0.17, 0), 0.05, "amber")
 
 
-NAMES = "board leaf rug cloud manta tome comet".split()
+NAMES = "board leaf rug cloud manta tome comet sleigh".split()
 SIZE, FOOT = (124, 84), 38
 BIG = kit.PPU * 1.3  # mounts are drawn a little larger than life so they read under the rider
 

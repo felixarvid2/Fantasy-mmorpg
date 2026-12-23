@@ -151,6 +151,15 @@ const M = {
   coffinwalk: ['Walking Casket', 59, 'undead', 'neutral', 'M', { hp: 1.6, def: 2.4, atk: 1.4, spd: 0.8, xp: 1.6 }, ['armor', { dmgred: 4, hp: 200 }]],
   sexton: ['Restless Sexton', 60, 'undead', 'terra', 'M', { ag: 1, as: 1, hp: 1.6, def: 1.8, atk: 1.35, xp: 1.5 }, ['weapon', { atk: 34, str: 3 }]],
   pumpkinregent: ['The Pumpkin Regent', 62, 'plant', 'fire', 'L', { boss: 1, hp: 36, atk: 1.7, def: 2.6, spd: 0.95, rg: 2.8, xp: 47, slam: { every: 5, r: 4.5, mult: 2.05, el: 'fire' }, adds: ['pumpling', 6] }, ['head', { atkp: 6, matkp: 6, luk: 8 }]],
+  // Lanternfall
+  snowling: ['Snowling', 32, 'spirit', 'frost', 'M', { spd: 1.05, st: ['freeze', 0.12, 1.5] }, ['armor', { res: { frost: 8 }, hp: 60 }]],
+  bauble: ['Bauble', 33, 'spirit', 'light', 'S', { spd: 1.35, hp: 0.85, ag: 1 }, ['accessory', { luk: 3, flee: 5 }]],
+  gingerling: ['Gingerling', 34, 'plant', 'terra', 'M', { ag: 1, as: 1, atk: 1.15 }, ['weapon', { atk: 14, vs: { spirit: 10 } }]],
+  giftmimic: ['Unwrapped', 35, 'beast', 'neutral', 'M', { ag: 1, atk: 1.3, spd: 1.25, xp: 1.2 }, ['accessory', { dropp: 5 }]],
+  tindeer: ['Wind-up Reindeer', 37, 'machine', 'volt', 'M', { ag: 1, as: 1, spd: 1.55, hp: 1.15 }, ['boots', { movep: 5, agi: 2 }]],
+  coalimp: ['Coal Imp', 38, 'alien', 'fire', 'M', { ag: 1, as: 1, atk: 1.25, st: ['burn', 0.2, 3] }, ['weapon', { atk: 20, res: { fire: 5 } }]],
+  nutcracker: ['Nutcracker Guard', 39, 'machine', 'neutral', 'M', { ag: 1, as: 1, hp: 1.6, def: 2, atk: 1.25, xp: 1.4 }, ['head', { def: 9, str: 2 }]],
+  grimbuck: ['Father Grimbuck', 41, 'beast', 'void', 'L', { boss: 1, hp: 29, atk: 1.6, def: 2.4, spd: 1, rg: 2.8, xp: 39, slam: { every: 5.2, r: 4.2, mult: 2, el: 'void' }, adds: ['coalimp', 4] }, ['cloak', { atkp: 5, matkp: 5, flee: 10 }]],
   // The Neon Warrens
   spambot: ['Spambot', 44, 'machine', 'volt', 'M', { rg: 4, spd: 1.1, st: ['silence', 0.2, 2] }, ['accessory', { dropp: 4 }]],
   neonrat: ['Neon Rat', 45, 'beast', 'terra', 'S', { ag: 1, as: 1, spd: 1.4, hp: 0.9, st: ['poison', 0.25, 6] }, ['boots', { movep: 6 }]],

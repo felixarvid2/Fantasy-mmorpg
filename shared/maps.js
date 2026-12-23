@@ -58,13 +58,18 @@ export const MAPS = {
   dream: { name: 'The Hollow Dream', kind: 'field', size: 92, seed: 199, lv: [61, 70], base: 'dreamf', patch: ['azure', 'marble'], liquid: ['clouds', 0.56], sea: 'clouds', edge: 'clouds', path: 'marble', pw: 0.6, ambient: [0.9, 0.8, 1.02], music: 'dream', air: 'dreams', rays: '#ffd8ff', fog: '#ffc8f8', trees: [['dream_a', 6], ['blossom_a', 2], ['meltclock', 1.5]], solid: [['meltclock', 1.5], ['cry_r', 1], ['cry_v', 1], ['door_a', 0.5], ['door_b', 0.5]], clutter: [['flower_v', 3], ['flower_c', 3], ['flower_r', 2]], wood: 0.6, boss: [68, 66, 'oneiros'],
     portals: [{ x: 15, y: 46, to: 'core' }], nodes: { ore_d: 7, herb_c: 9 }, decals: [['f_petals', 3], ['f_circle', 1.5], ['f_rug', 0.6]], sets: [['door_a', 3], ['door_b', 3], ['stairs', 3], ['clock', 1, 1], ['meltclock', 5], ['asteroid', 4], ['arch', 2]], npcs: [{ id: 'sleeper', name: 'The Sleeper', sprite: 'sleeper', x: 21, y: 43, d: 1, role: 'quest' }, { id: 'kestrel_dream', name: 'Kestrel Unit K-?', sprite: 'robot', x: 20, y: 50, d: 1, role: 'operator' }],
     mobs: { lullsheep: 9, papercrane: 12, plushling: 12, grinmask: 11, slumberray: 9, hourowl: 10, dreamjester: 11, nightmare: 11, dreamgolem: 8, mirrorknight: 11 } },
+  yule: { name: 'Lanternfall', kind: 'field', size: 90, seed: 331, lv: [32, 40], base: 'snow', patch: ['snow', 'ice'], liquid: ['water', 0.8], path: 'path', hour: 0.86, ambient: [0.94, 0.98, 1.1], music: 'yule', air: 'snow', fog: '#a8c0f0', trees: [['pine_a', 7], ['yl_pine', 3], ['yl_pine2', 3]], solid: [['yl_gift', 2], ['yl_gift2', 2], ['yl_snowman', 1.5], ['yl_snowman2', 1.5], ['yl_balls', 2], ['yl_cane', 1.5], ['rock_i', 1.5]], clutter: [['yl_drift', 3], ['dry', 2]], wood: 0.5, boss: [69, 69, 'grimbuck'],
+    portals: [{ x: 15, y: 45, to: 'vael' }], nodes: { ore_b: 6, herb_b: 5, fish: 4 }, decals: [['f_stones', 1]], sets: [['yl_sleigh', 5], ['yl_house2', 3], ['brazier', 3]],
+    hamlet: { r: 11, t: 'plaza', put: [['yl_tree', 45, 44, 1], ['yl_house', 37, 38, 1], ['yl_house2', 43, 35, 1], ['yl_house', 50, 36, 1], ['yl_house2', 54, 42, 1], ['yl_house', 36, 50, 1], ['yl_house2', 50, 54, 1], ['yl_cane', 41, 41], ['yl_cane', 49, 41], ['yl_cane', 41, 48], ['yl_cane', 49, 48], ['yl_sleigh', 53, 49], ['yl_snowman', 40, 53], ['yl_snowman2', 47, 39], ['yl_gift', 42, 44], ['yl_gift2', 47, 47], ['yl_balls', 48, 44], ['yl_pine', 40, 36], ['yl_pine2', 47, 34], ['yl_pine', 34, 44], ['yl_pine2', 55, 46], ['yl_pine', 44, 55], ['bench', 43, 49], ['stall_a', 39, 45]] },
+    npcs: [{ id: 'postmaster', name: 'Postmaster Klas Winterby', sprite: 'postmaster', x: 45, y: 48, d: 2, role: 'parcel' }, { id: 'toymaker', name: 'Toymaker Pia Tinsel', sprite: 'toymaker', x: 51, y: 45, d: 3, role: 'shop', shop: 'toymaker' }, { id: 'kestrel_yule', name: 'Kestrel Unit K-24', sprite: 'robot', x: 38, y: 42, d: 1, role: 'operator' }],
+    mobs: { snowling: 13, bauble: 12, gingerling: 13, giftmimic: 11, tindeer: 11, coalimp: 11, nutcracker: 10 } },
   gloam: { name: 'Gloamwick', kind: 'field', size: 90, seed: 307, lv: [53, 60], base: 'gloamgrass', patch: ['gravesoil', 'moss'], liquid: ['swamp', 0.76], path: 'oldcobble', hour: 0.795, ambient: [0.98, 0.86, 0.98], music: 'gloam', air: 'fireflies', fog: '#b070d0', trees: [['gl_tree', 5], ['gl_tree2', 2], ['gl_tree3', 4], ['dead', 2]], solid: [['tomb', 2], ['gl_cross', 3], ['gl_cross2', 3], ['gl_hay', 1.5], ['gl_pump', 2], ['gl_pump2', 2], ['rock_b', 1]], clutter: [['dry', 5], ['grass_b', 2], ['flower_v', 2], ['gl_candle', 1]], wood: 0.5, boss: [70, 68, 'pumpkinregent'],
     portals: [{ x: 14, y: 44, to: 'frost' }], nodes: { herb_c: 8, ore_c: 4, herb_a: 4, fish: 3 }, decals: [['f_roots', 3], ['f_leaves', 4], ['f_salt', 0.8], ['f_crack', 1]], sets: [['gl_pump2', 5], ['gl_hay', 4], ['gl_chapel', 1, 1], ['gl_house3', 2, 1], ['gl_mill', 1, 1], ['gl_lamp', 7]],
     hamlet: { r: 10, t: 'oldcobble', put: [['well', 45, 45], ['gl_house', 38, 38, 1], ['gl_house2', 44, 35, 1], ['gl_house', 50, 36, 1], ['gl_mill', 55, 41, 1], ['gl_house3', 35, 51, 1], ['gl_lamp', 41, 42], ['gl_lamp', 49, 41], ['gl_lamp', 41, 49], ['gl_lamp', 49, 50], ['gl_pump2', 47, 38], ['gl_pump', 41, 37], ['gl_pump', 53, 46], ['cart', 39, 54], ['gl_hay', 36, 47], ['gl_fence', 50, 53], ['gl_fence', 50, 54], ['gl_fence', 50, 55], ['gl_cross', 52, 53], ['gl_cross2', 54, 53], ['gl_cross', 52, 55], ['tomb', 54, 55], ['gl_candle', 53, 54], ['bench', 43, 47]] },
     npcs: [{ id: 'gravekeeper', name: 'Sexton Bram Tolliver', sprite: 'gravekeeper', x: 48, y: 52, d: 1, role: 'quest' }, { id: 'candler', name: 'Candler Hesper Wick', sprite: 'candler', x: 43, y: 40, d: 1, role: 'shop', shop: 'candler' }, { id: 'kestrel_gloam', name: 'Kestrel Unit K-13', sprite: 'robot', x: 39, y: 45, d: 1, role: 'operator' }],
     mobs: { pumpling: 13, lampghost: 12, haycrow: 11, omencrow: 11, gravehound: 12, waxgolem: 9, coffinwalk: 10, mourner: 11, sexton: 10 } },
   vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8',
-    portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }],
+    portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }, { x: 49, y: 13, to: 'yule' }],
     npcs: [
       { id: 'harbormaster', name: 'Harbormaster Isolde Crane', sprite: 'harbormaster', x: 35, y: 29, d: 1, role: 'quest' },
       { id: 'operator_vael', name: 'Kestrel Operator Brisk', sprite: 'operator', x: 29, y: 37, d: 1, role: 'operator' },
@@ -85,7 +90,7 @@ export const MAPS = {
   crucible: { name: 'The Crucible', kind: 'arena', size: 44, seed: 5, base: 'cobble', pvp: true, ambient: [0.8, 0.76, 0.86], music: 'boss', air: 'embers', portals: [{ x: 22, y: 33, to: 'haven' }], npcs: [], mobs: {} },
 };
 export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
-export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, keep: 0 };
+export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, yule: 1200, keep: 0 };
 
 // ---- integer hash noise
 const h2 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -113,6 +118,12 @@ function vael({ n, S, g, block, keep, props, at, inside, put, disc, decal }) {
   for (let y = 3; y < n - 3; y++) for (let x = 3; x < n - 3; x++) { const k = at(x, y), r = h2(x, y, S + 5); if (g[k] >= LIQ0) { if (h2(x, y, S + 40) > 0.9965) props.push({ k: 'asteroid', x: x + 0.5, y: y + 0.5 }); continue; } if (keep[k] || block[k]) continue; const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => keep[at(x + a, y + b)]); if (r < 0.1 && !near) put(pick([['blossom_a', 5], ['blossom_b', 4], ['bush_a', 2], ['tree_c', 1]], h2(x, y, S + 6)), x, y); else if (r > 0.7) put(pick([['grass_a', 6], ['flower_r', 3], ['flower_v', 3], ['flower_c', 1]], h2(x, y, S + 7)), x, y, false); }
 }
 const cache = {};
+// the year turns in Haven: the server says which season it is and every client builds the same town
+export let season = '';
+export const setSeason = (s) => { if ((s || '') !== season) { season = s || ''; delete cache.haven; } };
+// the festival runs from the tenth of December until the sixth of January
+export const seasonOf = (d = new Date()) => ((d.getMonth() === 11 && d.getDate() >= 10) || (d.getMonth() === 0 && d.getDate() <= 6) ? 'winter' : '');
+const WINTER = { tree_a: 'pine_a', tree_b: 'yl_pine', tree_c: 'yl_pine2', bush_a: 'yl_drift', bush_b: 'yl_drift', blossom_a: 'pine_a', blossom_b: 'yl_pine', grass_a: 0, grass_b: 0, flower_r: 0, flower_v: 0, flower_c: 0, fern: 0, f_petals: 0, f_leaves: 0, planter: 'yl_gift', planter_v: 'yl_gift2' };
 export function buildMap(id) {
   if (cache[id]) return cache[id];
   const M = MAPS[id], n = M.size, S = M.seed;
@@ -263,6 +274,12 @@ export function buildMap(id) {
   while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
   const free = [];
   for (let k = 0; k < n * n; k++) { if (!seen[k]) block[k] = 1; else free.push(k); }
+  if (id === 'haven' && season === 'winter') { // the Festival of Lanterns
+    for (let k = 0; k < n * n; k++) if (['meadow', 'moss', 'dirt'].includes(TERRAIN[g[k]])) g[k] = tid('snow');
+    for (let i = props.length - 1; i >= 0; i--) { const w = WINTER[props[i].k]; if (w) props[i].k = w; else if (w === 0) props.splice(i, 1); }
+    const open = (x, y) => !block[at(x, y)] && !npcs.some((q) => Math.abs(q.x - x) < 2 && Math.abs(q.y - y) < 2) && !portals.some((q) => Math.hypot(q.x - x, q.y - y) < 3);
+    for (const [k, x, y] of [['yl_tree', 24, 38], ['yl_gift', 26, 38], ['yl_gift2', 24, 40], ['yl_snowman', 36, 24], ['yl_snowman2', 20, 34], ['yl_cane', 27, 33], ['yl_cane', 34, 33], ['yl_cane', 27, 28], ['yl_cane', 35, 40], ['yl_cane', 42, 32], ['yl_cane', 19, 32], ['yl_sleigh', 38, 34], ['yl_gift', 31, 25], ['yl_balls', 29, 38], ['yl_snowman', 45, 34], ['yl_gift2', 37, 30]]) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [2, 0], [0, 2]]) if (open(x + a, y + b)) { props.push({ k, x: x + a + 0.5, y: y + b + 0.5 }); block[at(x + a, y + b)] = 1; const i = free.indexOf(at(x + a, y + b)); if (i >= 0) free.splice(i, 1); break; }
+  }
   const shore = []; if (M.liquid || M.sea) for (const k of free) { const x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 1], [2, 1], [1, 2]]) if (inside(x + dx, y + dy, 2) && g[at(x + dx, y + dy)] >= LIQ0) { shore.push([x + 0.5, y + 0.5, x + dx + 0.5, y + dy + 0.5]); break; } } // where a fishing line reaches water
   return (cache[id] = { id, n, g, block, props, portals, npcs, bossAt, free, shore, def: M });
 }

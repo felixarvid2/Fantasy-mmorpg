@@ -309,6 +309,24 @@ def hat(m, n):
         m.box((0.2, 0.18, 0), (0.02, 0.045, 0.05), "gold", r=0.01)
         m.cyl((0.2, 0.14, 0.2), (0.2, 0.25, 0.2), 0.034, "white")
         m.ellipsoid((0.2, 0.29, 0.2), (0.02, 0.042, 0.02), "gold")
+    elif n == "festive":                                 # Lanternfall's cap, bobble and all
+        m.torus((-0.03, 0.13, 0), 0.225, 0.062, "white")
+        m.cyl((-0.03, 0.13, 0), (-0.07, 0.36, 0), 0.225, "rose", r2=0.12)
+        m.capsule((-0.07, 0.35, 0), (-0.2, 0.4, 0.06), 0.115, 0.07, "rose", k=0.03)
+        m.capsule((-0.2, 0.4, 0.06), (-0.31, 0.28, 0.12), 0.07, 0.04, "rose", k=0.03)
+        m.sphere((-0.33, 0.22, 0.13), 0.08, "white")
+        for a in (-1, 0, 1):
+            m.sphere((0.2, 0.17 + 0.02 * (a == 0), 0.07 * a), 0.03, "gold" if a == 0 else "moss")
+    elif n == "pudding":                                 # a whole pudding, still steaming
+        m.ellipsoid((-0.03, 0.24, 0), (0.27, 0.22, 0.27), "wood")
+        for q in range(7):
+            a = q * math.pi * 2 / 7
+            m.capsule((-0.03 + 0.12 * math.cos(a), 0.42, 0.12 * math.sin(a)), (-0.03 + 0.245 * math.cos(a), 0.3 - 0.04 * (q % 3), 0.245 * math.sin(a)), 0.07, 0.045, "white", k=0.03)
+            m.sphere((-0.03 + 0.25 * math.cos(a + 0.4), 0.2 - 0.03 * (q % 2), 0.25 * math.sin(a + 0.4)), 0.024, "dark")
+        m.ellipsoid((-0.03, 0.43, 0), (0.16, 0.06, 0.16), "white", k=0.03)
+        for s in (-1, 1):
+            m.ellipsoid((-0.01, 0.51, 0.09 * s), (0.045, 0.018, 0.09), "moss", R=rot(roll=0.35 * s))
+        m.sphere((0.0, 0.53, 0), 0.042, "rose")
     elif n == "plushie":
         m.sphere((-0.02, 0.34, 0), 0.13, "pink")
         m.ellipsoid((-0.05, 0.22, 0), (0.11, 0.09, 0.12), "pink", k=0.02)
@@ -320,7 +338,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch".split()
+NAMES = "cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)
