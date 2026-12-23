@@ -5,5 +5,6 @@ import { LATE } from './late.js';
 import { LAST } from './last.js';
 import { OATHS } from './oaths.js';
 import { SAGA } from './saga.js';
-export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA };
+import { ODD } from './odd.js';
+export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD };
 export const TALE_IDS = Object.keys(TALES).sort((a, b) => TALES[a].lv - TALES[b].lv);

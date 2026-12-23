@@ -31,7 +31,7 @@ export class Fauna {
     if (L.school && count('school') < 26 && (this.first || Math.random() < dt * 0.8)) for (let q = this.first ? 3 : 1; q--;) { const c = this.spot(f, this.first ? 3 : 12, 16), s = pick(L.school), g = { x: c ? c[0] : 0, y: c ? c[1] : 0, a: Math.random() * TAU }; if (c) for (let i = 0; i < 8; i++) this.add({ s, m: 'school', g, ox: rnd(-1.3, 1.3), oy: rnd(-1.3, 1.3), x: g.x, y: g.y, z: rnd(14, 44), lead: i === 0 }); }
     if (L.sky && (N.sky -= dt) < 0) { N.sky = rnd(12, 26); if (!night) { const s = pick(L.sky); this.flock(s, f, s === 'ray' ? 3 : s === 'vulture' ? 3 : 5 + Math.floor(Math.random() * 4), s === 'ray' ? 1.8 : 4.6, s === 'ray' ? 90 : 130, { gap: s === 'ray' ? 2.4 : 0.9 }); } }
     if (L.lane && (N.lane -= dt) < 0) { N.lane = rnd(0.5, 1.6); const a = pick([0, 1, 2, 3]) * (Math.PI / 2); this.flock(pick(L.lane), { x: f.x + rnd(-9, 9), y: f.y + rnd(-9, 9) }, 1, rnd(7, 10), 118 + (a > 2 ? 34 : 0) + (a % 3 ? 14 : 0), { a, far: 24 }); }
-    if (L.big && (N.big -= dt) < 0) { N.big = (L.every || 70) * rnd(0.8, 1.4); if (L.big === 'whale') this.flock('whale', f, 1, 1.5, 96, { far: 24, a: pick([0, 1, 2, 3, 4, 5, 6, 7]) * (Math.PI / 4) }); else this.flock('ray', f, 1 + Math.floor(Math.random() * 3), 1.7, L.school ? 40 : 80, { gap: 2.6 }); }
+    if (L.big && !document.body.classList.contains('ontale') && (N.big -= dt) < 0) { N.big = (L.every || 70) * rnd(0.8, 1.4); if (L.big === 'whale') this.flock('whale', f, 1, 1.5, 96, { far: 24, a: pick([0, 1, 2, 3, 4, 5, 6, 7]) * (Math.PI / 4) }); else this.flock('ray', f, 1 + Math.floor(Math.random() * 3), 1.7, L.school ? 40 : 80, { gap: 2.6 }); }
     this.first = false;
     for (const e of this.all) {
       e.t += dt;

@@ -1,0 +1,1 @@
+export const NAMES = ['Bold Anna', 'Sir Tobb', 'Kess', 'Orrin the Loud', 'Miri', 'Big Dunstan', 'Fenwick', 'Lady Quill', 'Jory', 'Hesper', 'Pell', 'Brother Umm', 'Ansel', 'Tova', 'Ruk the Sensible', 'Nell'];

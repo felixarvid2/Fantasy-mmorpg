@@ -9,7 +9,7 @@ const dirOf = (dx, dy) => { const sx = dx - dy, sy = (dx + dy) / 2; return (Math
 export const dirAngle = (d) => { const a = (d * Math.PI) / 4, sx = Math.cos(a), sy = Math.sin(a) * 2; return Math.atan2((sy - sx) / 2, (sx + sy) / 2); }; // world angle of a screen direction
 export const D2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const LOCKED = new Set(['move', 'atk', 'stop', 'skill', 'sit', 'pick', 'use', 'npc', 'gather', 'mount', 'emote', 'spire', 'home', 'trade', 'vend', 'warp']);
-export const lockedOut = (p, t) => p.lock && LOCKED.has(t);
+export const lockedOut = (p, t) => (p.lock && LOCKED.has(t)) || (p.meek && (t === 'atk' || t === 'skill' || t === 'mount'));
 
 // ---- people and beasts on the stage
 class Actor {
@@ -38,7 +38,7 @@ export class Stage {
   start() {
     const z = this.z; for (const e of [...z.ents.values()]) if (e.k !== 'p') z.remove(e); z.respawn.length = z.later.length = 0; z.fields.clear(); z.m.block.set(this.base); for (const [x, y, r] of this.T.clear || []) this.clearing(x, y, r);
     this.loops = new Set(); this.actors = new Set(); this.wait = null; this.over = 0; this.rings = new Map(); this.tag = 0; this.send({ t: 'sc', a: 'reset' }); this.goalMsg = null; this.easy = Math.min(0.5, this.fails * 0.14);
-    for (const p of z.players) { p.lock = false; p.carry = ''; p.st = {}; if (p.dead) p.rise(1); p.hp = p.hpMax; p.sp = p.D.spMax; p.grace = 0; p.meHp(); this.w.warpTo(p, ...this.spot((this.cp && this.cpAt) || this.T.at)); }
+    if (this.hero.morph || this.hero.meek) this.morph(''); this.boost(1); for (const p of z.players) { p.lock = false; p.carry = ''; p.st = {}; if (p.dead) p.rise(1); p.hp = p.hpMax; p.sp = p.D.spMax; p.grace = 0; p.meHp(); this.w.warpTo(p, ...this.spot((this.cp && this.cpAt) || this.T.at)); }
     z.hold = false; this.gen = this.T.run(this); this.pull();
   }
   clearing(x, y, r) { const m = this.z.m; for (let b = Math.floor(y - r); b <= y + r; b++) for (let a = Math.floor(x - r); a <= x + r; a++) if (a > 1 && b > 1 && a < m.n - 2 && b < m.n - 2 && Math.hypot(a + 0.5 - x, b + 0.5 - y) <= r && m.g[b * m.n + a] < 250) m.block[b * m.n + a] = 0; }
@@ -105,6 +105,11 @@ export class Stage {
   ring(id, x, y, r, c = 'gold', o = {}) { if (x == null) { this.rings.delete(id); return this.send({ t: 'sc', a: 'ring', id }); } this.rings.set(id, 1); this.send({ t: 'sc', a: 'ring', id, x: r2(x), y: r2(y), r, c, ...o }); }
   beam(id, a, b, c = 'red', o = {}) { this.send(a ? { t: 'sc', a: 'beam', id, p: [r2(a[0]), r2(a[1]), r2(b[0]), r2(b[1])], c, ...o } : { t: 'sc', a: 'beam', id }); }
   carry(k) { this.hero.carry = k || ''; this.w.halt(this.hero); this.near(this.hero, { t: 'sc', a: 'carry', i: this.hero.id, k: k || '' }); }
+  morph(mob, meek = !!mob) { const h = this.hero; h.morph = mob; h.meek = meek; this.near(h, { t: 'sc', a: 'morph', i: h.id, m: mob }); this.fx('poof', h.x, h.y); } // the hero, wearing somebody else
+  boost(v) { const h = this.hero; if ((h.boost || 1) === v) return; h.boost = v; if (h.path) this.near(h, { t: 'mv', i: h.id, x: r2(h.x), y: r2(h.y), p: h.path, v: r2(this.w.speedOf(h)) }); }
+  wage(k = 1) { // small daily pay for a tale that is new every day
+    const p = this.hero, d = Math.floor(Date.now() / 864e5), x = (p.c.x2.wage = p.c.x2.wage || {}); if (x[this.id] === d) { p.note('You have been paid for today. The rest was for love.', 'info'); return false; } x[this.id] = d; const l = p.c.level; p.gain(l * l * 24 * k * this.w.xpRate, l * l * 18 * k * this.w.xpRate); p.c.cr += Math.round(l * 60 * k); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.bag(); return true;
+  }
   loop(f) { this.loops.add(f); return f; }
   unloop(f) { this.loops.delete(f); }
   // a warning on the ground, then pain. `pct` is a share of whoever is standing there
@@ -116,7 +121,7 @@ export class Stage {
   waitFor(q) { return q; }
   sec(s) { const until = this.w.now + s; return { until, late: true }; }
   line(who, m, o) {
-    const k = ++this.tag, a = typeof who === 'object' && who, say = { t: 'sc', a: 'line', k, m, n: a ? a.name || (a.c && a.c.name) : who || '', ...(a ? { i: a.id } : {}), ...(a && a.sprite ? { s: a.sprite } : a && (a.mob || a.M) ? { b: a.mob } : a && a.like ? { me: 1 } : a && a.k === 'p' ? { me: 1 } : {}), ...o };
+    const k = ++this.tag, a = typeof who === 'object' && who, say = { t: 'sc', a: 'line', k, m, n: a ? a.name || (a.c && a.c.name) : who || '', ...(a ? { i: a.id } : {}), ...(a && a.sprite ? { s: a.sprite } : a && (a.mob || a.M) ? { b: a.mob } : a && a.like ? { lk: a.like } : a && a.k === 'p' ? (a.morph ? { b: a.morph } : { me: 1 }) : {}), ...o };
     return { kind: 'line', msg: say, k, o: o && o.o, begin: () => this.send(say) };
   }
   say(who, m) { const q = this.line(who, m); q.until = this.w.now + 90; q.late = true; q.auto = () => this.pull(true); return q; }

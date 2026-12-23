@@ -19,6 +19,8 @@ NEW_NPC = {
     "guard": dict(style="none", outfit="plate", c1=(240, (0.3, 0.7), 0.08), c2=(20, (0.45, 0.85), 0.17), glow=85, hat="fullhelm", trim="c2", strap="leather", sex="m", bare=True, hair=(50, (0.3, 0.66), 0.06)),
     "kzero": dict(style="none", outfit="robe", c1=(230, (0.66, 1.0), 0.02), c2=(200, (0.55, 0.95), 0.13), glow=200, hat="halo", trim="c2", skirt="c1", strap="leather", sex="f", fhair="bob", bare=True, hair=(210, (0.6, 0.98), 0.09)),
     "oldhand": dict(style="none", outfit="tunic", c1=(35, (0.3, 0.62), 0.08), c2=(130, (0.4, 0.78), 0.1), glow=60, hat="bandana", trim="c2", strap="leather", sex="m", bare=True, hair=(270, (0.55, 0.95), 0.01)),
+    "kid2": dict(style="none", outfit="tunic", c1=(150, (0.42, 0.82), 0.13), c2=(60, (0.5, 0.9), 0.12), glow=150, trim="c2", strap="leather", sex="m", bare=True, hair=(75, (0.6, 0.98), 0.12)),
+    "kid3": dict(style="none", outfit="coat", c1=(280, (0.5, 0.9), 0.12), c2=(340, (0.5, 0.9), 0.14), glow=300, trim="c2", skirt="c1", strap="leather", sex="f", fhair="bob", bare=True, hair=(40, (0.2, 0.55), 0.06)),
     # The Thirteenth Passenger
     "vesper": dict(style="none", outfit="coat", c1=(285, (0.2, 0.52), 0.11), c2=(85, (0.66, 1.0), 0.13), glow=85, trim="c2", skirt="c1", strap="leather", sex="f", fhair="long", bare=True, hair=(290, (0.16, 0.5), 0.12)),
     "vesper2": dict(style="none", outfit="robe", c1=(95, (0.62, 1.0), 0.09), c2=(300, (0.34, 0.78), 0.17), glow=95, hat="halo", trim="c2", skirt="c1", strap="leather", sex="f", fhair="long", bare=True, hair=(300, (0.4, 0.9), 0.17)),

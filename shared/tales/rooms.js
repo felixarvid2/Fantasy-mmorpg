@@ -169,7 +169,7 @@ plan('set_exam', { name: 'Examination Hall Three', base: 'marble', patch: 'mosai
   '#..............',
   '#..............',
 ] });
-plan('set_wood', { name: 'The Quiet Wood', base: 'moss', patch: 'meadow', spawn: [22, 28], key: { t: ['pine_a', 'moss'] }, ambient: [0.86, 0.94, 0.9], air: 'fireflies', plan: glade(25, 10, (i, j, d) => (d < 4.4 ? ',' : '.')) });
+plan('set_wood', { sea: 'water', name: 'The Quiet Wood', base: 'moss', patch: 'meadow', spawn: [22, 28], key: { t: ['pine_a', 'moss'] }, ambient: [0.86, 0.94, 0.9], air: 'fireflies', plan: glade(25, 10, (i, j, d) => (d < 4.4 ? ',' : '.')) });
 plan('set_ball', { name: 'The Ball at Number Nineteen', base: 'marble', patch: 'mosaic', walls: H('d'), dim: true, spawn: [19, 26], ambient: [0.84, 0.72, 0.88], key: { c: ['gl_candle', 'marble'], p: ['fu_plant', 'marble'] }, plan: [
   '###################',
   '#.................p',
@@ -235,7 +235,7 @@ plan('set_hall', { name: 'The Empty Concert Hall', base: 'boards', patch: 'marbl
   '#..bb.bb.bb.bb.',
   '#..............',
 ] });
-plan('set_hill', { name: 'Old Howl Hill', base: 'meadow', patch: 'path', spawn: [22, 27], key: { t: ['tree_a', 'moss'] }, ambient: [1.05, 0.9, 0.78], air: 'pollen', plan: glade(27, 11, () => '.') });
+plan('set_hill', { sea: 'clouds', name: 'Old Howl Hill', base: 'meadow', patch: 'path', spawn: [22, 27], key: { t: ['tree_a', 'moss'] }, ambient: [1.05, 0.9, 0.78], air: 'pollen', plan: glade(27, 11, () => '.') });
 plan('set_pods', { name: 'Hull Deck Zero', base: 'chrome', patch: 'grate', walls: H('c'), dim: true, spawn: [13, 14], ambient: [0.6, 0.66, 0.9], air: 'motes', key: { p: ['tank', 'grate'], c: ['crate', 'chrome'], b: ['barrel', 'chrome'], v: ['tank_v', 'grate'] }, plan: [
   '##################################',
   '#p.p.p.p............c.............',
@@ -275,3 +275,100 @@ plan('set_under', { name: 'Under the Ice', base: 'ice', patch: 'snow', sea: 'voi
   '#########################################',
 ] });
 plan('set_star', { name: 'Inside the Light', base: 'crystalf', patch: 'voidtile', sea: 'void', spawn: [18, 22], ambient: [0.9, 0.76, 0.96], dim: true, air: 'motes', plan: glade(17, 7, (i, j, d) => (d < 3 ? ',' : '.')).map((r) => r.replace(/t/g, ' ')) });
+const oval = (w, h, f) => Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => f((i - (w - 1) / 2) / ((w - 1) / 2), (j - (h - 1) / 2) / ((h - 1) / 2), i, j)).join(''));
+plan('set_yard', { sea: 'water', name: 'Quillon\'s Back Yard', base: 'meadow', patch: 'path', spawn: [16, 14], ambient: [1.04, 1, 0.92], air: 'pollen', walls: ['fence'], key: { h: ['gl_hay', 'meadow'], p: ['planter', 'meadow'], b: ['barrel', 'path'], t: ['tree_a', 'moss'], w: ['well', 'path'], c: ['crate', 'path'] }, plan: [
+  '..t......t.......t....t...',
+  '..........................',
+  '..............h...........',
+  't....,,,,,..........p.....',
+  '....,,,,,,,,,,,,,,,.......',
+  '....,,,,,,,,,,,,,,,,,,....',
+  '..p.,,,,,,,.....,,,,,,...t',
+  '.......,,.........,,,.....',
+  '.......,,....h.....,......',
+  '...h...,,..........,...p..',
+  '.......,,,,,,,,,,,,,......',
+  't......,,,,,,,,,,,,,......',
+  '..........,,,....,,,....t.',
+  '....p.....,,,.............',
+  '.........,,,,,......h.....',
+  '.........,,w,,............',
+  '..t......,,,,,....t.....t.',
+] });
+plan('set_lane', { sea: 'swamp', name: 'Candle Lane', base: 'gravesoil', patch: 'path', spawn: [22, 22], ambient: [0.62, 0.56, 0.86], air: 'fireflies', key: { t: ['gl_tree2', 'gravesoil'], l: ['gl_lamp', 'path'], f: ['gl_fence', 'gravesoil'], c: ['gl_candle', 'path', 1] }, plan: [
+  '..t....t.....t.....t....t.',
+  '..........................',
+  '....,,,,,,,,,,,,,,,,,.....',
+  't...,l.............l,....t',
+  '....,...............,.....',
+  '....,...............,.....',
+  '....,......,,,......,.....',
+  '....,.....,,,,,.....,.....',
+  't...,.....,,c,,.....,....t',
+  '....,.....,,,,,.....,.....',
+  '....,......,,,......,.....',
+  '....,.......,.......,.....',
+  '....,l......,......l,.....',
+  '....,,,,,,,,,,,,,,,,,.....',
+  '..........................',
+  '..t.....t.......t.....t...',
+] });
+plan('set_auction', { name: 'Lowell & Lowell, Auctioneers', base: 'marble', patch: 'mosaic', walls: H('b'), dim: true, spawn: [17, 21], ambient: [0.92, 0.82, 0.78], key: { b: ['bench', 'mosaic'], p: ['fu_plant', 'marble'], l: ['lamp', 'marble'] }, plan: [
+  '################',
+  '#p............p.',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#...,,,,,,,,....',
+  '#...,b.,b,,b....',
+  '#...,,,,,,,,....',
+  '#...,b.,b,,b....',
+  '#...,,,,,,,,....',
+  '#...............',
+  '#l............l.',
+] });
+plan('set_lair', { name: 'Your Lair', base: 'cave', patch: 'basaltc', walls: ['stalag', 'rock_v', 'stalag'], spawn: [32, 14], dim: true, ambient: [0.62, 0.46, 0.72], air: 'motes', key: { v: ['brazier_v', 'cave'], k: ['pillar_v', 'cave'] }, plan: [
+  '##########################',
+  '#...v....k.....k....v.....',
+  '#.........................',
+  '#,,,,,,,,,,,,,,,,,,,......',
+  '#,,,,,,,,,,,,,,,,,,,,.....',
+  '#,,,,,,,,,,,,,,,,,,,......',
+  '#.........................',
+  '#...v....k.....k....v.....',
+  '#.........................',
+] });
+plan('set_track', { name: 'The Comet Cup', base: 'meadow', patch: 'path', sea: 'clouds', spawn: [32, 34], ambient: [1.06, 0.98, 0.9], air: 'petals', key: { t: ['tree_b', 'meadow'], b: ['banner', 'meadow'] }, plan: oval(45, 29, (x, y, i, j) => { const d = Math.hypot(x, y); return d > 1.04 ? ' ' : d > 0.66 ? ',' : d > 0.6 ? '.' : (i * 5 + j * 3) % 11 === 0 && d < 0.52 ? 't' : '.'; }) });
+plan('set_moot', { sea: 'sea', name: 'The Square at Tidewreck', base: 'boards', patch: 'sand', spawn: [19, 22], ambient: [1.04, 0.98, 0.94], key: { b: ['barrel', 'boards'], c: ['crate', 'boards'], l: ['lamp', 'boards'] }, plan: [
+  '   ............   ',
+  ' ................ ',
+  ' .l............l. ',
+  '..................',
+  '..................',
+  '......,,,,,,......',
+  '....,,,,,,,,,,....',
+  '....,,,,,,,,,,....',
+  '....,,,,,,,,,,....',
+  '......,,,,,,......',
+  '..................',
+  '..c............b..',
+  ' .l............l. ',
+  ' ................ ',
+  '   ............   ',
+] });
+plan('set_board', { name: 'Under the Hill', base: 'cave', patch: 'crystalf', walls: ['wall_r', 'wall_r2', 'wall_r3'], spawn: [18, 22], dim: true, ambient: [0.66, 0.58, 0.8], air: 'motes', key: { b: ['brazier', 'cave'] }, plan: [
+  '################',
+  '#b............b.',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#...............',
+  '#b............b.',
+  '#...............',
+] });
+plan('set_mount', { name: 'The Sleeper\'s Shoulder', base: 'flag', patch: 'moss', sea: 'clouds', spawn: [22, 28], ambient: [0.6, 0.6, 0.9], air: 'fireflies', key: { t: ['pine_a', 'moss'] }, plan: glade(27, 11, (i, j, d) => (d < 3.6 ? ',' : '.')) });
