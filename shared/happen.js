@@ -6,6 +6,7 @@ import { MOBS } from './monsters.js';
 import { mobXp } from './formulas.js';
 import { count } from './systems.js';
 import { ASKED } from './riddles.js';
+import { more } from './happen2.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), R = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], mix = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
 export const NEAR = 21;
@@ -36,7 +37,7 @@ export class Happening {
   *talk(who, m, s) { const sec = s || 1.8 + m.length * 0.052; if (who.id) who.say(m, sec); this.radio(who, m, sec); yield this.sec(sec); }
   // stand where you agree
   *vote(who, q, opts, time = 12) {
-    const n = opts.length, C = ['gold', 'cyan', 'violet', 'green'], P = opts.map((_, i) => { const a = Math.PI * 0.25 + (i - (n - 1) / 2) * 0.95; return [this.x + Math.cos(a) * 5, this.y + Math.sin(a) * 5]; }); this.radio(who, q, Math.min(time, 11)); const votes = () => { const v = opts.map(() => 0); for (const p of this.crowd()) P.forEach(([x, y], i) => { if (Math.hypot(p.x - x, p.y - y) < 1.75) v[i]++; }); return v; }; let nx = 0; const draw = this.loop((dt, now) => { if (now < nx) return; nx = now + 0.5; const v = votes(), s = Math.max(1, v.reduce((a, b) => a + b, 0)); P.forEach(([x, y], i) => this.ring(`v${i}`, x, y, 1.7, C[i], { m: opts[i], fill: v[i] / s })); }); this.goal('Stand on your answer', { time });
+    const n = opts.length, C = ['gold', 'cyan', 'violet', 'green'], P = opts.map((_, i) => { const a = Math.PI * 0.25 + (i - (n - 1) / 2) * 0.95; for (let r = 3.8; r > 2; r -= 0.4) for (const o of [0, 0.12, -0.12, 0.24, -0.24]) { const x = this.x + Math.cos(a + o) * r, y = this.y + Math.sin(a + o) * r; if (walkable(this.z.m, x, y)) return [x, y]; } return [this.x + Math.cos(a) * 3.8, this.y + Math.sin(a) * 3.8]; }); this.radio(who, q, Math.min(time, 11)); const votes = () => { const v = opts.map(() => 0); for (const p of this.crowd()) P.forEach(([x, y], i) => { if (Math.hypot(p.x - x, p.y - y) < 1.75) v[i]++; }); return v; }; let nx = 0; const draw = this.loop((dt, now) => { if (now < nx) return; nx = now + 0.5; const v = votes(), s = Math.max(1, v.reduce((a, b) => a + b, 0)); P.forEach(([x, y], i) => this.ring(`v${i}`, x, y, 1.7, C[i], { m: opts[i], fill: v[i] / s })); }); this.goal('Stand on your answer', { time });
     const w = this.sec(time); w.auto = (r) => { for (const p of this.crowd()) this.w.warpTo(p, ...P[Math.floor(((r * 7.3 + (this.autoVote ?? 0)) % 1) * n)]); }; yield w; this.unloop(draw); const v = votes(), b = Math.max(...v), who2 = P.map(([x, y]) => this.crowd().filter((p) => Math.hypot(p.x - x, p.y - y) < 1.75)); P.forEach((_, i) => this.ring(`v${i}`)); this.goal(); this.voters = who2; return b ? pick(v.map((k, i) => (k === b ? i : -1)).filter((i) => i >= 0)) : -1;
   }
   tick(dt, now) {
@@ -84,7 +85,7 @@ export const HAPPENINGS = {
   thief: {
     name: 'Stop, Thief!', calm: 1, call: 'Somebody has stolen the Haven tax money, and is running very fast through %.', won: 'The tax money is back. Most of it. Do not look at us like that.', lost: 'The thief got clean away, and has bought a boat.',
     *run(S) {
-      const t = S.npc('thief', 'Quick Nick', S.x, S.y, { speed: 5.4 }); let got = 0; const NEED = 6; yield* S.talk(t, 'You will never catch me! I have been running since I was SIX!', 4); const mv = S.loop((dt, now) => { if (now < (t.rest || 0)) return; let q = null, b = 7; for (const p of S.crowd(40)) { const d = D(p, t); if (d < b) { b = d; q = p; } } if (q && b < 1.35) { got++; S.add(q, 2); const cr = 40 + S.lv * 9; q.c.cr += cr; q.send({ t: 'got', it: 'credits', n: cr }); q.me(); S.fx('burst', t.x, t.y, { c: 'gold', n: 30, z: 20 }); S.sfx('coin'); t.say(pick(['Not the ankle!', 'Unhand me! Rehand me the MONEY!', 'That was a decoy bag!', 'Ow! Fair. Ow!']), 2); S.fx('poof', t.x, t.y); t.at(...S.spotAround(6, 10, S)); S.fx('poof', t.x, t.y); t.rest = now + 1.1; show(); return; } if (now > (t.turn || 0) && (q || !t.path)) { t.turn = now + (q ? 0.5 : 1.5); let x, y, best = -1; for (let i = 0; i < 9; i++) { const s = S.spotAround(2, 13), d = q ? Math.hypot(s[0] - q.x, s[1] - q.y) + R(0, 3) : R(0, 5); if (d > best) { best = d; [x, y] = s; } } t.walk(x, y, S.crowd().length > 2 ? 5.6 : 4.5); } });
+      const t = S.npc('thief', 'Quick Nick', S.x, S.y, { speed: 5.4 }); let got = 0; const NEED = 6; yield* S.talk(t, 'You will never catch me! I have been running since I was SIX!', 4); const mv = S.loop((dt, now) => { if (now < (t.rest || 0)) return; let q = null, b = 7; for (const p of S.crowd(40)) { const d = D(p, t); if (d < b) { b = d; q = p; } } if (q && b < 1.35) { got++; S.add(q, 2); const cr = 20 + S.lv * 4; q.c.cr += cr; q.send({ t: 'got', it: 'credits', n: cr }); q.me(); S.fx('burst', t.x, t.y, { c: 'gold', n: 30, z: 20 }); S.sfx('coin'); t.say(pick(['Not the ankle!', 'Unhand me! Rehand me the MONEY!', 'That was a decoy bag!', 'Ow! Fair. Ow!']), 2); S.fx('poof', t.x, t.y); t.at(...S.spotAround(6, 10, S)); S.fx('poof', t.x, t.y); t.rest = now + 1.1; show(); return; } if (now > (t.turn || 0) && (q || !t.path)) { t.turn = now + (q ? 0.5 : 1.5); let x, y, best = -1; for (let i = 0; i < 9; i++) { const s = S.spotAround(2, 13), d = q ? Math.hypot(s[0] - q.x, s[1] - q.y) + R(0, 3) : R(0, 5); if (d > best) { best = d; [x, y] = s; } } t.walk(x, y, S.crowd().length > 2 ? 5.6 : 4.5); } });
       const end = S.w.now + 80, show = () => S.goal('Run into the thief', { n: got, of: NEED, time: end - S.w.now, on: t }); show(); const w = S.till(() => got >= NEED || null, 80, () => { const p = S.hero; if (p) S.w.warpTo(p, t.x, t.y); }), ok = yield w; S.unloop(mv); S.goal(); if (!ok) { yield* S.talk(t, 'Ha! Tell them... tell them it was... hff... EASY.', 3); return false; } S.w.halt(t); yield* S.talk(t, 'All right! All RIGHT! Take it! It is mostly receipts!', 3.4); return true;
     },
   },
@@ -154,6 +155,7 @@ export const HAPPENINGS = {
     },
   },
 };
+Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }));
 export const HAP_IDS = Object.keys(HAPPENINGS);
 
 // ---- the clock: one at a time, somewhere where there are people
