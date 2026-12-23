@@ -1,7 +1,7 @@
 // Plays every scripted tale from first line to last, over and over with different choices, until each ending has been seen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { World, newChar } from '../shared/world.js';
 import { TALES, TALE_IDS } from '../shared/tales/index.js';
 import { QUESTS } from '../shared/quests.js';
@@ -9,9 +9,9 @@ import { MAPS, buildMap, walkable } from '../shared/maps.js';
 import { ITEMS } from '../shared/items.js';
 
 const rng = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, asset = (p) => new URL(`../client/assets/${p}`, import.meta.url);
-function player(w, lv) { const c = newChar({ name: `Tester${lv}`, line: 'vanguard', sex: 'f', hair: 0, dye: 0 }), out = []; const p = w.join(c, (m) => { for (const q of Array.isArray(m) ? m : [m]) out.push(q); }); p.recv({ t: 'dev', lv, tier: lv > 40 ? 3 : lv > 20 ? 2 : 1, job: 30 }); p.out = out; return p; }
+function player(w, lv, line = 'vanguard') { const c = newChar({ name: `Tester${lv}`, line, sex: 'f', hair: 0, dye: 0 }), out = []; const p = w.join(c, (m) => { for (const q of Array.isArray(m) ? m : [m]) out.push(q); }); p.recv({ t: 'dev', lv, tier: lv > 40 ? 3 : lv > 20 ? 2 : 1, job: 30 }); p.out = out; return p; }
 export function playOnce(id, seed) {
-  const w = new World({ dev: true }), R = rng(seed), T = TALES[id], p = player(w, Math.max(3, T.lv)); p.c.quests[`t_${id}`] = [0]; p.c.cr = 1e6; p.recv({ t: 'scene', a: 'start', id }); const S = p.z.stage; assert.ok(S, `${id} did not open`); let t = 0, still = 0, was = null, end = null, fails = 0;
+  const w = new World({ dev: true }), R = rng(seed), T = TALES[id], p = player(w, Math.max(3, T.lv), T.line); p.c.quests[`t_${id}`] = [0]; p.c.cr = 1e6; p.recv({ t: 'scene', a: 'start', id }); const S = p.z.stage; assert.ok(S, `${id} did not open`); let t = 0, still = 0, was = null, end = null, fails = 0;
   while (t < 2400) {
     w.tick(0.1); t += 0.1; if (!p.dead && p.hp < p.hpMax * 0.5) p.hp = p.hpMax; if (S.closed) throw new Error(`${id} closed itself`); const e = p.out.find((m) => m.t === 'sc' && m.a === 'end'); if (e) { end = e; break; } fails = S.fails; if (fails > 12) throw new Error(`${id} keeps failing: ${JSON.stringify(p.out.filter((m) => m.a === 'fade').slice(-1))}`); p.out.length > 4000 && p.out.splice(0, 2000);
     const q = S.wait; if (q !== was) { was = q; still = 0; } else still += 0.1; if (q && !S.over && still > 0.35 && q.auto && Math.floor(still * 10) % 5 === 0) q.auto(R()); if (still > 200) throw new Error(`${id} is stuck: ${JSON.stringify(S.goalMsg)} cp ${S.cp} ${String(q && q.done).slice(0, 200)}`);
@@ -21,6 +21,8 @@ export function playOnce(id, seed) {
 test('tales are well formed', () => {
   assert.ok(TALE_IDS.length >= 1); for (const id of TALE_IDS) { const T = TALES[id], q = QUESTS[`t_${id}`]; assert.ok(q && q.text && T.ends.length >= 2, id); if (T.after) assert.ok(QUESTS[T.after], `${id} after`); assert.ok(MAPS[T.map], id); const m = buildMap(T.map); if (T.spot) assert.ok(walkable(buildMap(T.spot[0]), T.spot[1], T.spot[2]), `${id} spot`); assert.ok(walkable(m, ...T.at) || (T.clear || []).length, `${id} start`); for (const E of T.ends) for (const [i] of E[3] || []) assert.ok(ITEMS[i], `${id} ${i}`); for (const [i] of T.items || []) assert.ok(ITEMS[i], `${id} ${i}`); }
   const src = TALE_IDS.map((id) => TALES[id].run.toString()).join('\n'); for (const m of src.matchAll(/S\.npc\('(\w+)'/g)) assert.ok(existsSync(asset(`npcs/${m[1]}.png`)), m[1]);
+  const props = JSON.parse(readFileSync(asset('world/props.json'), 'utf8')), ramps = Object.keys(new Function(`return ${readFileSync(new URL('../client/js/vfx.js', import.meta.url), 'utf8').match(/const RAMP = (\{.*?\})/)[1]}`)()); // props and colours that exist
+  for (const m of src.matchAll(/S\.prop\('(\w+)'/g)) assert.ok(props[m[1]], `prop ${m[1]}`); for (const m of src.matchAll(/S\.fx\([^;]*?c: '(\w+)'/g)) assert.ok(ramps.includes(m[1]), `colour ${m[1]}`);
 });
 const only = process.env.TALE, part = +(process.env.PART || 0), parts = +(process.env.PARTS || 1);
 TALE_IDS.forEach((id, i) => { if (only ? !only.split(',').includes(id) : i % parts !== part) return; test(`tale: ${TALES[id].name}`, () => { const seen = {}, want = TALES[id].ends.length; let n = 0, tot = 0; for (; n < 60 && Object.keys(seen).length < want; n++) { const r = playOnce(id, 7 + n * 977); seen[r.end] = (seen[r.end] || 0) + 1; tot += r.t; } if (process.env.SAY) console.log(id, JSON.stringify(seen), 'runs', n, 'mean s', Math.round(tot / n)); assert.equal(Object.keys(seen).length, want, `endings reached: ${Object.keys(seen)}`); }); });

@@ -146,3 +146,4 @@ input[type=range] { accent-color: var(--teal); }
 .stagebox .btn { color: var(--ink); } .stagebox .btn.on, .stagebox .btn.pri { color: #fff; }
 .cine .banner { display: none; }
 .cine .goal.keep { display: flex; top: calc(9.5vh + 8px); }
+@media (max-width: 760px) { body:not(.cine) .goal { top: 92px; left: 10px; transform: none; max-width: 212px; } body:not(.cine) .radio { top: 176px; } }

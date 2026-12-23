@@ -5,7 +5,7 @@ import { EL_COLOR } from '../shared/formulas.js';
 
 export const iso = (x, y) => [(x - y) * 32, (x + y) * 16];
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
-const RAMP = { neutral: ['#ffffff', '#cfe4ff', '#8fa8d8'], fire: ['#fff2b8', '#ffb347', '#f2542d', '#7a2630'], frost: ['#ffffff', '#a8ecff', '#4fb4ea', '#3c62b8'], volt: ['#ffffff', '#fff27a', '#ffc833', '#8b6be8'], terra: ['#f0f0b8', '#b4d468', '#7a9a44', '#6b4d32'], light: ['#ffffff', '#fff4bd', '#ffd45e', '#e09a3a'], void: ['#ffd9ff', '#e08cff', '#9247e0', '#432080'], heal: ['#ffffff', '#c6ffb8', '#6fe07c', '#2f9a68'], blood: ['#ffc4c4', '#ff6b7d', '#c22f4e', '#6b1a3a'], cyan: ['#ffffff', '#a6f4ff', '#46c8e8', '#2a6cb0'], dust: ['#ffffff', '#e8e0d8', '#b8aca8', '#7a7078'], gold: ['#ffffff', '#ffeaa0', '#f2b63d', '#a86a2a'] };
+const RAMP = { neutral: ['#ffffff', '#cfe4ff', '#8fa8d8'], fire: ['#fff2b8', '#ffb347', '#f2542d', '#7a2630'], frost: ['#ffffff', '#a8ecff', '#4fb4ea', '#3c62b8'], volt: ['#ffffff', '#fff27a', '#ffc833', '#8b6be8'], terra: ['#f0f0b8', '#b4d468', '#7a9a44', '#6b4d32'], light: ['#ffffff', '#fff4bd', '#ffd45e', '#e09a3a'], void: ['#ffd9ff', '#e08cff', '#9247e0', '#432080'], heal: ['#ffffff', '#c6ffb8', '#6fe07c', '#2f9a68'], blood: ['#ffc4c4', '#ff6b7d', '#c22f4e', '#6b1a3a'], cyan: ['#ffffff', '#a6f4ff', '#46c8e8', '#2a6cb0'], dust: ['#ffffff', '#e8e0d8', '#b8aca8', '#7a7078'], gold: ['#ffffff', '#ffeaa0', '#f2b63d', '#a86a2a'], rose: ['#ffffff', '#ffc4de', '#f2719c', '#9a3a6a'] }, ramp = (c) => RAMP[c] || RAMP.neutral;
 
 const FIELD = { blackhole: 'vortex', eclipse: 'vortex', voidrift: 'vortex' };
 
@@ -14,19 +14,19 @@ export class Vfx {
   clear() { this.p = []; this.e = []; this.fields.clear(); this.shake = 0; }
   // ---- emitters. Positions are world tiles, z is height in pixels.
   part(x, y, z, o) { if (this.p.length < 1400) this.p.push({ x, y, z, vx: 0, vy: 0, vz: 0, g: 0, t: 0, life: 0.6, s: 2, c: RAMP.neutral, drag: 0, ...o }); }
-  burst(x, y, z, c, n = 14, sp = 2.4, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = rnd(0.3, 1) * sp; this.part(x, y, z, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(10, 70), g: 130, c: RAMP[c], life: rnd(0.3, 0.7), s: Math.random() < 0.4 ? 3 : 2, ...o }); } }
-  rise(x, y, r, c, n = 16, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; this.part(x + Math.cos(a) * d, y + Math.sin(a) * d, rnd(0, 8), { vz: rnd(20, 60), c: RAMP[c], life: rnd(0.5, 1.1), s: 2, delay: rnd(0, 0.3), ...o }); } }
-  suck(x, y, r, c, n = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = r * rnd(0.6, 1.1); this.part(x + Math.cos(a) * d, y + Math.sin(a) * d, rnd(4, 26), { vx: -Math.cos(a) * d * 1.6 - Math.sin(a) * 1.4, vy: -Math.sin(a) * d * 1.6 + Math.cos(a) * 1.4, c: RAMP[c], life: 0.6 }); } }
+  burst(x, y, z, c, n = 14, sp = 2.4, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = rnd(0.3, 1) * sp; this.part(x, y, z, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(10, 70), g: 130, c: ramp(c), life: rnd(0.3, 0.7), s: Math.random() < 0.4 ? 3 : 2, ...o }); } }
+  rise(x, y, r, c, n = 16, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; this.part(x + Math.cos(a) * d, y + Math.sin(a) * d, rnd(0, 8), { vz: rnd(20, 60), c: ramp(c), life: rnd(0.5, 1.1), s: 2, delay: rnd(0, 0.3), ...o }); } }
+  suck(x, y, r, c, n = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = r * rnd(0.6, 1.1); this.part(x + Math.cos(a) * d, y + Math.sin(a) * d, rnd(4, 26), { vx: -Math.cos(a) * d * 1.6 - Math.sin(a) * 1.4, vy: -Math.sin(a) * d * 1.6 + Math.cos(a) * 1.4, c: ramp(c), life: 0.6 }); } }
   add(k, o) { this.e.push({ k, t: 0, life: 0.4, ...o }); return this.e[this.e.length - 1]; }
-  ring(x, y, r, c, life = 0.45, o = {}) { this.add('ring', { x, y, r, c: RAMP[c], life, ...o }); }
-  anim(n, x, y, c, life, o = {}) { return this.add('anim', { n, x, y, c: RAMP[c] || RAMP.neutral, life, z: 0, s: 1, ...o }); } // one pass through a flipbook
+  ring(x, y, r, c, life = 0.45, o = {}) { this.add('ring', { x, y, r, c: ramp(c), life, ...o }); }
+  anim(n, x, y, c, life, o = {}) { return this.add('anim', { n, x, y, c: ramp(c), life, z: 0, s: 1, ...o }); } // one pass through a flipbook
   puff(x, y, n = 3, r = 0.5, c = 'dust') { for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random(); this.anim('puff', x + Math.cos(a) * r, y + Math.sin(a) * r, c, 0.5, { delay: Math.random() * 0.06, s: rnd(0.8, 1.2) }); } }
   rune(x, y, r, c, life = 0.8, o = {}) { this.anim('rune', x, y, c, life, { floor: true, r, loop: 1.1, ...o }); }
-  slash(x, y, d, c, o = {}) { this.add('slash', { x, y, d, c: RAMP[c], life: 0.24, r: 26, z: 26, ...o }); }
-  bolt(x, y, c = 'volt', o = {}) { this.add('bolt', { x, y, c: RAMP[c], life: 0.26, seed: Math.random() * 99, light: 90, ...o }); this.burst(x, y, 2, c, 6, 1.6); }
-  beam(x, y, c, o = {}) { this.add('beam', { x, y, c: RAMP[c], life: 0.6, w: 16, light: 120, ...o }); }
-  spike(x, y, c, o = {}) { this.add('spike', { x, y, c: RAMP[c], life: 0.7, h: rnd(18, 34), lean: rnd(-6, 6), ...o }); }
-  shot(from, to, c, o = {}) { const d = Math.hypot(from.x - to.x, from.y - to.y); return this.add('shot', { a: { x: from.x, y: from.y }, b: to, c: RAMP[c], cn: c, life: Math.max(0.06, d / (o.speed || 18)), z: 28, s: 4, light: 40, ...o }); }
+  slash(x, y, d, c, o = {}) { this.add('slash', { x, y, d, c: ramp(c), life: 0.24, r: 26, z: 26, ...o }); }
+  bolt(x, y, c = 'volt', o = {}) { this.add('bolt', { x, y, c: ramp(c), life: 0.26, seed: Math.random() * 99, light: 90, ...o }); this.burst(x, y, 2, c, 6, 1.6); }
+  beam(x, y, c, o = {}) { this.add('beam', { x, y, c: ramp(c), life: 0.6, w: 16, light: 120, ...o }); }
+  spike(x, y, c, o = {}) { this.add('spike', { x, y, c: ramp(c), life: 0.7, h: rnd(18, 34), lean: rnd(-6, 6), ...o }); }
+  shot(from, to, c, o = {}) { const d = Math.hypot(from.x - to.x, from.y - to.y); return this.add('shot', { a: { x: from.x, y: from.y }, b: to, c: ramp(c), cn: c, life: Math.max(0.06, d / (o.speed || 18)), z: 28, s: 4, light: 40, ...o }); }
   tele(x, y, r, el, ms, o = {}) { this.add('tele', { x, y, r, ...o, c: RAMP[el] || RAMP.fire, life: ms / 1000, floor: true }); }
 
   // ---- events from the server
@@ -99,8 +99,8 @@ export class Vfx {
     x = Math.round(x); y = Math.round(y); const h = Math.round(s * 2.2), w = Math.max(3, Math.round(s * 0.75)); for (const [o, col] of [[1, c[3] || c[2]], [0, c[1]]]) { g.fillStyle = col; ell(g, x - o * 0, y + o, w + o, Math.max(2, w * 0.7) + o); g.fill(); g.fillRect(x + w - 2 - o, y - h - o, 2 + o * 2, h + o); g.fillRect(x + w - o, y - h - o, Math.round(w * 0.9) + o * 2, 2 + o * 2); g.fillRect(x + w + Math.round(w * 0.7) - o, y - h + 1, 2 + o * 2, Math.round(h * 0.35) + o); } g.fillStyle = c[0]; g.fillRect(x - w + 2, y - 1, 2, 1);
   }
   waves(x, y, r, c, n = 3) { for (let i = 0; i < n; i++) this.ring(x, y, r * (0.55 + 0.45 * (i + 1) / n), c, 0.55, { delay: i * 0.09 }); }
-  notes(x, y, r, c, n) { for (let i = 0; i < n; i++) { const t = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; this.add('note', { x: x + Math.cos(t) * d, y: y + Math.sin(t) * d, c: RAMP[c], life: rnd(0.8, 1.4), delay: Math.random() * 0.35, h: rnd(26, 54), s: rnd(4, 6.5), w: rnd(3, 8) }); } }
-  boom(x, y, r, c) { this.ring(x, y, r, c, 0.4); this.ring(x, y, r * 0.7, c, 0.5, { delay: 0.06 }); const k = Math.min(2, Math.max(0.6, r * 0.72)); this.anim('boom', x, y, RAMP[c] ? c : 'fire', 0.55 + k * 0.08, { s: k, z: 6, light: 130 }); if (r > 2.4) for (let i = 0; i < 5; i++) { const a = i * 1.257 + Math.random(), d = r * rnd(0.5, 0.75); this.anim('boom', x + Math.cos(a) * d, y + Math.sin(a) * d, RAMP[c] ? c : 'fire', 0.5, { s: rnd(0.6, 1), z: 4, delay: 0.05 + Math.random() * 0.14 }); } this.burst(x, y, 8, RAMP[c] ? c : 'fire', 30, r * 1.8); this.jolt(4); }
+  notes(x, y, r, c, n) { for (let i = 0; i < n; i++) { const t = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; this.add('note', { x: x + Math.cos(t) * d, y: y + Math.sin(t) * d, c: ramp(c), life: rnd(0.8, 1.4), delay: Math.random() * 0.35, h: rnd(26, 54), s: rnd(4, 6.5), w: rnd(3, 8) }); } }
+  boom(x, y, r, c) { this.ring(x, y, r, c, 0.4); this.ring(x, y, r * 0.7, c, 0.5, { delay: 0.06 }); const k = Math.min(2, Math.max(0.6, r * 0.72)); this.anim('boom', x, y, ramp(c) ? c : 'fire', 0.55 + k * 0.08, { s: k, z: 6, light: 130 }); if (r > 2.4) for (let i = 0; i < 5; i++) { const a = i * 1.257 + Math.random(), d = r * rnd(0.5, 0.75); this.anim('boom', x + Math.cos(a) * d, y + Math.sin(a) * d, ramp(c) ? c : 'fire', 0.5, { s: rnd(0.6, 1), z: 4, delay: 0.05 + Math.random() * 0.14 }); } this.burst(x, y, 8, ramp(c) ? c : 'fire', 30, r * 1.8); this.jolt(4); }
   jolt(n) { this.shake = Math.min(12, Math.max(this.shake, n)); }
   levelUp(q, big) { this.rune(q.x, q.y, big ? 2.6 : 1.8, big ? 'gold' : 'cyan', 1.4); this.beam(q.x, q.y, big ? 'gold' : 'cyan', { life: 1.1, w: big ? 26 : 16 }); this.rise(q.x, q.y, 1, big ? 'gold' : 'cyan', big ? 50 : 26); this.ring(q.x, q.y, 2, big ? 'gold' : 'cyan', 0.8); if (big) for (let i = 0; i < 8; i++) this.add('feather', { x: q.x, y: q.y, i, c: RAMP.light, life: 1.4 }); }
   evolve(q) { this.rune(q.x, q.y, 4, 'light', 2.2); this.rune(q.x, q.y, 2.4, 'void', 2.2, { loop: 0.7 }); for (let i = 0; i < 5; i++) this.ring(q.x, q.y, 1.5 + i, ['cyan', 'void', 'light', 'gold', 'cyan'][i], 0.9, { delay: i * 0.14 }); this.beam(q.x, q.y, 'light', { life: 2, w: 44, light: 220 }); this.rise(q.x, q.y, 2, 'light', 70, { life: 1.6 }); this.rise(q.x, q.y, 2, 'void', 50, { life: 1.6 }); this.jolt(7); }

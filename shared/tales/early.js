@@ -22,7 +22,7 @@ export const EARLY = {
         const end = S.w.now + 80; const tell = () => S.goal(full ? `Throw the water on a fire (${full} left in the bucket)` : 'Fill the bucket at the well', { n: out, of: 4, time: end - S.w.now, ...(full ? {} : { on: well }) }); tell();
         while (out < 4) {
           const e = yield S.use([well, ...fires.filter((f) => f.lit)], end - S.w.now); if (!e) return S.fail('The wind turned. The barley went up all at once.');
-          if (e === well) { if (!full) { full = 2; S.carry('barrel'); S.sfx('splash'); } tell(); continue; } if (!full) { S.note('The bucket is empty.', 'warn'); continue; }
+          if (e === well) { if (!full) { full = 2; S.carry('st_bucket'); S.sfx('splash'); } tell(); continue; } if (!full) { S.note('The bucket is empty.', 'warn'); continue; }
           full--; out++; S.fx('burst', e.x, e.y, { c: 'frost', n: 30 }); S.fx('rise', e.x, e.y, { c: 'neutral', n: 26 }); S.sfx('frost'); S.drop(e); e.lit = false; S.prop('f_crack', e.x, e.y); if (!full) S.carry(''); tell();
         }
         S.carry(''); S.goal(); S.save(1, 30, 61);

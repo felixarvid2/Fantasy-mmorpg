@@ -564,7 +564,15 @@ def job(name):
 
 
 def main(only=None, out=None):
+    """No names: render everything. `+ name ...` renders those and keeps the rest of the sheet as it is."""
     ims, clipped = {}, []
+    if only and only[0] == "+":
+        import json
+        old, meta = Image.open(OUT / "world" / "props.png"), json.loads((OUT / "world" / "props.json").read_text())
+        only, keep = only[1:], True
+        ims = {n: (old.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])), q[4], q[5]) for n, q in meta.items() if n in P and n not in only}
+    else:
+        keep = False
     for name, im, (w, h, foot) in parallel(job, [n for n in P if not only or n in only]):
         a = np.array(im)
         ys_, xs = np.nonzero(a[..., 3])
@@ -572,8 +580,9 @@ def main(only=None, out=None):
             clipped.append(f"{name}: x {xs.min()}..{xs.max()} of {w}, y {ys_.min()}..{ys_.max()} of {h}")
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys_.min(), ys_.max() + 1
         ims[name] = (im.crop((x0, y0, x1, y1)), int(x0 - w // 2), int(y0 - (h - foot)))
-    if clipped and not only:
+    if clipped and (keep or not only):
         raise SystemExit("clipped by the cell:\n" + "\n".join(clipped))
+    only = None if keep else only
     W_ = 1024 if only else 2048
     x = y = sh = 0
     meta, sheet = {}, Image.new("RGBA", (W_, 4096))
@@ -594,5 +603,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import lantern as village                             # registers the later sets and renders everything
+    import stagecraft as village                             # registers the later sets and renders everything
     village.base.main(sys.argv[1:])
