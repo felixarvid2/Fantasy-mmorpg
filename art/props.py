@@ -5,6 +5,7 @@ from kit import *
 
 TAU = 2 * math.pi
 RAMP = dict(
+    plank=(350, 6, (0.2, 0.52), 0.045), pumpkin=(52, 7, (0.34, 0.84), 0.17), gloam=(330, 6, (0.24, 0.66), 0.12), straw=(82, 6, (0.4, 0.9), 0.09), soil=(50, 5, (0.2, 0.44), 0.05),
     bark=(45, 6, (0.22, 0.6), 0.06), leaf=(142, 7, (0.22, 0.68), 0.14), leaf2=(32, 7, (0.26, 0.66), 0.15), pine=(175, 7, (0.22, 0.6), 0.07),
     snow=(245, 6, (0.55, 0.99), 0.03), stone=(270, 7, (0.26, 0.78), 0.02), sand=(70, 7, (0.36, 0.86), 0.07), metal=(250, 7, (0.22, 0.92), 0.025),
     rust=(45, 7, (0.24, 0.68), 0.1), wood=(55, 6, (0.28, 0.72), 0.08), roof=(262, 7, (0.25, 0.68), 0.12), roof2=(22, 7, (0.27, 0.7), 0.14),
@@ -15,7 +16,7 @@ RAMP = dict(
 )
 PALETTES = [set("bark leaf leaf2 pine snow stone gold cyan violet lime amber rose cloth".split())]
 MATS = {k: Material(k, gain=1.0, bias=0.04, spec=0.05) for k in RAMP}
-for k_ in ("roof", "roof2", "copper", "slate", "stone", "brick", "marble", "wood", "metal", "brass", "sand", "dark", "dream", "wall", "bark"):
+for k_ in ("roof", "roof2", "copper", "slate", "stone", "brick", "marble", "wood", "metal", "brass", "sand", "dark", "dream", "wall", "bark", "plank"):
     MATS[k_ + "_d"] = Material(k_, gain=0.62, bias=-0.04)      # joints and shaded courses
     MATS[k_ + "_l"] = Material(k_, gain=0.95, bias=0.16)       # lit edges
 MATS.update(
@@ -593,5 +594,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import furniture                                      # registers the later sets and renders everything
-    furniture.s2.base.main(sys.argv[1:])
+    import village                                        # registers the later sets and renders everything
+    village.base.main(sys.argv[1:])

@@ -1,4 +1,4 @@
-// 141 monsters (plus the garrison of Starfall Keep, which never makes it into the bestiary). Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
+// 151 monsters (plus the garrison of Starfall Keep, which never makes it into the bestiary). Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
 // [name, level, race, element, size, options, card]
 // options: hp/atk/def/spd/xp multipliers, ag (aggressive), as (assists), rg (attack range), mg (magic),
 // st [status, chance, seconds], boss, fly, slam { every, r, mult, el } telegraphed area attack, adds [id, n]
@@ -140,6 +140,17 @@ const M = {
   voltaiceel: ['Voltaic Eel', 28, 'dragon', 'volt', 'M', { ag: 1, hp: 1.3, rg: 3, st: ['stun', 0.08, 1] }, ['weapon', { vs: { dragon: 12 } }]],
   tideguard: ['Tide Templar', 30, 'undead', 'frost', 'M', { ag: 1, as: 1, hp: 1.5, def: 2, atk: 1.2, xp: 1.5 }, ['armor', { def: 11, res: { frost: 10 } }]],
   basso: ['Basso, the Drowned Organ', 32, 'beast', 'frost', 'L', { boss: 1, hp: 25, atk: 1.55, def: 2.4, spd: 0.7, rg: 2.6, xp: 33, slam: { every: 5.5, r: 3.8, mult: 2, el: 'frost' }, adds: ['chorister', 4] }, ['cloak', { spp: 10, mdef: 12 }]],
+  // Gloamwick
+  pumpling: ['Pumpling', 53, 'plant', 'fire', 'S', { ag: 1, spd: 1.25, hp: 0.95, atk: 1.15 }, ['armor', { hpp: 5, luk: 3 }]],
+  lampghost: ['Lamplight Ghost', 54, 'spirit', 'light', 'M', { fly: 1, mg: 1, rg: 5, st: ['blind', 0.2, 3] }, ['cloak', { flee: 12, mdef: 12 }]],
+  omencrow: ['Omen Crow', 55, 'beast', 'void', 'M', { fly: 1, ag: 1, spd: 1.55, atk: 1.2, st: ['silence', 0.12, 2] }, ['weapon', { crit: 8, hit: 6 }]],
+  haycrow: ['Haywalker', 56, 'plant', 'neutral', 'M', { ag: 1, atk: 1.25, hp: 1.15, spd: 0.95 }, ['armor', { res: { neutral: 8 } }]],
+  gravehound: ['Barrow Hound', 56, 'undead', 'void', 'M', { ag: 1, as: 1, spd: 1.5, atk: 1.2 }, ['boots', { movep: 6, flee: 8 }]],
+  waxgolem: ['Tallow Saint', 57, 'golem', 'fire', 'M', { hp: 1.9, def: 2, spd: 0.6, atk: 1.3, xp: 1.6 }, ['armor', { hpregen: 0.5, res: { fire: 14 } }]],
+  mourner: ['Veiled Mourner', 58, 'undead', 'void', 'M', { ag: 1, as: 1, mg: 1, rg: 6, atk: 1.2, st: ['silence', 0.2, 3] }, ['weapon', { matk: 34, vs: { undead: 14 } }]],
+  coffinwalk: ['Walking Casket', 59, 'undead', 'neutral', 'M', { hp: 1.6, def: 2.4, atk: 1.4, spd: 0.8, xp: 1.6 }, ['armor', { dmgred: 4, hp: 200 }]],
+  sexton: ['Restless Sexton', 60, 'undead', 'terra', 'M', { ag: 1, as: 1, hp: 1.6, def: 1.8, atk: 1.35, xp: 1.5 }, ['weapon', { atk: 34, str: 3 }]],
+  pumpkinregent: ['The Pumpkin Regent', 62, 'plant', 'fire', 'L', { boss: 1, hp: 36, atk: 1.7, def: 2.6, spd: 0.95, rg: 2.8, xp: 47, slam: { every: 5, r: 4.5, mult: 2.05, el: 'fire' }, adds: ['pumpling', 6] }, ['head', { atkp: 6, matkp: 6, luk: 8 }]],
   // The Neon Warrens
   spambot: ['Spambot', 44, 'machine', 'volt', 'M', { rg: 4, spd: 1.1, st: ['silence', 0.2, 2] }, ['accessory', { dropp: 4 }]],
   neonrat: ['Neon Rat', 45, 'beast', 'terra', 'S', { ag: 1, as: 1, spd: 1.4, hp: 0.9, st: ['poison', 0.25, 6] }, ['boots', { movep: 6 }]],

@@ -165,7 +165,8 @@ relic('r_spire3', 'Crown of the Hundredth Floor', 'head', 60, { def: 34, atkp: 6
 relic('r_rift', 'Riftwalker Treads', 'boots', 48, { def: 26, movep: 12, flee: 10, aspdp: 4 }, 'boots:7', 'One step here, one step elsewhere.');
 relic('r_hollow', 'Eye of the Hollow Star', 'acc', 60, { atkp: 10, matkp: 10, critdmg: 15, castp: 8 }, 'ring:6', 'It looks back.');
 for (const [id, R] of Object.entries(RELICS)) add(id, { name: R.name, kind: 'gear', slot: 'weapon', wtype: LINES[R.line].weapon, tier: 7, lvl: 46, lines: [R.line], price: 0, mods: growth({ wtype: LINES[R.line].weapon }, 46), cards: 2, icon: `relic:${LINES[R.line].weapon}`, desc: R.desc, unique: true, bound: true, grow: true, proc: R.proc, says: R.says });
-export const BOSS_RELIC = { bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki' };
+relic('r_regent', 'Regent\'s Crown of Thorns', 'head', 60, { def: 26, mdef: 20, atkp: 6, matkp: 6, hpp: 5, res: { fire: 12 } }, 'helm:7', 'It fits everybody. That is the worrying part.');
+export const BOSS_RELIC = { bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent' };
 
 // ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.
 export const COSTUMES = {
@@ -175,18 +176,18 @@ export const COSTUMES = {
   shroom: ['Glowcap Hood', 0, { matk: 4 }, 'craft'], frog: ['Frog Hood', 0, { flee: 3 }, 'craft'], sprout: ['Sprout', 0, { hp: 60 }, 'craft'], slime: ['Glimmop on Head', 0, { hp: 40, luk: 1 }, 'craft'],
   devil: ['Imp Horns', 0, { atk: 5 }, 'spire'], halo: ['Borrowed Halo', 0, { mdef: 4 }, 'spire'], crown: ['Paper Crown', 0, { hpp: 1 }, 'spire'], starhat: ['Star Tiara', 0, { matkp: 1, atkp: 1 }, 'spire'], visor: ['Void Diver Helm', 0, { def: 4, mdef: 4 }, 'spire'],
   jester: ['Jester\'s Bells', 0, { crit: 2 }, 'boss'], ram: ['Lull Horns', 0, { hp: 150 }, 'boss'], moth: ['Lumora\'s Feelers', 0, { sp: 40 }, 'boss'], fin: ['Tidemaw Fin', 0, { agi: 2 }, 'boss'], antler: ['Rootfather Antlers', 0, { vit: 2 }, 'boss'], moon: ['Pet Moon', 0, { castp: 2 }, 'boss'],
-  mask: ['Chorister\'s Veil', 0, { sp: 40 }, 'boss'], neko: ['Lucky Cat Mask', 0, { luk: 3 }, 'boss'], neon: ['Neon Mohawk', 26000, { aspdp: 1 }, 'noodler'], crownk: ['Keepholder\'s Crown', 0, { hpp: 1, spp: 1 }, 'keep'],
+  mask: ['Chorister\'s Veil', 0, { sp: 40 }, 'boss'], neko: ['Lucky Cat Mask', 0, { luk: 3 }, 'boss'], pumpkin: ['Pumpkin Head', 0, { hp: 120, luk: 1 }, 'boss'], witch: ['Candler\'s Pointed Hat', 32000, { matkp: 1 }, 'candler'], neon: ['Neon Mohawk', 26000, { aspdp: 1 }, 'noodler'], crownk: ['Keepholder\'s Crown', 0, { hpp: 1, spp: 1 }, 'keep'],
   laurel: ['Laurels of the First Hundred', 0, { luk: 2 }, 'feat'], plushie: ['Plush Passenger', 0, { hp: 100 }, 'feat'], cat2: ['Hollow Cat Ears', 0, { agi: 2 }, 'feat'],
 };
 for (const [k, [name, price, mods, from]] of Object.entries(COSTUMES)) add(`cos_${k}`, { name, kind: 'gear', slot: 'costume', look: k, tier: 0, lvl: 1, price: price || 8000, mods, cards: 0, unique: true, from, icon: `hat:${k}`, desc: 'A costume. It shows over whatever you wear.' });
-export const BOSS_COSTUME = { tidemaw: 'cos_fin', lumora: 'cos_moth', orrery: 'cos_cogs', rootfather: 'cos_antler', oneiros: 'cos_moon', nhalzur: 'cos_cat2', dreamjester: 'cos_jester', lullsheep: 'cos_ram', basso: 'cos_mask', manekitron: 'cos_neko' };
+export const BOSS_COSTUME = { tidemaw: 'cos_fin', lumora: 'cos_moth', orrery: 'cos_cogs', rootfather: 'cos_antler', oneiros: 'cos_moon', nhalzur: 'cos_cat2', dreamjester: 'cos_jester', lullsheep: 'cos_ram', basso: 'cos_mask', manekitron: 'cos_neko', pumpkinregent: 'cos_pumpkin' };
 
 // ---- companions: a hatched egg follows its owner and shares a gift that grows with the bond
 export const PETS = {
   glimmop: ['Glimmop', { hpp: 0.6 }, 3000], moonhare: ['Moonhare', { movep: 0.7 }, 5000], buzzbit: ['Buzzbit', { aspdp: 0.6 }, 5000], petalwing: ['Petalwing', { flee: 1.4 }, 0], shellmop: ['Shellmop', { def: 1.6 }, 0], pebblecrab: ['Pebble Crab', { dmgred: 0.35 }, 0],
   glowmoth: ['Glowmoth', { spregen: 3 }, 0], cogbeetle: ['Cogbeetle', { hit: 1.6 }, 0], tomeling: ['Biting Tome', { matkp: 0.55 }, 0], clockowl: ['Clockwork Owl', { castp: 0.7 }, 0], sparkwisp: ['Spark Wisp', { crit: 0.7 }, 0], glacierhare: ['Glacier Hare', { agi: 0.8 }, 0],
   magmop: ['Magmop', { atkp: 0.55 }, 0], starwing: ['Starwing', { dropp: 1.2 }, 0], dartfrog: ['Dart Frog', { luk: 1.2 }, 0], lullsheep: ['Lullsheep', { xpp: 0.8 }, 0], plushling: ['Plushling', { hpp: 0.7, vit: 0.4 }, 0], papercrane: ['Paper Crane', { atkp: 0.4, matkp: 0.4 }, 0],
-  brineprancer: ['Brine Prancer', { sp: 12, spp: 0.4 }, 0], glitchcat: ['Glitchcat', { crit: 0.5, luk: 0.6 }, 0], spambot: ['Spambot', { dropp: 1, xpp: 0.3 }, 0],
+  brineprancer: ['Brine Prancer', { sp: 12, spp: 0.4 }, 0], glitchcat: ['Glitchcat', { crit: 0.5, luk: 0.6 }, 0], spambot: ['Spambot', { dropp: 1, xpp: 0.3 }, 0], pumpling: ['Pumpling', { hpp: 0.4, luk: 0.8 }, 0], lampghost: ['Lamplight Ghost', { matkp: 0.35, spp: 0.5 }, 0],
 };
 // Mounts are learned from an item and ridden outside of combat.
 export const MOUNTS = { leaf: ['Great Leaf', 24000, 10, 'tailor'], board: ['Hoverboard', 60000, 20, 'vael'], rug: ['Harbor Carpet', 0, 20, 'seal'], manta: ['Tame Skimray', 0, 15, 'boss'], tome: ['Overdue Folio', 0, 30, 'boss'], cloud: ['Pocket Cloud', 0, 30, 'spire'], comet: ['Comet Shard', 0, 40, 'craft'] };
@@ -237,6 +238,7 @@ export const SHOPS = {
   tailor: Object.keys(COSTUMES).filter((k) => COSTUMES[k][3] === 'tailor').map((k) => `cos_${k}`).concat('mnt_leaf'),
   pets: ['egg_glimmop', 'egg_moonhare', 'egg_buzzbit', 'potion_l', 'beacon'],
   vael: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration', 'aetherore', 'staralloy', 'mnt_board', ...upTo(5, (i) => i.tier >= 4 || i.slot === 'acc')],
+  candler: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'beacon', 'stim', 'aetherore', 'staralloy', 'cos_witch'],
   noodler: ['nd_miso', 'nd_volt', 'nd_void', 'potion_l', 'potion_x', 'ether_m', 'ether_l', 'stim', 'scrubber', 'beacon', 'cos_neon'],
   spire: [],
 };

@@ -54,8 +54,10 @@ class Zone {
   at(x, y, msg) { for (const p of this.players) if (Math.abs(p.x - x) < VIEW && Math.abs(p.y - y) < VIEW) p.send(msg); }
   freeSpot(x, y, r = 3) { for (let i = 0; i < 24; i++) { const a = Math.random() * 6.283, d = Math.random() * r, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (walkable(this.m, X, Y)) return [X, Y]; } return [x, y]; }
   randomSpot(avoid = 9) {
+    const H = this.def.hamlet, n = this.m.n / 2; // nothing hatches between the houses
     for (let i = 0; i < 40; i++) {
       const k = this.m.free[Math.floor(Math.random() * this.m.free.length)], x = (k % this.m.n) + 0.5, y = Math.floor(k / this.m.n) + 0.5;
+      if (H && Math.hypot(n - x, n - y) < H.r + 4) continue;
       if (this.m.portals.every((p) => Math.hypot(p.x - x, p.y - y) > avoid)) return [x, y];
     }
     const k = this.m.free[0]; return [(k % this.m.n) + 0.5, Math.floor(k / this.m.n) + 0.5];
