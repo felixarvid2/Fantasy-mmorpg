@@ -7,6 +7,7 @@ import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, ca
 import { QUESTS } from './quests.js';
 import { MAPS, MAP_IDS, WARP_COST, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
+import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
 
 const VIEW = 21, BAG = 120, STORE = 300, PARTY_MAX = 6;
@@ -62,7 +63,7 @@ class Zone {
     const l = extra.lvl || M.level, hp = Math.floor(mobHp(l) * M.hp);
     const e = { id: EID++, k: 'm', mob: id, M, x, y, hx: x, hy: y, d: Math.floor(Math.random() * 8), hp, hpMax: hp, atk: mobAtk(l) * M.atk, matk: mobAtk(l) * M.atk, def: mobDef(l) * M.def, sdef: l * 0.3, mdef: mobDef(l) * (M.mg ? 1.2 : 0.7),
       hit: l * 1.5 + 14, flee: l * 1.25 + (M.fly ? 6 : 0), el: M.el, race: M.race, boss: !!M.boss, level: l, speed: 2.5 * M.spd, st: {}, dmgBy: new Map(), next: Math.random() * 4, nextAtk: 0, path: null, ...extra };
-    if (wild && !M.boss && Math.random() < 0.03) makeElite(e); this.mobs.add(e); return this.add(e);
+    if (wild && !M.boss && l > 3 && Math.random() < 0.03) makeElite(e); this.mobs.add(e); return this.add(e);
   }
 }
 
@@ -70,7 +71,7 @@ export class World {
   constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360 } = {}) {
     Object.assign(this, { xpRate, dropRate, dev, onSave, onMeta, bossRespawn, meta: { guilds: {}, board: {}, ...meta }, spires: new Map(), rift: null, nextRift: 240 });
     this.now = 0; this.players = new Map(); this.zones = {}; this.parties = new Map(); this.scan = 0; this.slow = 0;
-    for (const id of MAP_IDS) this.zones[id] = new Zone(this, id);
+    for (const id of MAP_IDS) this.zones[id] = new Zone(this, id); setupKeep(this);
   }
   nextId() { return EID++; }
   addInstance(id, map) { return (this.zones[id] = new Zone(this, id, map)); }
@@ -84,7 +85,7 @@ export class World {
     return p;
   }
   leave(p) {
-    if (p.gone) return; p.gone = true;
+    if (p.gone) return; closeShop(p); p.gone = true;
     p.endTrade(); p.snapshot(); this.onSave(p.c);
     if (p.party) this.partyLeave(p);
     for (const s of [...p.z.sums]) if (s.owner === p) p.z.remove(s);
@@ -123,7 +124,7 @@ export class World {
     if (e.k === 'n') return { ...o, npc: e.npc.id, n: e.npc.name, s: e.npc.sprite, d: e.npc.d, role: e.npc.role };
     if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0 };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
-    if (e.k === 'm') return { ...o, m: e.mob, ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}) };
+    if (e.k === 'm') return { ...o, m: e.mob, ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
     if (e.k === 's') return { ...o, n: `${e.owner.c.name}'s turret`, s: e.sprite, o: e.owner.id };
     const c = e.c; return { ...o, n: c.name, l: c.line, tr: c.tier, sx: c.sex, h: c.hair, dy: c.dye, lv: c.level, sit: e.sit ? 1 : 0, dead: e.dead ? 1 : 0, pt: e.party ? e.party.id : 0, hid: e.hidden ? 1 : 0, bf: Object.keys(e.buffs), ...look(e) };
   }
@@ -147,7 +148,7 @@ export class World {
   // ---- combat
   hostile(a, b) {
     if (!b || b.gone || b.dead || b.z !== a.z || a === b) return false;
-    const pa = a.k === 's' ? a.owner : a, pb = b.k === 's' ? b.owner : b;
+    const pa = a.k === 's' ? a.owner : a, pb = b.k === 's' ? b.owner : b; if (a.z.keep || a.side) { const v = keepHostile(a, b); if (v != null) return v; }
     if (pa.k === 'p' && b.k === 'm') return true;
     if (a.k === 'm') return b.k === 'p' || b.k === 's';
     if (pa.k === 'p' && pb.k === 'p') return a.z.def.pvp && pa !== pb && !(pa.party && pa.party === pb.party) && !b.hidden;
@@ -181,7 +182,7 @@ export class World {
     } else this.provoke(b, a);
     return sum;
   }
-  provoke(b, a) { const src = a.k === 's' ? a.owner : a; if (b.k === 'm' && !b.tgt && (src.k === 'p')) { b.tgt = src; b.path = null; b.back = false; if (b.M.as) for (const m of b.z.mobs) if (m.mob === b.mob && !m.tgt && dist(m, b) < 7) { m.tgt = src; m.back = false; } } }
+  provoke(b, a) { const src = a.k === 's' ? a.owner : a; if (b.k === 'm' && !b.M.still && (!b.tgt || (b.raid && b.tgt.k === 'm' && Math.random() < 0.5)) && (src.k === 'p')) { b.tgt = src; b.path = null; b.back = false; if (b.M.as) for (const m of b.z.mobs) if (m.mob === b.mob && !m.tgt && dist(m, b) < 7) { m.tgt = src; m.back = false; } } }
   hurt(a, b, d, show = false) {
     if (b.dead || b.hp <= 0) return;
     b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
@@ -189,6 +190,7 @@ export class World {
     if (b.st && b.st.freeze && !show && Math.random() < 0.35) this.cure(b, 'freeze');
     if (b.k === 'm') {
       if (src && src.k === 'p') { b.dmgBy.set(src.c.name, (b.dmgBy.get(src.c.name) || 0) + Math.min(d, d + Math.min(0, b.hp))); this.provoke(b, a); }
+      if (b.side && src && src.k === 'm' && !b.stone && (!b.tgt || b.tgt.stone)) b.tgt = src;
       if (b.hp <= 0) this.killMob(b, src);
       else if (b.boss && b.M.adds && !b.called && b.hp < b.hpMax * 0.5) { b.called = true; for (let i = 0; i < b.M.adds[1]; i++) { const [x, y] = b.z.freeSpot(b.x, b.y, 4); b.z.spawnMob(b.M.adds[0], x, y, { tgt: b.tgt, once: true }); } b.z.at(b.x, b.y, { t: 'say', i: b.id, m: 'RISE!' }); }
     } else if (b.k === 'p') { b.sit && b.setSit(false); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) this.killPlayer(b, src); else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
@@ -206,8 +208,8 @@ export class World {
     for (const k in e.st) { const s = e.st[k]; if (s.until <= now) { this.cure(e, k); continue; } if (s.dot && s.next <= now) { s.next += 1; if (e.k === 'p' && e.hp <= s.dot) continue; this.hurt(s.src && !s.src.gone ? s.src : null, e, s.dot, true); if (e.hp <= 0) return; } }
   }
   killMob(m, killer) {
-    const z = m.z; m.dead = true; z.remove(m, 1);
-    if (!m.once) z.respawn.push({ id: m.mob, t: this.now + (m.boss ? this.bossRespawn : 9 + Math.random() * 9), ...(m.boss ? { x: m.hx, y: m.hy } : {}) });
+    if (m.stone) return breakStone(this, m, killer); const z = m.z; m.dead = true; const kept = guardBack(this, m); z.remove(m, 1);
+    if (!m.once && !kept) z.respawn.push({ id: m.mob, t: this.now + (m.boss ? this.bossRespawn : 9 + Math.random() * 9), ...(m.boss ? { x: m.hx, y: m.hy } : {}) });
     const total = [...m.dmgBy.values()].reduce((a, b) => a + b, 0) || 1, xp = mobXp(m.level) * m.M.xp * this.xpRate * (m.xpk || (m.once ? 0.6 : 1)), shares = new Map();
     for (const [name, d] of m.dmgBy) {
       const p = this.players.get(name.toLowerCase()); if (!p || p.z !== z || p.dead) continue;
@@ -236,7 +238,7 @@ export class World {
     p.dead = true; p.hp = 0; p.path = null; p.tgt = null; p.intent = null; p.castNow = null; p.endTrade(); for (const k in p.st) this.cure(p, k); p.buffs = {}; p.recompute();
     p.hp = 0; let lost = 0; if (p.c.level >= 10 && !p.z.def.pvp && !p.z.inst) { lost = Math.min(p.c.xp, Math.floor(needBase(p.c.level) * 0.01)); p.c.xp -= lost; }
     p.z.near(p, { t: 'die', i: p.id }); p.me(); p.send({ t: 'dead', by: by ? (by.k === 'p' ? by.c.name : by.M && by.M.name) : 'your wounds', lost });
-    if (by && by.k === 'p') this.all({ t: 'sys', c: 'pvp', m: `${by.c.name} defeated ${p.c.name} in the Crucible.` });
+    if (by && by.k === 'p') this.all({ t: 'sys', c: 'pvp', m: `${by.c.name} defeated ${p.c.name} in ${p.z.def.name.replace(/^The /, 'the ')}.` });
     for (const m of p.z.mobs) if (m.tgt === p) { m.tgt = null; m.back = true; }
   }
 
@@ -348,11 +350,11 @@ export class World {
   // ---- monsters
   tickMob(m, dt, now, slow, scan) {
     this.tickStatus(m, now); if (m.hp <= 0 || m.dead) return; const M = m.M, z = m.z;
-    if (m.path && !this.stuck(m)) this.step(m, dt); if (this.stunned(m) || m.wind) return;
+    if (m.path && !this.stuck(m)) this.step(m, dt); if (this.stunned(m) || m.wind || M.still) return;
     if (m.back) { if (dist(m, { x: m.hx, y: m.hy }) < 2.5 || !m.path) { m.back = false; m.dmgBy.clear(); m.called = false; if (m.hp < m.hpMax) { m.hp = m.hpMax; z.near(m, { t: 'hp', i: m.id, hp: m.hp }); } } return; }
     const t = m.tgt;
     if (t) {
-      if (t.gone || t.dead || t.z !== z || t.hidden || Math.hypot(m.x - m.hx, m.y - m.hy) > (m.boss ? 16 : 22) || dist(m, t) > 18) { m.tgt = null; m.back = true; this.walk(m, findPath(z.m, m.x, m.y, m.hx, m.hy, 900)); return; }
+      if (m.raid) { if (t.gone || t.dead || t.z !== z || t.hidden || (t.k !== 'm' && dist(m, t) > 11)) { m.tgt = null; return; } } else if (t.gone || t.dead || t.z !== z || t.hidden || Math.hypot(m.x - m.hx, m.y - m.hy) > (m.boss ? 16 : 22) || dist(m, t) > 18) { m.tgt = null; m.back = true; this.walk(m, findPath(z.m, m.x, m.y, m.hx, m.hy, 900)); return; }
       const r = (M.rg || (m.boss ? 2.2 : 1.35)), d = dist(m, t);
       if (M.slam && now > (m.nextSlam || (m.nextSlam = now + 3)) && d < 9) {
         bossMove(this, m, t, now); return;
@@ -361,7 +363,8 @@ export class World {
       if (now >= m.nextAtk) { m.nextAtk = now + (m.boss ? 1.5 : 1.7) + Math.random() * 0.3; this.face(m, t); z.near(m, { t: 'atk', a: m.id, b: t.id, ms: 600, rg: r > 3 ? 1 : 0, el: m.el }); this.strike(m, t, { mag: M.mg, status: M.st }); }
       return;
     }
-    if (scan && M.ag && (m.look = (m.look || 0) + 1) % 3 === 0) { let bd = m.boss ? 8 : 5.5; for (const p of z.players) if (!p.dead && !p.hidden && now > p.grace) { const d = dist(m, p); if (d < bd && p.c.level < m.level + 14 && sight(z.m, m.x, m.y, p.x, p.y)) { bd = d; m.tgt = p; } } if (m.tgt) { z.near(m, { t: 'em', i: m.id, e: 0 }); return; } }
+    if (scan && m.side && z.keep && z.keep.raid) for (const e of z.mobs) if (e.side && e.side !== m.side && !e.stone && dist(m, e) < 6) { m.tgt = e; return; }
+    if (scan && M.ag && (m.look = (m.look || 0) + 1) % 3 === 0) { let bd = m.boss ? 8 : 5.5; for (const p of z.players) if (!p.dead && !p.hidden && now > p.grace) { const d = dist(m, p); if (d < bd && p.c.level < m.level + 14 && this.hostile(m, p) && sight(z.m, m.x, m.y, p.x, p.y)) { bd = d; m.tgt = p; } } if (m.tgt) { z.near(m, { t: 'em', i: m.id, e: 0 }); return; } }
     if (now > m.next) { m.next = now + 3 + Math.random() * 6; const a = Math.random() * 6.283, r = 1 + Math.random() * 3.5, x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (Math.hypot(x - m.hx, y - m.hy) < 7 && sight(z.m, m.x, m.y, x, y) && !this.stuck(m)) this.walk(m, [[x, y]]); }
   }
 
@@ -402,11 +405,11 @@ export class Player {
   meHp() { this.send({ t: 'hs', hp: Math.ceil(this.hp), sp: Math.ceil(this.sp) }); if (this.z) this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
   bag() { this.send({ t: 'inv', inv: this.c.inv, eq: this.c.equip, cr: this.c.cr }); }
   enter(map, x, y) {
-    let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || z.def.pvp)) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
+    let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || (z.def.pvp && !z.keep))) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
     if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
     Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); if (!z.inst && !this.c.visited.includes(map)) this.c.visited.push(map);
     this.send({ t: 'map', id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 });
-    for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map);
+    for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
   }
   heal(a, quiet) { if (this.dead) return; a = Math.floor(a); const before = this.hp; this.hp = Math.min(this.hpMax, this.hp + a); if (!quiet || this.hp > before) this.z.near(this, { t: 'heal', i: this.id, a, hp: Math.ceil(this.hp), q: quiet ? 1 : 0 }); if (this.hp !== before) this.meHp(); }
   buff(k, sec, mods, stealth) { if (this.dead) return; this.buffs[k] = { until: this.w.now + sec, mods }; this.recompute(true); this.z.near(this, { t: 'bf', i: this.id, k, on: 1, ms: sec * 1000 }); if (stealth) { this.hidden = true; this.tgt = null; this.z.near(this, { t: 'hide', i: this.id, on: 1 }); for (const m of this.z.mobs) if (m.tgt === this) { m.tgt = null; m.back = true; } } }
@@ -451,14 +454,14 @@ export class Player {
   // ---- messages from the client. Everything here is untrusted.
   recv(m) {
     if (this.gone || !m || typeof m !== 'object' || typeof m.t !== 'string') return; const now = this.w.now; if (now - this.opT > 1) { this.opT = now; this.opN = 0; } if (++this.opN > 40) return;
-    const f = has(OPS, m.t) ? OPS[m.t] : null; if (!f) return; if (this.dead && !['respawn', 'chat', 'party', 'hot'].includes(m.t)) return; f(this, m, now);
+    const f = has(OPS, m.t) ? OPS[m.t] : null; if (!f) return; if (this.shop && !STALL_OK.has(m.t)) { if (m.t !== 'stop') this.note('Close your stall first.', 'info'); return; } if (this.dead && !['respawn', 'chat', 'party', 'hot'].includes(m.t)) return; f(this, m, now);
   }
 }
 
 const OPS = {
-  ...OPS2,
+  ...OPS2, ...OPS3,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
-  atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) return; if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
+  atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
   skill(p, m, now) { if (has(SKILLS, m.k)) p.w.begin(p, m.k, m, now); },
   sit(p) { p.setSit(!p.sit); },
@@ -466,7 +469,7 @@ const OPS = {
   pick(p, m) { const d = p.z.ents.get(m.id); if (!d || d.k !== 'd') return; if (dist(p, d) < 2.2) p.pickup(d); else { p.tgt = null; p.intent = null; p.w.walk(p, findPath(p.z.m, p.x, p.y, d.x, d.y)); } },
   use(p, m, now) {
     const it = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!it || it.kind !== 'use' || p.count(it.id) < 1 || now < (p.useAt || 0)) return; if (p.c.level < it.lvl) return p.note(`Needs level ${it.lvl}.`, 'warn'); const e = it.effect; p.useAt = now + 0.45;
-    if (e.home && p.z.def.pvp) return p.note('Not in here.', 'warn'); p.take(it.id, 1); if (e.hp) p.heal(e.hp + (p.hpMax * (e.hpp || 0)) / 100); if (e.sp) { p.sp = Math.min(p.D.spMax, p.sp + e.sp + (p.D.spMax * (e.spp || 0)) / 100); p.meHp(); }
+    if (e.home && p.z.def.pvp && !p.z.keep) return p.note('Not in here.', 'warn'); p.take(it.id, 1); if (e.hp) p.heal(e.hp + (p.hpMax * (e.hpp || 0)) / 100); if (e.sp) { p.sp = Math.min(p.D.spMax, p.sp + e.sp + (p.D.spMax * (e.spp || 0)) / 100); p.meHp(); }
     if (e.cleanse) for (const k in p.st) p.w.cure(p, k); if (e.buff) p.buff(e.buff, e.dur, e.mods); if (e.blink) { const [x, y] = p.z.randomSpot(0); p.tgt = null; p.intent = null; p.w.warpTo(p, x, y); } if (e.home) { const s = p.c.save; p.enter(s.map, s.x, s.y); } p.z.near(p, { t: 'used', i: p.id, it: it.id }); p.bag();
   },
   equip(p, m) {
@@ -477,7 +480,7 @@ const OPS = {
   stat(p, m) { if (!STATS.includes(m.k)) return; let n = int(m.n || 1, 1, 10); while (n-- > 0) { const v = p.c.stats[m.k], c = statCost(v); if (v >= STAT_CAP || p.c.pts < c) break; p.c.stats[m.k]++; p.c.pts -= c; } p.recompute(true); },
   learn(p, m) { const s = has(SKILLS, m.k) ? SKILLS[m.k] : null, c = p.c; if (!s || s.line !== c.line || s.tier > c.tier || c.skp < 1 || (c.skills[m.k] || 0) >= s.max) return; for (const r in s.req) if ((c.skills[r] || 0) < s.req[r]) return; c.skills[m.k] = (c.skills[m.k] || 0) + 1; c.skp--; if (s.type !== 'passive' && !c.hot.includes(m.k)) { const i = [0, 1, 2, 3, 4, 5, 6].find((q) => !c.hot[q]); if (i != null) c.hot[i] = m.k; } p.recompute(true); },
   hot(p, m) { if (!Array.isArray(m.s)) return; p.c.hot = m.s.slice(0, 18).map((v) => (typeof v === 'string' && (has(SKILLS, v) || (v.startsWith('i:') && has(ITEMS, v.slice(2)))) ? v : null)); },
-  respawn(p) { if (!p.dead) return; const s = p.c.save; p.dead = false; p.hp = Math.floor(p.hpMax * 0.5); p.sp = Math.floor(p.D.spMax * 0.5); if (p.z.def.pvp) { const [x, y] = p.z.randomSpot(0); p.enter(p.z.id, x, y); } else p.enter(s.map, s.x, s.y); },
+  respawn(p) { if (!p.dead) return; const s = p.c.save; p.dead = false; p.hp = Math.floor(p.hpMax * 0.5); p.sp = Math.floor(p.D.spMax * 0.5); if (p.z.keep) { const [x, y] = p.z.freeSpot(29.5, 49, 1.2); p.enter('keep', x, y); } else if (p.z.def.pvp) { const [x, y] = p.z.randomSpot(0); p.enter(p.z.id, x, y); } else p.enter(s.map, s.x, s.y); },
   chat(p, m, now) {
     const txt = String(m.m || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 160); if (!txt) return; p.chatT = p.chatT.filter((t) => now - t < 8); if (p.chatT.length >= 6) return p.note('Slow down a little.', 'warn'); p.chatT.push(now); const msg = { t: 'chat', c: m.c, n: p.c.name, i: p.id, m: txt };
     if (m.c === 'all') p.w.all(msg); else if (m.c === 'party') { if (p.party) for (const q of p.party.m) q.send(msg); else p.note('You are not in a party.', 'warn'); } else if (m.c === 'guild') { if (p.guild) for (const q of guildOnline(p.w, p.guild)) q.send(msg); else p.note('You are not in a guild.', 'warn'); } else if (m.c === 'w') { const q = p.w.players.get(String(m.to || '').toLowerCase()); if (!q) return p.note('They are not online.', 'warn'); q.send({ ...msg, c: 'w' }); p.send({ ...msg, c: 'wo', n: q.c.name }); } else p.z.near(p, { ...msg, c: 'say' });
@@ -508,12 +511,12 @@ const OPS = {
   },
   trade(p, m) {
     const w = p.w, t = p.trade;
-    if (m.a === 'ask') { const q = w.players.get(String(m.n || '').toLowerCase()); if (!q || q === p || q.z !== p.z || dist(p, q) > 8 || q.trade || t) return p.note('They cannot trade right now.', 'warn'); q.tinv = { from: p, t: w.now + 30 }; q.send({ t: 'tinv', n: p.c.name }); p.note(`Asked ${q.c.name} to trade.`); } else if (m.a === 'accept') { const v = p.tinv; p.tinv = null; if (!v || v.t < w.now || v.from.gone || v.from.trade || t || v.from.z !== p.z) return; const T = { a: v.from, b: p, of: new Map(), ok: new Set() }; for (const q of [T.a, T.b]) { T.of.set(q, { items: [], cr: 0 }); q.trade = T; } p.tradeSync(); } else if (!t) return;
+    if (m.a === 'ask') { const q = w.players.get(String(m.n || '').toLowerCase()); if (!q || q === p || q.z !== p.z || dist(p, q) > 8 || q.trade || q.shop || t) return p.note('They cannot trade right now.', 'warn'); q.tinv = { from: p, t: w.now + 30 }; q.send({ t: 'tinv', n: p.c.name }); p.note(`Asked ${q.c.name} to trade.`); } else if (m.a === 'accept') { const v = p.tinv; p.tinv = null; if (!v || v.t < w.now || v.from.gone || v.from.trade || t || v.from.z !== p.z) return; const T = { a: v.from, b: p, of: new Map(), ok: new Set() }; for (const q of [T.a, T.b]) { T.of.set(q, { items: [], cr: 0 }); q.trade = T; } p.tradeSync(); } else if (!t) return;
     else if (m.a === 'cancel') p.endTrade(); else if (m.a === 'cr') { t.of.get(p).cr = int(m.n, 0, p.c.cr); t.ok.clear(); p.tradeSync(); } else if (m.a === 'add') { const o = t.of.get(p); if (o.items.length >= 12) return; if (m.u) { const it = p.gear(m.u); if (!it || o.items.some((q) => q.u === m.u)) return; o.items.push({ ...it }); } else { const n = int(m.n, 1, p.count(m.i)); if (!has(ITEMS, m.i) || !p.count(m.i) || o.items.some((q) => q.id === m.i && !q.u)) return; o.items.push({ id: m.i, n }); } t.ok.clear(); p.tradeSync(); } else if (m.a === 'del') { t.of.get(p).items.splice(int(m.n, 0, 99), 1); t.ok.clear(); p.tradeSync(); } else if (m.a === 'ok') {
       t.ok.add(p); if (t.ok.size < 2) return p.tradeSync(); const valid = [t.a, t.b].every((q) => { const o = t.of.get(q), other = q === t.a ? t.b : t.a; return q.c.cr >= o.cr && other.c.inv.length + o.items.length <= BAG && o.items.every((i) => (i.u ? q.gear(i.u) : q.count(i.id) >= i.n)); }); if (!valid) return p.endTrade('The trade no longer works.');
       const moved = [t.a, t.b].map((q) => { const o = t.of.get(q); q.c.cr -= o.cr; return { cr: o.cr, items: o.items.map((i) => { if (!i.u) { q.take(i.id, i.n); return { id: i.id, n: i.n }; } const g = q.gear(i.u); q.c.inv.splice(q.c.inv.indexOf(g), 1); return g; }) }; }); [t.b, t.a].forEach((q, i) => { q.c.cr += moved[i].cr; for (const it of moved[i].items) q.give(it); q.bag(); q.me(); w.onSave(q.snapshot()); }); p.endTrade('Trade complete.');
     }
   },
   drop(p, m) { const it = m.u ? p.gear(m.u) : null; if (it) p.c.inv.splice(p.c.inv.indexOf(it), 1); else if (has(ITEMS, m.i)) p.take(m.i, int(m.n || 1, 1, 9999)); p.bag(); },
-  dev(p, m) { if (!p.w.dev) return; const c = p.c; if (m.lv) { c.level = int(m.lv, 1, BASE_CAP); c.pts += 200; } if (m.tier) { c.tier = int(m.tier, 1, 3); } if (m.job) { c.job = int(m.job, 1, JOB_CAP); c.skp += 60; } if (m.cr) c.cr += int(m.cr, 0, 1e9); if (m.give && has(ITEMS, m.give)) p.give(ITEMS[m.give].kind === 'gear' ? { id: m.give, u: uid(), r: int(m.r || 0, 0, 10), c: [] } : { id: m.give, n: int(m.n || 1, 1, 999) }); p.recompute(); if (m.heal) { p.hp = p.hpMax; p.sp = p.D.spMax; } if (m.map) p.enter(m.map, num(m.x), num(m.y)); if (m.rift) openRift(p.w, p.z, p.x + 3, p.y); if (m.spire) c.x2.spire = int(m.spire, 0, 999); if (m.elite) { const [x, y] = p.z.freeSpot(p.x, p.y, 4), e = p.z.spawnMob(m.elite, x, y); makeElite(e); } p.me(); p.bag(); },
+  dev(p, m) { if (!p.w.dev) return; const c = p.c; if (m.lv) { c.level = int(m.lv, 1, BASE_CAP); c.pts += 200; } if (m.tier) { c.tier = int(m.tier, 1, 3); } if (m.job) { c.job = int(m.job, 1, JOB_CAP); c.skp += 60; } if (m.cr) c.cr += int(m.cr, 0, 1e9); if (m.give && has(ITEMS, m.give)) p.give(ITEMS[m.give].kind === 'gear' ? { id: m.give, u: uid(), r: int(m.r || 0, 0, 10), c: [] } : { id: m.give, n: int(m.n || 1, 1, 999) }); p.recompute(); if (m.heal) { p.hp = p.hpMax; p.sp = p.D.spMax; } if (m.map) p.enter(m.map, num(m.x), num(m.y)); if (m.raid) openRaid(p.w); if (m.rift) openRift(p.w, p.z, p.x + 3, p.y); if (m.spire) c.x2.spire = int(m.spire, 0, 999); if (m.elite) { const [x, y] = p.z.freeSpot(p.x, p.y, 4), e = p.z.spawnMob(m.elite, x, y); makeElite(e); } p.me(); p.bag(); },
 };

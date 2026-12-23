@@ -4,6 +4,7 @@ import { LINE_IDS, HAIR_COLORS, DYE_COLORS } from './classes.js';
 import { SKILLS, LINE_SKILLS } from './skills.js';
 import { ITEMS, COSTUMES, PETS, canWear } from './items.js';
 import { ext } from './systems.js';
+import { MOBS } from './monsters.js';
 import { statPointsAt } from './formulas.js';
 
 const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
@@ -18,15 +19,24 @@ export function addBots(world, count, { map = null, level = null } = {}) {
     c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); c.skp = c.job; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
     for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= lv) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `bot${i}${it.slot}`, r: 0, c: [] }; }
     if (i % 3 !== 1) { const k = Object.keys(COSTUMES)[(i * 7 + 2) % 28]; c.equip.costume = { id: `cos_${k}`, u: `b${i}`, r: 0 }; } if (i % 2) { const k = Object.keys(PETS)[(i * 5) % 18]; Object.assign(ext(c), { pets: [{ id: k, n: PETS[k][0], b: 2, x: 0 }], pet: 0 }); }
-    const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.bot = true; p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' });
+    const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.bot = true; p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' || home === 'vael', pedlar: home === 'haven' && i % 8 === 2 });
   }
   return () => { for (const b of bots) think(world, b); };
+}
+// A few townsfolk keep a stall instead: odds and ends, the occasional card, one piece of refined gear.
+let bseat = 0;
+const TITLES = ['Everything must go!', 'Fresh from the Mire', 'Cards! Cards! Cards!', 'Slightly used gear', 'Ores and oddities', 'Cheap. Suspiciously cheap.', 'Ask about my slime'], SPOTS = [[24, 34], [27, 27], [35, 27], [36, 34], [32, 38], [27, 37], [38, 32]];
+function stock(w, b) {
+  const p = b.p, one = (l) => l[Math.floor(Math.random() * l.length)]; p.c.inv = p.c.inv.filter((i) => !i.u).slice(0, 4); const items = [], mats = Object.values(ITEMS).filter((i) => i.kind === 'mat' && i.price > 0), cards = Object.values(ITEMS).filter((i) => i.kind === 'card' && MOBS[i.mob].level < 45 && !MOBS[i.mob].boss), gear = Object.values(ITEMS).filter((i) => i.kind === 'gear' && !i.unique && i.tier > 0 && i.tier < 5), eggs = Object.values(ITEMS).filter((i) => i.kind === 'egg');
+  for (let i = 0; i < 3; i++) { const m = one(mats), n = 5 + Math.floor(Math.random() * 25); p.give({ id: m.id, n }); if (!items.some((q) => q.i === m.id)) items.push({ i: m.id, n, p: Math.ceil(m.price * (2 + Math.random() * 2)) + 5 }); } for (let i = 0; i < 2; i++) { const m = one(cards); p.give({ id: m.id, n: 1 }); if (!items.some((q) => q.i === m.id)) items.push({ i: m.id, n: 1, p: Math.ceil(m.price * (5 + Math.random() * 5)) }); } if (Math.random() < 0.3) { const m = one(eggs); p.give({ id: m.id, n: 1 }); items.push({ i: m.id, n: 1, p: Math.ceil(m.price * 4 + 8000) }); }
+  for (let i = 0; i < 2; i++) { const G = one(gear), it = w.roll(G.id, 0); it.r = 2 + Math.floor(Math.random() * 5); p.give(it); items.push({ u: it.u, p: Math.ceil(G.price * (0.8 + it.r * 0.18)) }); } p.recv({ t: 'vend', a: 'open', title: one(TITLES), items });
 }
 function think(w, b) {
   const p = b.p; if (p.gone || w.now < b.next) return; b.next = w.now + 0.5 + Math.random() * 0.5; const c = p.c;
   if (p.dead) { if (!b.dieAt) b.dieAt = w.now + 5; else if (w.now > b.dieAt) { b.dieAt = 0; p.rise(0.6); } return; }
   if (c.pts > 1) for (const k of FOCUS[c.line]) p.recv({ t: 'stat', k, n: 3 }); if (c.skp > 0) { const L = LINE_SKILLS[c.line].slice(0, 4 * c.tier); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } if (c.level > 24) c.xp = 0;
   if (Math.random() < 0.002) p.recv({ t: 'chat', c: Math.random() < 0.3 ? 'all' : 'say', m: LINESAY[Math.floor(Math.random() * LINESAY.length)] }); if (Math.random() < 0.004) p.recv({ t: 'emote', e: Math.floor(Math.random() * 12) });
+  if (b.pedlar) { if (p.shop) { b.next = w.now + 3; if (w.now > b.until) { p.recv({ t: 'vend', a: 'close' }); b.next = w.now + 2; } return; } const s = SPOTS[(b.seat = b.seat ?? bseat++) % SPOTS.length]; if (Math.hypot(p.x - s[0] - 0.5, p.y - s[1] - 0.5) > 1) { if (!p.path) p.recv({ t: 'move', x: s[0] + 0.5, y: s[1] + 0.5 }); return; } b.until = w.now + 500 + Math.random() * 300; return stock(w, b); }
   if (b.idle) { if (!p.path && Math.random() < 0.1) { if (Math.random() < 0.3) p.recv({ t: 'sit' }); else { const [x, y] = p.z.freeSpot(30, 34, 9); p.recv({ t: 'move', x, y }); } } return; }
   if (p.hp < p.hpMax * 0.45) p.recv({ t: 'use', i: 'potion_s' }); if (p.count('potion_s') < 10) p.give({ id: 'potion_s', n: 50 }); if (p.c.inv.length > 60) p.c.inv.splice(20);
   if (!p.tgt && p.hp < p.hpMax * 0.5 && w.now - p.lastHit > 4) { if (!p.sit) p.recv({ t: 'sit' }); return; }

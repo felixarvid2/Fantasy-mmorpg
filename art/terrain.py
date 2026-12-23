@@ -357,8 +357,57 @@ TEX = {
     "grate": lambda: plates(260, 16, (0.16, 0.42), 0.02, 0.5), "snow": lambda: snow(17), "ice": lambda: ice(18), "ash": lambda: soil(30, 19, (0.22, 0.46), 0.022, 70), "basalt": lambda: lava_rock(20), "basaltc": lambda: lava_rock(21, False),
     "voidf": lambda: voidfloor(22), "voidtile": lambda: paving(295, 23, (0.17, 0.5), 0.055, 0.5, (0.5, 1.0), inlay=(226, 110, 255)), "crystalf": lambda: ice_v(24),
     "marble": lambda: paving(85, 25, (0.52, 0.95), 0.018, 1.0, (1.0,), 0.022, polish=0.1, inlay=(226, 190, 110)), "brickf": lambda: paving(38, 26, (0.24, 0.6), 0.06, 0.25, (0.5,), 0.02, inlay=(240, 180, 90)), "cave": lambda: cavefloor(27), "litter": lambda: litter(28),
-    "boards": lambda: boards(29), "dreamf": lambda: dreamfloor(30), "wetsand": lambda: soil(72, 41, (0.44, 0.7), 0.055, 40, 0.2), "azure": lambda: grass(200, 42, (0.36, 0.72), 0.09, dots=(255, 190, 230), dry=225), "field": lambda: soil(48, 43, (0.26, 0.52), 0.07, 20, 0.55),
+    "boards": lambda: boards(29), "dreamf": lambda: dreamfloor(30), "wetsand": lambda: soil(72, 41, (0.44, 0.7), 0.055, 40, 0.2), "azure": lambda: grass(200, 42, (0.36, 0.72), 0.09, dots=(255, 190, 230), dry=225), "asphalt": lambda: asphalt(51), "tilework": lambda: plates(300, 52, (0.18, 0.46), 0.04, 0.5, glow=(255, 96, 170)), "mosaic": lambda: mosaic(53), "reef": lambda: grass(190, 54, (0.3, 0.6), 0.08, dots=(255, 150, 130), dry=30), "keepstone": lambda: paving(255, 55, (0.26, 0.64), 0.03, 0.5, (0.5, 1.0), moss=140),
+    "field": lambda: soil(48, 43, (0.26, 0.52), 0.07, 20, 0.55),
 }
+
+
+def asphalt(seed):
+    """Street under neon: patched tarmac, wet enough to hold a little of every sign."""
+    cols = ramp(280, 9, (0.13, 0.4), 0.03)
+    v = 0.34 + 0.2 * tnoise(56, 40, seed, 1) + 0.24 * (tnoise(5, 5, seed + 1, 3) - 0.4)
+    img = paint(v, cols)
+    f1, f2, cid = cells(7, seed)
+    img[(f2 - f1 < 0.03) & (tnoise(6, 6, seed + 2, 2) > 0.52)] = cols[0]
+    wet = tnoise(4, 4, seed + 5, 3)
+    streak = tnoise(40, 3, seed + 6, 2)
+    for hue, sd, off in ((350, 7, 0.0), (200, 8, 0.02), (300, 9, 0.01)):
+        w = (wet > 0.6) & (tnoise(5, 5, seed + sd, 2) + 0.16 * (tnoise(64, 6, seed + 11, 1) - 0.5) > 0.56 + off) & (streak > 0.42)
+        c = ramp(hue, 5, (0.26, 0.58), 0.12)
+        img[w] = paint(streak * 0.9, c)[w]
+    img[(wet > 0.6) & (wet < 0.614)] = cols[5]
+    return img
+
+
+def mosaic(seed):
+    """The nave floor: small sea-glass tesserae in fans, with gold where a saint used to be."""
+    r = np.floor((Vv % 4) / 1.0).astype(int)
+    u = (U + (r % 2) * 1.0) % 2 - 1
+    fv = Vv % 1.0
+    up = np.hypot(u, fv) > 1.0                               # outside this fan: the one behind it shows
+    u = np.where(up, np.where(u > 0, u - 1, u + 1), u)
+    fv = np.where(up, fv + 1, fv)
+    r = np.where(up, r + 7, r)
+    d = np.hypot(u, fv)
+    d = np.where(up, d - 0.414, d)
+    ring_ = np.floor(np.clip(d, 0, 0.999) / 0.2).astype(int)
+    a = np.arctan2(fv, u) / math.pi
+    n = 3 + ring_ * 3
+    seg = np.floor(a * n).astype(int)
+    rnd = np.random.default_rng(seed).random(4096)[(ring_ * 131 + seg * 17 + r * 57 + np.floor(U / 2).astype(int) % 2 * 911) % 4096]
+    A, G_, W_ = ramp(195, 8, (0.3, 0.76), 0.08), ramp(80, 6, (0.5, 0.86), 0.12), ramp(235, 8, (0.24, 0.6), 0.09)
+    v = 0.3 + 0.42 * rnd + 0.16 * tnoise(6, 6, seed + 1, 2) + 0.12 * (tnoise(48, 32, seed + 3, 1) - 0.5)
+    img = paint(v, A)
+    img[ring_ % 2 == 1] = paint(v, W_)[ring_ % 2 == 1]
+    img[ring_ == 4] = paint(v * 0.7, W_)[ring_ == 4]
+    g_ = (d > 0.8) & (d < 0.9)
+    img[g_] = paint(v, G_)[g_]
+    grout = ((d % 0.2) < 0.03) | (((a * n) % 1) < 0.05 + 0.05 / (d + 0.2) * 0.5)
+    img[grout] = W_[0]
+    worn = tnoise(5, 5, seed + 4, 3) > 0.64
+    s_ = soil(72, seed + 9, (0.44, 0.68), 0.05, 20, 0.2)
+    img[worn] = s_[worn]
+    return img
 
 
 def ice_v(seed):

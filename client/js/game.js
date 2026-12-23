@@ -15,7 +15,7 @@ const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export class Game {
   constructor(net, cv, over) { this.net = net; this.r = new Renderer(cv, over); this.ents = new Map(); this.me = null; this.my = null; this.inv = []; this.eq = {}; this.cds = {}; this.keys = new Set(); this.mouse = null; this.ui = null; this.buffs = {}; this.playing = false; this.over = over; this.pets = new Map(); this.ext = null; this.bind(); }
   send(m) { this.net.send(m); }
-  reset() { this.ents.clear(); this.pets.clear(); this.ext = this.guild = this.rift = this.spire = null; this.me = this.my = null; this.target = 0; this.playing = false; this.party = null; this.buffs = {}; this.cds = {}; this.dead = null; this.aim = null; this.want = null; }
+  reset() { this.ents.clear(); this.pets.clear(); this.ext = this.guild = this.rift = this.spire = this.keep = this.stall = null; this.me = this.my = null; this.target = 0; this.playing = false; this.party = null; this.buffs = {}; this.cds = {}; this.dead = null; this.aim = null; this.want = null; }
 
   // ---- messages
   batch(list) { for (const m of list) { const f = this[`on_${m.t}`]; if (f) f.call(this, m); } }
@@ -44,7 +44,7 @@ export class Game {
   on_castx(m) { const e = this.ents.get(m.i); if (e) { e.cast = null; if (e.rune) e.rune.t = e.rune.life; this.anim(e, 'idle'); } }
   on_fx(m) {
     const a = this.ents.get(m.i), b = this.ents.get(m.b), s = SKILLS[m.k]; if (a && s && !m.trig) { a.cast = null; if (m.d != null) a.d = m.d; this.anim(a, s.type === 'hit' || s.type === 'dash' ? 'attack' : 'cast', 0.42); if (a.i !== this.id) a.say = { m: `${s.name}!`, t: this.r.t + 1.1 }; }
-    this.r.fx.skill(m, a, b); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', quake: 'terra', bomb: 'shot' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? 'equip' : s.el || 'swing') : 'hit'));
+    this.r.fx.skill(m, a, b); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', stone: 'boom', horn: 'boss', quake: 'terra', bomb: 'shot' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? 'equip' : s.el || 'swing') : 'hit'));
   }
   on_fd(m) { this.r.fx.fields.set(m.i, { ...m, t: 0, life: m.ms / 1000 }); }
   on_fe(m) { const f = this.r.fx.fields.get(m.i); if (f) f.life = Math.min(f.life, f.t + 0.3); }
@@ -89,8 +89,8 @@ export class Game {
       if (e.path && !busy && !e.dead) { while (e.path && left > 0) { const [x, y] = e.path[0], dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy); if (d > 0.02) e.d = dirOf(dx, dy); if (d <= left) { e.x = x; e.y = y; left -= d; e.dist += d; e.path.shift(); if (!e.path.length) e.path = null; } else { e.x += (dx / d) * left; e.y += (dy / d) * left; e.dist += left; left = 0; } } if (e.anim !== 'walk' && !(e.anim === 'attack' && t - e.at < e.dur * 0.6)) this.anim(e, 'walk'); } else if (e.anim === 'walk') this.anim(e, 'idle');
       if ((e.anim === 'attack' || e.anim === 'hurt' || e.anim === 'cast') && t - e.at > e.dur) this.anim(e, e.dead ? 'dead' : e.sit ? 'sit' : 'idle');
     }
-    this.follow(dt); this.input(dt); const w = this.want && this.ents.get(this.want); if (w && this.my && D(w, this.my) < (w.k === 'n' ? 3 : 2) && t - (this.wantT || 0) > 0.25) { this.wantT = t; this.send(w.k === 'n' ? { t: 'npc', id: w.npc } : { t: 'pick', id: w.i }); if (w.k === 'd') this.want = null; }
-    if (this.mouse && !this.touch) { const h = this.r.pick(this.mouse[0], this.mouse[1], { ok: (e) => e.i !== this.id && !e.gone }); this.hover = h ? h.i : 0; const c = this.aim ? 'crosshair' : !h ? 'default' : h.k === 'm' ? 'crosshair' : 'pointer'; if (c !== this.cur) this.over.style.cursor = this.cur = c; }
+    this.follow(dt); this.input(dt); const w = this.want && this.ents.get(this.want); if (w && this.my && D(w, this.my) < (w.k === 'n' ? 3 : w.k === 'p' ? 4.4 : 2) && t - (this.wantT || 0) > 0.25) { this.wantT = t; this.send(w.k === 'n' ? { t: 'npc', id: w.npc } : w.k === 'p' ? { t: 'vend', a: 'view', id: w.i } : { t: 'pick', id: w.i }); if (w.k === 'd' || w.k === 'p') this.want = null; }
+    if (this.mouse && !this.touch) { const h = this.r.pick(this.mouse[0], this.mouse[1], { ok: (e) => e.i !== this.id && !e.gone }); this.hover = h ? h.i : 0; const c = this.aim ? 'crosshair' : !h ? 'default' : this.isFoe(h) ? 'crosshair' : 'pointer'; if (c !== this.cur) this.over.style.cursor = this.cur = c; }
   }
   draw(dt) { if (this.playing && (this.wxT = (this.wxT || 0) - dt) < 0) { this.wxT = 0.5; const q = this.r.wx; weather(q ? q.k : '', q ? q.p : 0); this.r.onThunder = thunder; } const f = this.my || this.pos || { x: 30, y: 30 }; if (this.r.m) this.r.frame(dt, { ents: this.ents, pets: this.pets, me: this.id, target: this.target, party: this.party ? this.party.id : 0, focus: f, labels: this.playing, hover: this.hover, level: this.me ? this.me.level : 1, sp: this.me ? this.me.sp / this.me.D.spMax : null, marks: this.marks, under: (g, r) => this.aimCircle(g, r), shiftY: this.shiftY || 0 }); }
   aimCircle(g, r) { if (!this.aim || !this.my) return; const s = SKILLS[this.aim], [mx, my] = this.mouse || [r.cssW / 2, r.cssH / 2], [x, y] = r.toWorld(mx, my), R = (s.aoe || s.r || 0.8) * 45.25; const c = (wx, wy, q, col) => { const [a, b] = r.toScreen(wx, wy); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.ellipse(a / r.k, b / r.k, q, q / 2, 0, 0, 7); g.stroke(); }; c(this.my.x, this.my.y, (s.range || 6) * 45.25, 'rgba(160,230,255,.5)'); g.fillStyle = 'rgba(120,220,255,.2)'; c(x, y, R, '#b8f4ff'); g.fill(); }
@@ -105,8 +105,8 @@ export class Game {
   }
   tap(x, y) {
     if (this.dead || this.reel()) return; const [wx, wy] = this.r.toWorld(x, y); if (this.aim) { const k = this.aim; this.aim = null; this.send({ t: 'skill', k, x: wx, y: wy }); this.ui.slots(); return; }
-    const pvp = MAPS[this.mapId].pvp, e = this.r.pick(x, y, { touch: this.touch, ok: (q) => q.i !== this.id && !q.gone && q.k !== 's' }); this.want = null;
-    if (e) { if (e.k === 'g' && e.nd) { this.send({ t: 'gather', id: e.i }); sfx('click'); return; } if (e.k === 'm' || (e.k === 'p' && pvp && !e.dead && !(e.pt && this.party && e.pt === this.party.id))) return this.attack(e); if (e.k === 'd' || e.k === 'n') { this.want = e.i; this.wantT = this.r.t; this.send(e.k === 'n' ? { t: 'npc', id: e.npc } : { t: 'pick', id: e.i }); sfx('click'); return; } if (e.k === 'p') { this.target = e.i; this.ui.target(); return; } }
+    const e = this.r.pick(x, y, { touch: this.touch, ok: (q) => q.i !== this.id && !q.gone && q.k !== 's' }); this.want = null;
+    if (e) { if (e.k === 'g' && e.nd) { this.send({ t: 'gather', id: e.i }); sfx('click'); return; } if (this.isFoe(e)) return this.attack(e); if (e.k === 'm') { this.target = e.i; this.ui.target(); return; } if (e.k === 'p' && e.sh) { this.want = e.i; this.wantT = 0; if (D(e, this.my) > 4) this.moveTo(e.x, e.y); sfx('click'); return; } if (e.k === 'd' || e.k === 'n') { this.want = e.i; this.wantT = this.r.t; this.send(e.k === 'n' ? { t: 'npc', id: e.npc } : { t: 'pick', id: e.i }); sfx('click'); return; } if (e.k === 'p') { this.target = e.i; this.ui.target(); return; } }
     this.holding = true; this.moveTo(wx, wy, true);
   }
   moveTo(x, y, mark) { this.send({ t: 'move', x, y }); this.lastMove = performance.now(); if (mark) this.r.fx.ring(x, y, 0.45, 'cyan', 0.35); }
@@ -116,7 +116,10 @@ export class Game {
     if (sx || sy) { this.want = null; if (now - (this.lastMove || 0) > 140) { const dx = sx + sy, dy = sy - sx, L = Math.hypot(dx, dy); let k = 2.2; const m = this.r.m; for (; k > 0.6; k -= 0.4) { const X = this.my.x + (dx / L) * k, Y = this.my.y + (dy / L) * k; if (!m.block[(Y | 0) * m.n + (X | 0)]) break; } this.moveTo(this.my.x + (dx / L) * k, this.my.y + (dy / L) * k); this.wasd = true; } } else if (this.wasd) { this.wasd = false; this.send({ t: 'stop' }); }
     if (this.holding && this.mouse && now - this.lastMove > 220) { const [x, y] = this.r.toWorld(...this.mouse); if (Math.hypot(x - this.my.x, y - this.my.y) > 0.8) this.moveTo(x, y); }
   }
-  foes() { const pvp = MAPS[this.mapId].pvp; return [...this.ents.values()].filter((e) => !e.gone && !e.dead && e.i !== this.id && (e.k === 'm' || (pvp && e.k === 'p' && !(this.party && e.pt === this.party.id))) && D(e, this.my) < 13).sort((a, b) => D(a, this.my) - D(b, this.my)); }
+  isFoe(e) { // may I hit this one? The server has the last word
+    const gd = this.my && this.my.gd, pvp = MAPS[this.mapId].pvp; if (e.k === 'm') return !(e.fr && gd && e.fr === gd); if (e.k !== 'p' || e.dead || !pvp || (e.pt && this.party && e.pt === this.party.id)) return false; return pvp !== 'guild' || !!(gd && e.gd && gd !== e.gd);
+  }
+  foes() { return [...this.ents.values()].filter((e) => !e.gone && !e.dead && e.i !== this.id && this.isFoe(e) && D(e, this.my) < 13).sort((a, b) => D(a, this.my) - D(b, this.my)); }
   reel(any) { const w = this.my && this.my.work; if (!w || w.k !== 'fish' || !(any || (w.bite && this.r.t - w.bite < 1.5))) return false; this.send({ t: 'reel' }); return true; }
   attackNearest() { const f = this.foes(); const e = this.ents.get(this.target); if (e && f.includes(e)) this.attack(e); else if (f[0]) this.attack(f[0]); else this.ui.toast('No enemy nearby.', 'info'); }
   loot() { const d = [...this.ents.values()].filter((e) => e.k === 'd' && D(e, this.my) < 12).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (d) { this.want = d.i; this.wantT = 0; this.send({ t: 'pick', id: d.i }); } else { const n = [...this.ents.values()].filter((e) => (e.k === 'n' || (e.k === 'g' && e.nd)) && D(e, this.my) < 7).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (n && n.k === 'g') this.send({ t: 'gather', id: n.i }); else if (n) { this.want = n.i; this.send({ t: 'npc', id: n.npc }); } } }

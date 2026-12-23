@@ -1,4 +1,4 @@
-// 122 monsters. Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
+// 141 monsters (plus the garrison of Starfall Keep, which never makes it into the bestiary). Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
 // [name, level, race, element, size, options, card]
 // options: hp/atk/def/spd/xp multipliers, ag (aggressive), as (assists), rg (attack range), mg (magic),
 // st [status, chance, seconds], boss, fly, slam { every, r, mult, el } telegraphed area attack, adds [id, n]
@@ -130,6 +130,30 @@ const M = {
   domehunter: ['Dome Hunter', 43, 'humanoid', 'terra', 'M', { ag: 1, as: 1, rg: 7, atk: 1.2 }, ['weapon', { atk: 24 }]],
   domeape: ['Silverback Warden', 44, 'beast', 'terra', 'L', { hp: 2.2, def: 1.8, atk: 1.4, xp: 1.7 }, ['armor', { hpp: 7 }]],
   rootfather: ['Rootfather', 47, 'plant', 'terra', 'L', { boss: 1, hp: 29, atk: 1.65, def: 2.4, spd: 0.8, rg: 2.6, xp: 37, slam: { every: 5.5, r: 4.3, mult: 2.05, el: 'terra' }, adds: ['snapjaw', 4] }, ['armor', { hpp: 9, hpregen: 0.4 }]],
+  // The Sunken Choir
+  lanternfish: ['Lanternmaw', 22, 'beast', 'light', 'M', { fly: 1, ag: 1, spd: 1.1, st: ['blind', 0.15, 3] }, ['head', { hit: 8 }]],
+  spinechant: ['Spinechant', 23, 'beast', 'void', 'M', { hp: 1.2, def: 1.6, spd: 0.6, st: ['poison', 0.3, 6] }, ['armor', { reflect: 5 }]],
+  brineprancer: ['Brine Prancer', 24, 'beast', 'frost', 'M', { fly: 1, spd: 1.4 }, ['boots', { agi: 3, flee: 4 }]],
+  pearlmaw: ['Pearlmaw', 25, 'golem', 'frost', 'M', { hp: 1.8, def: 2.8, spd: 0.4, atk: 1.2, xp: 1.6 }, ['accessory', { vit: 4 }]],
+  inkscholar: ['Ink Scholar', 26, 'beast', 'void', 'M', { ag: 1, rg: 5, mg: 1, st: ['blind', 0.3, 4] }, ['head', { int: 4, sp: 30 }]],
+  chorister: ['Drowned Chorister', 27, 'undead', 'frost', 'M', { ag: 1, as: 1, rg: 6, mg: 1, st: ['silence', 0.15, 3] }, ['weapon', { matk: 18 }]],
+  voltaiceel: ['Voltaic Eel', 28, 'dragon', 'volt', 'M', { ag: 1, hp: 1.3, rg: 3, st: ['stun', 0.08, 1] }, ['weapon', { vs: { dragon: 12 } }]],
+  tideguard: ['Tide Templar', 30, 'undead', 'frost', 'M', { ag: 1, as: 1, hp: 1.5, def: 2, atk: 1.2, xp: 1.5 }, ['armor', { def: 11, res: { frost: 10 } }]],
+  basso: ['Basso, the Drowned Organ', 32, 'beast', 'frost', 'L', { boss: 1, hp: 25, atk: 1.55, def: 2.4, spd: 0.7, rg: 2.6, xp: 33, slam: { every: 5.5, r: 3.8, mult: 2, el: 'frost' }, adds: ['chorister', 4] }, ['cloak', { spp: 10, mdef: 12 }]],
+  // The Neon Warrens
+  spambot: ['Spambot', 44, 'machine', 'volt', 'M', { rg: 4, spd: 1.1, st: ['silence', 0.2, 2] }, ['accessory', { dropp: 4 }]],
+  neonrat: ['Neon Rat', 45, 'beast', 'terra', 'S', { ag: 1, as: 1, spd: 1.4, hp: 0.9, st: ['poison', 0.25, 6] }, ['boots', { movep: 6 }]],
+  glitchcat: ['Glitchcat', 46, 'spirit', 'void', 'M', { ag: 1, spd: 1.55, atk: 1.2, hp: 0.9 }, ['weapon', { crit: 8, luk: 3 }]],
+  roachnine: ['Roach Unit Nine', 47, 'machine', 'void', 'M', { ag: 1, as: 1, def: 2, spd: 1.2 }, ['armor', { dmgred: 4 }]],
+  holosiren: ['Holosiren', 48, 'spirit', 'light', 'M', { fly: 1, ag: 1, rg: 6, mg: 1, atk: 1.15 }, ['head', { matkp: 5, sp: 60 }]],
+  chromepunk: ['Chromepunk', 49, 'humanoid', 'volt', 'M', { ag: 1, as: 1, rg: 7, atk: 1.15 }, ['weapon', { dex: 6, aspdp: 3 }]],
+  loadmaster: ['Loadmaster', 50, 'machine', 'neutral', 'L', { hp: 2.1, def: 2.4, spd: 0.8, atk: 1.35, xp: 1.7 }, ['weapon', { str: 7, hp: 200 }]],
+  streetronin: ['Street Ronin', 51, 'humanoid', 'void', 'M', { ag: 1, as: 1, hp: 1.4, atk: 1.4, spd: 1.2, xp: 1.4 }, ['weapon', { vs: { humanoid: 20 }, crit: 3 }]],
+  riotunit: ['Riot Walker', 52, 'machine', 'fire', 'L', { ag: 1, rg: 7, hp: 1.8, def: 2.4, atk: 1.25, xp: 1.7 }, ['armor', { def: 16, vit: 4 }]],
+  manekitron: ['Manekitron, the Lucky Cat', 54, 'machine', 'light', 'L', { boss: 1, hp: 31, atk: 1.65, def: 2.8, spd: 0.7, rg: 2.8, xp: 39, slam: { every: 5, r: 4.4, mult: 2.05, el: 'light' }, adds: ['spambot', 5] }, ['accessory', { luk: 12, dropp: 8 }]],
+  // Starfall Keep
+  heartstone: ['The Heartstone', 40, 'golem', 'neutral', 'L', { hid: 1, boss: 1, still: 1, hp: 34, def: 1.4, atk: 0, spd: 0, xp: 2 }, ['armor', { hpp: 1 }]],
+  keepguard: ['Keep Guard', 40, 'humanoid', 'neutral', 'M', { hid: 1, ag: 1, as: 1, hp: 2, def: 2, atk: 1.1, xp: 1.2 }, ['armor', { def: 1 }]],
   // The Hollow Dream
   lullsheep: ['Lullsheep', 61, 'spirit', 'light', 'M', { hp: 1.2, st: ['slow', 0.4, 3] }, ['cloak', { hpregen: 0.4, spregen: 20 }]],
   papercrane: ['Paper Crane', 62, 'spirit', 'neutral', 'M', { fly: 1, ag: 1, as: 1, spd: 1.5, hp: 0.9, atk: 1.15 }, ['boots', { agi: 8, flee: 8 }]],
@@ -148,7 +172,7 @@ export const MOBS = {};
 for (const [id, [name, level, race, el, size, o, card]] of Object.entries(M)) {
   MOBS[id] = { id, name, level, race, el, size, hp: 1, atk: 1, def: 1, spd: 1, xp: 1, ...o, card };
 }
-export const MOB_IDS = Object.keys(MOBS);
+export const MOB_IDS = Object.keys(MOBS).filter((k) => !MOBS[k].hid);
 // champions: one ordinary monster in thirty wakes up like this
 export const ELITES = {
   swift: { name: 'Swift', color: '#7fe8ff', spd: 1.5, atk: 1.1 }, iron: { name: 'Ironhide', color: '#c8d2e6', def: 2.4, spd: 0.9 }, venom: { name: 'Venomous', color: '#b0ff6a', st: ['poison', 0.5, 6], atk: 1.1 },

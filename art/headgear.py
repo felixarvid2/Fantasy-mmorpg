@@ -249,6 +249,46 @@ def hat(m, n):
         for p in ((0.05, 0.4, -0.16), (0.0, 0.55, -0.12)):
             m.sphere(p, 0.022, "white")
         m.torus((-0.02, 0.3, 0), 0.16, 0.01, "cyan", axis=(0.25, 1, 0.1))
+    elif n == "mask":                                    # a veil of kelp and pearls hung from a silver circlet
+        m.torus((-0.02, 0.12, 0), 0.236, 0.024, "steel")
+        m.sphere((0.21, 0.15, 0), 0.036, "cyan")
+        for q in range(13):
+            a = 0.75 + q * 0.4
+            x, z = -0.02 + 0.236 * math.cos(a), 0.236 * math.sin(a)
+            L = 0.26 + 0.06 * (q % 3)
+            curve(m, [(x, 0.12, z), (x * 1.12, 0.12 - L * 0.5, z * 1.12), (x * 1.06, 0.12 - L, z * 1.08)], 0.034, 0.02, "moss" if q % 2 else "cyan", 0.01)
+            m.sphere((x * 1.1, 0.12 - L * 0.55, z * 1.12), 0.024, "white")
+    elif n == "neko":                                    # a lucky-cat mask pushed up on the forehead
+        m.ellipsoid((0.13, 0.2, 0), (0.09, 0.15, 0.17), "white", R=rot(pitch=0.5))
+        for s in (-1, 1):
+            m.cyl((0.08, 0.29, 0.1 * s), (0.05, 0.42, 0.13 * s), 0.055, "white", r2=0.01)
+            m.cyl((0.11, 0.3, 0.1 * s), (0.08, 0.39, 0.125 * s), 0.03, "rose", r2=0.006)
+            m.capsule((0.2, 0.235, 0.04 * s), (0.185, 0.25, 0.1 * s), 0.014, None, "dark")
+            m.ellipsoid((0.2, 0.18, 0.1 * s), (0.02, 0.018, 0.03), "rose")
+        m.sphere((0.225, 0.2, 0), 0.016, "rose")
+        m.torus((-0.02, 0.1, 0), 0.24, 0.014, "rose", axis=(0.2, 1, 0))
+        m.sphere((0.2, 0.08, 0.13), 0.035, "gold")
+    elif n == "neon":                                    # a mohawk of light tubes
+        m.torus((-0.02, 0.1, 0), 0.24, 0.022, "dark")
+        for q in range(9):
+            a = 0.35 + q * 0.27
+            c, s_ = math.cos(a), math.sin(a)
+            L = 0.17 + 0.05 * math.sin(q / 8 * math.pi)
+            m.capsule((-0.03 + 0.225 * c, 0.03 + 0.225 * s_, 0), (-0.05 + (0.225 + L) * c, 0.04 + (0.225 + L) * s_, 0), 0.034, 0.014, ("rose", "pink", "violet")[q % 3])
+        for s in (-1, 1):
+            m.cyl((-0.02, 0.0, 0.23 * s), (-0.02, 0.0, 0.265 * s), 0.05, "steel")
+            m.sphere((-0.02, 0.0, 0.265 * s), 0.028, "cyan")
+    elif n == "crownk":                                  # the keepholder's crown, with a splinter of the Heartstone
+        m.cyl((-0.02, 0.1, 0), (-0.02, 0.19, 0), 0.236, "gold", r2=0.25)
+        m.torus((-0.02, 0.1, 0), 0.236, 0.022, "rose")
+        for q in range(8):
+            a = q * TAU / 8 if "TAU" in globals() else q * math.pi / 4
+            c, s = math.cos(a), math.sin(a)
+            m.cyl((-0.02 + 0.236 * c, 0.18, 0.236 * s), (-0.02 + 0.265 * c, 0.33 if q % 2 == 0 else 0.26, 0.265 * s), 0.05, "gold", r2=0.012)
+            if q % 2 == 0:
+                m.sphere((-0.02 + 0.268 * c, 0.34, 0.268 * s), 0.024, "white")
+        m.cyl((0.22, 0.2, 0), (0.24, 0.31, 0), 0.045, "rose", r2=0.006)
+        m.cyl((0.22, 0.2, 0), (0.22, 0.13, 0), 0.045, "rose", r2=0.006)
     elif n == "plushie":
         m.sphere((-0.02, 0.34, 0), 0.13, "pink")
         m.ellipsoid((-0.05, 0.22, 0), (0.11, 0.09, 0.12), "pink", k=0.02)
@@ -260,7 +300,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2".split()
+NAMES = "cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)
