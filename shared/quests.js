@@ -2,6 +2,7 @@ import { MOBS } from './monsters.js';
 import { mobXp } from './formulas.js';
 import { MAPS } from './maps.js';
 import { RELIC_QUESTS } from './relics.js';
+import { TALES } from './tales/index.js';
 // goals: { kill: mob, n } | { zone: map, n } (any monster there) | { item, n } (handed in) | { visit: map }
 export const QUESTS = {
   // ---- the story of the Hollowstar
@@ -52,6 +53,8 @@ export const QUESTS = {
   t1: { npc: 'harbormaster', name: 'A Working City', lv: 26, after: 'v1', text: 'Vael trades in skill. Artificer Nell keeps a workbench by the eastern bridge. Bring me something you gathered with your own hands, and I will open the contract board to you.', goals: [{ item: 'mt_amber', n: 4 }, { item: 'hb_sun', n: 4 }], xp: 14000, cr: 3000, items: [['seal', 6]], done: 'Dirt under the nails. We will get along.' },
   // ---- one weapon per class line, for third forms
   ...RELIC_QUESTS,
+  // every scripted tale is offered as a quest of its own
+  ...Object.fromEntries(Object.entries(TALES).map(([id, T]) => [`t_${id}`, { npc: T.npc, name: T.name, lv: T.lv, ...(T.after ? { after: T.after } : {}), text: T.text, goals: [{ scene: id, text: T.goal }], xp: T.xp, cr: T.cr || 0, items: T.items || [], done: T.done || '' }])),
   // ---- evolution trials
   evo1: { npc: 'oracle', name: 'Trial of Resonance', lv: 20, job: 20, tier: 1, evolve: 2, text: 'Your light has outgrown its shape. Bring me ten Rune Shards and prove your hand against stone. Then I will teach your body its second form.', goals: [{ item: 'runeshard', n: 10 }, { kill: 'mossgolem', n: 5 }], xp: 4000, cr: 0, done: 'Stand still. This will feel like remembering.' },
   evo2: { npc: 'oracle', name: 'Trial of the Core', lv: 40, job: 20, tier: 2, evolve: 3, text: 'One more shape waits in you. It needs a heart of its own. Bring twelve Star Cores, and release ten of my crew who cannot sleep.', goals: [{ item: 'starcore', n: 12 }, { kill: 'trooper', n: 10 }], xp: 40000, cr: 0, done: 'This is the last form I know. After this, you will have to invent yourself.' },

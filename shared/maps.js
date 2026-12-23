@@ -1,4 +1,6 @@
 // World maps. Terrain is generated from a seed with integer hashing, so server and client build the exact same map.
+import { PLANS, layPlan } from './plans.js';
+import './tales/rooms.js';
 export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds'];
 export const LIQ0 = 100;
@@ -89,6 +91,7 @@ export const MAPS = {
   cabin_d: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 404, base: 'dreamf', wall: 'd', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.84, 0.76, 0.92], music: 'dream', portals: [], npcs: [] },
   crucible: { name: 'The Crucible', kind: 'arena', size: 44, seed: 5, base: 'cobble', pvp: true, ambient: [0.8, 0.76, 0.86], music: 'boss', air: 'embers', portals: [{ x: 22, y: 33, to: 'haven' }], npcs: [], mobs: {} },
 };
+Object.assign(MAPS, PLANS);
 export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
 export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, yule: 1200, keep: 0 };
 
@@ -233,6 +236,7 @@ export function buildMap(id) {
   } else if (M.kind === 'cabin') { // one room, eleven by eleven, two walls seen from inside and stars all around
     block.fill(1); g.fill(tid('void')); for (let y = 6; y <= 16; y++) for (let x = 6; x <= 16; x++) { block[at(x, y)] = 0; g[at(x, y)] = tid(M.base); }
     const wall = (x, y, k) => { g[at(x, y)] = tid(M.base); props.push({ k: `wall_h${k}${M.wall}`, x: x + 0.5, y: y + 0.5 }); }; wall(5, 5, 0); for (let i = 6; i <= 16; i++) { wall(i, 5, i === 15 ? 3 : i === 8 || i === 12 ? 1 : i === 10 ? 2 : 0); wall(5, i, i === 9 || i === 13 ? 1 : i === 11 ? 2 : 0); }
+  } else if (M.kind === 'plan') { layPlan({ M, n, S, g, block, props, at, tid, h2 });
   } else if (M.kind === 'spire') {
     const c = n / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x + 0.5 - c, y + 0.5 - c), k = at(x, y), R = 13.2 + (fbm(x / 3, y / 3, S) - 0.5) * 3; if (d > R) { block[k] = 1; g[k] = tid(M.sea); } else if (d > 11.4 || Math.abs(d - 6) < 0.9) g[k] = tid(M.patch[0]); }
     for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * 6.2832, r = i % 3 === 1 ? 11.6 : 11.9; put(i % 3 === 1 ? M.ring : M.wall, Math.floor(c + r * Math.cos(a)), Math.floor(c + r * Math.sin(a))); }
@@ -269,7 +273,7 @@ export function buildMap(id) {
   for (const p of portals) props.push({ k: 'gate', x: p.x + 0.5, y: p.y + 0.5, portal: p.to });
   for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
-  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : at(portals[0].x, portals[0].y)];
+  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)];
   seen[st[0]] = 1;
   while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
   const free = [];
