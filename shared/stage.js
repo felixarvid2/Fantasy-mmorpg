@@ -160,9 +160,10 @@ export function beginTale(p, id) {
 // quests that begin at a place in the world: walk there and you are asked
 export function taleSpots(p, now) { if (p.z.inst || p.lock || p.dead) return; for (const q in p.c.quests) { if (q[1] !== '_' || q[0] !== 't') continue; const id = q.slice(2), T = has(TALES, id) ? TALES[id] : null, s = T && T.spot; if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 2.2) { if (p.spotAt !== id) { p.spotAt = id; p.send({ t: 'sc', a: 'offer', id }); } return; } } p.spotAt = ''; }
 
+const S0 = (N, p, e) => N.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y));
 export const STAGE_OPS = {
   scene(p, m) {
-    if (m.a === 'start') return void beginTale(p, m.id); const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
+    if (m.a === 'start') return void beginTale(p, m.id); const N = p.z && p.z.happen; if (N && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (e.k !== 'n' && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S0(N, p, e); } N.w.halt(p); return e.on(p); } const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
     if (p !== S.hero) return; const q = S.wait; if (m.a === 'done' && S.over && S.after && S.w.now < S.over - 60) { S.over = S.w.now; return; } if (S.over || !q) return;
     if (m.a === 'next' && q.kind === 'line' && m.k === q.k) S.pull(true); else if (m.a === 'pick' && q.kind === 'ask' && m.k === q.k && Number.isInteger(m.n) && m.n >= 0 && m.n < q.o.length) S.pull(m.n);
     else if (m.a === 'use' && !p.lock) { const e = p.z.ents.get(m.id); if (!e || !e.use) return; if (D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); } S.w.halt(p); S.used = e; if (e.on) e.on(e); }

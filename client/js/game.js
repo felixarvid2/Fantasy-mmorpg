@@ -17,7 +17,7 @@ const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export class Game {
   constructor(net, cv, over) { this.net = net; this.r = new Renderer(cv, over); this.ents = new Map(); this.me = null; this.my = null; this.inv = []; this.eq = {}; this.cds = {}; this.keys = new Set(); this.mouse = null; this.ui = null; this.buffs = {}; this.playing = false; this.over = over; this.pets = new Map(); this.ext = null; this.bind(); }
   send(m) { this.net.send(m); }
-  reset() { this.ents.clear(); this.pets.clear(); this.ext = this.guild = this.rift = this.spire = this.keep = this.stall = null; this.me = this.my = null; this.target = 0; this.playing = false; this.party = null; this.buffs = {}; this.cds = {}; this.dead = null; this.aim = null; this.want = null; this.home = this.placing = this.ghost = null; this.homeAt = ''; this.arrange = this.homeMine = false; }
+  reset() { this.ents.clear(); this.pets.clear(); this.ext = this.guild = this.rift = this.hap = this.spire = this.keep = this.stall = null; this.me = this.my = null; this.target = 0; this.playing = false; this.party = null; this.buffs = {}; this.cds = {}; this.dead = null; this.aim = null; this.want = null; this.home = this.placing = this.ghost = null; this.homeAt = ''; this.arrange = this.homeMine = false; }
 
   // ---- messages
   batch(list) { for (const m of list) { const f = this[`on_${m.t}`]; if (f) f.call(this, m); } }

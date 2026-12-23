@@ -147,3 +147,6 @@ input[type=range] { accent-color: var(--teal); }
 .cine .banner { display: none; }
 .cine .goal.keep { display: flex; top: calc(9.5vh + 8px); }
 @media (max-width: 760px) { body:not(.cine) .goal { top: 92px; left: 10px; transform: none; max-width: 212px; } body:not(.cine) .radio { top: 176px; } }
+
+body:not(.ontale) .stagebox .quit { display: none; } .track .hap b { color: #ffd76a; }
+@media (max-width: 760px) { body:not(.ontale) .goal { top: 172px; } body:not(.ontale) .radio { top: 226px; } }
