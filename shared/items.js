@@ -1,4 +1,5 @@
 // Items: consumables, materials, eight tiers of gear per weapon type and armour weight, boss relics, one card per monster.
+import { RELICS, growth } from './relics.js';
 import { MOBS } from './monsters.js';
 import { LINES } from './classes.js';
 
@@ -163,6 +164,7 @@ relic('r_spire2', 'Spire Signet', 'acc', 50, { atkp: 6, matkp: 6, crit: 6 }, 'ri
 relic('r_spire3', 'Crown of the Hundredth Floor', 'head', 60, { def: 34, atkp: 6, matkp: 6, hpp: 8 }, 'helm:7', 'Nobody has asked what is on floor one hundred and one.');
 relic('r_rift', 'Riftwalker Treads', 'boots', 48, { def: 26, movep: 12, flee: 10, aspdp: 4 }, 'boots:7', 'One step here, one step elsewhere.');
 relic('r_hollow', 'Eye of the Hollow Star', 'acc', 60, { atkp: 10, matkp: 10, critdmg: 15, castp: 8 }, 'ring:6', 'It looks back.');
+for (const [id, R] of Object.entries(RELICS)) add(id, { name: R.name, kind: 'gear', slot: 'weapon', wtype: LINES[R.line].weapon, tier: 7, lvl: 46, lines: [R.line], price: 0, mods: growth({ wtype: LINES[R.line].weapon }, 46), cards: 2, icon: `relic:${LINES[R.line].weapon}`, desc: R.desc, unique: true, bound: true, grow: true, proc: R.proc, says: R.says });
 export const BOSS_RELIC = { bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki' };
 
 // ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.

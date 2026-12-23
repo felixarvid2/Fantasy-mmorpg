@@ -20,7 +20,7 @@ export const GUILD_COST = 20000, GUILD_MAX = 40, guildNeed = (l) => 400 * l * l;
 export function ext(c) {
   const x = (c.x2 = c.x2 || {}); x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.mounts = x.mounts || []; x.ride = x.ride || ''; x.spire = x.spire || 0; return x;
 }
-export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', sh: p.shop ? p.shop.title : '' }; };
+export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', rl: wp ? wp.el : '', sh: p.shop ? p.shop.title : '' }; };
 export const tellLook = (p) => { if (p.z) p.z.near(p, { t: 'look', i: p.id, ...look(p) }); };
 
 // ---- counters and achievements

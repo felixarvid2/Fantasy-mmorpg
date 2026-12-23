@@ -7,6 +7,7 @@ import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, ca
 import { QUESTS } from './quests.js';
 import { MAPS, MAP_IDS, WARP_COST, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
+import { gearMods, trigger } from './relics.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
@@ -175,8 +176,10 @@ export class World {
       if (o.status && Math.random() < o.status[1]) this.afflict(b, o.status[0], o.status[2], a);
       if (a.k === 'p') {
         if (A.lifesteal && !o.mag) a.heal(sum * A.lifesteal / 100, true);
+        const wp = !o.relic && a.c.equip.weapon, I = wp && ITEMS[wp.id]; if (I && I.proc) trigger(this, a, b, crit ? 'crit' : 'hit', I);
         for (const s of a.statusp) if (Math.random() < s[1]) this.afflict(b, s[0], s[2], a);
       }
+      if (b.k === 'p' && a.k !== 's' && b.c.equip.weapon && ITEMS[b.c.equip.weapon.id].proc?.on === 'hurt') trigger(this, b, a, 'hurt', ITEMS[b.c.equip.weapon.id]);
       if (b.k === 'p' && B.reflect && a.k === 'm' && !o.mag && dist(a, b) < 3) this.hurt(b, a, Math.max(1, Math.floor(sum * B.reflect / 100)), true);
       if (a.leech && a.k === 'm') { a.hp = Math.min(a.hpMax, a.hp + sum * 2); a.z.near(a, { t: 'hp', i: a.id, hp: Math.ceil(a.hp) }); }
       this.hurt(a, b, sum);
@@ -410,7 +413,7 @@ export class Player {
   recompute(tell) {
     const g = { statusp: [] }, c = this.c;
     for (const k in c.skills) { const s = SKILLS[k]; if (s && s.type === 'passive') { const m = {}; for (const q in s.mods) m[q] = lv(s.mods[q], c.skills[k]); addMods(g, m); } }
-    for (const [slot, it] of Object.entries(c.equip)) if (it) { const I = ITEMS[it.id]; addMods(g, I.mods); addMods(g, refineBonus(I.slot, it.r || 0)); for (const cd of it.c || []) addMods(g, ITEMS[cd].mods); }
+    for (const [slot, it] of Object.entries(c.equip)) if (it) { const I = ITEMS[it.id]; addMods(g, gearMods(I, c.level)); addMods(g, refineBonus(I.slot, it.r || 0)); for (const cd of it.c || []) addMods(g, ITEMS[cd].mods); }
     for (const k in this.buffs) addMods(g, this.buffs[k].mods); for (const m of modsOf(this)) addMods(g, m);
     this.D = derive(c, g); this.D.xpp = g.xpp || 0; this.D.dropp = g.dropp || 0; this.statusp = g.statusp; this.hpMax = this.D.hpMax; if (this.hp > this.hpMax) this.hp = this.hpMax; if (this.sp > this.D.spMax) this.sp = this.D.spMax;
     if (tell) this.me();
@@ -448,7 +451,7 @@ export class Player {
   quest(a, id) {
     const q = has(QUESTS, id) ? QUESTS[id] : null, c = this.c; if (!q) return;
     if (a === 'drop') { delete c.quests[id]; return this.me(); } if (!this.nearNpc((n) => n.id === q.npc)) return;
-    if (a === 'take') { if (c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.after && !c.done.includes(q.after)) || (q.tier && (q.tier !== c.tier || c.job < q.job)) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit) ? 1 : 0)); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
+    if (a === 'take') { if (c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || (q.tier && (q.tier !== c.tier || c.job < q.job)) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit) ? 1 : 0)); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
     if (a === 'turnin' && this.questReady(id)) {
       if (q.evolve && c.tier !== q.evolve - 1) return; for (const g of q.goals) if (g.item) this.take(g.item, g.n); delete c.quests[id]; if (!c.done.includes(id)) c.done.push(id); c.cr += q.cr || 0; for (const [it, n] of q.items || []) this.give({ id: it, n });
       if (q.evolve) this.evolve(q.evolve); this.send({ t: 'qdone', q: id }); this.gain(q.xp * this.w.xpRate, q.xp * 0.8 * this.w.xpRate); census(this); this.bag();
@@ -491,7 +494,7 @@ const OPS = {
   },
   equip(p, m) {
     const it = p.gear(m.u); if (!it) return; const I = ITEMS[it.id]; if (!canWear(I, p.c)) return p.note('You cannot wear that.', 'warn'); let slot = I.slot; if (slot === 'acc') slot = m.slot === 'acc2' || (m.slot !== 'acc1' && p.c.equip.acc1 && !p.c.equip.acc2) ? 'acc2' : 'acc1';
-    const old = p.c.equip[slot]; p.c.inv.splice(p.c.inv.indexOf(it), 1); if (old) p.c.inv.push(old); p.c.equip[slot] = it; p.recompute(true); p.bag(); if (slot === 'costume') tellLook(p);
+    const old = p.c.equip[slot]; p.c.inv.splice(p.c.inv.indexOf(it), 1); if (old) p.c.inv.push(old); p.c.equip[slot] = it; p.recompute(true); p.bag(); if (slot === 'costume' || slot === 'weapon') tellLook(p);
   },
   unequip(p, m) { if (!SLOTS.includes(m.slot) || !p.c.equip[m.slot]) return; if (p.c.inv.length >= BAG) return p.note('Your bag is full.', 'warn'); p.c.inv.push(p.c.equip[m.slot]); delete p.c.equip[m.slot]; p.recompute(true); p.bag(); if (m.slot === 'costume') tellLook(p); },
   stat(p, m) { if (!STATS.includes(m.k)) return; let n = int(m.n || 1, 1, 10); while (n-- > 0) { const v = p.c.stats[m.k], c = statCost(v); if (v >= STAT_CAP || p.c.pts < c) break; p.c.stats[m.k]++; p.c.pts -= c; } p.recompute(true); },
@@ -508,7 +511,7 @@ const OPS = {
     const n = p.nearNpc((q) => q.shop && has(SHOPS, q.shop) && SHOPS[q.shop].includes(m.i)) || (p.nearNpc((q) => q.role === 'operator') && SHOPS.field.includes(m.i)); if (!n) return; const it = ITEMS[m.i], q = it.kind === 'gear' ? 1 : int(m.n, 1, 999), cost = it.price * q; if (p.c.cr < cost) return p.note('Not enough credits.', 'warn');
     if (!p.give(it.kind === 'gear' ? { id: it.id, u: uid(), r: 0, c: [] } : { id: it.id, n: q })) return p.note('Your bag is full.', 'warn'); p.c.cr -= cost; p.send({ t: 'got', it: it.id, n: q, buy: 1 }); p.bag();
   },
-  sell(p, m) { if (!p.nearNpc((q) => q.shop || q.role === 'operator')) return; let got = 0; if (m.u) { const it = p.gear(m.u); if (!it) return; p.c.inv.splice(p.c.inv.indexOf(it), 1); got = sellPrice(ITEMS[it.id]) * (1 + 0.3 * (it.r || 0)); } else if (has(ITEMS, m.i)) { const n = int(m.n, 1, p.count(m.i)); if (!p.count(m.i) || !p.take(m.i, n)) return; got = sellPrice(ITEMS[m.i]) * n; } p.c.cr += Math.floor(got); p.send({ t: 'got', it: 'credits', n: Math.floor(got) }); p.bag(); },
+  sell(p, m) { if (!p.nearNpc((q) => q.shop || q.role === 'operator')) return; let got = 0; if (m.u) { const it = p.gear(m.u); if (!it) return; if (ITEMS[it.id].bound) return p.note('This one stays with you.', 'warn'); p.c.inv.splice(p.c.inv.indexOf(it), 1); got = sellPrice(ITEMS[it.id]) * (1 + 0.3 * (it.r || 0)); } else if (has(ITEMS, m.i)) { const n = int(m.n, 1, p.count(m.i)); if (!p.count(m.i) || !p.take(m.i, n)) return; got = sellPrice(ITEMS[m.i]) * n; } p.c.cr += Math.floor(got); p.send({ t: 'got', it: 'credits', n: Math.floor(got) }); p.bag(); },
   refine(p, m) {
     if (!p.nearNpc((q) => q.refine)) return; const slot = SLOTS.find((s) => p.c.equip[s] && p.c.equip[s].u === m.u), it = p.gear(m.u) || (slot && p.c.equip[slot]); if (!it) return; const I = ITEMS[it.id]; if (I.slot === 'acc' || I.slot === 'costume' || it.r >= 10) return p.note('That cannot be refined further.', 'warn');
     const ore = I.slot === 'weapon' ? 'staralloy' : 'aetherore', fee = 100 * (I.tier + 1) * (it.r + 1); if (p.count(ore) < 1) return p.note(`You need ${ITEMS[ore].name}.`, 'warn'); if (p.c.cr < fee) return p.note('Not enough credits.', 'warn'); p.take(ore, 1); p.c.cr -= fee;
@@ -529,7 +532,7 @@ const OPS = {
   trade(p, m) {
     const w = p.w, t = p.trade;
     if (m.a === 'ask') { const q = w.players.get(String(m.n || '').toLowerCase()); if (!q || q === p || q.z !== p.z || dist(p, q) > 8 || q.trade || q.shop || t) return p.note('They cannot trade right now.', 'warn'); q.tinv = { from: p, t: w.now + 30 }; q.send({ t: 'tinv', n: p.c.name }); p.note(`Asked ${q.c.name} to trade.`); } else if (m.a === 'accept') { const v = p.tinv; p.tinv = null; if (!v || v.t < w.now || v.from.gone || v.from.trade || t || v.from.z !== p.z) return; const T = { a: v.from, b: p, of: new Map(), ok: new Set() }; for (const q of [T.a, T.b]) { T.of.set(q, { items: [], cr: 0 }); q.trade = T; } p.tradeSync(); } else if (!t) return;
-    else if (m.a === 'cancel') p.endTrade(); else if (m.a === 'cr') { t.of.get(p).cr = int(m.n, 0, p.c.cr); t.ok.clear(); p.tradeSync(); } else if (m.a === 'add') { const o = t.of.get(p); if (o.items.length >= 12) return; if (m.u) { const it = p.gear(m.u); if (!it || o.items.some((q) => q.u === m.u)) return; o.items.push({ ...it }); } else { const n = int(m.n, 1, p.count(m.i)); if (!has(ITEMS, m.i) || !p.count(m.i) || o.items.some((q) => q.id === m.i && !q.u)) return; o.items.push({ id: m.i, n }); } t.ok.clear(); p.tradeSync(); } else if (m.a === 'del') { t.of.get(p).items.splice(int(m.n, 0, 99), 1); t.ok.clear(); p.tradeSync(); } else if (m.a === 'ok') {
+    else if (m.a === 'cancel') p.endTrade(); else if (m.a === 'cr') { t.of.get(p).cr = int(m.n, 0, p.c.cr); t.ok.clear(); p.tradeSync(); } else if (m.a === 'add') { const o = t.of.get(p); if (o.items.length >= 12) return; if (m.u) { const it = p.gear(m.u); if (it && ITEMS[it.id].bound) return p.note('This one stays with you.', 'warn'); if (!it || o.items.some((q) => q.u === m.u)) return; o.items.push({ ...it }); } else { const n = int(m.n, 1, p.count(m.i)); if (!has(ITEMS, m.i) || !p.count(m.i) || o.items.some((q) => q.id === m.i && !q.u)) return; o.items.push({ id: m.i, n }); } t.ok.clear(); p.tradeSync(); } else if (m.a === 'del') { t.of.get(p).items.splice(int(m.n, 0, 99), 1); t.ok.clear(); p.tradeSync(); } else if (m.a === 'ok') {
       t.ok.add(p); if (t.ok.size < 2) return p.tradeSync(); const valid = [t.a, t.b].every((q) => { const o = t.of.get(q), other = q === t.a ? t.b : t.a; return q.c.cr >= o.cr && other.c.inv.length + o.items.length <= BAG && o.items.every((i) => (i.u ? q.gear(i.u) : q.count(i.id) >= i.n)); }); if (!valid) return p.endTrade('The trade no longer works.');
       const moved = [t.a, t.b].map((q) => { const o = t.of.get(q); q.c.cr -= o.cr; return { cr: o.cr, items: o.items.map((i) => { if (!i.u) { q.take(i.id, i.n); return { id: i.id, n: i.n }; } const g = q.gear(i.u); q.c.inv.splice(q.c.inv.indexOf(g), 1); return g; }) }; }); [t.b, t.a].forEach((q, i) => { q.c.cr += moved[i].cr; for (const it of moved[i].items) q.give(it); q.bag(); q.me(); w.onSave(q.snapshot()); }); p.endTrade('Trade complete.');
     }

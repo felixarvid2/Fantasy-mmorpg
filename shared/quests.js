@@ -1,6 +1,7 @@
 import { MOBS } from './monsters.js';
 import { mobXp } from './formulas.js';
 import { MAPS } from './maps.js';
+import { RELIC_QUESTS } from './relics.js';
 // goals: { kill: mob, n } | { zone: map, n } (any monster there) | { item, n } (handed in) | { visit: map }
 export const QUESTS = {
   // ---- the story of the Hollowstar
@@ -44,6 +45,8 @@ export const QUESTS = {
   d2: { npc: 'keeper', name: 'The Hunters\' Bargain', lv: 40, after: 'd1', text: 'The people here were passengers once. They have been feeding the garden to keep it calm, and the garden has asked for more every year. Break the hunt, and it will have to come itself.', goals: [{ kill: 'domehunter', n: 12 }, { kill: 'vinepanther', n: 8 }], xp: 90000, cr: 13000, items: [['ether_m', 12]], done: 'The drums have stopped. Listen. Something heard them stop.' },
   d3: { npc: 'keeper', name: 'Rootfather', lv: 43, after: 'd2', text: 'My grandmother planted it. She named it after her father, because it was stubborn and it snored. I do not want to watch.', goals: [{ kill: 'rootfather', n: 1 }], xp: 130000, cr: 24000, items: [['aetherore', 6]], done: 'It dropped a seed. Of course it did. I will plant it somewhere smaller.' },
   t1: { npc: 'harbormaster', name: 'A Working City', lv: 26, after: 'v1', text: 'Vael trades in skill. Artificer Nell keeps a workbench by the eastern bridge. Bring me something you gathered with your own hands, and I will open the contract board to you.', goals: [{ item: 'mt_amber', n: 4 }, { item: 'hb_sun', n: 4 }], xp: 14000, cr: 3000, items: [['seal', 6]], done: 'Dirt under the nails. We will get along.' },
+  // ---- one weapon per class line, for third forms
+  ...RELIC_QUESTS,
   // ---- evolution trials
   evo1: { npc: 'oracle', name: 'Trial of Resonance', lv: 20, job: 20, tier: 1, evolve: 2, text: 'Your light has outgrown its shape. Bring me ten Rune Shards and prove your hand against stone. Then I will teach your body its second form.', goals: [{ item: 'runeshard', n: 10 }, { kill: 'mossgolem', n: 5 }], xp: 4000, cr: 0, done: 'Stand still. This will feel like remembering.' },
   evo2: { npc: 'oracle', name: 'Trial of the Core', lv: 40, job: 20, tier: 2, evolve: 3, text: 'One more shape waits in you. It needs a heart of its own. Bring twelve Star Cores, and release ten of my crew who cannot sleep.', goals: [{ item: 'starcore', n: 12 }, { kill: 'trooper', n: 10 }], xp: 40000, cr: 0, done: 'This is the last form I know. After this, you will have to invent yourself.' },

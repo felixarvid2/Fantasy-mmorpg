@@ -669,8 +669,11 @@ STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_o
 TINTS = "potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet badge:rose shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
 
 
+RELIC = dict(sword=("gold", "white"), staff=("dark", "violet"), bow=("white", "amber"), dagger=("dark", "violet"), mace=("gold", "amber"), hammer=("gold", "lime"), lute=("violet", "amber"), bell=("white", "lime"))
+
+
 def names():
-    out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)]
+    out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)] + [f"relic:{g}" for g in RELIC]
     return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES]))
 
 
@@ -688,6 +691,12 @@ def build(name):
             m.cyl((x, y - 0.08, z), (x, y + 0.08, z), 0.42, "gold")
         m.cyl((0.3, 0.2, 0.15), (0.42, 0.2, 0.15), 0.4, "gold")
         m.sphere((0.42, 0.2, 0.15), 0.16, "cyan")
+    elif a == "relic":
+        GEAR[b](m, *RELIC[b])
+        g = RELIC[b][1] if RELIC[b][1] != "white" else "amber"
+        m.torus((-0.55, 0, 0), 0.84, 0.05, g, axis=(1, 0, 0))
+        for t in (0.6, 2.7, 4.8):
+            star(m, 0.19, "white", tuple(P(0.84, t, -0.3)), 4)
     elif b.isdigit():
         GEAR[a](m, *TIER[int(b)])
     else:
