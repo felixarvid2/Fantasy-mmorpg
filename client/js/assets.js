@@ -2,7 +2,8 @@
 const base = new URL('../assets/', import.meta.url);
 const cache = new Map();
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch((e) => { cache.delete(k); throw e; })); return cache.get(k); };
-const json = (p) => once(`j:${p}`, async () => (await fetch(new URL(p, base))).json());
+const get = async (p) => (await fetch(new URL(p, base))).json(), packed = document.documentElement.dataset.sheets; // static builds merge the sprite indexes into one file
+const json = (p) => once(`j:${p}`, async () => (packed && !p.startsWith('world/') ? (await once('sheets', () => get(packed)))[p] : get(p)));
 const image = (p) => once(`i:${p}`, async () => createImageBitmap(await (await fetch(new URL(p, base))).blob()));
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const assetUrl = (p) => new URL(p, base).href;
