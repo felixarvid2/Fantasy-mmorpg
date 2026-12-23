@@ -9,11 +9,19 @@ RAMP = dict(
     snow=(245, 6, (0.55, 0.99), 0.03), stone=(270, 7, (0.26, 0.78), 0.02), sand=(70, 7, (0.36, 0.86), 0.07), metal=(250, 7, (0.22, 0.92), 0.025),
     rust=(45, 7, (0.24, 0.68), 0.1), wood=(55, 6, (0.28, 0.72), 0.08), roof=(262, 7, (0.25, 0.68), 0.12), roof2=(22, 7, (0.27, 0.7), 0.14),
     wall=(75, 6, (0.45, 0.93), 0.04), gold=(80, 5, (0.42, 0.93), 0.125), dark=(270, 4, (0.13, 0.34), 0.03), cloth=(320, 5, (0.34, 0.76), 0.15),
+    blossom=(355, 7, (0.4, 0.9), 0.12), jungle=(155, 7, (0.17, 0.62), 0.12), moss=(125, 6, (0.24, 0.6), 0.1), coral=(20, 6, (0.4, 0.86), 0.16), brass=(72, 7, (0.26, 0.9), 0.1),
+    slate=(230, 7, (0.2, 0.66), 0.05), copper=(170, 7, (0.28, 0.76), 0.08), marble=(80, 7, (0.46, 0.98), 0.018), vine=(135, 5, (0.22, 0.58), 0.12), brick=(35, 7, (0.24, 0.66), 0.08), dream=(285, 7, (0.24, 0.86), 0.09), paper=(85, 5, (0.55, 0.96), 0.04),
     cyan=(205, 5, (0.45, 0.96), 0.14), violet=(310, 5, (0.4, 0.92), 0.17), lime=(140, 5, (0.45, 0.95), 0.17), amber=(65, 5, (0.5, 0.95), 0.15), rose=(355, 5, (0.45, 0.9), 0.17),
 )
 PALETTES = [set("bark leaf leaf2 pine snow stone gold cyan violet lime amber rose cloth".split())]
 MATS = {k: Material(k, gain=1.0, bias=0.04, spec=0.05) for k in RAMP}
+for k_ in ("roof", "roof2", "copper", "slate", "stone", "brick", "marble", "wood", "metal", "brass", "sand", "dark", "dream", "wall", "bark"):
+    MATS[k_ + "_d"] = Material(k_, gain=0.62, bias=-0.04)      # joints and shaded courses
+    MATS[k_ + "_l"] = Material(k_, gain=0.95, bias=0.16)       # lit edges
 MATS.update(
+    roof=Material("roof", gain=0.78, bias=0.04, bump=0.35, bump_freq=9), roof2=Material("roof2", gain=0.78, bias=0.04, bump=0.35, bump_freq=9), copper=Material("copper", gain=0.8, bias=0.04, bump=0.4, bump_freq=8), slate=Material("slate", gain=0.82, bias=0.05, bump=0.4, bump_freq=8),
+    brick=Material("brick", gain=0.9, bias=0.05, bump=0.6, bump_freq=10), marble=Material("marble", gain=0.86, bias=0.08, bump=0.3, bump_freq=6, spec=0.2), brass=Material("brass", gain=0.9, bias=0.03, spec=0.85, shine=18), dream=Material("dream", gain=0.95, bias=0.05, bump=0.5, bump_freq=7),
+    lf=Material("leaf", gain=1.02, bias=0.02), lf2=Material("leaf2", gain=1.02, bias=0.02), lfp=Material("blossom", gain=0.95, bias=0.08), lfj=Material("jungle", gain=1.05, bias=0.02), vine=Material("vine", gain=1.0, bias=0.05), moss=Material("moss", gain=1.0, bias=0.02, bump=0.8, bump_freq=14),
     metal=Material("metal", gain=0.9, bias=0.03, spec=0.8, shine=20), gold=Material("gold", gain=0.92, bias=0.05, spec=0.9, shine=20),
     bark=Material("bark", gain=1.0, bias=0.04, bump=0.7, bump_freq=16), leaf=Material("leaf", gain=1.0, bias=0.02, bump=1.1, bump_freq=9),
     leaf2=Material("leaf2", gain=1.0, bias=0.02, bump=1.1, bump_freq=9), pine=Material("pine", gain=1.0, bias=0.04, bump=1.0, bump_freq=10),
@@ -27,18 +35,46 @@ def rng(n):
     return np.random.default_rng(n)
 
 
-def crown(m, c, r, mat, seed, n=9, squash=0.75, fruit=None):
+LEAF = dict(leaf="lf", leaf2="lf2", blossom="lfp", jungle="lfj")
+
+
+def crown(m, c, r, mat, seed, n=8, squash=0.75, fruit=None, leaf=0.085, per=34):
+    """A canopy: dark core blobs, then real leaf clusters scattered over every blob."""
     g = rng(seed)
-    m.ellipsoid(c, (r * 0.85, r * squash * 0.85, r * 0.85), mat)
+    lm = LEAF.get(mat, mat)
+    blobs = [(np.asarray(c, f32), r * 0.72)]
     for i in range(n):
-        t, u = g.uniform(0, TAU), g.uniform(-0.35, 0.9)
-        d = V(math.cos(t) * math.sqrt(1 - min(u * u, 1)), u * squash, math.sin(t) * math.sqrt(1 - min(u * u, 1)))
-        m.sphere(c + d * r * 0.68, r * g.uniform(0.34, 0.5), mat, k=0.05)
+        t, u = i * 2.4 + g.uniform(-0.3, 0.3), g.uniform(-0.3, 0.95)
+        w = math.sqrt(1 - min(u * u, 1))
+        blobs.append((c + V(math.cos(t) * w, u * squash, math.sin(t) * w) * r * 0.66, r * g.uniform(0.34, 0.48)))
+    for p, q in blobs:
+        m.ellipsoid(p, (q * 0.94, q * 0.86, q * 0.94), lm)
+    for p, q in blobs[1:]:
+        k = int(per * (q / 0.3) ** 2 * (0.085 / leaf) ** 1.2)
+        for i in range(k):
+            u = 1 - 2 * (i + 0.5) / k
+            t = i * 2.39996 + g.uniform(-0.3, 0.3)
+            w = math.sqrt(1 - u * u)
+            d = V(math.cos(t) * w, u, math.sin(t) * w)
+            at = p + d * q * g.uniform(0.9, 1.1)
+            if any(np.linalg.norm(at - p2) < q2 * 0.86 for p2, q2 in blobs if p2 is not p):
+                continue
+            tilt = unit(d + V(g.uniform(-0.5, 0.5), g.uniform(-0.1, 0.6), g.uniform(-0.5, 0.5)))
+            m.ellipsoid(at, (leaf * 0.36, leaf * g.uniform(0.75, 1.2), leaf * g.uniform(0.75, 1.2)), lm, R=frame_from(tilt, (0.3, 1, 0.2)))
     if fruit:
         for i in range(9):
-            t, u = g.uniform(-0.6, 2.2), g.uniform(-0.3, 0.7)
-            d = V(math.sin(t), u * squash, math.cos(t))
-            m.sphere(c + d * r * 1.04, 0.05, fruit)
+            p, q = blobs[1 + i % n]
+            d = unit(V(g.uniform(0.2, 1), g.uniform(-0.4, 0.5), g.uniform(0.2, 1)))
+            m.sphere(p + d * q * 1.12, 0.05, fruit)
+
+
+def bricks(P_, w=0.3, h=0.16, joint=0.022):
+    """Mask of mortar joints on vertical faces, from world position."""
+    y = P_[:, 1]
+    row = np.floor(y / h)
+    side = P_[:, 0] + P_[:, 2]
+    u = (side + row * w * 0.5) % w
+    return ((y % h) < joint) | (u < joint * 1.2)
 
 
 def tree(seed, mat="leaf", fruit="cyan", h=1.5, r=0.75):
@@ -101,6 +137,46 @@ def deadtree(seed=0):
 def bush(mat="leaf", fruit="rose", seed=0):
     m = KModel()
     crown(m, V(0, 0.2, 0), 0.36, mat, seed, n=8, fruit=fruit)
+    return m
+
+
+def roofing(names_mats, h=0.13, w=0.26):
+    """Rule: overlapping shingles on every sloped face of the given roof materials."""
+    def f(P_, nr, names):
+        y = P_[:, 1]
+        row = np.floor(y / h)
+        ax = np.where(np.abs(nr[:, 0]) > np.abs(nr[:, 2]), P_[:, 2], P_[:, 0])
+        u = (ax + row * w * 0.5) % w
+        v = y % h
+        return [n + ("_d" if v[i] < 0.03 or (u[i] < 0.026 and v[i] < 0.1) else "_l" if v[i] > h - 0.022 else "") if n in names_mats and nr[i, 1] < 0.97 else n for i, n in enumerate(names)]
+    return f
+
+
+def masonry(mats, w=0.3, h=0.16, joint=0.022):
+    def f(P_, nr, names):
+        j = bricks(P_, w, h, joint) & (np.abs(nr[:, 1]) < 0.6)
+        return [n + "_d" if n in mats and j[i] else n for i, n in enumerate(names)]
+    return f
+
+
+def planks(mats, w=0.14):
+    def f(P_, nr, names):
+        s_ = np.where(np.abs(nr[:, 1]) > 0.6, P_[:, 2], P_[:, 1])
+        j = (s_ % w) < 0.02
+        return [n + "_d" if n in mats and j[i] else n for i, n in enumerate(names)]
+    return f
+
+
+def chain(*fs):
+    def f(P_, nr, names):
+        for q in fs:
+            names = q(P_, nr, names)
+        return names
+    return f
+
+
+def ruled(m, *fs):
+    m.rules = chain(*fs)
     return m
 
 
@@ -313,7 +389,8 @@ def block(kind="metal", glow="cyan", seed=0, h=1.15):
     m = KModel()
     m.box((0, h / 2, 0), (0.5, h / 2, 0.5), kind, r=0.012)
     m.box((0, h - 0.04, 0), (0.5, 0.05, 0.5), "dark" if kind == "metal" else kind, r=0.01)
-    m.box((0, h - 0.01, 0), (0.42, 0.05, 0.42), kind, r=0.02)
+    m.box((0, h - 0.01, 0), (0.42, 0.05, 0.42), kind + "_d", r=0.02)
+    m.box((0, h + 0.03, 0), (0.2, 0.02, 0.2), "dark", r=0.01)
     for s in (1,):
         m.box((0.49, h * 0.5, 0), (0.03, h * 0.36, 0.4), kind, r=0.015)
         m.box((0, h * 0.5, 0.49), (0.4, h * 0.36, 0.03), kind, r=0.015)
@@ -469,6 +546,9 @@ P = {
 }
 
 
+FLATS = set()                                             # names drawn onto the ground, without an outline
+
+
 def used_palette(m):
     ramps = {MATS[p.mat].ramp for p in m.prims}
     return Palette.generated({r: dict(hue=RAMP[r][0], n=RAMP[r][1], light=RAMP[r][2], chroma=RAMP[r][3], shift_dark=30) for r in RAMP if r in ramps})
@@ -478,11 +558,11 @@ def job(name):
     fn, w, h, foot = P[name]
     m = fn()
     pal = used_palette(m)
-    idx = sprite(m, MATS, pal, (w, h), foot, ss=4, dither=0.2)
+    idx = sprite(m, MATS, pal, (w, h), foot, ss=4, dither=0.12, edge=0 if name in FLATS else 1, rules=getattr(m, "rules", None))
     return name, to_rgba(idx, pal), (w, h, foot)
 
 
-def main(only=None):
+def main(only=None, out=None):
     ims, clipped = {}, []
     for name, im, (w, h, foot) in parallel(job, [n for n in P if not only or n in only]):
         a = np.array(im)
@@ -491,11 +571,11 @@ def main(only=None):
             clipped.append(f"{name}: x {xs.min()}..{xs.max()} of {w}, y {ys_.min()}..{ys_.max()} of {h}")
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys_.min(), ys_.max() + 1
         ims[name] = (im.crop((x0, y0, x1, y1)), int(x0 - w // 2), int(y0 - (h - foot)))
-    if clipped:
+    if clipped and not only:
         raise SystemExit("clipped by the cell:\n" + "\n".join(clipped))
-    W_ = 1024
+    W_ = 1024 if only else 2048
     x = y = sh = 0
-    meta, sheet = {}, Image.new("RGBA", (W_, 2048))
+    meta, sheet = {}, Image.new("RGBA", (W_, 4096))
     for n, (im, ox, oy) in sorted(ims.items(), key=lambda q: -q[1][0].height):
         if x + im.width + 1 > W_:
             x, y, sh = 0, y + sh + 1, 0
@@ -503,6 +583,9 @@ def main(only=None):
         meta[n] = [x, y, im.width, im.height, ox, oy]
         x, sh = x + im.width + 1, max(sh, im.height)
     sheet = sheet.crop((0, 0, W_, y + sh))
+    if only:                                              # a contact sheet for a look at a few props
+        print(meta, clipped)
+        return sheet.save("preview.png")
     (OUT / "world").mkdir(parents=True, exist_ok=True)
     sheet.save(OUT / "world" / "props.png", optimize=True)
     write_json(OUT / "world" / "props.json", meta)
@@ -510,4 +593,5 @@ def main(only=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    import scenery                                        # registers the second set and renders everything
+    scenery.base.main(sys.argv[1:])

@@ -18,7 +18,7 @@ export class Game {
 
   // ---- messages
   batch(list) { for (const m of list) { const f = this[`on_${m.t}`]; if (f) f.call(this, m); } }
-  on_map(m) { this.ents.clear(); this.target = 0; this.want = null; this.aim = null; this.id = m.i; this.r.setMap(buildMap(m.id)); this.mapId = m.id; this.pos = { x: m.x, y: m.y }; this.playing = true; this.dead = null; this.ui.dead(null); play(MAPS[m.id].music); sfx('portal'); this.ui.map(MAPS[m.id]); }
+  on_map(m) { this.ents.clear(); this.target = 0; this.want = null; this.aim = null; this.id = m.i; this.r.setMap(buildMap(m.id)); if (m.c != null) this.r.clock = m.c; this.mapId = m.id; this.pos = { x: m.x, y: m.y }; this.playing = true; this.dead = null; this.ui.dead(null); play(MAPS[m.id].music); sfx('portal'); this.ui.map(MAPS[m.id]); }
   on_me(m) { const old = this.me; this.me = m; for (const [k, ms] of m.bf) this.buffs[k] = { end: performance.now() + ms, ms: Math.max(ms, this.buffs[k]?.ms || 0) }; for (const k in this.buffs) if (!m.bf.some((b) => b[0] === k)) delete this.buffs[k]; if (this.my && m.D) { this.my.mx = m.D.hpMax; if (m.hp != null) this.my.hp = m.hp; } this.ui.me(old); }
   on_hs(m) { if (!this.me) return; this.me.hp = m.hp; this.me.sp = m.sp; const e = this.ents.get(this.id); if (e) { e.hp = m.hp; e.mx = this.me.D.hpMax; } this.ui.vitals(); }
   on_inv(m) { this.inv = m.inv; this.eq = m.eq; if (this.me) this.me.cr = m.cr; this.ui.bag(); }

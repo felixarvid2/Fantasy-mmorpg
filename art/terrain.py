@@ -63,17 +63,85 @@ def blades(img, cols, seed, n, length=(2, 5), top=-1, under=1):
     return img
 
 
-def grass(hue, seed, light=(0.36, 0.66), chroma=0.1, dots=None):
-    cols = ramp(hue, 7, light, chroma, shift_dark=22)
-    v = tnoise(6, 6, seed, 3) * 0.55 + tnoise(32, 32, seed + 3, 2) * 0.35 + 0.02
+def grass(hue, seed, light=(0.36, 0.66), chroma=0.1, dots=None, dry=None, clover=26):
+    """Turf in three layers: soft tonal drifts, dense blades with lit tips, and tufts that cast a dark root line."""
+    cols = ramp(hue, 9, light, chroma, shift_dark=26)
+    v = tnoise(4, 4, seed, 3) * 0.42 + tnoise(14, 14, seed + 5, 2) * 0.24 + tnoise(64, 48, seed + 3, 1) * 0.2 + 0.03
     img = paint(v, cols)
-    blades(img, cols, seed, 900, under=2)
+    if dry is not None:                                   # patches of a second grass
+        c2 = ramp(dry, 9, light, chroma * 0.9)
+        m = tnoise(5, 5, seed + 21, 3) + (tnoise(64, 64, seed + 22, 1) - 0.5) * 0.3 > 0.6
+        img[m] = paint(v, c2)[m]
+    lum = np.clip((v * 9).astype(int), 0, 8)
+    g = np.random.default_rng(seed)
+    for _ in range(2300):
+        x, y, l = g.integers(W), g.integers(H), g.integers(2, 5)
+        k = lum[y, x]
+        for q in range(l):
+            img[(y - q) % H, x] = cols[min(8, k + (0, 1, 1, 2)[min(q, 3)])]
+        img[(y + 1) % H, x] = cols[max(0, k - 1)]
+    for _ in range(120):                                  # tufts
+        x, y = g.integers(W), g.integers(H)
+        k = lum[y, x]
+        for dx, l in ((-2, 3), (-1, 5), (0, 6), (1, 5), (2, 3)):
+            for q in range(l):
+                img[(y - q) % H, (x + dx + (q > 2) * np.sign(dx)) % W] = cols[min(8, k + 1 + q // 2)]
+        for dx in range(-3, 4):
+            img[(y + 1) % H, (x + dx) % W] = cols[max(0, k - 2)]
     if dots is not None:
-        g = np.random.default_rng(seed + 9)
-        for _ in range(46):
+        for _ in range(clover):
             x, y = g.integers(W), g.integers(H)
-            img[y, x] = dots
-            img[(y + 1) % H, x] = cols[1]
+            for dx, dy in ((0, 0), (1, 0), (0, -1), (-1, 0), (0, 1)):
+                img[(y + dy) % H, (x + dx) % W] = dots if dx or dy else (255, 246, 214)
+            img[(y + 2) % H, x] = cols[1]
+    return img
+
+
+def paving(hue, seed, light, chroma, row=0.5, lens=(0.5, 0.75, 1.0), gap=0.03, moss=None, inlay=None, polish=0.0):
+    """Dressed slabs laid in courses along the tile grid, with worn corners and bevels."""
+    cols = ramp(hue, 9, light, chroma)
+    g = np.random.default_rng(seed)
+    n = int(round(4 / row))
+    v = np.zeros((H, W))
+    edge = np.zeros((H, W))
+    ids = np.zeros((H, W), int)
+    r_ = np.floor((Vv % 4) / row).astype(int) % n
+    fv = (Vv % row)
+    for r in range(n):
+        cuts, x = [0.0], 0.0
+        while x < 4 - 1e-6:
+            x = min(4.0, x + g.choice(lens))
+            if 4 - x < min(lens) * 0.9:
+                x = 4.0
+            cuts.append(x)
+        off = g.uniform(0, 4)
+        u = (U + off) % 4
+        for i in range(len(cuts) - 1):
+            m = (r_ == r) & (u >= cuts[i]) & (u < cuts[i + 1])
+            fu = u - cuts[i]
+            w = cuts[i + 1] - cuts[i]
+            e = np.minimum(np.minimum(fu, w - fu), np.minimum(fv, row - fv))
+            edge[m] = e[m]
+            t = g.uniform(-0.13, 0.13)
+            v[m] = (0.5 + t + np.where(np.minimum(fu, fv) < gap * 2.2, 0.13, 0) - np.where(np.minimum(w - fu, row - fv) < gap * 2.2, 0.14, 0))[m]
+            ids[m] = r * 16 + i
+    v += (tnoise(48, 32, seed + 2, 2) - 0.5) * 0.22 + (tnoise(5, 5, seed + 3, 2) - 0.5) * 0.18
+    if polish:
+        v += polish * np.clip(np.sin((U - Vv) * math.pi * 0.5 + tnoise(4, 4, seed + 4) * 2), 0, 1) ** 6
+    img = paint(v, cols)
+    img[edge < gap] = cols[0]
+    for _ in range(26):                                   # chips and hairline cracks
+        x, y = g.integers(W), g.integers(H)
+        for q in range(g.integers(3, 9)):
+            img[y % H, x % W] = cols[1]
+            x, y = x + g.integers(0, 3), y + g.integers(-1, 2)
+    if moss is not None:
+        mc = ramp(moss, 5, (0.3, 0.56), 0.09)
+        mm = (edge < gap * 1.9) & (tnoise(9, 9, seed + 4, 2) > 0.54)
+        img[mm] = paint(tnoise(64, 64, seed + 6, 1), mc)[mm]
+    if inlay is not None:
+        m = (ids % 11 == 3) & (edge > 0.09) & (edge < 0.125)
+        img[m] = inlay
     return img
 
 
@@ -199,23 +267,97 @@ def voidfloor(seed):
 
 
 def liquid(hue, seed, light, chroma, t, foam=0.8):
-    cols = ramp(hue, 6, light, chroma, shift_light=8)
+    """Two drifting ridged fields make a caustic net; crests get the lightest colour."""
+    cols = ramp(hue, 8, light, chroma, shift_light=8)
     a = tnoise(8, 8, seed, 2)
     b = tnoise(8, 8, seed + 40, 2)
     p = 2 * math.pi * t
-    v = 0.5 + 0.28 * np.sin(a * 14 + p) * 0.7 + 0.28 * np.sin(b * 12 - p + 1.4) * 0.7
-    img = paint(np.clip(v * 0.82, 0, 0.99), cols)
-    img[v > foam + 0.05] = cols[-1]
+    r1 = 1 - np.abs(np.sin(a * 9 + p))
+    r2 = 1 - np.abs(np.sin(b * 8 - p + 1.4))
+    deep = tnoise(4, 4, seed + 7, 2)
+    v = 0.16 + 0.34 * deep + 0.34 * (r1 * r2) ** 1.4 + 0.16 * np.maximum(r1, r2) ** 4
+    img = paint(np.clip(v, 0, 0.99), cols)
+    img[(r1 * r2) > 0.8] = cols[-1]
     return img
 
 
+def clouds(seed, t):
+    cols = ramp(240, 8, (0.6, 0.99), 0.05)
+    p = 2 * math.pi * t
+    a, b = tnoise(5, 5, seed, 4), tnoise(6, 6, seed + 9, 3)
+    v = 0.5 * a + 0.4 * b + 0.05 * np.sin(p + a * 8) + 0.04
+    return paint(np.clip(v * 1.25 - 0.1, 0, 0.99), cols)
+
+
+def cavefloor(seed, hue=250, glow=(110, 240, 220)):
+    cols = ramp(hue, 8, (0.18, 0.5), 0.03)
+    f1, f2, cid = cells(70, seed)
+    e = f2 - f1
+    v = 0.3 + 0.2 * np.random.default_rng(seed).random(70)[cid] + 0.24 * tnoise(10, 10, seed, 3) + 0.12 * tnoise(56, 40, seed + 2, 1)
+    lit = ndimage.shift(e, (2, 1), mode="grid-wrap") - e
+    img = paint(v + np.clip(-lit * 1.2, -0.14, 0.14), cols)
+    img[e < 0.025] = cols[0]
+    g = np.random.default_rng(seed)
+    mc = ramp(165, 5, (0.24, 0.5), 0.08)
+    m = tnoise(6, 6, seed + 8, 3) > 0.6
+    img[m] = paint(tnoise(64, 64, seed + 9, 1), mc)[m]
+    for _ in range(40):
+        img[g.integers(H), g.integers(W)] = glow
+    return img
+
+
+def litter(seed, hue=140, leaves=((96, 74, 40), (140, 92, 44), (58, 110, 62))):
+    """Jungle floor: dark humus with fallen leaves and roots."""
+    cols = ramp(hue, 8, (0.17, 0.44), 0.05)
+    v = tnoise(6, 6, seed, 3) * 0.5 + tnoise(40, 32, seed + 1, 2) * 0.34 + 0.02
+    img = paint(v, cols)
+    g = np.random.default_rng(seed)
+    for _ in range(420):
+        x, y, c = g.integers(W), g.integers(H), np.array(leaves[g.integers(len(leaves))])
+        d = g.choice((-1, 1))
+        for q in range(g.integers(3, 6)):
+            img[(y + (q // 2) * d) % H, (x + q) % W] = c * (1.15 if q < 2 else 0.85)
+            img[(y + (q // 2) * d + 1) % H, (x + q) % W] = cols[0]
+    return blades(img, cols, seed + 3, 500, under=3)
+
+
+def boards(seed):
+    cols = ramp(55, 8, (0.28, 0.66), 0.07)
+    r = np.floor((Vv % 4) / 0.25).astype(int)
+    g = np.random.default_rng(seed)
+    off = g.uniform(0, 4, 16)[r]
+    u = (U + off) % 2
+    fv = Vv % 0.25
+    base = g.random((16, 4))[r, np.floor((U + off) / 2).astype(int) % 2]
+    grain = np.sin(fv * 90 + tnoise(8, 8, seed, 2) * 9) * 0.07
+    v = 0.42 + 0.26 * base + grain + np.where(fv < 0.04, 0.12, 0) - np.where(fv > 0.21, 0.14, 0)
+    img = paint(v, cols)
+    img[(fv < 0.018) | (u < 0.03)] = cols[0]
+    img[(np.abs(u - 0.09) < 0.02) & (np.abs(fv - 0.125) < 0.03)] = cols[-1]
+    return img
+
+
+def dreamfloor(seed):
+    cols = ramp(285, 9, (0.24, 0.72), 0.09)
+    f1, f2, cid = cells(9, seed)
+    v = 0.3 + 0.22 * tnoise(4, 4, seed, 3) + 0.26 * (0.5 + 0.5 * np.sin(f1 * 26 + tnoise(4, 4, seed + 1, 2) * 3)) + 0.1 * tnoise(48, 32, seed + 2, 1)
+    img = paint(v, cols)
+    g = np.random.default_rng(seed)
+    for _ in range(90):
+        img[g.integers(H), g.integers(W)] = ((255, 226, 255), (190, 240, 255), (255, 210, 150))[g.integers(3)]
+    return img
+
+
+CY = (92, 226, 240)
 TEX = {
-    "meadow": lambda: grass(140, 1, dots=(236, 226, 150)), "moss": lambda: grass(165, 2, (0.28, 0.54), 0.08, dots=(120, 240, 220)), "rustgrass": lambda: grass(95, 3, (0.3, 0.58), 0.07, dots=(226, 140, 70)),
-    "bog": lambda: grass(120, 4, (0.22, 0.44), 0.06, dots=(190, 240, 110)), "dirt": lambda: soil(60, 5), "path": lambda: soil(75, 6, (0.44, 0.74), 0.06, 90), "mud": lambda: soil(50, 7, (0.22, 0.44), 0.045, 20),
-    "sand": lambda: soil(78, 8, (0.62, 0.88), 0.07, 26, 0.35), "redsand": lambda: soil(45, 9, (0.46, 0.74), 0.09, 34, 0.25), "cobble": lambda: cobble(265, 10, tint=(74, 122, 84)), "flag": lambda: cobble(75, 11, (0.42, 0.8), 0.03, n=26),
-    "plaza": lambda: runes(262, 12, (0.36, 0.74), 0.025, (92, 226, 240)), "deck": lambda: plates(255, 13, glow=(90, 226, 240)), "deckrust": lambda: plates(250, 14, rust=0.45), "chrome": lambda: plates(245, 15, (0.4, 0.86), 0.02, 2.0),
-    "grate": lambda: plates(260, 16, (0.16, 0.42), 0.02, 0.5), "snow": lambda: snow(17), "ice": lambda: ice(18), "ash": lambda: soil(30, 19, (0.22, 0.44), 0.02, 40), "basalt": lambda: lava_rock(20), "basaltc": lambda: lava_rock(21, False),
-    "voidf": lambda: voidfloor(22), "voidtile": lambda: runes(295, 23, (0.18, 0.46), 0.05, (226, 110, 255)), "crystalf": lambda: ice_v(24),
+    "meadow": lambda: grass(138, 1, (0.37, 0.72), 0.12, dots=(244, 226, 120), dry=122), "moss": lambda: grass(162, 2, (0.28, 0.58), 0.09, dots=(150, 240, 225), dry=145), "rustgrass": lambda: grass(100, 3, (0.32, 0.64), 0.09, dots=(236, 130, 70), dry=62),
+    "bog": lambda: grass(125, 4, (0.22, 0.48), 0.07, dots=(200, 240, 120), dry=165), "dirt": lambda: soil(60, 5, (0.34, 0.66), 0.065, 90), "path": lambda: soil(76, 6, (0.46, 0.78), 0.065, 110), "mud": lambda: soil(48, 7, (0.23, 0.48), 0.05, 34),
+    "sand": lambda: soil(78, 8, (0.62, 0.9), 0.075, 26, 0.35), "redsand": lambda: soil(45, 9, (0.46, 0.76), 0.1, 34, 0.25), "cobble": lambda: cobble(265, 10, (0.36, 0.76), 0.022, n=190, gap=0.036, tint=(74, 122, 84)), "flag": lambda: paving(70, 11, (0.42, 0.82), 0.035, 0.5, moss=135),
+    "plaza": lambda: paving(262, 12, (0.36, 0.78), 0.028, 0.5, (0.5, 0.5, 1.0), inlay=CY), "deck": lambda: plates(255, 13, glow=CY), "deckrust": lambda: plates(250, 14, rust=0.45), "chrome": lambda: plates(245, 15, (0.4, 0.86), 0.02, 1.0),
+    "grate": lambda: plates(260, 16, (0.16, 0.42), 0.02, 0.5), "snow": lambda: snow(17), "ice": lambda: ice(18), "ash": lambda: soil(30, 19, (0.22, 0.46), 0.022, 70), "basalt": lambda: lava_rock(20), "basaltc": lambda: lava_rock(21, False),
+    "voidf": lambda: voidfloor(22), "voidtile": lambda: paving(295, 23, (0.17, 0.5), 0.055, 0.5, (0.5, 1.0), inlay=(226, 110, 255)), "crystalf": lambda: ice_v(24),
+    "marble": lambda: paving(85, 25, (0.52, 0.95), 0.018, 1.0, (1.0,), 0.022, polish=0.1, inlay=(226, 190, 110)), "brickf": lambda: paving(38, 26, (0.24, 0.6), 0.06, 0.25, (0.5,), 0.02, inlay=(240, 180, 90)), "cave": lambda: cavefloor(27), "litter": lambda: litter(28),
+    "boards": lambda: boards(29), "dreamf": lambda: dreamfloor(30), "wetsand": lambda: soil(72, 41, (0.44, 0.7), 0.055, 40, 0.2), "azure": lambda: grass(200, 42, (0.36, 0.72), 0.09, dots=(255, 190, 230), dry=225), "field": lambda: soil(48, 43, (0.26, 0.52), 0.07, 20, 0.55),
 }
 
 
@@ -230,7 +372,8 @@ def ice_v(seed):
     return img
 
 
-LIQ = {"water": (225, 31, (0.36, 0.86), 0.1), "swamp": (150, 32, (0.24, 0.62), 0.09), "lava": (40, 33, (0.45, 0.9), 0.2), "coolant": (190, 34, (0.4, 0.94), 0.13), "void": (300, 35, (0.1, 0.5), 0.14)}
+LIQ_NEW = {"sea": (215, 36, (0.34, 0.84), 0.12), "clouds": (240, 37, (0.66, 0.98), 0.035)}
+LIQ = {"water": (225, 31, (0.36, 0.86), 0.1), "swamp": (150, 32, (0.24, 0.62), 0.09), "lava": (40, 33, (0.45, 0.9), 0.2), "coolant": (190, 34, (0.4, 0.94), 0.13), "void": (300, 35, (0.1, 0.5), 0.14), **LIQ_NEW}
 
 
 def main():
@@ -239,13 +382,13 @@ def main():
     for i, n in enumerate(names):
         sheet[i * H:(i + 1) * H] = TEX[n]()
     (OUT / "world").mkdir(parents=True, exist_ok=True)
-    Image.fromarray(sheet).quantize(255, dither=Image.Dither.NONE).save(OUT / "world" / "terrain.png", optimize=True)
-    F = 4
+    Image.fromarray(sheet).quantize(256, dither=Image.Dither.NONE).save(OUT / "world" / "terrain.png", optimize=True)
+    F = 8
     liq = np.zeros((H * len(LIQ), W * F, 3), np.uint8)
     for i, (n, (h, s, l, c)) in enumerate(LIQ.items()):
         for f in range(F):
-            liq[i * H:(i + 1) * H, f * W:(f + 1) * W] = liquid(h, s, l, c, f / F)
-    Image.fromarray(liq).quantize(128, dither=Image.Dither.NONE).save(OUT / "world" / "liquid.png", optimize=True)
+            liq[i * H:(i + 1) * H, f * W:(f + 1) * W] = clouds(s, f / F) if n == "clouds" else liquid(h, s, l, c, f / F)
+    Image.fromarray(liq).quantize(192, dither=Image.Dither.NONE).save(OUT / "world" / "liquid.png", optimize=True)
     write_json(OUT / "world" / "terrain.json", dict(w=W, h=H, tex=names, liquid=list(LIQ), frames=F))
     print("terrain", len(names), "liquid", len(LIQ))
 
