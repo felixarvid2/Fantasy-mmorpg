@@ -1,6 +1,7 @@
 """Item and skill icons (40x40), sculpted with the same pipeline. z = right, y = up, x = towards the viewer."""
 import kit
 import headgear
+import mounts
 from kit import *
 
 kit.PITCH = 14.0
@@ -592,7 +593,7 @@ TINTS = "potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 ro
 
 def names():
     out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)]
-    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES]))
+    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES]))
 
 
 def build(name):
@@ -600,6 +601,8 @@ def build(name):
     a, b = name.split(":")
     if a == "hat":
         headgear.hat(m, b)
+    elif a == "mnt":
+        mounts.mount(m, b)
     elif a == "s":
         SKILL[b](m)
     elif a == "credits":
@@ -618,6 +621,12 @@ PAL = Palette.generated({k: dict(hue=h, n=n, light=l, chroma=c, shift_dark=25) f
 
 
 def one(name):
+    if name[:4] == "mnt:":
+        kit.PPU, kit.PITCH = 25.0, 34.0
+        try:
+            return name, sprite(build(name), MATS, PAL, (SIZE, SIZE), 20, yaw=35.0, ss=4)
+        finally:
+            kit.PPU, kit.PITCH = S, 14.0
     if name[:4] == "hat:":
         kit.PPU = 44.0
         try:

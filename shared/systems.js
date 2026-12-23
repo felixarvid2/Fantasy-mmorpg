@@ -1,11 +1,12 @@
 // Everything around the fighting: companions, trades and crafting, champions, rifts, the Endless Spire,
 // contracts, guilds, achievements. world.js calls the hooks; OPS2 holds the client messages.
 import { MOBS, MOB_IDS, ELITES } from './monsters.js';
-import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
+import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_SPEED, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
 import { MAPS, findPath, walkable } from './maps.js';
 import { RECIPES, craftXp } from './craft.js';
 import { FEATS, FEAT } from './feats.js';
 import { makeContract } from './quests.js';
+import { weatherAt } from './sky.js';
 import { mobXp } from './formulas.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -15,9 +16,9 @@ export const GUILD_COST = 20000, GUILD_MAX = 40, guildNeed = (l) => 400 * l * l;
 
 // the part of a character added after launch; fills in old saves
 export function ext(c) {
-  const x = (c.x2 = c.x2 || {}); x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.spire = x.spire || 0; return x;
+  const x = (c.x2 = c.x2 || {}); x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.mounts = x.mounts || []; x.ride = x.ride || ''; x.spire = x.spire || 0; return x;
 }
-export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '' }; };
+export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '' }; };
 export const tellLook = (p) => { if (p.z) p.z.near(p, { t: 'look', i: p.id, ...look(p) }); };
 
 // ---- counters and achievements
@@ -28,9 +29,26 @@ export function count(p, k, n = 1, set = false) {
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true);
 }
-export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire }); }
+export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride }); }
 export function modsOf(p) { // companion and guild
-  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); return out;
+  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); return out;
+}
+
+export function unmount(p) { if (!p.mount) return; p.mount = ''; p.recompute(true); tellLook(p); }
+
+// ---- boss attacks. Every one is drawn on the ground first; standing outside it is always safe.
+const MOVES = { bramble: ['slam', 'roots'], mothergulp: ['slam', 'nova', 'rain'], sandmaw: ['slam', 'charge', 'ring'], warden: ['slam', 'cross', 'rain'], aurorawyrm: ['charge', 'rain', 'ring'], vulkar: ['slam', 'cross', 'nova', 'rain'], nhalzur: ['slam', 'ring', 'cross', 'rain', 'nova'], tidemaw: ['slam', 'charge'], lumora: ['rain', 'nova'], orrery: ['cross', 'ring', 'spin'], rootfather: ['slam', 'roots', 'charge'], oneiros: ['rain', 'ring', 'spin', 'charge', 'nova'] };
+const inLine = (e, x, y, a, len, w) => { const dx = e.x - x, dy = e.y - y, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a); return u > -0.4 && u < len && Math.abs(v) < w; };
+export function bossMove(w, m, t, now) {
+  const s = m.M.slam, z = m.z, L = MOVES[m.mob] || ['slam'], k = L[(m.mv = (m.mv || 0) + 1) % L.length], rage = m.hp < m.hpMax * 0.35; m.nextSlam = now + s.every * (0.85 + Math.random() * 0.3) * (rage ? 0.7 : 1); if (rage && !m.raged) { m.raged = true; z.at(m.x, m.y, { t: 'say', i: m.id, m: 'ENOUGH!' }); }
+  m.wind = true; w.halt(m); w.face(m, t); z.near(m, { t: 'atk', a: m.id, b: t.id, ms: 1100 }); const foes = () => [...z.players, ...z.sums].filter((e) => !e.dead), free = (sec) => z.later.push({ t: now + sec, f: () => { m.wind = false; } });
+  const hit = (delay, warn, shape, test, mult, fx) => { z.later.push({ t: now + delay, f: () => { if (!m.dead && !m.gone) z.at(shape.x, shape.y, { t: 'tg', ...shape, ms: warn * 1000, el: s.el }); } }); z.later.push({ t: now + delay + warn, f: () => { if (m.dead || m.gone) return; for (const f of fx) z.at(f.x, f.y, { t: 'fx', k: 'slam', i: m.id, b: 0, el: s.el, ...f }); for (const e of foes()) if (test(e)) w.strike(m, e, { mult: s.mult * mult, el: s.el, sure: true, k: 'slam' }); } }); };
+  const circle = (delay, warn, x, y, r, mult) => hit(delay, warn, { x, y, r }, (e) => Math.hypot(e.x - x, e.y - y) <= r, mult, [{ x, y, r }]), line = (delay, warn, a, len, wd, mult, x = m.x, y = m.y) => hit(delay, warn, { x, y, r: len, a, w: wd }, (e) => inLine(e, x, y, a, len, wd), mult, [1, 3, 5, 7, 9].filter((d) => d < len).map((d) => ({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: wd })));
+  const at = Math.atan2(t.y - m.y, t.x - m.x), x0 = m.x, y0 = m.y;
+  if (k === 'slam') { circle(0, 1.25, t.x, t.y, s.r, 1); free(1.25); } else if (k === 'nova') { circle(0, 1.7, x0, y0, s.r * 1.25, 1.15); free(1.7); } else if (k === 'ring') { const a = 2.6, b = s.r * 1.75; hit(0, 1.6, { x: x0, y: y0, r: b, i: a }, (e) => { const d = Math.hypot(e.x - x0, e.y - y0); return d <= b && d >= a; }, 1.05, [0, 1, 2, 3, 4, 5].map((i) => ({ x: x0 + Math.cos(i * 1.047) * (a + b) / 2, y: y0 + Math.sin(i * 1.047) * (a + b) / 2, r: 1.6 }))); free(1.6); }
+  else if (k === 'cross') { for (let i = 0; i < 4; i++) line(0, 1.4, at + i * 1.5708, 9.5, 1.1, 0.95); free(1.4); } else if (k === 'spin') { for (let i = 0; i < 6; i++) line(i * 0.32, 1.1, at + i * 0.6, 8.5, 0.9, 0.7); free(2.6); }
+  else if (k === 'rain' || k === 'roots') { const n = (k === 'rain' ? 8 : 6) + (rage ? 4 : 0); for (let i = 0; i < n; i++) { const p = pick(foes()) || t, c = i % 3 === 0, x = p.x + (c ? 0 : (Math.random() - 0.5) * 7), y = p.y + (c ? 0 : (Math.random() - 0.5) * 7); circle(i * 0.24, 1.05, x, y, k === 'rain' ? 1.5 : 1.8, 0.6); } free(1.4); }
+  else if (k === 'charge') { let len = 0; while (len < Math.min(10, dist(m, t) + 2.5) && walkable(z.m, x0 + Math.cos(at) * (len + 0.5), y0 + Math.sin(at) * (len + 0.5))) len += 0.5; if (len < 2) { circle(0, 1.25, t.x, t.y, s.r, 1); return free(1.25); } line(0, 1.15, at, len + 0.8, 1.2, 1.1); z.later.push({ t: now + 1.14, f: () => { if (!m.dead && !m.gone) w.warpTo(m, x0 + Math.cos(at) * len, y0 + Math.sin(at) * len); } }); free(1.4); }
 }
 
 // ---- hooks
@@ -66,7 +84,7 @@ function spawnNode(z, s) {
 const fishFor = (z, l) => { const lv = z.def.lv ? z.def.lv[0] : 1, base = lv < 8 ? 0 : lv < 24 ? 0.9 : lv < 38 ? 1.7 : 2.4; return FISH[Math.max(0, Math.min(3, Math.round(base + (Math.random() - 0.55) * 1.7 + l * 0.012)))]; };
 function work(w, p, now) {
   const k = p.work, n = p.z.ents.get(k.id); if (!n || p.tgt || p.intent) return endWork(p); const S = NODES[n.s], at = n.sx ? { x: n.sx, y: n.sy } : n;
-  if (!k.on) { if (dist(p, at) < (n.sx ? 0.9 : 1.6)) { w.halt(p); w.face(p, n); k.on = 1; const ms = S[1] === 'fish' ? 2500 + Math.random() * 5000 : S[1] === 'mine' ? 2100 : 1500; k.t = now + ms / 1000; p.z.near(p, { t: 'work', i: p.id, k: S[1], x: n.x, y: n.y, d: p.d, ms: Math.round(ms) }); } else if (!p.path) endWork(p); return; }
+  if (!k.on) { if (dist(p, at) < (n.sx ? 0.9 : 1.6)) { w.halt(p); w.face(p, n); k.on = 1; const ms = S[1] === 'fish' ? (2500 + Math.random() * 5000) * (rainy(p.z, w) ? 0.6 : 1) : S[1] === 'mine' ? 2100 : 1500; k.t = now + ms / 1000; p.z.near(p, { t: 'work', i: p.id, k: S[1], x: n.x, y: n.y, d: p.d, ms: Math.round(ms) }); } else if (!p.path) endWork(p); return; }
   if (now < k.t) return;
   if (S[1] === 'fish') { if (!k.bite) { k.bite = 1; k.t = now + 1.5; k.from = now; p.z.near(p, { t: 'bite', i: p.id, ms: 1500 }); } else { p.note('It got away with the bait.', 'warn'); endWork(p); } return; }
   const T = p.c.x2.trade[S[1]], num = 1 + (Math.random() < 0.35 + T[0] * 0.02) + (Math.random() < T[0] * 0.012); yieldOf(p, S[0], num, S[1], S[3]); if (S[1] === 'mine' && Math.random() < 0.04) yieldOf(p, pick(['aetherore', 'staralloy']), 1); if (S[1] === 'herb' && Math.random() < 0.02) yieldOf(p, 'clover', 1);
@@ -74,6 +92,7 @@ function work(w, p, now) {
 }
 function yieldOf(p, id, n, trade, xp) { if (!p.give({ id, n })) return p.note('Your bag is full.', 'warn'); p.send({ t: 'got', it: id, n, g: 1 }); if (trade) { count(p, trade); learn(p, trade, xp); p.gain(mobXp(p.z.def.lv ? p.z.def.lv[0] : 1) * 0.8, 0); } p.bag(); }
 export function learn(p, k, xp) { const T = p.c.x2.trade[k]; if (T[0] >= TRADE_CAP) return; T[1] += xp; while (T[0] < TRADE_CAP && T[1] >= tradeNeed(T[0])) { T[1] -= tradeNeed(T[0]); T[0]++; p.note(`${TRADES[k]} level ${T[0]}.`, 'good'); } p.dirty = true; }
+export const rainy = (z, w) => { const q = weatherAt(z.map, w.now); return !!q && q.k === 'rain'; };
 export function endWork(p) { if (!p.work) return; const on = p.work.on; p.work = null; if (on && p.z) p.z.near(p, { t: 'work', i: p.id, k: '' }); }
 
 // ---- rifts: every ten minutes or so something tears open near somebody
@@ -128,7 +147,7 @@ export function sendGuild(w, p) { const g = p.guild; p.send({ t: 'guild', g: g ?
 function leaveGuild(w, name, g) { g.m = g.m.filter((q) => q.n !== name); const p = w.players.get(name.toLowerCase()); if (p) { p.guild = null; p.recompute(true); tellLook(p); sendGuild(w, p); } if (!g.m.length) delete w.meta.guilds[g.id]; else { if (g.lead === name) g.lead = g.m[0].n; guildAll(w, g, `${name} left the guild.`, 'info'); } w.metaDirty = true; }
 
 export const OPS2 = {
-  gather(p, m) { const n = p.z.ents.get(m.id); if (!n || n.k !== 'g' || !n.node) return; const S = NODES[n.s], T = p.c.x2.trade[S[1]]; if (T[0] < S[2]) return p.note(`Needs ${TRADES[S[1]]} level ${S[2]}.`, 'warn'); if (p.sit) p.setSit(false); endWork(p); p.tgt = null; p.intent = null; p.work = { id: n.id, on: 0 }; const at = n.sx ? [n.sx, n.sy] : [n.x, n.y]; if (Math.hypot(p.x - at[0], p.y - at[1]) >= (n.sx ? 0.9 : 1.6)) { const path = findPath(p.z.m, p.x, p.y, ...at); p.w.walk(p, path); } },
+  gather(p, m) { const n = p.z.ents.get(m.id); if (!n || n.k !== 'g' || !n.node) return; const S = NODES[n.s], T = p.c.x2.trade[S[1]]; if (T[0] < S[2]) return p.note(`Needs ${TRADES[S[1]]} level ${S[2]}.`, 'warn'); if (p.sit) p.setSit(false); unmount(p); endWork(p); p.tgt = null; p.intent = null; p.work = { id: n.id, on: 0 }; const at = n.sx ? [n.sx, n.sy] : [n.x, n.y]; if (Math.hypot(p.x - at[0], p.y - at[1]) >= (n.sx ? 0.9 : 1.6)) { const path = findPath(p.z.m, p.x, p.y, ...at); p.w.walk(p, path); } },
   reel(p, m, now) {
     const k = p.work, n = k && p.z.ents.get(k.id); if (!k || !k.on || !n || n.s !== 'fish') return; if (!k.bite) { p.note('Too early. The float had not moved.', 'warn'); return endWork(p); }
     const T = p.c.x2.trade.fish, r = Math.random(); if (r < 0.02 + T[0] * 0.001) yieldOf(p, 'pearl', 1, 'fish', 60); else if (r < 0.07) { yieldOf(p, 'm_machine', 1); p.note('An old boot. A mechanical one.', 'info'); } else { const f = fishFor(p.z, T[0]); yieldOf(p, f, now - k.from < 0.45 ? 2 : 1, 'fish', 26 + FISH.indexOf(f) * 12); }
@@ -141,6 +160,11 @@ export const OPS2 = {
   pet(p, m) {
     const x = p.c.x2, c = p.c; if (m.a === 'hatch') { const I = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!I || I.kind !== 'egg' || !p.count(I.id)) return; if (x.pets.length >= 20) return p.note('You have as many companions as you can feed.', 'warn'); p.take(I.id, 1); x.pets.push({ id: I.pet, n: PETS[I.pet][0], b: 1, x: 0 }); x.pet = x.pets.length - 1; count(p, 'pets', x.pets.length, true); p.note(`A ${PETS[I.pet][0]} hatched!`, 'good'); p.z.near(p, { t: 'fx', k: 'love', i: p.id, b: 0, x: p.x, y: p.y }); p.bag(); } else {
       const i = int(m.n, -1, x.pets.length - 1), q = x.pets[i]; if (m.a === 'on') x.pet = x.pet === i ? -1 : i; else if (m.a === 'name' && q) { const n = String(m.name || '').replace(/[^\p{L}\p{N} '-]/gu, '').trim().slice(0, 16); if (n) q.n = n; } else if (m.a === 'free' && q) { x.pets.splice(i, 1); if (x.pet === i) x.pet = -1; else if (x.pet > i) x.pet--; } else return; } p.recompute(true); tellLook(p); sendExt(p); p.w.onSave(p.snapshot(), c);
+  },
+  mount(p, m, now) {
+    const x = p.c.x2; if (m.a === 'learn') { const I = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!I || I.kind !== 'mount' || !p.count(I.id)) return; if (p.c.level < I.lvl) return p.note(`Needs level ${I.lvl}.`, 'warn'); if (x.mounts.includes(I.mount)) return p.note('You already ride one of those.', 'warn'); p.take(I.id, 1); x.mounts.push(I.mount); x.ride = I.mount; p.note(`You can now ride the ${I.name}. Press U.`, 'good'); p.bag(); return sendExt(p); }
+    const k = m.k && x.mounts.includes(m.k) ? m.k : x.ride; if (p.mount && (!m.k || m.k === p.mount)) return unmount(p); if (!k || p.dead) return p.note('You have nothing to ride yet. Tailor Perrin Lisle in Vael sells a leaf.', 'info'); if (p.z.inst || p.z.def.pvp) return p.note('Not here.', 'warn'); if (now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
+    if (p.sit) p.setSit(false); endWork(p); x.ride = k; p.mount = k; p.recompute(true); tellLook(p); p.z.near(p, { t: 'fx', k: 'mount', i: p.id, b: 0, x: p.x, y: p.y }); sendExt(p);
   },
   title(p, m) { const f = m.id && has(FEAT, m.id) ? FEAT[m.id] : null, x = p.c.x2; if (f && (!f.title || !x.ach.includes(f.id))) return; x.title = f ? f.id : ''; tellLook(p); sendExt(p); },
   contract(p, m) {

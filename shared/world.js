@@ -6,7 +6,7 @@ import { MOBS } from './monsters.js';
 import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, canWear, addMods } from './items.js';
 import { QUESTS } from './quests.js';
 import { MAPS, MAP_IDS, WARP_COST, buildMap, walkable, findPath, sight } from './maps.js';
-import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, guildOnline, sendGuild, OPS2 } from './systems.js';
+import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
 
 const VIEW = 21, BAG = 120, STORE = 300, PARTY_MAX = 6;
@@ -191,7 +191,7 @@ export class World {
       if (src && src.k === 'p') { b.dmgBy.set(src.c.name, (b.dmgBy.get(src.c.name) || 0) + Math.min(d, d + Math.min(0, b.hp))); this.provoke(b, a); }
       if (b.hp <= 0) this.killMob(b, src);
       else if (b.boss && b.M.adds && !b.called && b.hp < b.hpMax * 0.5) { b.called = true; for (let i = 0; i < b.M.adds[1]; i++) { const [x, y] = b.z.freeSpot(b.x, b.y, 4); b.z.spawnMob(b.M.adds[0], x, y, { tgt: b.tgt, once: true }); } b.z.at(b.x, b.y, { t: 'say', i: b.id, m: 'RISE!' }); }
-    } else if (b.k === 'p') { b.sit && b.setSit(false); b.lastHit = this.now; if (b.hidden) b.unhide(); if (b.hp <= 0) this.killPlayer(b, src); else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
+    } else if (b.k === 'p') { b.sit && b.setSit(false); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) this.killPlayer(b, src); else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
   }
   afflict(b, k, sec, a) {
     if (b.dead || b.hp <= 0 || b.k === 's') return; if (b.boss) { if (Math.random() > 0.3) return; sec *= 0.5; }
@@ -231,6 +231,7 @@ export class World {
   }
   roll(id, up = 0.12) { return { id, u: uid(), r: ITEMS[id].slot !== 'costume' && Math.random() < up ? 1 + Math.floor(Math.random() * 3) : 0, c: [] }; }
   killPlayer(p, by) {
+    unmount(p);
     endWork(p); count(p, 'deaths'); if (by && by.k === 'p') count(by, 'pvp');
     p.dead = true; p.hp = 0; p.path = null; p.tgt = null; p.intent = null; p.castNow = null; p.endTrade(); for (const k in p.st) this.cure(p, k); p.buffs = {}; p.recompute();
     p.hp = 0; let lost = 0; if (p.c.level >= 10 && !p.z.def.pvp && !p.z.inst) { lost = Math.min(p.c.xp, Math.floor(needBase(p.c.level) * 0.01)); p.c.xp -= lost; }
@@ -283,7 +284,7 @@ export class World {
     const s = SKILLS[k], l = Math.min(int(o.l || 99, 1, 99), p.c.skills[k] || 0); if (!s || !l || s.type === 'passive') return;
     if (p.dead || this.stunned(p)) return; if (p.st.silence) return p.note('You are silenced.', 'warn');
     if ((p.cds[k] || 0) > now || p.gcd > now) return; const sp = skillSp(s, l); if (p.sp < sp) return p.note('Not enough SP.', 'warn');
-    if (p.sit) p.setSit(false);
+    if (p.sit) p.setSit(false); unmount(p);
     const q = { x: num(o.x), y: num(o.y), id: 0 };
     if (s.aim === 'enemy') { const t = p.z.ents.get(o.id) || p.tgt; if (!this.hostile(p, t)) return p.note('Pick a target first.', 'warn'); q.id = t.id; } else if (s.aim === 'ally') { const t = p.z.ents.get(o.id); q.id = t && t.k === 'p' && !t.dead && !this.hostile(p, t) ? t.id : p.id; } else if (s.aim === 'corpse') { const t = p.z.ents.get(o.id); if (!t || t.k !== 'p' || !t.dead) return p.note('Target a fallen ally.', 'warn'); q.id = t.id; } else if (s.aim === 'ground') { if (!walkable(p.z.m, q.x, q.y) && s.blink) return p.note('You cannot go there.', 'warn'); }
     p.intent = { k, l, q, until: now + 6 }; this.runIntent(p, now);
@@ -354,8 +355,7 @@ export class World {
       if (t.gone || t.dead || t.z !== z || t.hidden || Math.hypot(m.x - m.hx, m.y - m.hy) > (m.boss ? 16 : 22) || dist(m, t) > 18) { m.tgt = null; m.back = true; this.walk(m, findPath(z.m, m.x, m.y, m.hx, m.hy, 900)); return; }
       const r = (M.rg || (m.boss ? 2.2 : 1.35)), d = dist(m, t);
       if (M.slam && now > (m.nextSlam || (m.nextSlam = now + 3)) && d < 9) {
-        const s = M.slam, x = t.x, y = t.y; m.nextSlam = now + s.every * (0.85 + Math.random() * 0.3); m.wind = true; this.halt(m); this.face(m, t); z.near(m, { t: 'atk', a: m.id, b: t.id, ms: 1100 }); z.at(x, y, { t: 'tg', x, y, r: s.r, ms: 1250, el: s.el });
-        z.later.push({ t: now + 1.25, f: () => { m.wind = false; if (m.dead) return; z.at(x, y, { t: 'fx', k: 'slam', i: m.id, b: 0, x, y, el: s.el, r: s.r }); for (const e of [...z.players, ...z.sums]) if (!e.dead && Math.hypot(e.x - x, e.y - y) <= s.r) this.strike(m, e, { mult: s.mult, el: s.el, sure: true, k: 'slam' }); } }); return;
+        bossMove(this, m, t, now); return;
       }
       if (d > r || (r > 3 && !sight(z.m, m.x, m.y, t.x, t.y))) { this.chase(m, t, now, Math.min(r - 0.3, 5)); return; } this.halt(m);
       if (now >= m.nextAtk) { m.nextAtk = now + (m.boss ? 1.5 : 1.7) + Math.random() * 0.3; this.face(m, t); z.near(m, { t: 'atk', a: m.id, b: t.id, ms: 600, rg: r > 3 ? 1 : 0, el: m.el }); this.strike(m, t, { mag: M.mg, status: M.st }); }
@@ -402,7 +402,7 @@ export class Player {
   meHp() { this.send({ t: 'hs', hp: Math.ceil(this.hp), sp: Math.ceil(this.sp) }); if (this.z) this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
   bag() { this.send({ t: 'inv', inv: this.c.inv, eq: this.c.equip, cr: this.c.cr }); }
   enter(map, x, y) {
-    let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
+    let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || z.def.pvp)) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
     if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
     Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); if (!z.inst && !this.c.visited.includes(map)) this.c.visited.push(map);
     this.send({ t: 'map', id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 });
@@ -458,7 +458,7 @@ export class Player {
 const OPS = {
   ...OPS2,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
-  atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) return; if (p.sit) p.setSit(false); endWork(p); p.tgt = t; p.intent = null; p.repath = 0; },
+  atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) return; if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
   skill(p, m, now) { if (has(SKILLS, m.k)) p.w.begin(p, m.k, m, now); },
   sit(p) { p.setSit(!p.sit); },

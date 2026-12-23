@@ -9,7 +9,7 @@ import { MAPS, buildMap } from '../shared/maps.js';
 import { MOBS } from '../shared/monsters.js';
 
 const $ = (s) => document.querySelector(s), solo = document.documentElement.dataset.mode === 'solo';
-const root = $('#ui'), front = h('div', { class: 'front' }), ui = new UI(root); let game, chars = [], slots = 4, authed = '', playingAs = null, view = '', lost = null, auto = null;
+const fade = h('div', { class: 'tourfade' }), root = $('#ui'), front = h('div', { class: 'front' }), ui = new UI(root); let game, chars = [], slots = 4, authed = '', playingAs = null, view = '', lost = null, auto = null;
 const sess = { get() { try { return sessionStorage.getItem('hs.t'); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem('hs.t', v) : sessionStorage.removeItem('hs.t'); } catch { /* blocked */ } } };
 const HAIRC = ['#7a4a30', '#e8bf5a', '#2e2c40', '#c03a3a', '#d5dae6', '#4a8be0', '#6fd8a8', '#9a62d8'], DYEC = ['', '#cf3f3f', '#e0952e', '#6f9a3a', '#2fa39a', '#3a62d0', '#8a4ad0', '#e0709a'];
 const make = { line: 'vanguard', sex: 'm', hair: 0, dye: 0, name: '' };
@@ -46,16 +46,24 @@ const SCREENS = {
 };
 function delBtn(c) { let sure = 0; const b = h('button', { type: 'button', class: 'link', onclick: () => { if (sure) game.send({ t: 'remove', name: c.name }); else { sure = 1; b.textContent = 'Delete forever?'; setTimeout(() => { sure = 0; b.textContent = 'Delete'; }, 3000); } } }, 'Delete'); return b; }
 
-// The town (or a random area) lives behind the menus.
-function backdrop() {
-  const m = buildMap('haven'), g = game; g.r.setMap(m); g.pos = { x: 31, y: 34 }; g.playing = false; g.ents.clear(); let id = -1; for (const n of m.npcs) g.ents.set(id, { i: id--, k: 'n', npc: n.id, n: n.name, s: n.sprite, x: n.x + 0.5, y: n.y + 0.5, d: n.d, fade: 1, st: [], at: 0 });
-  LINE_IDS.forEach((l, i) => { const a = (i / 6) * 6.283 + 0.4; g.ents.set(id, { i: id--, k: 'p', l, tr: 1 + (i % 3), sx: i % 2 ? 'f' : 'm', h: i, dy: 0, n: '', x: 30.5 + Math.cos(a) * 4.4, y: 31.5 + Math.sin(a) * 4.4, d: (i * 3) % 8, fade: 1, st: [], at: 0, hp: 1, mx: 1 }); });
+// A slow tour of the world plays behind the menus: town first, then one place after another at its best hour.
+const TOUR = [['haven', 30.5, 33, 0.36, 1], ['vael', 32, 31, 0.77, 1], ['coast', 22, 24, 0.42], ['dream', 30, 30, 0.6], ['glowcap', 30, 30, 0.4], ['meadow', 33, 41, 0.73], ['frost', 30, 30, 0.5], ['orbit', 28, 28, 0.4], ['dome', 30, 30, 0.45], ['reliquary', 30, 30, 0.4]], STOP = 15;
+let stop = 0, stopT = 0;
+function backdrop(k = 0) {
+  const [id, x, y, hour, folk] = TOUR[k], m = buildMap(id), g = game; stop = k; stopT = 0; g.r.setMap(m); g.r.clock = 1440 * (hour + 1 - 0.36) % 1440; g.playing = false; g.pets.clear(); g.ents.clear(); let n = -1; const put = (e) => { g.ents.set(n, { i: n--, fade: 1, st: [], at: 0, n: '', ...e }); }, free = (a, b) => !m.block[(b | 0) * m.n + (a | 0)], R = (q) => { const v = Math.sin(q * 91.7 + k * 7.3) * 9999; return v - Math.floor(v); };
+  for (const q of m.npcs) put({ k: 'n', npc: q.id, n: q.name, s: q.sprite, x: q.x + 0.5, y: q.y + 0.5, d: q.d });
+  LINE_IDS.forEach((l, i) => { const a = (i / 6) * 6.283 + 0.4, q = { k: 'p', l, tr: 1 + ((i + k) % 3), sx: (i + k) % 2 ? 'f' : 'm', h: (i + k) % 8, dy: k ? (i * 3 + k) % 8 : 0, x: x + Math.cos(a) * 4.4, y: y - 1.5 + Math.sin(a) * 4.4, d: (i * 3 + k) % 8, hp: 1, mx: 1 }; if ((folk || i < 3) && free(q.x, q.y)) put(q); });
+  if (!folk) { const kinds = m.def.mobs ? Object.keys(m.def.mobs) : []; for (let i = 0; i < 14 && kinds.length; i++) { const id2 = kinds[Math.floor(R(i) * kinds.length)], a = x + (R(i + 20) - 0.5) * 17, b = y + (R(i + 40) - 0.5) * 17; if (MOBS[id2] && !MOBS[id2].boss && free(a, b)) put({ k: 'm', m: id2, x: a, y: b, d: Math.floor(R(i + 60) * 8), hp: 1, mx: 1 }); } }
 }
 let last = performance.now();
-function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!game.playing) { const t = now / 1000; game.pos = { x: 30.5 + Math.sin(t * 0.07) * 6, y: 33.5 + Math.cos(t * 0.09) * 5 }; game.my = null; } try { game.update(dt); game.draw(dt); } catch (e) { console.error(e); } requestAnimationFrame(loop); }
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!game.playing) { const t = now / 1000, [, x, y] = TOUR[stop]; stopT += dt; if (view !== 'create' && stopT > STOP) backdrop((stop + 1) % TOUR.length); game.pos = { x: x + Math.sin(t * 0.07) * 4.5, y: y + Math.cos(t * 0.09) * 4 }; game.my = null; fade.style.opacity = lost ? 0 : Math.max(0, 1 - stopT / 1.1, view !== 'create' ? (stopT - STOP + 1) / 1 : 0); } else fade.style.opacity = 0;
+  try { game.update(dt); game.draw(dt); } catch (e) { console.error(e); } requestAnimationFrame(loop);
+}
 
 async function start() {
   root.append(front); show('loading'); await Promise.all([loadWorld((f) => { const b = $('#loadbar'); if (b) b.style.width = `${f * 100}%`; }), document.fonts ? Promise.race([document.fonts.load('700 14px "Chakra Petch"'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : 0]);
-  game = new Game({ send() {} }, $('#scene'), $('#over')); ui.attach(game); front.remove(); root.append(front); backdrop(); play('town'); addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); requestAnimationFrame(loop); if (!solo) show('login'); game.net = solo ? new Solo(message) : new Online(message); window.HS = { game, ui, A, MOBS };
+  game = new Game({ send() {} }, $('#scene'), $('#over')); ui.attach(game); front.remove(); root.append(fade, front); backdrop(); play('town'); addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); requestAnimationFrame(loop); if (!solo) show('login'); game.net = solo ? new Solo(message) : new Online(message); window.HS = { game, ui, A, MOBS, tour: (k) => backdrop(k ?? (stop + 1) % TOUR.length) };
 }
 start().catch((e) => { console.error(e); front.replaceChildren(title(), h('p', { class: 'panel' }, 'The game could not load. Reload the page to try again.')); });

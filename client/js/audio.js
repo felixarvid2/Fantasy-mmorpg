@@ -41,3 +41,10 @@ function schedule() {
     const m = D.mel[i]; if (m != null && !rest) note(deg(D, m, D.root > 58 ? 0 : 1), t, st * (D.mel[(i + 1) % 64] == null ? 3 : 1.5), D.lead, D.lead === 'triangle' || D.lead === 'sine' ? 0.12 : 0.045, 2600, 1); if (D.drum) { if (s === 0 || (D.drum > 1 && s === 4) || (D.drum > 2 && s % 2 === 0)) drum(t, 0); if (D.drum > 1 ? s === 2 || s === 6 : s === 4) drum(t, D.drum > 1 ? 1 : 2); if (D.drum > 1) drum(t, 2); }
     step++; nextT += st; }
 }
+// ---- weather bed: looped noise through a filter, faded with the storm
+let bed = null; const BED = { rain: [1400, 0.5, 0.16], sand: [620, 0.8, 0.14], blizzard: [480, 1.1, 0.16], ash: [220, 0.6, 0.08] };
+export function weather(k, p) {
+  if (!ac || ac.state !== 'running') return; const B = BED[k]; if (!bed && B) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfxBus); s.start(); bed = { f, g }; }
+  if (!bed) return; if (B) { bed.f.frequency.setTargetAtTime(B[0] * (1 + 0.25 * Math.sin(ac.currentTime * 0.7)), ac.currentTime, 0.5); bed.f.Q.value = B[1]; } bed.g.gain.setTargetAtTime(B ? B[2] * p : 0, ac.currentTime, 0.8);
+}
+export const thunder = () => { if (!ac || ac.state !== 'running' || vol.sfx <= 0) return; const at = 0.4 + Math.random() * 0.9; hiss(420, 60, 2.2, 0.5, at, 0.6, 'lowpass'); hiss(180, 45, 3, 0.4, at + 0.3, 0.5, 'lowpass'); };

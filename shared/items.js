@@ -174,6 +174,10 @@ export const PETS = {
   glowmoth: ['Glowmoth', { spregen: 3 }, 0], cogbeetle: ['Cogbeetle', { hit: 1.6 }, 0], tomeling: ['Biting Tome', { matkp: 0.55 }, 0], clockowl: ['Clockwork Owl', { castp: 0.7 }, 0], sparkwisp: ['Spark Wisp', { crit: 0.7 }, 0], glacierhare: ['Glacier Hare', { agi: 0.8 }, 0],
   magmop: ['Magmop', { atkp: 0.55 }, 0], starwing: ['Starwing', { dropp: 1.2 }, 0], dartfrog: ['Dart Frog', { luk: 1.2 }, 0], lullsheep: ['Lullsheep', { xpp: 0.8 }, 0], plushling: ['Plushling', { hpp: 0.7, vit: 0.4 }, 0], papercrane: ['Paper Crane', { atkp: 0.4, matkp: 0.4 }, 0],
 };
+// Mounts are learned from an item and ridden outside of combat.
+export const MOUNTS = { leaf: ['Great Leaf', 24000, 10, 'tailor'], board: ['Hoverboard', 60000, 20, 'vael'], rug: ['Harbor Carpet', 0, 20, 'seal'], manta: ['Tame Skimray', 0, 15, 'boss'], tome: ['Overdue Folio', 0, 30, 'boss'], cloud: ['Pocket Cloud', 0, 30, 'spire'], comet: ['Comet Shard', 0, 40, 'craft'] };
+export const MOUNT_SPEED = 45;
+for (const [k, [name, price, lvl]] of Object.entries(MOUNTS)) add(`mnt_${k}`, { name, kind: 'mount', mount: k, lvl, price: price || 20000, icon: `mnt:${k}`, desc: `Ride it for +${MOUNT_SPEED}% speed. Fighting or being hit makes you hop off.` });
 export const BOND_CAP = 10;
 export const bondNeed = (b) => 40 + b * b * 25; // shared kills to the next bond level
 for (const [k, [name, , price]] of Object.entries(PETS)) add(`egg_${k}`, { name: `${name} Egg`, kind: 'egg', pet: k, price: price || 4000, icon: `egg:${MOBS[k].el}`, desc: `Hatches a ${name} companion.` });
@@ -200,6 +204,7 @@ export function dropsOf(m) {
   if (m.race === 'machine' && m.level >= 28 && m.level < 45) d.push(['clockwork', 0.12, 1, 1]);
   if (m.level >= 60) d.push(['dreamsilk', 0.08, 1, 1]);
   if (BOSS_COSTUME[m.id]) d.push([BOSS_COSTUME[m.id], m.boss ? 0.15 : 0.004, 1, 1]);
+  if (m.id === 'tidemaw') d.push(['mnt_manta', 0.12, 1, 1]); if (m.id === 'orrery') d.push(['mnt_tome', 0.12, 1, 1]);
   if (m.boss) d.push([BOSS_RELIC[m.id], 0.35, 1, 1], ['staralloy', 1, 2, 4], ['aetherore', 1, 2, 5], [pot, 1, 5, 9]);
   return d;
 }
@@ -215,15 +220,15 @@ export const SHOPS = {
   nomad: ['potion_m', 'potion_l', 'ether_m', 'scrubber', 'blinkchip', 'beacon', 'stim', ...upTo(4, (i) => i.tier >= 3 && i.slot === 'weapon')],
   field: ['potion_m', 'potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration'],
   angler: ['potion_s', 'potion_m', 'ether_s', 'blinkchip', 'beacon', 'f_minnow', ...upTo(2, (i) => i.tier === 1 || i.tier === 2 && i.slot === 'weapon')],
-  tailor: Object.keys(COSTUMES).filter((k) => COSTUMES[k][3] === 'tailor').map((k) => `cos_${k}`),
+  tailor: Object.keys(COSTUMES).filter((k) => COSTUMES[k][3] === 'tailor').map((k) => `cos_${k}`).concat('mnt_leaf'),
   pets: ['egg_glimmop', 'egg_moonhare', 'egg_buzzbit', 'potion_l', 'beacon'],
-  vael: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration', 'aetherore', 'staralloy', ...upTo(5, (i) => i.tier >= 4 || i.slot === 'acc')],
+  vael: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration', 'aetherore', 'staralloy', 'mnt_board', ...upTo(5, (i) => i.tier >= 4 || i.slot === 'acc')],
   spire: [],
 };
 // priced in tokens instead of credits: item -> [token, amount]
 export const TOKEN_SHOP = {
-  spire: { r_spire1: ['sigil', 40], r_spire2: ['sigil', 160], r_spire3: ['sigil', 420], cos_devil: ['sigil', 60], cos_halo: ['sigil', 60], cos_crown: ['sigil', 45], cos_starhat: ['sigil', 120], cos_visor: ['sigil', 120], egg_papercrane: ['sigil', 150], elixir: ['sigil', 6], staralloy: ['sigil', 3], aetherore: ['sigil', 2] },
-  seal: { tonic: ['seal', 3], clover: ['seal', 3], staralloy: ['seal', 3], aetherore: ['seal', 2], egg_petalwing: ['seal', 30], egg_cogbeetle: ['seal', 30], egg_starwing: ['seal', 60], cos_plushie: ['seal', 50], starcore: ['seal', 1], runeshard: ['seal', 1] },
+  spire: { r_spire1: ['sigil', 40], r_spire2: ['sigil', 160], r_spire3: ['sigil', 420], cos_devil: ['sigil', 60], cos_halo: ['sigil', 60], cos_crown: ['sigil', 45], cos_starhat: ['sigil', 120], cos_visor: ['sigil', 120], egg_papercrane: ['sigil', 150], mnt_cloud: ['sigil', 140], elixir: ['sigil', 6], staralloy: ['sigil', 3], aetherore: ['sigil', 2] },
+  seal: { tonic: ['seal', 3], clover: ['seal', 3], staralloy: ['seal', 3], aetherore: ['seal', 2], egg_petalwing: ['seal', 30], egg_cogbeetle: ['seal', 30], egg_starwing: ['seal', 60], cos_plushie: ['seal', 50], mnt_rug: ['seal', 45], starcore: ['seal', 1], runeshard: ['seal', 1] },
 };
 export const sellPrice = (it) => Math.max(1, Math.floor(it.price * (it.kind === 'gear' ? 0.25 : it.kind === 'mat' ? 1 : 0.4)));
 export const canWear = (it, c) => it.kind === 'gear' && c.level >= it.lvl && (!it.lines || it.lines.includes(c.line));

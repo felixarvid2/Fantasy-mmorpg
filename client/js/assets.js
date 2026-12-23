@@ -10,11 +10,18 @@ export const assetUrl = (p) => new URL(p, base).href;
 
 export const A = { props: null, propImg: null, ter: null, terPix: [], liq: null, icons: null, iconImg: null };
 export async function loadWorld(progress = () => {}) {
-  let n = 0; const tick = (p) => p.then((v) => { progress(++n / 7); return v; });
-  const [props, propImg, ter, terImg, liq, icons, iconImg] = await Promise.all([tick(json('world/props.json')), tick(image('world/props.png')), tick(json('world/terrain.json')), tick(image('world/terrain.png')), tick(image('world/liquid.png')), tick(json('world/icons.json')), tick(image('world/icons.png'))]);
+  let n = 0; const tick = (p) => p.then((v) => { progress(++n / 9); return v; });
+  const [props, propImg, ter, terImg, liq, icons, iconImg, fxm, fxImg] = await Promise.all([tick(json('world/props.json')), tick(image('world/props.png')), tick(json('world/terrain.json')), tick(image('world/terrain.png')), tick(image('world/liquid.png')), tick(json('world/icons.json')), tick(image('world/icons.png')), tick(json('world/fx.json')), tick(image('world/fx.png'))]);
   Object.assign(A, { props, propImg, ter, liq, icons, iconImg });
   const c = canvas(terImg.width, terImg.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(terImg, 0, 0);
+  const fc = canvas(fxImg.width, fxImg.height), fg = fc.getContext('2d', { willReadFrequently: true }); fg.drawImage(fxImg, 0, 0); const fd = fg.getImageData(0, 0, fc.width, fc.height), lv = new Uint8Array(fc.width * fc.height); for (let i = 0; i < lv.length; i++) lv[i] = fd.data[i * 4 + 3] < 128 ? 0 : fd.data[i * 4] > 220 ? 1 : fd.data[i * 4] > 155 ? 2 : fd.data[i * 4] > 90 ? 3 : 4; A.fx = { ...fxm, lv, w: fc.width, h: fc.height, tint: new Map() };
   A.terPix = ter.tex.map((_, i) => new Uint32Array(g.getImageData(0, i * ter.h, ter.w, ter.h).data.buffer));
+}
+// Effect flipbooks are stored as four tones; each element's ramp gets its own coloured copy the first time it is used.
+export function drawFx(g, name, i, ramp, X, Y, sx = 1, sy = sx, rot = 0, keep = 1) {
+  const F = A.fx; if (!F) return; const f = F.frames[`${name}${i}`]; if (!f) return; let c = F.tint.get(ramp);
+  if (!c) { c = canvas(F.w, F.h); const q = c.getContext('2d'), d = q.createImageData(F.w, F.h), px = new Uint32Array(d.data.buffer), L = [0, 1, 2, 3, 4].map((k) => { if (!k) return 0; const h = ramp[Math.min(k, ramp.length) - 1], v = parseInt(h.slice(1), 16); return (255 << 24) | ((v & 255) << 16) | (v & 0xff00) | (v >> 16); }); for (let j = 0; j < px.length; j++) px[j] = L[F.lv[j]]; q.putImageData(d, 0, 0); F.tint.set(ramp, c); }
+  const h = Math.max(1, Math.round(f[3] * keep)); if (rot) { g.save(); g.translate(X, Y); g.rotate(rot); g.drawImage(c, f[0], f[1], f[2], h, f[4] * sx, f[5] * sy, f[2] * sx, h * sy); g.restore(); } else g.drawImage(c, f[0], f[1], f[2], h, Math.round(X + f[4] * sx), Math.round(Y + (f[5] + f[3] - h) * sy), Math.round(f[2] * sx), Math.round(h * sy));
 }
 const sheets = new Map(); // key -> { img, meta } once ready
 function sheet(key, load) {
@@ -35,6 +42,8 @@ export const heroSheet = (l, t, sx, hair, dye, bare) => sheet(`h:${l}${t}${sx}${
   for (let i = 0; i < p.length; i += 4) if (p[i + 3]) { const v = swap.get((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]); if (v !== undefined) { p[i] = v >> 16; p[i + 1] = (v >> 8) & 255; p[i + 2] = v & 255; } }
   g.putImageData(d, 0, 0); return [c, meta];
 });
+const mountSheet = () => sheet('mounts', () => Promise.all([image('heroes/mounts.png'), json('heroes/mounts.json')]));
+export function drawMount(g, id, d, X, Y) { const s = mountSheet(), f = s && s.meta.frames[`${id}${d}`]; if (f) g.drawImage(s.img, f[0], f[1], f[2], f[3], X + f[4], Y + f[5], f[2], f[3]); }
 const hatSheet = () => sheet('hats', () => Promise.all([image('heroes/hats.png'), json('heroes/hats.json')]));
 export function drawHat(g, s, key, hat, x, y, k = 1) { // costume headgear, placed on the head of whichever frame is showing
   const H = hat && s.meta.head && s.meta.head[key], S = H && hatSheet(), f = S && !key.startsWith('dead') && S.meta.frames[`${hat}${H[2]}`]; if (f) g.drawImage(S.img, f[0], f[1], f[2], f[3], x + (H[0] + f[4]) * k, y + (H[1] + f[5]) * k, f[2] * k, f[3] * k);
