@@ -12,6 +12,7 @@ import { EMOTES } from './data.js';
 import { gameMixin } from './more.js';
 import { homeGame } from './home.js';
 import { stageGame, stageMap } from './stage.js';
+import { afterGame } from './after.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export class Game {
@@ -21,7 +22,7 @@ export class Game {
 
   // ---- messages
   batch(list) { for (const m of list) { const f = this[`on_${m.t}`]; if (f) f.call(this, m); } }
-  on_map(m) { setSeason(m.s); this.ents.clear(); this.pets.clear(); this.target = 0; this.want = null; this.aim = null; this.id = m.i; const M = m.st ? stageMap(buildMap(m.id), m.st) : buildMap(m.id); this.leaveStage(); this.r.setMap(M); if (m.c != null) this.r.clock = m.c; this.mapId = m.id; this.pos = { x: m.x, y: m.y }; this.playing = true; this.dead = null; this.ui.dead(null); play((m.st && m.st.music) || MAPS[m.id].music); sfx('portal'); if (m.st) { this.stage = {}; if (m.st.wx) this.r.wxSet = { k: m.st.wx, p: 1 }; } this.ui.map(m.st ? { ...M.def, tale: 1 } : MAPS[m.id]); }
+  on_map(m) { setSeason(m.s); this.ents.clear(); this.pets.clear(); this.target = 0; this.want = null; this.aim = null; this.id = m.i; const M = m.st ? stageMap(buildMap(m.id), m.st) : buildMap(m.id); this.leaveStage(); this.r.setMap(M); if (m.c != null) this.r.clock = m.c; this.mapId = m.id; this.pos = { x: m.x, y: m.y }; this.playing = true; this.dead = null; this.ui.dead(null); play((m.st && m.st.music) || MAPS[m.id].music); sfx('portal'); if (m.st) { this.stage = {}; if (m.st.wx) this.r.wxSet = { k: m.st.wx, p: 1 }; } this.ui.map(m.st ? { ...M.def, tale: 1 } : MAPS[m.id]); this.guests(); }
   on_me(m) { const old = this.me; this.me = m; for (const [k, ms] of m.bf) this.buffs[k] = { end: performance.now() + ms, ms: Math.max(ms, this.buffs[k]?.ms || 0) }; for (const k in this.buffs) if (!m.bf.some((b) => b[0] === k)) delete this.buffs[k]; if (this.my && m.D) { this.my.mx = m.D.hpMax; if (m.hp != null) this.my.hp = m.hp; } this.ui.me(old); }
   on_hs(m) { if (!this.me) return; this.me.hp = m.hp; this.me.sp = m.sp; const e = this.ents.get(this.id); if (e) { e.hp = m.hp; e.mx = this.me.D.hpMax; } this.ui.vitals(); }
   on_inv(m) { this.inv = m.inv; this.eq = m.eq; if (this.me) this.me.cr = m.cr; this.ui.bag(); }
@@ -83,7 +84,7 @@ export class Game {
   anim(e, a, dur) { if (e.anim === 'dead' && a !== 'idle' && e.gone) return; e.anim = a; e.at = this.r.t; e.dur = dur || 0.45; }
 
   // ---- per frame
-  update(dt) {
+  update(dt) { this.gossip(dt);
     const t = this.r.t; for (const e of this.ents.values()) {
       e.fade = Math.min(1, (e.fade ?? 0) + dt * 5); if (e.flash > 0) e.flash -= dt; if (e.shakeT > 0) e.shakeT -= dt; if (e.gone) { const q = t - e.at; e.fade = Math.min(1, 1.6 - q); if (q > 1.6) this.ents.delete(e.i); continue; }
       if (e.ox || e.oy) { const k = Math.min(1, dt * (e.fast ? 16 : 6)); e.x += e.ox * k; e.y += e.oy * k; e.ox *= 1 - k; e.oy *= 1 - k; if (Math.abs(e.ox) + Math.abs(e.oy) < 0.01) { e.ox = e.oy = 0; e.fast = 0; } }
@@ -137,5 +138,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, homeGame, stageGame);
+Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame);
 export { D as dist, A };

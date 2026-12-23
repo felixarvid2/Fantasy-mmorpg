@@ -39,7 +39,7 @@ export const stageGame = {
     const S = this.stage; if (!S || !this.ui.lineOn) return false; if (['Space', 'Enter', 'KeyE'].includes(e.code)) { e.preventDefault(); if (!e.repeat) this.ui.advance(); return true; } if (e.code.startsWith('Digit')) { e.preventDefault(); this.ui.choose(+e.code[5] - 1); return true; } return !!S.cut;
   },
   usable() { let b = 3.2, o = null; for (const e of this.ents.values()) if (e.u && !e.gone && this.my) { const d = D(e, this.my); if (d < b) { b = d; o = e; } } return o; },
-  useIt(e) { this.want = null; if (D(e, this.my) < 2.5) this.send({ t: 'scene', a: 'use', id: e.i }); else { this.want = e.i; this.wantT = this.r.t; this.send({ t: 'scene', a: 'use', id: e.i }); } sfx('click'); },
+  useIt(e) { this.want = null; if (e.gst) { sfx('click'); return this.talkGuest(e); } if (D(e, this.my) < 2.5) this.send({ t: 'scene', a: 'use', id: e.i }); else { this.want = e.i; this.wantT = this.r.t; this.send({ t: 'scene', a: 'use', id: e.i }); } sfx('click'); },
   focusOf(f) { const c = this.camAt; if (!c) return f; const e = c.i ? this.ents.get(c.i) : null; return e || c; },
   drawStage(g, r) { // on the ground, under everybody
     if (!this.r.m.stage) { this.drawSpots(g, r); if (!this.rings && !this.goal) return; } const t = r.t;

@@ -24,5 +24,10 @@ test('tales are well formed', () => {
   const props = JSON.parse(readFileSync(asset('world/props.json'), 'utf8')), ramps = Object.keys(new Function(`return ${readFileSync(new URL('../client/js/vfx.js', import.meta.url), 'utf8').match(/const RAMP = (\{.*?\})/)[1]}`)()); // props and colours that exist
   for (const m of src.matchAll(/S\.prop\('(\w+)'/g)) assert.ok(props[m[1]], `prop ${m[1]}`); for (const m of src.matchAll(/S\.fx\([^;]*?c: '(\w+)'/g)) assert.ok(ramps.includes(m[1]), `colour ${m[1]}`);
 });
+test('what is left behind when a tale is over', async () => {
+  const { GUESTS, GOSSIP } = await import('../shared/tales/after.js'), npcs = Object.values(MAPS).flatMap((m) => m.npcs).map((n) => n.id), ends = (t) => TALES[t].ends.map((e) => e[0]);
+  for (const [t, es, map, x, y, s] of GUESTS) { for (const e of es) assert.ok(ends(t).includes(e), `${t} ${e}`); const m = buildMap(map); assert.ok(walkable(m, x, y), `${t} at ${map} ${x},${y}`); assert.ok(!m.npcs.some((n) => Math.hypot(n.x + 0.5 - x, n.y + 0.5 - y) < 1), `${t} stands on somebody`); if (s) assert.ok(existsSync(asset(`npcs/${s}.png`)), s); }
+  for (const id in GOSSIP) { assert.ok(npcs.includes(id), id); for (const [t, e] of GOSSIP[id]) assert.ok(ends(t).includes(e), `${id}: ${t} ${e}`); }
+});
 const only = process.env.TALE, part = +(process.env.PART || 0), parts = +(process.env.PARTS || 1);
 TALE_IDS.forEach((id, i) => { if (only ? !only.split(',').includes(id) : i % parts !== part) return; test(`tale: ${TALES[id].name}`, () => { const seen = {}, want = TALES[id].ends.length; let n = 0, tot = 0; for (; n < 60 && Object.keys(seen).length < want; n++) { const r = playOnce(id, 7 + n * 977); seen[r.end] = (seen[r.end] || 0) + 1; tot += r.t; } if (process.env.SAY) console.log(id, JSON.stringify(seen), 'runs', n, 'mean s', Math.round(tot / n)); assert.equal(Object.keys(seen).length, want, `endings reached: ${Object.keys(seen)}`); }); });

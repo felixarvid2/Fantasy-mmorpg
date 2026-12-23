@@ -16,7 +16,7 @@ import { PAGES, PER_CARD, pageDone } from '../shared/album.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), fmt = (n) => Math.floor(n).toLocaleString('en-US'), mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const gameMixin = {
-  on_ext(m) { this.ext = m; this.ui.ext(); },
+  on_ext(m) { const n = JSON.stringify(m.tale || 0); this.ext = m; if (n !== this.taleWas) { this.taleWas = n; this.guests(); } this.ui.ext(); },
   on_feat(m) { const f = FEAT[m.id]; this.ui.banner(f.name, f.title ? `Achievement. New title: ${f.title}` : 'Achievement'); sfx('evolve'); },
   on_page(m) { const q = PAGES.find((v) => v.map === m.m); if (q) this.ui.banner(q.name, `Album page complete. ${describeMods(q.mods).join(', ')}, for good`); sfx('evolve'); },
   on_look(m) { const e = this.ents.get(m.i); if (!e) return; const { t, i, ...o } = m; Object.assign(e, o); if (m.i === this.id) { this.ui.look = ''; if (this.me) this.ui.me(this.me); } },
