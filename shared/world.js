@@ -132,7 +132,7 @@ export class World {
     if (e.k === 'n') return { ...o, npc: e.npc.id, n: e.npc.name, s: e.npc.sprite, d: e.npc.d, role: e.npc.role };
     if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.st1 ? { st1: 1, ...(e.use ? { u: e.use } : {}), ...(e.glow ? { gw: e.glow } : {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.lift ? { lf: e.lift } : {}), ...(e.lit ? { lt: 1 } : {}), ...(e.label ? { lb: e.label } : {}) } : {}), ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
-    if (e.k === 'm') return { ...o, m: e.mob, ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
+    if (e.k === 'm') return { ...o, m: e.mob, ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
     if (e.k === 's') return { ...o, n: `${e.owner.c.name}'s ${e.nm}`, ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id };
     const c = e.c; return { ...o, n: c.name, l: c.line, tr: c.tier, sx: c.sex, h: c.hair, dy: c.dye, lv: c.level, sit: e.sit ? 1 : 0, dead: e.dead ? 1 : 0, pt: e.party ? e.party.id : 0, hid: e.hidden ? 1 : 0, bf: Object.keys(e.buffs), ...look(e) };
   }

@@ -145,3 +145,4 @@ input[type=range] { accent-color: var(--teal); }
 @media (prefers-reduced-motion: reduce) { .tcardbig.in, .ending.in > *, .line.in, .goal.in { animation-duration: .01s; } }
 .stagebox .btn { color: var(--ink); } .stagebox .btn.on, .stagebox .btn.pri { color: #fff; }
 .cine .banner { display: none; }
+.cine .goal.keep { display: flex; top: calc(9.5vh + 8px); }

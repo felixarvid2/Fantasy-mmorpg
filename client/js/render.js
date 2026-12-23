@@ -127,7 +127,7 @@ export class Renderer {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#120a34'; g.fillRect(0, 0, this.W, this.H); this.g.globalAlpha = 0.16 + 0.22 * k; this.g.drawImage(this.shc, 0, 0); this.g.globalAlpha = 1; return true;
   }
   // ---- sprites
-  sheetOf(e) { if (e.act) return e.b ? monsterSheet(e.b) : e.l ? heroSheet(e.l, e.tr, e.sx, e.h, e.dy) : npcSheet(e.s); return e.k === 'p' ? (e.co && heroSheet(e.l, e.tr, e.sx, e.h, e.dy, true)) || heroSheet(e.l, e.tr, e.sx, e.h, e.dy) : e.k === 'n' ? npcSheet(e.s) : monsterSheet(e.k === 's' ? e.s : e.m); }
+  sheetOf(e) { if (e.act) return e.b ? monsterSheet(e.b) : e.l ? heroSheet(e.l, e.tr, e.sx, e.h, e.dy) : npcSheet(e.s); if (e.k === 'm' && e.l) return heroSheet(e.l, e.tr, e.sx, e.h, e.dy); return e.k === 'p' ? (e.co && heroSheet(e.l, e.tr, e.sx, e.h, e.dy, true)) || heroSheet(e.l, e.tr, e.sx, e.h, e.dy) : e.k === 'n' ? npcSheet(e.s) : monsterSheet(e.k === 's' ? e.s : e.m); }
   frameOf(e, s) { return s.meta.frames[this.keyOf(e, s)] || s.meta.frames[`idle${e.d}0`]; }
   keyOf(e, s) {
     const t = this.t - (e.at || 0), D = s.meta.anims; let a = e.anim || 'idle', i = 0; if (e.mo && a === 'walk') a = 'idle'; if (!D[a]) a = 'idle'; const n = D[a];

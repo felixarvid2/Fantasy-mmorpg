@@ -94,7 +94,7 @@ export class Stage {
   // ---- staging
   cut(on) { this.z.hold = !!on; for (const p of this.z.players) { p.lock = !!on; if (on) { p.tgt = null; p.intent = null; p.castNow = null; this.w.halt(p); } } this.send({ t: 'sc', a: 'cut', on: on ? 1 : 0 }); if (!on) this.cam(); }
   cam(x, y, ms = 900) { if (x == null) this.send({ t: 'sc', a: 'cam' }); else if (typeof x === 'object') this.send({ t: 'sc', a: 'cam', i: x.id, x: r2(x.x), y: r2(x.y), ms: y || 900 }); else this.send({ t: 'sc', a: 'cam', x, y, ms }); }
-  goal(m, o = {}) { const e = o.on; this.goalMsg = m ? { t: 'sc', a: 'goal', m, ...(e ? { i: e.id, x: r2(e.x), y: r2(e.y) } : {}), ...(o.x != null ? { x: o.x, y: o.y } : {}), ...(o.n != null ? { n: o.n, of: o.of } : {}), ...(o.time ? { ms: o.time * 1000 } : {}), ...(o.bar != null ? { bar: o.bar } : {}), ...(o.q ? { q: 1 } : {}) } : { t: 'sc', a: 'goal' }; this.send(this.goalMsg); }
+  goal(m, o = {}) { const e = o.on; this.goalMsg = m ? { t: 'sc', a: 'goal', m, ...(e ? { i: e.id, x: r2(e.x), y: r2(e.y) } : {}), ...(o.x != null ? { x: o.x, y: o.y } : {}), ...(o.n != null ? { n: o.n, of: o.of } : {}), ...(o.time ? { ms: o.time * 1000 } : {}), ...(o.bar != null ? { bar: o.bar } : {}), ...(o.q ? { q: 1 } : {}), ...(o.keep ? { keep: 1 } : {}) } : { t: 'sc', a: 'goal' }; this.send(this.goalMsg); }
   sky(o) { this.send({ t: 'sc', a: 'sky', ...o }); }
   music(k) { this.send({ t: 'sc', a: 'mus', k }); }
   sfx(k) { this.send({ t: 'sc', a: 'sfx', k }); }
@@ -103,6 +103,7 @@ export class Stage {
   fx(k, x, y, o = {}) { this.send({ t: 'sc', a: 'fx', k, x: r2(x), y: r2(y), ...o }); }
   note(m, c = 'info') { this.send({ t: 'note', m, c }); }
   ring(id, x, y, r, c = 'gold', o = {}) { if (x == null) { this.rings.delete(id); return this.send({ t: 'sc', a: 'ring', id }); } this.rings.set(id, 1); this.send({ t: 'sc', a: 'ring', id, x: r2(x), y: r2(y), r, c, ...o }); }
+  beam(id, a, b, c = 'red', o = {}) { this.send(a ? { t: 'sc', a: 'beam', id, p: [r2(a[0]), r2(a[1]), r2(b[0]), r2(b[1])], c, ...o } : { t: 'sc', a: 'beam', id }); }
   carry(k) { this.hero.carry = k || ''; this.w.halt(this.hero); this.near(this.hero, { t: 'sc', a: 'carry', i: this.hero.id, k: k || '' }); }
   loop(f) { this.loops.add(f); return f; }
   unloop(f) { this.loops.delete(f); }
@@ -119,18 +120,20 @@ export class Stage {
     return { kind: 'line', msg: say, k, o: o && o.o, begin: () => this.send(say) };
   }
   say(who, m) { const q = this.line(who, m); q.until = this.w.now + 90; q.late = true; q.auto = () => this.pull(true); return q; }
+  speak(m, s) { this.near(this.hero, { t: 'sc', a: 'bub', i: this.hero.id, m, s: s || 3 }); }
   radio(who, m, s) { const q = { ...this.line(who, m).msg, a: 'chat', sec: s || 2.4 + m.length * 0.055 }; this.send(q); }
   tell(m) { return this.say('', m); }
   ask(who, m, opts, time = 0) { const q = this.line(who, m, { o: opts, ...(time ? { ms: time * 1000 } : {}) }); q.kind = 'ask'; q.until = this.w.now + (time || 240); q.late = time ? -1 : 0; q.auto = (r) => this.pull(Math.floor(r * opts.length)); return q; }
   go(a, x, y, v) { if (a.k === 'p') this.w.walk(a, findPath(this.z.m, a.x, a.y, x, y, 2400)); else a.walk(x, y, v); return { done: () => (a.path ? null : true), until: this.w.now + 14, late: true, begin: null }; }
   reach(x, y, r = 1.5, time) { const h = this.hero; return { done: () => (Math.hypot(h.x - x, h.y - y) <= r ? true : null), ...(time ? { until: this.w.now + time, late: false } : {}), auto: () => this.w.warpTo(h, x, y) }; }
   slay(list, time) { const left = () => list.filter((m) => !m.dead && m.z.ents.has(m.id)); return { done: () => (left().length ? null : true), left, ...(time ? { until: this.w.now + time, late: false } : {}), auto: () => { for (const m of left()) { m.hp = 1; this.w.hurt(this.hero, m, 5); } } }; }
-  use(list, time) { list = Array.isArray(list) ? list : [list]; this.used = null; return { kind: 'use', list, done: () => { const e = this.used; this.used = null; return e && list.includes(e) ? e : null; }, ...(time ? { until: this.w.now + time, late: null, done0: 1 } : {}), auto: (r) => { const o = list.filter((e) => this.z.ents.has(e.id)); this.used = o[Math.floor(r * o.length)]; } }; }
+  use(list, time) { list = Array.isArray(list) ? list : [list]; this.used = null; return { kind: 'use', list, done: () => { const e = this.used; this.used = null; return e && (list[0] === '*' || list.includes(e)) ? e : null; }, ...(time ? { until: this.w.now + time, late: null, done0: 1 } : {}), auto: (r) => { const o = list.filter((e) => this.z.ents.has(e.id)); this.used = o[Math.floor(r * o.length)]; } }; }
   till(f, time, auto) { return { done: () => { const v = f(); return v === false || v == null ? null : v; }, ...(time ? { until: this.w.now + time, late: false } : {}), auto: auto || (() => {}) }; }
   // whichever comes first: gives its place in the list
   first(...list) { return { done: (now) => { for (let i = 0; i < list.length; i++) { const q = list[i]; if ((q.done && q.done(now) != null) || (q.until && now >= q.until)) return i; } return null; }, auto: (r) => { const q = list[Math.floor(r * list.length)]; if (q.auto) q.auto(r); else if (list[0].auto) list[0].auto(r); } }; }
   fade(on, m = '', sub = '', ms = 700) { this.send({ t: 'sc', a: 'fade', to: on ? 1 : 0, ms, m, sub }); return this.sec(ms / 1000 + (m ? 1.6 + (m.length + sub.length) * 0.03 : 0.1)); }
   card(m, sub = '', s = 2.6) { this.send({ t: 'sc', a: 'card', m, sub, s }); return this.sec(s * 0.6); }
+  did(tale, end) { const t = this.hero.c.x2.tale[tale]; return !!(t && (!end || t[end])); } // what the hero chose in other tales
   // ---- sneaking. Guards look where they face; `seen` runs when one has stared long enough
   guard(a, route, { r = 5, half = 0.55, pause = 1.4, speed = 1.7, seen, stare = 0.55 } = {}) {
     a.speed = speed; a.cone = [r, half]; let i = 0, hold = 0, heat = 0, turn = 0; const base = a.d;
