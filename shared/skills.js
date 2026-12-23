@@ -1,4 +1,4 @@
-// 72 skills: 12 per class line, 4 per tier. Values are [at level 1, per extra level].
+// 96 skills: 12 per class line, 4 per tier. Values are [at level 1, per extra level].
 // type: passive | hit | field | heal | buff | dash | summon | taunt | res | cleanse
 // aim:  enemy | self | ally | ground | none
 const P = (mods, desc, max = 5) => ({ type: 'passive', mods, desc, max });
@@ -91,6 +91,34 @@ const T = {
     ['exoframe', 'Exo-Frame', { type: 'buff', aim: 'self', max: 5, sp: [50, 5], cd: 80, dur: [30, 6], mods: { hpp: [20, 5], atkp: [15, 5], def: [30, 10] }, req: { overclock: 3 }, desc: 'Full power to the frame.' }],
     ['reactor', 'Core Reactor', P({ atkp: [4, 3], spregen: [15, 12], hpregen: [0.4, 0.2] }, 'A reactor for a heart.')],
   ],
+  minstrel: [
+    ['chord', 'Power Chord', { type: 'hit', aim: 'enemy', max: 10, sp: [7, 0.8], cd: 0.9, range: 7, mult: [1.45, 0.19], proj: true, desc: 'One loud note, aimed.' }],
+    ['pitch', 'Perfect Pitch', P({ dex: [2, 1], spregen: [8, 8], healp: [3, 3] }, 'More DEX, SP recovery and healing.')],
+    ['marchsong', 'Marching Song', { type: 'buff', aim: 'party', max: 5, sp: [20, 2], cd: 6, dur: [60, 20], mods: { movep: [8, 3], aspdp: [6, 3] }, desc: 'The party walks and strikes in time.' }],
+    ['discord', 'Discord', { type: 'hit', aim: 'self', max: 5, sp: [15, 2], cd: 5, mult: [1.3, 0.2], aoe: 3, status: ['slow', [0.6, 0.1], 4], req: { chord: 3 }, desc: 'A wrong note that hurts and slows everything near you.' }],
+    ['battlehymn', 'Battle Hymn', { type: 'buff', aim: 'party', max: 5, sp: [30, 3], cd: 6, dur: [60, 20], mods: { atkp: [6, 3], matkp: [6, 3] }, req: { marchsong: 2 }, desc: 'The party hits harder, whatever it hits with.' }],
+    ['lullaby', 'Lullaby', { type: 'hit', aim: 'ground', max: 5, sp: [26, 2], cd: 12, cast: 0.7, range: 7, mult: [0.5, 0.08], aoe: 2.6, status: ['sleep', [0.6, 0.08], 6], req: { discord: 2 }, desc: 'Puts an area to sleep. The next hit wakes them.' }],
+    ['refrain', 'Healing Refrain', { type: 'field', aim: 'self', max: 5, sp: [36, 4], cd: 16, mult: [0.8, 0.2], r: 4.5, dur: [8, 1], tick: 1, heals: true, follow: true, el: 'light', desc: 'A chorus that follows you and heals allies who can hear it.' }],
+    ['resonance', 'Resonance', P({ atkp: [5, 3], range: [0.3, 0.2] }, 'More ATK, and a longer reach.')],
+    ['crescendo', 'Crescendo', { type: 'hit', aim: 'enemy', max: 5, sp: [36, 4], cd: 5, range: 8, mult: [0.95, 0.15], hits: 6, el: 'light', proj: true, req: { chord: 5 }, desc: 'Six notes, each louder than the last.' }],
+    ['feedback', 'Feedback Loop', { type: 'field', aim: 'self', max: 5, sp: [48, 5], cd: 16, mult: [0.75, 0.12], r: 3.6, dur: [5, 0.5], tick: 0.5, el: 'volt', follow: true, status: ['silence', [0.15, 0.05], 3], req: { discord: 3 }, desc: 'A howl of sound follows you, shocking and silencing.' }],
+    ['ovation', 'Standing Ovation', { type: 'buff', aim: 'party', max: 5, sp: [60, 5], cd: 90, dur: [25, 5], mods: { crit: [8, 3], dmgred: [8, 2], hpregen: [2, 0.5], spregen: [40, 15] }, req: { battlehymn: 3 }, desc: 'The party refuses to lie down.' }],
+    ['starsong', 'Starsong', P({ atkp: [4, 3], aspdp: [3, 2], healp: [6, 5] }, 'The stars join in.')],
+  ],
+  caller: [
+    ['spiritdart', 'Spirit Dart', { type: 'hit', aim: 'enemy', dmg: 'mag', max: 10, sp: [8, 1.3], cd: 0.7, cast: 0.6, range: 7, mult: [1.25, 0.18], el: 'terra', proj: true, desc: 'A small angry spirit, thrown.' }],
+    ['kinship', 'Kinship', P({ sump: [8, 7], spregen: [6, 6] }, 'Spirits hit harder. More SP recovery.')],
+    ['callwolf', 'Call Wolf', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [24, 3], cd: 8, dur: [90, 20], mult: [0.7, 0.1], spirit: 'spiritwolf', walk: 5.6, rate: 1, count: [1, 0.25], hpk: 0.7, el: 'terra', desc: 'A spirit wolf fights beside you. Two at level 5.' }],
+    ['bramblegrip', 'Bramble Grip', { type: 'hit', aim: 'enemy', dmg: 'mag', max: 5, sp: [14, 1.5], cd: 7, cast: 0.3, range: 7, mult: [1.1, 0.2], el: 'terra', status: ['root', [0.6, 0.1], 3], req: { spiritdart: 2 }, desc: 'Roots hold a target still.' }],
+    ['callmoth', 'Call Moth', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [34, 3], cd: 12, dur: [90, 20], mult: [0.9, 0.2], spirit: 'spiritmoth', walk: 5.2, rate: 2.5, mends: true, hpk: 0.5, desc: 'A lamp moth that heals whoever needs it most.' }],
+    ['packhowl', 'Pack Howl', { type: 'buff', aim: 'party', max: 5, sp: [28, 3], cd: 8, dur: [60, 20], mods: { atkp: [4, 2], matkp: [4, 2], movep: [6, 2], sump: [10, 5] }, req: { callwolf: 2 }, desc: 'Party and spirits run and bite harder.' }],
+    ['sporecloud', 'Spore Cloud', { type: 'field', aim: 'ground', dmg: 'mag', max: 5, sp: [32, 3], cd: 8, cast: 1, range: 8, mult: [0.6, 0.1], r: 3, dur: [5, 0.6], tick: 0.6, el: 'terra', status: ['poison', [0.25, 0.08], 6], req: { bramblegrip: 2 }, desc: 'A drifting cloud that poisons.' }],
+    ['soulbond', 'Soul Bond', P({ matkp: [4, 3], hpp: [3, 2], sump: [6, 5] }, 'You and your spirits share strength.')],
+    ['callbear', 'Call Great Bear', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [64, 5], cd: 30, dur: [75, 15], mult: [1.5, 0.24], mega: true, spirit: 'spiritbear', walk: 5, rate: 1.7, aoe: 1.9, guards: true, hpk: 2.2, el: 'frost', req: { callwolf: 4 }, desc: 'A bear made of night sky. It steps between you and harm.' }],
+    ['wildhunt', 'Wild Hunt', { type: 'field', aim: 'ground', dmg: 'mag', max: 5, sp: [60, 6], cd: 12, cast: 1.4, range: 9, mult: [1.0, 0.17], r: 3.6, dur: [3.6, 0.4], tick: 0.6, el: 'light', status: ['slow', [0.4, 0.1], 3], req: { sporecloud: 3 }, desc: 'Every spirit you ever met runs through at once.' }],
+    ['communion', 'Communion', { type: 'heal', aim: 'party', max: 5, sp: [52, 6], cd: 9, cast: 0.8, mult: [1.5, 0.34], req: { callmoth: 3 }, desc: 'The wild gives back: heals the party and your spirits.' }],
+    ['astralform', 'Astral Form', { type: 'buff', aim: 'self', max: 5, sp: [55, 5], cd: 80, dur: [25, 5], mods: { matkp: [14, 5], castp: [15, 5], sump: [30, 10], endow: 'light' }, req: { packhowl: 3 }, desc: 'Walk with the herd between the stars.' }],
+  ],
 };
 
 export const SKILLS = {};
@@ -108,6 +136,7 @@ export const skillCast = (s, l) => Math.max(0, (s.cast || 0) + (s.castl || 0) * 
 
 export const STATUS = {
   stun: { name: 'Stunned', bad: true, stop: true }, freeze: { name: 'Frozen', bad: true, stop: true, el: 'frost' },
+  sleep: { name: 'Asleep', bad: true, stop: true },
   root: { name: 'Rooted', bad: true, root: true }, slow: { name: 'Slowed', bad: true }, burn: { name: 'Burning', bad: true, dot: 0.012 },
   poison: { name: 'Poisoned', bad: true, dot: 0.01 }, silence: { name: 'Silenced', bad: true, mute: true }, blind: { name: 'Blinded', bad: true },
 };

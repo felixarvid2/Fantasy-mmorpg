@@ -45,7 +45,7 @@ class Zone {
   }
   add(e) { e.z = this; this.ents.set(e.id, e); return e; }
   remove(e, why = 0) {
-    this.ents.delete(e.id); this.mobs.delete(e); this.drops.delete(e); this.sums.delete(e); this.players.delete(e);
+    if (e.k === 's') e.gone = true; this.ents.delete(e.id); this.mobs.delete(e); this.drops.delete(e); this.sums.delete(e); this.players.delete(e);
     for (const p of this.players) if (p.known.delete(e.id)) p.send({ t: 'de', i: e.id, w: why });
   }
   near(e, msg, self = true) { for (const p of this.players) if ((p === e && self) || (p !== e && p.known.has(e.id))) p.send(msg); }
@@ -104,7 +104,7 @@ export class World {
       for (let i = z.later.length - 1; i >= 0; i--) if (z.later[i].t <= now) z.later.splice(i, 1)[0].f();
       for (const p of [...z.players]) this.tickPlayer(p, dt, now, slow);
       for (const m of [...z.mobs]) if (z.mobs.has(m)) this.tickMob(m, dt, now, slow, scan);
-      for (const s of [...z.sums]) this.tickSummon(s, now);
+      for (const s of [...z.sums]) this.tickSummon(s, now, dt);
       for (const f of [...z.fields]) this.tickField(f, now);
       for (const d of [...z.drops]) if (d.until < now) z.remove(d);
       if (scan) for (const p of z.players) this.view(p);
@@ -125,7 +125,7 @@ export class World {
     if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0 };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
     if (e.k === 'm') return { ...o, m: e.mob, ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
-    if (e.k === 's') return { ...o, n: `${e.owner.c.name}'s turret`, s: e.sprite, o: e.owner.id };
+    if (e.k === 's') return { ...o, n: `${e.owner.c.name}'s ${e.nm}`, ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id };
     const c = e.c; return { ...o, n: c.name, l: c.line, tr: c.tier, sx: c.sex, h: c.hair, dy: c.dye, lv: c.level, sit: e.sit ? 1 : 0, dead: e.dead ? 1 : 0, pt: e.party ? e.party.id : 0, hid: e.hidden ? 1 : 0, bf: Object.keys(e.buffs), ...look(e) };
   }
   // ---- movement
@@ -158,7 +158,7 @@ export class World {
   combat(e) { return e.k === 'p' ? e.D : e.k === 's' ? e.owner.D : e; }
   face(a, b) { a.d = dirOf(b.x - a.x, b.y - a.y); }
   strike(a, b, o = {}) { // one attack or skill on one target, possibly several hits
-    const A = this.combat(a), B = this.combat(b), hits = o.hits || 1, el = o.el || (a.k === 'm' ? a.el : A.endow) || 'neutral', list = [];
+    const A = this.combat(a), B = this.combat(b), hits = o.hits || 1, el = o.el || (a.k === 'm' ? a.el : A.endow) || 'neutral', list = []; if (b.st && b.st.sleep) this.cure(b, 'sleep');
     let crit = false, any = false;
     for (let i = 0; i < hits; i++) {
       const cr = !o.mag && Math.random() * 100 < (A.crit || 1) + (o.crit || 0); const blind = a.st && a.st.blind ? 30 : 0;
@@ -196,7 +196,7 @@ export class World {
     } else if (b.k === 'p') { b.sit && b.setSit(false); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) this.killPlayer(b, src); else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
   }
   afflict(b, k, sec, a) {
-    if (b.dead || b.hp <= 0 || b.k === 's') return; if (b.boss) { if (Math.random() > 0.3) return; sec *= 0.5; }
+    if (b.dead || b.hp <= 0 || (b.k === 's' && !b.walk)) return; if (b.boss) { if (Math.random() > 0.3) return; sec *= 0.5; }
     if (b.k === 'p') sec *= Math.max(0.3, 1 - b.D.s.vit / 150);
     const A = a ? this.combat(a) : null, src = a && a.k === 's' ? a.owner : a;
     const fresh = !b.st[k]; b.st[k] = { until: this.now + sec, next: this.now + 1, src, dot: STATUS[k].dot ? Math.max(1, Math.floor(b.k === 'p' ? b.hpMax * STATUS[k].dot : Math.max(A ? Math.max(A.atk, A.matk) * 0.3 : 1, 1))) : 0 };
@@ -302,7 +302,7 @@ export class World {
   fire(p, k, l, q) {
     const s = SKILLS[k], now = this.now, z = p.z, sp = skillSp(s, l); if (p.sp < sp) return;
     const t = q.id ? z.ents.get(q.id) : null; if (s.aim === 'enemy' && !this.hostile(p, t)) return;
-    if (s.type === 'summon' && !walkable(z.m, q.x, q.y)) return p.note('It needs solid ground.', 'warn');
+    if (s.type === 'summon' && s.aim === 'ground' && !walkable(z.m, q.x, q.y)) return p.note('It needs solid ground.', 'warn');
     p.sp -= sp; const cd = skillCd(s, l); p.cds[k] = now + cd; p.send({ t: 'cd', k, ms: cd * 1000 }); p.meHp(); p.nextAtk = Math.max(p.nextAtk, now + 0.35);
     const mult = lv(s.mult || 1, l), st = s.status ? [s.status[0], lv(s.status[1], l), s.status[2]] : null, mag = s.dmg === 'mag', crit = (s.crit || 0) + (p.hidden ? 100 : 0);
     const X = s.aim === 'ground' ? q.x : t ? t.x : p.x, Y = s.aim === 'ground' ? q.y : t ? t.y : p.y;
@@ -316,12 +316,13 @@ export class World {
       if (s.proj && dist(p, { x: X, y: Y }) > 1.5) z.later.push({ t: now + dist(p, { x: X, y: Y }) / 18, f: () => { if (s.aoe) list = this.targets(p, t && !t.dead ? t.x : X, t && !t.dead ? t.y : Y, s.aoe); go(); } }); else go();
     } else if (s.type === 'field') { const f = { id: EID++, k, l, own: p, z, x: X, y: Y, r: s.r, until: now + lv(s.dur, l), every: s.tick, next: now + (s.trap ? 0 : 0.25), s, opts }; z.fields.add(f); z.at(X, Y, { t: 'fd', i: f.id, k, x: X, y: Y, r: s.r, ms: (f.until - now) * 1000, o: p.id, fw: s.follow ? 1 : 0 }); } else if (s.type === 'heal') {
       const amt = (q_) => (s.pct ? q_.hpMax * lv(s.pct, l) : (p.D.matk * mult + p.c.level * 4) * (1 + p.D.healp / 100));
-      const list = s.aim === 'party' ? this.allies(p) : [s.aim === 'self' ? p : t || p]; for (const a of list) a.heal(amt(a));
+      const list = s.aim === 'party' ? this.allies(p) : [s.aim === 'self' ? p : t || p]; for (const a of list) a.heal(amt(a)); if (k === 'communion') for (const e of z.sums) if (e.owner === p) { e.hp = e.hpMax; z.near(e, { t: 'hp', i: e.id, hp: e.hp }); }
       if (s.aim === 'ally' && t && t.k === 'p') for (const m of z.mobs) if (m.tgt === t && !m.boss && Math.random() < 0.15) m.tgt = p;
     } else if (s.type === 'buff') { const mods = {}; for (const m in s.mods) mods[m] = Array.isArray(s.mods[m]) ? lv(s.mods[m], l) : s.mods[m]; for (const a of s.aim === 'party' ? this.allies(p) : [s.aim === 'ally' ? t || p : p]) a.buff(k, lv(s.dur, l), mods, s.stealth); } else if (s.type === 'taunt') { for (const m of this.targets(p, p.x, p.y, lv(s.r, l))) if (m.k === 'm') { m.tgt = p; m.back = false; m.taunt = now + 5; } } else if (s.type === 'cleanse') { const a = t || p; for (const x in a.st) this.cure(a, x); a.heal(a.hpMax * 0.05); } else if (s.type === 'res') { if (t && t.dead) { t.rise(lv(s.pct, l)); t.note(`${p.c.name} brought you back.`, 'good'); } } else if (s.type === 'dash') this.dash(p, t, s, l, q, opts);
     else if (s.type === 'summon') {
-      const mine = [...z.sums].filter((e) => e.owner === p && e.mega === !!s.mega); if (mine.length >= (s.mega ? 1 : 2)) z.remove(mine[0], 1);
-      const hp = Math.floor(p.hpMax * (s.mega ? 0.8 : 0.4)); const e = z.add({ id: EID++, k: 's', owner: p, x: q.x, y: q.y, d: p.d, hp, hpMax: hp, mega: !!s.mega, sprite: s.mega ? 'siegeturret' : 'turret', until: now + lv(s.dur, l), mult, aoe: s.aoe, next: now + 0.6, st: {}, speed: 0 }); z.sums.add(e);
+const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z.sums].filter((e) => e.owner === p && e.sk === k); while (mine.length >= Math.max(1, most)) z.remove(mine.shift(), 1);
+      const [x, y] = s.walk ? z.freeSpot(p.x, p.y, 1.6) : [q.x, q.y], hp = Math.floor(p.hpMax * (s.hpk || (s.mega ? 0.8 : 0.4)));
+      z.sums.add(z.add({ id: EID++, k: 's', owner: p, sk: k, x, y, d: p.d, hp, hpMax: hp, mega: !!s.mega, sprite: s.spirit || (s.mega ? 'siegeturret' : 'turret'), nm: s.spirit ? s.spirit.slice(6) : 'turret', until: now + lv(s.dur, l), mult, aoe: s.aoe, next: now + 0.6, st: {}, speed: s.walk || 0, walk: !!s.walk, sp: s, path: null }));
     }
   }
   allies(p) { return p.party ? p.party.m.filter((q) => q.z === p.z && !q.dead && dist(q, p) < 16) : [p]; }
@@ -340,8 +341,23 @@ export class World {
     if (s.heals) { for (const a of this.allies(f.own)) if (Math.hypot(a.x - f.x, a.y - f.y) <= f.r) a.heal((f.own.D.matk * lv(s.mult, f.l) + f.own.c.level * 2) * (1 + f.own.D.healp / 100)); for (const e of list) if (e.k === 'm' && (e.race === 'undead' || e.el === 'void')) this.strike(f.own, e, { ...f.opts, mag: true }); return; }
     for (const e of list) { this.strike(f.own, e, f.opts); if (s.pull && e.hp > 0) this.shove(e, f.x, f.y, -s.pull * (f.every || 0.5)); }
   }
-  tickSummon(s, now) {
-    if (s.until <= now || s.owner.gone || s.owner.z !== s.z) { s.z.remove(s, 1); return; } if (now < s.next) return;
+  // Spirits walk with their caller, bite what the caller fights, and the moth looks after whoever is hurt.
+  tickSpirit(s, now, dt) {
+    const p = s.owner, S = s.sp, z = s.z, away = dist(s, p); this.tickStatus(s, now); if (s.path && !this.stuck(s)) this.step(s, dt); if (this.stunned(s)) return;
+    if (away > 13) { this.warpTo(s, ...z.freeSpot(p.x, p.y, 1.6)); return; }
+    const heel = () => { if (away > 2.6 && !p.dead) this.chase(s, p, now, 1.5); }, power = 1 + p.D.sump / 100;
+    if (S.mends) {
+      heel(); if (now < s.next) return; s.next = now + 0.4; let low = null, f = 0.97; for (const a of [...this.allies(p), ...[...z.sums].filter((e) => e.owner === p)]) if (!a.dead && dist(a, s) < 9 && a.hp / a.hpMax < f) { f = a.hp / a.hpMax; low = a; }
+      if (!low) return; s.next = now + S.rate; const v = (p.D.matk * s.mult + p.c.level * 2) * (1 + p.D.healp / 100) * power; this.face(s, low); z.near(s, { t: 'fx', k: 'mothlight', i: s.id, b: low.id, x: +low.x.toFixed(2), y: +low.y.toFixed(2), d: s.d }); if (low.k === 'p') low.heal(v); else { low.hp = Math.min(low.hpMax, low.hp + v); z.near(low, { t: 'hp', i: low.id, hp: Math.ceil(low.hp) }); } return;
+    }
+    const ok = (m) => m && !m.dead && !m.gone && m.hp > 0 && m.z === z && this.hostile(s, m) && dist(m, p) < 11; let best = ok(p.tgt) ? p.tgt : ok(s.tgt) ? s.tgt : null;
+    if (!best) { let bd = 9; for (const m of z.mobs) if (m.tgt && (m.tgt === p || m.tgt === s || m.tgt.owner === p || (p.party && m.tgt.party === p.party)) && ok(m)) { const d = dist(s, m); if (d < bd) { bd = d; best = m; } } }
+    s.tgt = best; if (!best) { heel(); return; }
+    if (dist(s, best) > 1.6) { this.chase(s, best, now, 1.1); return; } this.halt(s); if (now < s.next) return; s.next = now + S.rate; this.face(s, best); z.near(s, { t: 'atk', a: s.id, b: best.id, ms: 420, rg: 0 });
+    for (const e of s.aoe ? this.targets(s, best.x, best.y, s.aoe) : [best]) { this.strike(s, e, { mult: s.mult * power, mag: true, sure: true, k: s.aoe ? s.sk : 0, el: S.el }); if (S.guards && e.k === 'm' && !e.M.still && e.hp > 0 && (e.tgt === p || Math.random() < 0.5)) { e.tgt = s; e.back = false; } }
+  }
+  tickSummon(s, now, dt) {
+    if (s.until <= now || s.owner.gone || s.owner.z !== s.z) { s.z.remove(s, 1); return; } if (s.walk) { this.tickSpirit(s, now, dt); return; } if (now < s.next) return;
     let best = s.owner.tgt && this.hostile(s, s.owner.tgt) && dist(s, s.owner.tgt) < 8 ? s.owner.tgt : null, bd = 8; if (!best) for (const m of s.z.mobs) { const d = dist(s, m); if (d < bd && (m.tgt || d < 6) && sight(s.z.m, s.x, s.y, m.x, m.y)) { bd = d; best = m; } }
     if (!best) { s.next = now + 0.3; return; } s.next = now + (s.mega ? 1.4 : 0.7); this.face(s, best); s.z.near(s, { t: 'atk', a: s.id, b: best.id, ms: 400, rg: 1 });
     for (const e of s.aoe ? this.targets(s, best.x, best.y, s.aoe) : [best]) this.strike(s, e, { mult: s.mult, sure: true, k: s.mega ? 'megaturret' : 0, el: s.mega ? 'fire' : undefined });

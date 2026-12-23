@@ -48,7 +48,7 @@ export function derive(c, g = {}) {
   d.hpRegen = 1 + d.hpMax / 180 + s.vit / 6 + d.hpMax * m('hpregen') / 100;
   d.spRegen = (1 + d.spMax / 90 + s.int / 7) * (1 + m('spregen') / 100);
   d.dmgred = Math.min(70, m('dmgred'));
-  d.reflect = m('reflect'); d.lifesteal = m('lifesteal'); d.healp = m('healp');
+  d.reflect = m('reflect'); d.lifesteal = m('lifesteal'); d.healp = m('healp'); d.sump = m('sump');
   d.endow = g.endow || 'neutral';
   d.vs = g.vs || {}; d.res = g.res || {};
   return d;

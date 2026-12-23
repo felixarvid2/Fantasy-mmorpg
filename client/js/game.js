@@ -39,7 +39,7 @@ export class Game {
   }
   on_hp(m) { const e = this.ents.get(m.i); if (e) { e.hp = m.hp; if (m.mx) e.mx = m.mx; if (this.target === m.i) this.ui.target(); } }
   on_heal(m) { const e = this.ents.get(m.i); if (!e) return; e.hp = m.hp; if (!m.q) { this.r.num(e, `+${m.a}`, '#7dff9a'); this.r.fx.rise(e.x, e.y, 0.5, 'heal', 10); if (this.near(e)) sfx('heal', 0.2); } }
-  on_st(m) { const e = this.ents.get(m.i); if (!e) return; e.st = (e.st || []).filter((k) => k !== m.k); if (m.on) { e.st.push(m.k); if (['stun', 'freeze'].includes(m.k)) e.path = null; } if (m.i === this.id) this.ui.buffs(); }
+  on_st(m) { const e = this.ents.get(m.i); if (!e) return; e.st = (e.st || []).filter((k) => k !== m.k); if (m.on) { e.st.push(m.k); if (['stun', 'freeze', 'sleep'].includes(m.k)) e.path = null; } if (m.i === this.id) this.ui.buffs(); }
   on_cast(m) { const e = this.ents.get(m.i); if (!e) return; const s = SKILLS[m.k]; e.cast = { t: this.r.t, d: m.ms / 1000, n: s.name }; if (m.b && m.b !== m.i) { const b = this.ents.get(m.b); if (b) e.d = dirOf(b.x - e.x, b.y - e.y); } else if (m.x) e.d = dirOf(m.x - e.x, m.y - e.y); this.anim(e, 'cast', m.ms / 1000); if (s.aim === 'ground') this.r.fx.ring(m.x, m.y, m.r || 1.5, s.el || 'cyan', m.ms / 1000); this.r.fx.rise(e.x, e.y, 0.8, s.el || 'cyan', 14); e.rune = this.r.fx.anim('rune', e.x, e.y, s.el || 'cyan', Math.max(0.35, m.ms / 1000), { floor: true, r: 1.35, loop: 0.9 }); if (s.aim === 'ground') this.r.fx.rune(m.x, m.y, m.r || 1.5, s.el || 'cyan', Math.max(0.4, m.ms / 1000)); if (this.near(e)) sfx('cast'); }
   on_castx(m) { const e = this.ents.get(m.i); if (e) { e.cast = null; if (e.rune) e.rune.t = e.rune.life; this.anim(e, 'idle'); } }
   on_fx(m) {
@@ -85,7 +85,7 @@ export class Game {
     const t = this.r.t; for (const e of this.ents.values()) {
       e.fade = Math.min(1, (e.fade ?? 0) + dt * 5); if (e.flash > 0) e.flash -= dt; if (e.shakeT > 0) e.shakeT -= dt; if (e.gone) { const q = t - e.at; e.fade = Math.min(1, 1.6 - q); if (q > 1.6) this.ents.delete(e.i); continue; }
       if (e.ox || e.oy) { const k = Math.min(1, dt * (e.fast ? 16 : 6)); e.x += e.ox * k; e.y += e.oy * k; e.ox *= 1 - k; e.oy *= 1 - k; if (Math.abs(e.ox) + Math.abs(e.oy) < 0.01) { e.ox = e.oy = 0; e.fast = 0; } }
-      let left = (e.v || 0) * dt; const busy = e.st && (e.st.includes('stun') || e.st.includes('freeze') || e.st.includes('root'));
+      let left = (e.v || 0) * dt; const busy = e.st && (e.st.includes('stun') || e.st.includes('freeze') || e.st.includes('sleep') || e.st.includes('root'));
       if (e.path && !busy && !e.dead) { while (e.path && left > 0) { const [x, y] = e.path[0], dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy); if (d > 0.02) e.d = dirOf(dx, dy); if (d <= left) { e.x = x; e.y = y; left -= d; e.dist += d; e.path.shift(); if (!e.path.length) e.path = null; } else { e.x += (dx / d) * left; e.y += (dy / d) * left; e.dist += left; left = 0; } } if (e.anim !== 'walk' && !(e.anim === 'attack' && t - e.at < e.dur * 0.6)) this.anim(e, 'walk'); } else if (e.anim === 'walk') this.anim(e, 'idle');
       if ((e.anim === 'attack' || e.anim === 'hurt' || e.anim === 'cast') && t - e.at > e.dur) this.anim(e, e.dead ? 'dead' : e.sit ? 'sit' : 'idle');
     }

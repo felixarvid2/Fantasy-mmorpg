@@ -500,6 +500,60 @@ def heartstone(s):
     return m
 
 
+def skybear(s):
+    """A great bear the colour of night, with a constellation lit along its back."""
+    m = KModel()
+    up = max(s.atk, 0)                                    # rears up to strike
+    x = 0.16 * up + 0.08 * min(s.atk, 0) - 0.08 * s.hurt
+    by = 0.5 + (0.03 * s.c if s.walk else 0.012 * s.s) + 0.1 * up - 0.26 * s.dead
+    R = rot(pitch=(0.05 * s.s if s.walk else 0) - 0.42 * up + 0.12 * max(-s.atk, 0), roll=1.4 * s.dead)
+    c = V(x, by, 0)
+    P = frame(c, R)
+    m.ellipsoid(P(-0.2, 0.02, 0), (0.33, 0.29, 0.28), "a", R=R)
+    m.ellipsoid(P(0.14, 0.07, 0), (0.29, 0.3, 0.27), "a", k=0.08, R=R)
+    m.ellipsoid(P(0.08, 0.27, 0), (0.17, 0.12, 0.15), "a", k=0.09, R=R)        # shoulder hump
+    m.ellipsoid(P(0.33, -0.02, 0), (0.15, 0.17, 0.16), "b", k=0.05, R=R)       # pale chest
+    m.sphere(P(-0.52, 0.12, 0), 0.075, "a", k=0.03)
+    H = P(0.5, 0.2 - 0.03 * s.c * s.walk, 0)
+    m.capsule(P(0.26, 0.14, 0), H, 0.2, 0.17, "a", k=0.05)
+    m.ellipsoid(H, (0.2, 0.18, 0.2), "a", k=0.03, R=R)
+    F = frame(H, R)
+    m.capsule(F(0.12, -0.05, 0), F(0.24, -0.065, 0), 0.105, 0.085, "b", k=0.03)
+    m.ellipsoid(F(0.325, -0.03, 0), (0.035, 0.032, 0.045), "eye", R=R)
+    if up > 0.2:
+        m.ellipsoid(F(0.22, -0.16, 0), (0.09, 0.03, 0.06), "b", R=R @ rot(pitch=-0.3))
+        m.ellipsoid(F(0.23, -0.125, 0), (0.07, 0.03, 0.05), "eye", R=R)
+        for z in (-1, 1):
+            m.capsule(F(0.28, -0.1, 0.045 * z), F(0.285, -0.16, 0.045 * z), 0.014, 0.004, "white")
+    for z in (-1, 1):
+        m.sphere(F(-0.03, 0.17, 0.14 * z), 0.075, "a", k=0.01)
+        m.sphere(F(0.015, 0.17, 0.14 * z), 0.046, "c")
+        m.ellipsoid(F(0.165, 0.045, 0.085 * z), (0.03, 0.035, 0.03), "glow", R=R)
+        for fx, ph in ((0.2, 0.0 if z < 0 else 0.5), (-0.3, 0.55 if z < 0 else 0.05)):
+            u = TAU * (s.t + ph)
+            st, lf = (0.15 * math.sin(u), 0.1 * max(0, math.cos(u))) if s.walk else (0, 0)
+            hip = P(fx, -0.1, 0.17 * z)
+            if s.dead:
+                ft = P(fx + 0.05, -0.42, 0.18 * z)
+            elif fx > 0 and up:
+                ft = V(x + fx + 0.02 + 0.34 * up, 0.05 + (0.75 if z > 0 else 0.5) * up, 0.2 * z)
+            else:
+                ft = V(x + fx + 0.02 + st, 0.05 + lf, 0.19 * z)
+            kn, f2 = ik(hip, ft, 0.25, 0.25, pole=(-1 if fx < 0 else 0.7, 0.2, 0))
+            m.capsule(hip, kn, 0.145, 0.11, "a", k=0.05)
+            m.capsule(kn, f2, 0.11, 0.095, "a", k=0.03)
+            m.ellipsoid(f2 + V(0.045, 0, 0), (0.12, 0.055, 0.1), "b", k=0.02)
+            for q in (-1, 0, 1):
+                m.capsule(f2 + V(0.14, 0.0, 0.045 * q), f2 + V(0.2, -0.02, 0.05 * q), 0.018, 0.005, "white")
+    stars = [P(0.3, 0.37, 0.05), P(0.1, 0.41, -0.06), P(-0.08, 0.33, 0.07), P(-0.26, 0.31, -0.05), P(-0.42, 0.22, 0.05)]
+    for q, a in enumerate(stars):
+        m.sphere(a, 0.045 + 0.012 * math.sin(TAU * s.t + q * 1.7), "glow")
+        if q:
+            m.capsule(stars[q - 1], a, 0.013, None, "glow")
+    m.hd, m.bk = (H, R, 0.19), (P(0, 0.1, 0), R, 0.29)
+    return m
+
+
 NEW = {
     "heartstone": sp(heartstone, (15, (0.34, 0.84), 0.2), (265, (0.24, 0.62), 0.05), glow=350, k=1.35),
     # ---- The Sunken Choir
@@ -519,6 +573,10 @@ NEW = {
     "loadmaster": sp(loader, (75, (0.4, 0.88), 0.15), (265, (0.18, 0.44), 0.04), (25, (0.44, 0.84), 0.19), glow=185, k=1.2),
     "riotunit": sp(M.walker, (255, (0.2, 0.56), 0.07), (260, (0.14, 0.36), 0.04), glow=20, k=1.35, gear=("tank",), metal=250, mlight=(0.26, 0.82)),
     "manekitron": sp(luckycat, (85, (0.62, 0.99), 0.03), (30, (0.3, 0.7), 0.15), (20, (0.42, 0.8), 0.2), glow=75, k=1.55),
+    # ---- spirits that answer a Wildcaller (not monsters)
+    "spiritwolf": sp(M.rustwolf, (180, (0.42, 0.96), 0.1), (200, (0.3, 0.7), 0.11), glow=165, k=1.0, metal=170, mlight=(0.5, 0.99)),
+    "spiritmoth": sp(M.bat, (150, (0.5, 0.97), 0.1), (90, (0.6, 0.98), 0.06), (170, (0.45, 0.94), 0.12), 95, 0.95, ("halo",)),
+    "spiritbear": sp(skybear, (255, (0.24, 0.68), 0.12), (200, (0.42, 0.92), 0.08), (300, (0.4, 0.8), 0.14), glow=175, k=1.45),
 }
 M.SPECIES.update(NEW)
 NEW_HU = {

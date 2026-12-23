@@ -12,7 +12,7 @@ export const A = { props: null, propImg: null, ter: null, terPix: [], liq: null,
 export async function loadWorld(progress = () => {}) {
   let n = 0; const tick = (p) => p.then((v) => { progress(++n / 9); return v; });
   const [props, propImg, ter, terImg, liq, icons, iconImg, fxm, fxImg] = await Promise.all([tick(json('world/props.json')), tick(image('world/props.png')), tick(json('world/terrain.json')), tick(image('world/terrain.png')), tick(image('world/liquid.png')), tick(json('world/icons.json')), tick(image('world/icons.png')), tick(json('world/fx.json')), tick(image('world/fx.png'))]);
-  Object.assign(A, { props, propImg, ter, liq, icons, iconImg });
+  Object.assign(A, { props, propImg, ter, liq, icons, iconImg }); Promise.all([json('world/fauna.json'), image('world/fauna.png')]).then(([a, b]) => { A.fauna = a; A.faunaImg = b; }).catch(() => {}); // decoration: never worth waiting for
   const c = canvas(terImg.width, terImg.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(terImg, 0, 0);
   const fc = canvas(fxImg.width, fxImg.height), fg = fc.getContext('2d', { willReadFrequently: true }); fg.drawImage(fxImg, 0, 0); const fd = fg.getImageData(0, 0, fc.width, fc.height), lv = new Uint8Array(fc.width * fc.height); for (let i = 0; i < lv.length; i++) lv[i] = fd.data[i * 4 + 3] < 128 ? 0 : fd.data[i * 4] > 220 ? 1 : fd.data[i * 4] > 155 ? 2 : fd.data[i * 4] > 90 ? 3 : 4; A.fx = { ...fxm, lv, w: fc.width, h: fc.height, tint: new Map() };
   A.terPix = ter.tex.map((_, i) => new Uint32Array(g.getImageData(0, i * ter.h, ter.w, ter.h).data.buffer));

@@ -52,7 +52,7 @@ let stop = 0, stopT = 0;
 function backdrop(k = 0) {
   const [id, x, y, hour, folk] = TOUR[k], m = buildMap(id), g = game; stop = k; stopT = 0; g.r.setMap(m); g.r.clock = 1440 * (hour + 1 - 0.36) % 1440; g.playing = false; g.pets.clear(); g.ents.clear(); let n = -1; const put = (e) => { g.ents.set(n, { i: n--, fade: 1, st: [], at: 0, n: '', ...e }); }, free = (a, b) => !m.block[(b | 0) * m.n + (a | 0)], R = (q) => { const v = Math.sin(q * 91.7 + k * 7.3) * 9999; return v - Math.floor(v); };
   for (const q of m.npcs) put({ k: 'n', npc: q.id, n: q.name, s: q.sprite, x: q.x + 0.5, y: q.y + 0.5, d: q.d });
-  LINE_IDS.forEach((l, i) => { const a = (i / 6) * 6.283 + 0.4, q = { k: 'p', l, tr: 1 + ((i + k) % 3), sx: (i + k) % 2 ? 'f' : 'm', h: (i + k) % 8, dy: k ? (i * 3 + k) % 8 : 0, x: x + Math.cos(a) * 4.4, y: y - 1.5 + Math.sin(a) * 4.4, d: (i * 3 + k) % 8, hp: 1, mx: 1 }; if ((folk || i < 3) && free(q.x, q.y)) put(q); });
+  LINE_IDS.forEach((l, i) => { const a = (i / LINE_IDS.length) * 6.283 + 0.4, q = { k: 'p', l, tr: 1 + ((i + k) % 3), sx: (i + k) % 2 ? 'f' : 'm', h: (i + k) % 8, dy: k ? (i * 3 + k) % 8 : 0, x: x + Math.cos(a) * 4.4, y: y - 1.5 + Math.sin(a) * 4.4, d: (i * 3 + k) % 8, hp: 1, mx: 1 }; if ((folk || i < 3) && free(q.x, q.y)) put(q); });
   if (!folk) { const kinds = m.def.mobs ? Object.keys(m.def.mobs) : []; for (let i = 0; i < 14 && kinds.length; i++) { const id2 = kinds[Math.floor(R(i) * kinds.length)], a = x + (R(i + 20) - 0.5) * 17, b = y + (R(i + 40) - 0.5) * 17; if (MOBS[id2] && !MOBS[id2].boss && free(a, b)) put({ k: 'm', m: id2, x: a, y: b, d: Math.floor(R(i + 60) * 8), hp: 1, mx: 1 }); } }
 }
 let last = performance.now();

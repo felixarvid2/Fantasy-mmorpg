@@ -1,4 +1,4 @@
-"""The 18 playable looks: six classes, three forms each, two body types."""
+"""The 24 playable looks: eight classes, three forms each, two body types."""
 import sys
 
 import kit
@@ -52,6 +52,20 @@ LOOKS = {
                  back="boiler", pads="small", bootcuff="metal", boot="metal", trim="c2", core=True, fhair="twin"),
     "tinker3": W(style="hammer", outfit="exo", c1=(35, (0.3, 0.74), 0.17), c2=(250, (0.2, 0.5), 0.04), glow=70, hat="mechhelm", weapon="titanhammer", off="gauntlet",
                  back="titan", pads="exo", boot="metal", glove="metal", arm="c2", top="c2", core=True, fhair="long"),
+    # ---- Minstrel line: strings, pink and gold stage light
+    "minstrel1": W(style="lute", outfit="tunic", c1=(350, (0.32, 0.78), 0.16), c2=(285, (0.25, 0.56), 0.08), glow=95, hat="plume", weapon="lute", back="cape", cape="c2",
+                   trim="gold", strap="leather", bootcuff="gold", fhair="long"),
+    "minstrel2": W(style="lute", outfit="coat", c1=(290, (0.2, 0.52), 0.1), c2=(350, (0.36, 0.8), 0.19), glow=350, hat="headset", weapon="resonator", back="cape", cape="c1",
+                   trim="c2", pads="small", metal=290, mlight=(0.25, 0.9), boot="metal", fhair="twin"),
+    "minstrel3": W(style="lute", outfit="coat", c1=(335, (0.45, 0.97), 0.07), c2=(265, (0.22, 0.58), 0.14), glow=85, hat="starcrown", weapon="starlyre", back="longcape", cape="c2",
+                   trim="gold", pads="plate", metal=80, mlight=(0.45, 0.98), core=True, fhair="long", boot="metal"),
+    # ---- Wildcaller line: bells, spirits and living green
+    "caller1": W(style="staff", outfit="robe", c1=(60, (0.3, 0.72), 0.1), c2=(160, (0.3, 0.66), 0.1), glow=165, hat="foxhood", sleeve="c1", weapon="bellcrook", off="wisp",
+                 bare=True, strap="leather", fhair="twin"),
+    "caller2": W(style="staff", outfit="robe", c1=(165, (0.24, 0.6), 0.1), c2=(80, (0.38, 0.8), 0.12), glow=165, hat="antlers", sleeve="c2", pads="mantle", weapon="spiritbell",
+                 off="wisp", back="ragged", cape="c1", bare=True, core=True, fhair="long"),
+    "caller3": W(style="staff", outfit="robe", c1=(230, (0.24, 0.66), 0.12), c2=(175, (0.45, 0.93), 0.1), glow=175, hat="astralhorns", sleeve="c1", pads="mantle", weapon="astralcrook",
+                 off="wisps", back="longcape", cape="c2", bare=True, core=True, hem_w=0.22, metal=80, mlight=(0.4, 0.96)),
 }
 ANIMS = {"idle": 4, "walk": 8, "attack": 6, "cast": 2, "hurt": 1, "sit": 1, "dead": 1}
 CELL, FOOT = (124, 124), 34

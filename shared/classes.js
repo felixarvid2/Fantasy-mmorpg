@@ -1,4 +1,4 @@
-// Six class lines. Every line evolves twice: form 1 -> form 2 (base 20) -> form 3 (base 40).
+// Eight class lines. Every line evolves twice: form 1 -> form 2 (base 20) -> form 3 (base 40).
 // The sprite id of a form is line + tier, e.g. "vanguard2" (see art/heroes.py).
 export const EVOLVE_BASE = [0, 20, 40]; // base level needed to become tier index+1
 export const JOB_CAP = 20;              // job level cap in every tier
@@ -40,6 +40,18 @@ export const LINES = {
     hp: 1.3, sp: 0.8, aspd: 0.95, pow: 0.55, start: { str: 9, agi: 3, vit: 7, int: 3, dex: 6, luk: 2 },
     blurb: 'Hammers and machines. Turrets, bombs and a walking exo-frame.',
     lore: ['If it moves, oil it. If it does not, hit it.', 'Runs a boiler where others wear a cape.', 'Rebuilt the ship\'s arms, then wore them.'],
+  },
+  minstrel: {
+    forms: ['Minstrel', 'Resonator', 'Starsinger'], weapon: 'lute', armor: 'leather', range: 6, color: '#ff8fc7',
+    hp: 1.0, sp: 1.1, aspd: 1, dexAtk: true, start: { str: 3, agi: 7, vit: 4, int: 4, dex: 9, luk: 3 },
+    blurb: 'Songs for the whole party, and noise for everyone else.',
+    lore: ['Knows one song. It is a good one.', 'Plugged a lute into a starship. No regrets.', 'The stars hum along, slightly behind the beat.'],
+  },
+  caller: {
+    forms: ['Wildcaller', 'Beastbinder', 'Astral Shepherd'], weapon: 'bell', armor: 'robe', range: 5.5, color: '#5fe3b4',
+    hp: 0.95, sp: 1.35, aspd: 0.85, magic: true, start: { str: 2, agi: 4, vit: 5, int: 9, dex: 7, luk: 3 },
+    blurb: 'Rings a bell, and spirits answer: a wolf, a moth and a very large bear.',
+    lore: ['Rings the bell. Something in the grass rings back.', 'Shares a fire, and a name, with the pack.', 'Leads what the dead stars left behind.'],
   },
 };
 export const LINE_IDS = Object.keys(LINES);

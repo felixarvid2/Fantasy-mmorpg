@@ -25,6 +25,7 @@ GUARD = {
     "bow": dict(hr=(0.08, 0.08, 0.23), hl=(0.18, 0.14, -0.2), wd=(1, 0, 0), ld=(0.35, 0.95, 0), feet=STANCE),
     "dual": dict(hr=(0.17, 0.11, 0.23), hl=(0.18, 0.13, -0.23), wd=(0.75, 0.6, -0.25), ld=(0.75, 0.6, 0.25), feet=STANCE),
     "hammer": dict(hr=(0.15, 0.07, 0.17), hl=(0.18, 0.17, -0.09), wd=(0.25, 0.75, -0.6), ld=(1, 0, 0), feet=STANCE),
+    "lute": dict(hr=(0.2, 0.05, 0.1), hl=(0.2, 0.2, -0.24), wd=(0.05, 0.4, -0.9), ld=(1, 0, 0), feet=STANCE),
     "none": dict(hr=(0.06, 0.03, 0.22), hl=(0.06, 0.03, -0.22), wd=(1, 0, 0), ld=(1, 0, 0), feet=FEET),
 }
 ATTACK = {
@@ -68,6 +69,14 @@ ATTACK = {
         dict(hr=(0.25, 0.11, 0.05), hl=(0.3, 0.1, -0.05), wd=(0.94, -0.26, -0.05), twist=0.15, lean=0.33, feet=LUNGE, px=0.08, py=-0.04),
         dict(hr=(0.2, 0.12, 0.12), hl=(0.24, 0.18, -0.05), wd=(0.7, 0.6, -0.3), lean=0.12),
     ],
+    "lute": [
+        dict(hr=(0.22, 0.13, 0.1), hl=(0.2, 0.26, -0.22), twist=-0.15, lean=-0.04),
+        dict(hr=(0.2, 0.2, 0.13), hl=(0.2, 0.32, -0.2), twist=-0.3, lean=-0.12, hp=-0.1),
+        dict(hr=(0.24, 0.02, 0.08), hl=(0.24, 0.2, -0.24), twist=0.1, lean=0.12, feet=LUNGE, px=0.03),
+        dict(hr=(0.23, -0.02, 0.1), hl=(0.26, 0.18, -0.23), twist=0.28, lean=0.2, feet=LUNGE, px=0.05, py=-0.02),
+        dict(hr=(0.22, 0.03, 0.1), hl=(0.24, 0.18, -0.24), twist=0.2, lean=0.14, feet=LUNGE, px=0.04),
+        dict(hr=(0.21, 0.06, 0.1), hl=(0.21, 0.2, -0.24), twist=0.05, lean=0.06),
+    ],
     "none": [dict(hr=(0.0, 0.2, 0.24), twist=-0.3), dict(hr=(-0.04, 0.22, 0.24), twist=-0.4),
              dict(hr=(0.28, 0.24, 0.05), twist=0.3, lean=0.15, feet=LUNGE), dict(hr=(0.3, 0.22, 0.02), twist=0.4, lean=0.2, feet=LUNGE),
              dict(hr=(0.2, 0.15, 0.1), twist=0.2, lean=0.1), dict()],
@@ -78,6 +87,7 @@ CAST = {
     "bow": dict(hl=(0.2, 0.4, -0.14), ld=(0.3, 1, 0), hr=(0.18, 0.3, 0.14)),
     "dual": dict(hr=(0.2, 0.28, 0.08), wd=(0.2, 0.9, -0.5), hl=(0.2, 0.28, -0.08), ld=(0.2, 0.9, 0.5)),
     "hammer": dict(hr=(0.08, 0.44, 0.14), hl=(0.14, 0.5, -0.02), wd=(0.05, 1, 0.0)),
+    "lute": dict(hr=(0.2, 0.16, 0.12), hl=(0.18, 0.36, -0.2), wd=(0.05, 0.6, -0.8)),
     "none": dict(hr=(0.14, 0.42, 0.18), hl=(0.14, 0.42, -0.18)),
 }
 
@@ -421,6 +431,75 @@ def hats(m, J, L, hat):
             m.cyl(H(0, 0.03, 0.235 * z), H(0, 0.03, 0.3 * z), 0.08, "metal")
             m.cyl(H(0, 0.03, 0.25 * z), H(0, 0.03, 0.31 * z), 0.045, "glow")
             m.capsule(H(-0.05, 0.1, 0.28 * z), H(-0.14, 0.42, 0.3 * z), 0.024, 0.01, "metal")
+    elif hat == "plume":                                  # a wide troubadour's cap with one long feather
+        m.ellipsoid(H(-0.03, 0.12, 0.02), (0.3, 0.05, 0.3), "c1", R=Rh @ rot(roll=0.16))
+        m.ellipsoid(H(-0.05, 0.19, 0.03), (0.24, 0.12, 0.25), "c1", k=0.03, R=Rh @ rot(roll=0.12))
+        m.torus(H(-0.02, 0.12, 0.01), 0.236, 0.022, "gold", axis=Rh @ V(-0.1, 1, 0.12))
+        sw = J["p"]["sway"]
+        prev = H(0.1, 0.17, -0.2)
+        for q in range(1, 7):
+            f = q / 6
+            e = H(0.1 - 0.5 * f - 0.08 * sw * f, 0.17 + 0.32 * math.sin(f * 2.1), -0.2 - 0.12 * f)
+            m.capsule(prev, e, 0.03 + 0.028 * math.sin(f * 3.0), 0.03 + 0.028 * math.sin(min(1, f + 0.16) * 3.0), "white" if q < 6 else "glow", k=0.01)
+            prev = e
+        m.sphere(H(0.12, 0.17, -0.2), 0.034, "glow")
+    elif hat == "headset":                                # stage headphones with resonator fins
+        m.torus(H(-0.02, 0.05, 0), 0.25, 0.028, "metal", axis=Rh @ V(1, 0, 0))
+        for z in (-1, 1):
+            m.cyl(H(-0.01, 0.0, 0.22 * z), H(-0.01, 0.0, 0.305 * z), 0.095, "c2")
+            m.cyl(H(-0.01, 0.0, 0.3 * z), H(-0.01, 0.0, 0.325 * z), 0.066, "glow")
+            m.capsule(H(-0.04, 0.09, 0.29 * z), H(-0.17, 0.35, 0.34 * z), 0.036, 0.008, "c1", k=0.01)
+            m.capsule(H(-0.08, 0.05, 0.29 * z), H(-0.24, 0.2, 0.35 * z), 0.03, 0.008, "glow", k=0.01)
+        m.box(H(0.21, 0.13, 0), (0.02, 0.022, 0.15), "metal", R=Rh, r=0.01)
+        m.capsule(H(0.05, -0.05, 0.27), H(0.2, -0.13, 0.13), 0.014, None, "metal")
+        m.sphere(H(0.21, -0.135, 0.12), 0.026, "glow")
+    elif hat == "starcrown":                              # a ring of singing stars
+        m.torus(H(-0.02, 0.11, 0), 0.24, 0.022, "gold", axis=Rh @ V(-0.15, 1, 0))
+        t0 = J["p"]["sway"] * 0.6
+        for a in range(7):
+            t = a * 2 * math.pi / 7 + t0
+            c = H(-0.06 + 0.33 * math.cos(t), 0.27 + 0.05 * math.sin(2 * t), 0.33 * math.sin(t))
+            m.sphere(c, 0.034, "glow")
+            for d_ in (Rh @ Y, Rh @ V(-math.sin(t), 0, math.cos(t))):
+                m.capsule(c, c + d_ * 0.075, 0.018, 0.003, "gold")
+                m.capsule(c, c - d_ * 0.075, 0.018, 0.003, "gold")
+        for z in (-1, 1):
+            m.capsule(H(-0.02, 0.1, 0.24 * z), H(-0.2, 0.36, 0.38 * z), 0.05, 0.01, "white", k=0.02)
+            m.capsule(H(-0.05, 0.07, 0.24 * z), H(-0.26, 0.22, 0.38 * z), 0.042, 0.01, "white", k=0.02)
+        m.sphere(H(0.22, 0.15, 0), 0.036, "glow")
+    elif hat == "foxhood":                                # fur hood with ears
+        m.ellipsoid(H(-0.05, 0.045, 0), (0.262, 0.262, 0.27), "c1", R=Rh)
+        m.torus(H(0.075, 0.03, 0), 0.217, 0.044, "white", k=0.02, axis=Rh @ V(1, 0.22, 0))
+        for z in (-1, 1):
+            m.cyl(H(-0.02, 0.2, 0.14 * z), H(-0.05, 0.43, 0.2 * z), 0.092, "c1", k=0.02, r2=0.012)
+            m.cyl(H(0.025, 0.21, 0.142 * z), H(-0.01, 0.38, 0.19 * z), 0.054, "c2", r2=0.01)
+        m.sphere(H(0.235, 0.17, 0), 0.028, "glow")
+    elif hat == "antlers":                                # living antlers on a circlet of leaves
+        m.torus(H(-0.02, 0.1, 0), 0.24, 0.03, "c1", axis=Rh @ V(-0.12, 1, 0))
+        for a in range(9):
+            t = a * 2 * math.pi / 9
+            m.ellipsoid(H(-0.02 + 0.25 * math.cos(t), 0.12, 0.25 * math.sin(t)), (0.05, 0.022, 0.034), "c1" if a % 2 else "c2", R=Rh @ rot(yaw=-t))
+        for z in (-1, 1):
+            b = [H(0.0, 0.17, 0.14 * z), H(-0.06, 0.33, 0.26 * z), H(-0.04, 0.5, 0.3 * z)]
+            m.capsule(b[0], b[1], 0.034, 0.028, "leather", k=0.01)
+            m.capsule(b[1], b[2], 0.028, 0.01, "leather", k=0.01)
+            m.capsule(b[1], H(0.08, 0.44, 0.31 * z), 0.022, 0.008, "leather", k=0.01)
+            m.capsule(H(-0.05, 0.42, 0.285 * z), H(-0.17, 0.52, 0.34 * z), 0.02, 0.008, "leather", k=0.01)
+            m.sphere(b[2], 0.03, "glow")
+        m.sphere(H(0.225, 0.13, 0), 0.034, "glow")
+    elif hat == "astralhorns":                            # antlers grown out of starlight, and a veil
+        m.ellipsoid(H(-0.05, 0.07, 0), (0.252, 0.24, 0.262), "c1", R=Rh)
+        m.torus(H(-0.02, 0.1, 0), 0.246, 0.024, "gold", axis=Rh @ V(-0.18, 1, 0))
+        sw = J["p"]["sway"]
+        m.capsule(H(-0.17, 0.02, 0), H(-0.24 - 0.1 * sw, -0.32, 0), 0.17, 0.16, "c1", k=0.05)
+        for z in (-1, 1):
+            b = [H(0.0, 0.19, 0.14 * z), H(-0.07, 0.38, 0.29 * z), H(0.0, 0.6, 0.31 * z)]
+            m.capsule(b[0], b[1], 0.038, 0.032, "gold", k=0.01)
+            m.capsule(b[1], b[2], 0.032, 0.008, "glow", k=0.01)
+            for f, dx, dy in ((0.15, 0.15, 0.1), (0.5, -0.14, 0.1), (0.75, 0.11, 0.06)):
+                c = b[1] + (b[2] - b[1]) * f
+                m.capsule(c, c + Rh @ V(dx, dy, 0.05 * z), 0.022, 0.006, "glow", k=0.01)
+        m.sphere(H(0.225, 0.15, 0), 0.038, "glow")
     elif hat == "cap":
         m.ellipsoid(H(-0.03, 0.085, 0), (0.25, 0.22, 0.258), "c1", R=Rh)
         m.ellipsoid(H(0.17, 0.1, 0), (0.14, 0.02, 0.16), "c2", R=Rh @ rot(pitch=-0.1))
@@ -589,6 +668,69 @@ def arms_items(m, J, L):
             m.cyl(c - side * 0.13, c - side * 0.23, 0.08, "c1", r2=0.055)
             m.sphere(c - side * 0.235, 0.05, "glow")
             m.box(c, (0.112, 0.03, 0.107), "glow", R=F, r=0.01)
+    if w in ("lute", "resonator", "starlyre"):            # held across the body: right hand on the strings, left on the neck
+        hr, hl = J["hnr"], J["hnl"]
+        n = unit(hl - hr)
+        fw = unit(J["R"] @ V(1, 0.1, 0) - n * float(np.dot(J["R"] @ V(1, 0.1, 0), n)))
+        sd = np.cross(n, fw)
+        B = np.stack([n, fw, sd], 1).astype(f32)
+        c = hr - n * 0.03 - fw * 0.035
+        head_ = hl + n * 0.15
+        if w == "lute":
+            m.ellipsoid(c, (0.15, 0.062, 0.115), "wood", R=B)
+            m.ellipsoid(c + fw * 0.026, (0.132, 0.045, 0.098), "leather", R=B)
+            m.cyl(c + fw * 0.066 + n * 0.03, c + fw * 0.074 + n * 0.03, 0.034, "visor")
+            m.capsule(c + n * 0.12, head_, 0.022, None, "wood")
+            m.box(head_ + n * 0.03 - fw * 0.02, (0.05, 0.018, 0.035), "c2", R=B, r=0.008)
+        elif w == "resonator":
+            for z in (-1, 1):
+                m.capsule(c, c + n * 0.13 + sd * 0.1 * z, 0.062, 0.02, "c2", k=0.02)
+                m.capsule(c, c - n * 0.13 + sd * 0.11 * z, 0.066, 0.02, "c2", k=0.02)
+            m.box(c + fw * 0.05, (0.09, 0.016, 0.03), "metal", R=B, r=0.008)
+            m.sphere(c + fw * 0.055, 0.036, "glow")
+            m.capsule(c + n * 0.08, head_ + n * 0.02, 0.024, None, "metal")
+            m.box(head_ + n * 0.05, (0.06, 0.02, 0.03), "c2", R=B, r=0.008)
+            for q in range(4):
+                m.sphere(c + n * (0.13 + 0.055 * q) + fw * 0.026, 0.013, "glow")
+        else:
+            prev = None
+            for q in range(13):                           # a crescent moon strung with light
+                a = 0.75 + q * 0.4
+                e = c + n * (0.02 - 0.19 * math.cos(a)) * -1 + sd * 0.19 * math.sin(a)
+                if prev is not None:
+                    m.capsule(prev, e, 0.02 + 0.028 * math.sin(max(0, (q - 1) / 12) * 3.14), 0.02 + 0.028 * math.sin(q / 12 * 3.14), "gold", k=0.01)
+                prev = e
+            m.capsule(c - n * 0.15, head_ + n * 0.04, 0.02, 0.016, "white")
+            for z in (-0.05, 0, 0.05):
+                m.capsule(c - n * 0.15 + sd * z + fw * 0.02, head_ + sd * z * 0.3 + fw * 0.02, 0.009, None, "glow")
+            m.sphere(head_ + n * 0.07, 0.04, "glow")
+            for a in range(4):
+                e = n * math.cos(a * 1.571) + sd * math.sin(a * 1.571)
+                m.capsule(head_ + n * 0.07, head_ + n * 0.07 + e * 0.1, 0.02, 0.003, "gold")
+    if w in ("bellcrook", "spiritbell", "astralcrook"):
+        big = {"bellcrook": 0, "spiritbell": 1, "astralcrook": 2}[w]
+        mat = ("wood", "leather", "gold")[big]
+        ln = 0.36 + 0.05 * big
+        m.capsule(hn - d * 0.32, hn + d * ln, 0.019 + 0.002 * big, None, mat)
+        fwd = unit(J["R"] @ V(0.25, 0, 1) - d * float(np.dot(J["R"] @ V(0.25, 0, 1), d)))  # hooks outwards, clear of the face
+        r = 0.09 + 0.02 * big
+        o_ = hn + d * ln + fwd * r
+        prev = hn + d * ln
+        for q in range(1, 9):                             # the crook
+            a = math.pi - q * (0.42 + 0.02 * big)
+            e = o_ + fwd * r * math.cos(a) + d * r * 1.15 * math.sin(a)
+            m.capsule(prev, e, 0.021, 0.02, mat, k=0.004)
+            prev = e
+        b = prev - V(0, 0.05, 0)
+        if big < 2:
+            m.capsule(prev, b, 0.009, None, "gold")
+            m.cyl(b, b - V(0, 0.085 + 0.02 * big, 0), 0.022, "gold", r2=0.062 + 0.012 * big)
+            m.sphere(b - V(0, 0.1 + 0.02 * big, 0), 0.026, "glow")
+        if big:
+            m.sphere(o_ if big == 2 else hn + d * (ln - 0.05), 0.056 if big == 2 else 0.034, "glow")
+            m.torus(o_ if big == 2 else hn + d * (ln - 0.05), 0.085 if big == 2 else 0.05, 0.012, "gold" if big == 1 else "white", axis=d + fwd * 0.6)
+        if big == 0:
+            m.capsule(hn + d * 0.2, hn + d * 0.1 - fwd * 0.07, 0.024, 0.006, "c1")
     if w in ("bow", "railbow", "starbow"):
         hn, d = J["hnl"], J["ld"]
         fw = unit(V(1, 0, 0) - d * d[0])
@@ -667,6 +809,14 @@ def arms_items(m, J, L):
             t = a * 2 * math.pi / 3 + J["p"]["sway"] * 2
             m.sphere(J["T"](0.38 * math.cos(t), 0.28, 0.42 * math.sin(t)), 0.05, "glow")
             m.torus(J["T"](0.38 * math.cos(t), 0.28, 0.42 * math.sin(t)), 0.066, 0.01, "gold", axis=V(math.cos(t), 1, 0))
+    elif o in ("wisp", "wisps"):                          # little spirits that keep the caller company
+        for q in range(1 if o == "wisp" else 3):
+            t = q * 2.1 + J["p"]["sway"] * 3 + 2.3
+            c = J["T"](0.36 * math.cos(t), 0.36 + 0.05 * math.sin(t * 2), 0.44 * math.sin(t))
+            m.sphere(c, 0.06, "glow")
+            for z in (-1, 1):
+                m.capsule(c + V(0, 0.03, 0.03 * z), c + V(0, 0.11, 0.045 * z), 0.024, 0.004, "glow", k=0.01)
+            m.capsule(c, c + V(-0.13, 0.04, 0.02), 0.045, 0.006, "glow", k=0.02)
     elif o == "gauntlet":
         fa = unit(hl - J["ell"])
         m.box(hl - fa * 0.03, (0.105, 0.08, 0.08), "c1", R=basis(fa), r=0.03)

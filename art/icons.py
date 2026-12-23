@@ -76,6 +76,69 @@ def g_hammer(m, a="steel", b="wood"):
         m.box((0.24, 0.42, 0.32), (0.04, 0.1, 0.4), b, R=roll(-0.85), r=0.03)
 
 
+def g_lute(m, a="steel", b="wood"):
+    c = np.array([0.02, -0.38, -0.34])
+    m.ellipsoid(c, (0.24, 0.56, 0.44), "wood" if a in ("steel", "wood") else a, R=roll(-0.72))
+    m.cyl((0.22, -0.3, -0.26), (0.3, -0.3, -0.26), 0.16, "dark")
+    m.capsule((0.12, 0.0, 0.02), (0.12, 0.66, 0.6), 0.075, None, "gold" if a in ("steel", "wood") else "white")
+    m.box((0.12, 0.76, 0.69), (0.08, 0.19, 0.12), a if a != "wood" else "gold", R=roll(-0.72), r=0.03)
+    for o in (-0.055, 0.055):
+        m.capsule((0.33, -0.55 - o, -0.52 + o), (0.22, 0.62 - o, 0.56 + o), 0.016, None, "white")
+    m.sphere((0.3, -0.56, -0.54), 0.1, "amber" if b == "wood" else b)
+
+
+def g_bell(m, a="steel", b="amber"):
+    b = "lime" if b == "wood" else b
+    a = "gold" if a in ("steel", "wood") else a
+    m.torus((0, 0.74, 0), 0.15, 0.05, "wood", axis=(1, 0, 0))
+    m.sphere((0, 0.42, 0), 0.3, a)
+    m.cyl((0, 0.42, 0), (0, -0.42, 0), 0.3, a, r2=0.6, k=0.06)
+    m.torus((0, -0.42, 0), 0.6, 0.09, a)
+    m.torus((0, 0.02, 0), 0.46, 0.05, "white" if a == "gold" else "gold")
+    m.sphere((0.06, -0.62, 0), 0.19, b)
+
+
+def note(m, c="amber", at=(0.1, 0, 0), k=1.0, two=False):
+    x, y, z = at
+    for o in ((-0.42, 0.42) if two else (0,)):
+        m.ellipsoid((x, y - 0.5 * k, z + (o - 0.1) * k), (0.12, 0.2 * k, 0.27 * k), c, R=roll(-0.4))
+        m.capsule((x, y - 0.45 * k, z + (o + 0.12) * k), (x, y + 0.55 * k, z + (o + 0.12) * k), 0.06 * k, None, c)
+    if two:
+        m.capsule((x, y + 0.55 * k, z - 0.3 * k), (x, y + 0.62 * k, z + 0.54 * k), 0.11 * k, None, c)
+    else:
+        m.capsule((x, y + 0.55 * k, z + 0.12 * k), (x, y + 0.2 * k, z + 0.5 * k), 0.1 * k, 0.05 * k, c)
+
+
+def waves(m, c="rose", at=(0, -0.2, -0.5), n=3):
+    for i in range(n):
+        r = 0.4 + i * 0.32
+        p = None
+        for t in np.linspace(-0.25, 1.35, 9):
+            q = (at[0], at[1] + r * math.sin(t), at[2] + r * math.cos(t))
+            if p is not None:
+                m.capsule(p, q, 0.075, None, c if i % 2 == 0 else "white")
+            p = q
+
+
+def paw(m, c="cyan", at=(0, 0, 0), k=1.0):
+    x, y, z = at
+    m.ellipsoid((x, y - 0.25 * k, z), (0.2, 0.34 * k, 0.42 * k), c)
+    for o, h in ((-0.56, 0.12), (-0.21, 0.42), (0.21, 0.42), (0.56, 0.12)):
+        m.ellipsoid((x, y + h * k, z + o * k), (0.17, 0.2 * k, 0.15 * k), c)
+
+
+def beast(m, c="cyan", ears="up", eyes="amber"):
+    m.ellipsoid((0, 0.02, 0), (0.5, 0.52, 0.6), c)
+    m.ellipsoid((0.45, -0.25, 0), (0.36, 0.25, 0.28), "white")
+    m.sphere((0.8, -0.16, 0), 0.1, "dark")
+    for z in (-1, 1):
+        if ears == "up":
+            m.cyl((0, 0.32, 0.36 * z), (0, 0.95, 0.52 * z), 0.24, c, r2=0.02, k=0.04)
+        else:
+            m.sphere((0, 0.46, 0.46 * z), 0.22, c)
+        m.sphere((0.46, 0.1, 0.24 * z), 0.09, eyes)
+
+
 def g_bow(m, a="wood", b="steel", arrow=True):
     pts = [P(0.95, t, 0) for t in np.linspace(-0.62, 2.2, 9)]
     pts = [(p[0], p[1] - 0.15, p[2] - 0.2) for p in pts]
@@ -585,8 +648,23 @@ SKILL = dict(
     wallop=lambda m: (g_hammer(m), star(m, 0.4, "amber", (0.35, 0.5, 0.55), 6)), toughhide=lambda m: fist(m), bomb=bomb, turret=turret, overclock=lambda m: (gear2(m), g_bolt(m, "amber", 0.9)), magfield=magnet,
     plating=lambda m: [m.box((0.1 * i, 0.4 - 0.4 * i, -0.15 + 0.15 * i), (0.08, 0.3, 0.6), "steel", r=0.06) for i in range(3)] + [m.sphere((0.1 * i + 0.1, 0.4 - 0.4 * i, z - 0.15 + 0.15 * i), 0.08, "gold") for i in range(3) for z in (-0.4, 0.4)],
     repair=lambda m: (wrench(m), plus(m, "lime", 0.5, 0.4)), quake=quake, megaturret=lambda m: turret(m, "fire", True), exoframe=exo, reactor=reactor,
+    # Minstrel
+    chord=lambda m: (note(m, "rose", (0.1, 0, 0.3), 0.85), waves(m, "rose", (0, -0.55, -0.7), 2)), pitch=lambda m: (note(m, "amber", (0.1, -0.05, -0.05), 0.95), halo(m, 0.75, 0.4)),
+    marchsong=lambda m: (g_boots(m, "steel", "rose"), note(m, "amber", (0.5, 0.35, -0.5), 0.55)), discord=lambda m: (note(m, "violet", (0.1, 0, 0), 0.9), g_bolt(m, "rose", 0.8)),
+    battlehymn=lambda m: (blade(m, (-0.6, -0.6), (0.6, 0.6), 0.14, "steel", edge="amber"), note(m, "rose", (0.4, -0.2, 0.4), 0.7)), lullaby=lambda m: (crescent(m, "amber", 0.68, 1.0, 5.2, 0.2), note(m, "cyan", (0.3, 0.05, 0.35), 0.6)),
+    refrain=lambda m: (heart(m, "rose"), note(m, "white", (0.6, 0.0, 0), 0.6)), resonance=lambda m: (waves(m, "rose", (0, -0.75, -0.75), 4),),
+    crescendo=lambda m: [note(m, c, (0.1, -0.35 + 0.35 * i, -0.6 + 0.55 * i), 0.4 + 0.2 * i) for i, c in enumerate(("rose", "amber", "white"))], feedback=lambda m: (m.torus((0, 0, 0), 0.8, 0.09, "violet", axis=(1, 0, 0)), g_bolt(m, "amber", 0.95)),
+    ovation=lambda m: (hand(m, "skin"), star(m, 0.3, "amber", (0.4, 0.55, 0.55), 5), star(m, 0.22, "rose", (0.4, 0.6, -0.55), 5)), starsong=lambda m: (note(m, "amber", (0.15, -0.05, 0), 0.85, True), star(m, 0.26, "white", (0.3, 0.7, -0.6), 4)),
+    # Wildcaller
+    spiritdart=lambda m: (m.sphere((0, 0.25, 0.25), 0.4, "lime"), m.cyl((0, 0.15, 0.15), (0, -0.8, -0.8), 0.36, "lime", r2=0.02, k=0.05), [m.sphere((0.36, 0.3, 0.25 + z), 0.08, "dark") for z in (-0.14, 0.14)]),
+    kinship=lambda m: (heart(m, "rose"), paw(m, "white", (0.5, 0, 0), 0.55)), callwolf=lambda m: beast(m, "cyan"), callmoth=lambda m: ([m.ellipsoid((0, 0.22, 0.48 * z), (0.08, 0.42, 0.44), "lime", R=roll(0.5 * z)) for z in (-1, 1)], [m.ellipsoid((0, -0.4, 0.34 * z), (0.08, 0.32, 0.28), "white", R=roll(-0.4 * z)) for z in (-1, 1)], m.capsule((0.1, 0.4, 0), (0.1, -0.5, 0), 0.13, 0.07, "amber")),
+    bramblegrip=lambda m: (hand(m, "wood"), [m.sphere(P(0.72, t), 0.12, "lime") for t in (0.4, 2.2, 3.6)]), packhowl=lambda m: (beast(m, "steel"), waves(m, "amber", (0.6, 0.1, 0.1), 2)),
+    sporecloud=lambda m: ([m.sphere((0, y, z), r, "lime") for y, z, r in ((-0.1, -0.4, 0.38), (0.15, 0.1, 0.45), (-0.15, 0.5, 0.34))], [m.sphere((0.42, y, z), 0.1, "violet") for y, z in ((0.2, 0), (-0.15, -0.35), (-0.05, 0.5), (0.6, -0.55), (-0.65, 0.2))]),
+    soulbond=lambda m: (m.torus((0, 0, -0.3), 0.46, 0.1, "lime", axis=(1, 0, 0)), m.torus((0.08, 0, 0.3), 0.46, 0.1, "cyan", axis=(1, 0, 0.25))), callbear=lambda m: beast(m, "violet", "round", "cyan"),
+    wildhunt=lambda m: [paw(m, c, (0.05 * i, y, z), 0.5) for i, (c, y, z) in enumerate((("cyan", -0.5, -0.5), ("lime", 0.02, 0.05), ("white", 0.52, 0.52)))], communion=lambda m: (plus(m, "lime", 0.75), paw(m, "white", (0.4, 0, 0), 0.45)),
+    astralform=lambda m: (m.ellipsoid((0, -0.25, 0), (0.3, 0.42, 0.36), "cyan"), star(m, 0.2, "amber", (0.35, -0.15, 0), 4), [(m.capsule((0, 0.1, 0.18 * z), (0, 0.55, 0.46 * z), 0.07, None, "gold"), m.capsule((0, 0.5, 0.43 * z), (0, 0.9, 0.34 * z), 0.06, 0.02, "gold"), m.capsule((0, 0.45, 0.42 * z), (0, 0.68, 0.76 * z), 0.06, 0.02, "gold")) for z in (-1, 1)]),
 )
-GEAR = dict(sword=g_sword, staff=g_staff, bow=g_bow, dagger=g_dagger, mace=g_mace, hammer=g_hammer, plate=g_plate, leather=g_leather, robe=g_robe, helm=g_helm, boots=g_boots, cloak=g_cloak, shield=g_shield, book=g_book, bracer=g_bracer, gear=g_gear, ring=g_ring)
+GEAR = dict(lute=g_lute, bell=g_bell, sword=g_sword, staff=g_staff, bow=g_bow, dagger=g_dagger, mace=g_mace, hammer=g_hammer, plate=g_plate, leather=g_leather, robe=g_robe, helm=g_helm, boots=g_boots, cloak=g_cloak, shield=g_shield, book=g_book, bracer=g_bracer, gear=g_gear, ring=g_ring)
 STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, card=g_card, herb=g_herb, fish=fish, dish=dish, egg=egg, cog=cog, silk=silk)
 TINTS = "potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet badge:rose shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
 
