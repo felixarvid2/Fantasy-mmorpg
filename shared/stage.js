@@ -169,9 +169,10 @@ const S0 = (N, p, e) => N.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y));
 export const STAGE_OPS = {
   scene(p, m) {
     if (m.a === 'start') return void beginTale(p, m.id); const N = p.z && p.z.happen; if (N && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (e.k !== 'n' && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S0(N, p, e); } N.w.halt(p); return e.on(p); } const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
+    if (p !== S.hero && S.T.coop && m.a === 'use' && !p.lock && !p.dead) { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on) return; if (!e.far && D2(p, e) > 2.6) return S.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); return e.on(e, p); }
     if (p !== S.hero) return; const q = S.wait; if (m.a === 'done' && S.over && S.after && S.w.now < S.over - 60) { S.over = S.w.now; return; } if (S.over || !q) return;
     if (m.a === 'next' && q.kind === 'line' && m.k === q.k) S.pull(true); else if (m.a === 'pick' && q.kind === 'ask' && m.k === q.k && Number.isInteger(m.n) && m.n >= 0 && m.n < q.o.length) S.pull(m.n);
-    else if (m.a === 'use' && !p.lock) { const e = p.z.ents.get(m.id); if (!e || !e.use) return; if (D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); } S.w.halt(p); S.used = e; if (e.on) e.on(e); }
+    else if (m.a === 'use' && !p.lock) { const e = p.z.ents.get(m.id); if (!e || !e.use) return; if (!e.far && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); } if (!e.far) S.w.halt(p); S.used = e; if (e.on) e.on(e); }
   },
 };
 export { TALES, TALE_IDS, walkable };

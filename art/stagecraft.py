@@ -134,7 +134,137 @@ def egg():
     return m
 
 
+def turned(yaw):
+    """A small helper: boxes and tubes in a frame that has been turned."""
+    m, R = KModel(), rot(yaw=yaw)
+    q = lambda p: R @ V(*p)
+    return m, R, q
+
+
+def tram():
+    """Number nine. It is never late, which is the trouble with it."""
+    m, R, q = turned(0)
+    m.box(q((0, 0.2, 0)), (1.75, 0.08, 0.62), "dark", R=R, r=0.04)
+    for x in (-1.15, -0.65, 0.65, 1.15):
+        for z in (-0.5, 0.5):
+            m.cyl(q((x, 0.17, z - 0.05)), q((x, 0.17, z + 0.05)), 0.17, "metal")
+    m.box(q((0, 0.62, 0)), (1.8, 0.36, 0.64), "rose", R=R, r=0.12)
+    m.box(q((0, 0.66, 0)), (1.83, 0.05, 0.67), "gold", R=R, r=0.02)
+    m.box(q((0, 1.2, 0)), (1.72, 0.32, 0.58), "paper", R=R, r=0.1)
+    for x in (-1.3, -0.78, -0.26, 0.26, 0.78, 1.3):
+        for z in (-0.57, 0.57):
+            m.box(q((x, 1.2, z)), (0.2, 0.2, 0.04), "cyan", R=R, r=0.03)
+    for x in (-1.7, 1.7):
+        m.box(q((x, 1.2, 0)), (0.04, 0.2, 0.42), "cyan", R=R, r=0.03)
+        m.sphere(q((x * 1.06, 0.6, 0)), 0.13, "gold")
+    m.box(q((0, 1.6, 0)), (1.82, 0.1, 0.68), "brass", R=R, r=0.08)
+    m.box(q((0, 1.72, 0)), (1.2, 0.07, 0.36), "rose", R=R, r=0.05)
+    m.capsule(q((-0.3, 1.78, 0)), q((0.4, 2.3, 0)), 0.035, None, "metal")
+    m.capsule(q((0.4, 2.3, -0.3)), q((0.4, 2.3, 0.3)), 0.035, None, "metal")
+    return m
+
+
+def skiff(col="rose", sail="paper"):
+    """A small ship that is lighter than it looks."""
+    m, R, q = turned(0)
+    for k in range(9):
+        t = k / 8 * 2 - 1
+        w = 0.42 * (1 - t * t) ** 0.5 + 0.08
+        m.ellipsoid(q((t * 1.15, 0.5 + 0.22 * t * t, 0)), (0.26, 0.3, w), "wood" if k % 2 else "bark")
+    m.capsule(q((-1.15, 0.82, 0)), q((1.3, 0.86, 0)), 0.05, None, col)
+    m.box(q((0, 0.76, 0)), (0.9, 0.04, 0.4), "straw", R=R, r=0.02)
+    m.box(q((-0.62, 0.98, 0)), (0.26, 0.2, 0.26), "wood", R=R, r=0.04)
+    m.box(q((-0.62, 1.2, 0)), (0.32, 0.05, 0.32), col, R=R, r=0.03)
+    for z in (-0.34, 0.34):
+        m.cyl(q((-0.3, 0.8, z)), q((-0.3, 1.7, z * 0.6)), 0.025, "metal")
+        m.cyl(q((0.6, 0.8, z)), q((0.6, 1.7, z * 0.6)), 0.025, "metal")
+    m.ellipsoid(q((0.1, 2.05, 0)), (0.98, 0.46, 0.46), sail, R=R)
+    for x in (-0.45, 0.1, 0.65):
+        m.torus(q((x, 2.05, 0)), 0.44 if x == 0.1 else 0.38, 0.03, col, axis=q((1, 0, 0)))
+    m.box(q((-0.95, 2.1, 0)), (0.2, 0.32, 0.03), col, R=R, r=0.02)
+    m.box(q((-0.95, 2.1, 0)), (0.2, 0.03, 0.32), col, R=R, r=0.02)
+    m.sphere(q((1.32, 0.88, 0)), 0.1, "gold")
+    return m
+
+
+def watcher(pose=0):
+    """Stone, and polite about it. pose 0 hides its face, 1 looks up, 2 reaches."""
+    m, R, q = turned(0.75)
+    for k in range(6):
+        m.cyl(q((0, 0.02 + k * 0.17, 0)), q((0, 0.2 + k * 0.17, 0)), 0.4 - k * 0.045, "marble")
+    for k in range(7):
+        a = k * 2 * np.pi / 7
+        m.capsule(q((0.38 * np.cos(a), 0.03, 0.38 * np.sin(a))), q((0.16 * np.cos(a), 0.95, 0.16 * np.sin(a))), 0.05, None, "stone")
+    m.ellipsoid(q((0, 1.12, 0)), (0.24, 0.26, 0.17), "marble")
+    m.sphere(q((0, 1.52, 0.02)), 0.19, "marble")
+    m.ellipsoid(q((0, 1.6, -0.06)), (0.23, 0.2, 0.2), "stone")
+    for s in (-1, 1):
+        for k in range(5):
+            m.ellipsoid(q((s * (0.26 + k * 0.1), 1.3 + 0.1 * k - 0.03 * k * k, -0.2)), (0.09, 0.32 - 0.02 * k, 0.05), "stone" if k % 2 else "marble")
+        sh = q((s * 0.24, 1.26, 0.04))
+        if pose == 0:
+            el, ha = q((s * 0.32, 1.2, 0.3)), q((s * 0.08, 1.5, 0.24))
+        elif pose == 1:
+            el, ha = q((s * 0.36, 1.0, 0.14)), q((s * 0.2, 0.86, 0.32))
+        else:
+            el, ha = q((s * 0.3, 1.24, 0.34)), q((s * 0.2, 1.36, 0.66))
+        m.capsule(sh, el, 0.065, None, "marble")
+        m.capsule(el, ha, 0.055, None, "marble")
+        m.sphere(ha, 0.07, "marble")
+        if pose:
+            m.sphere(q((s * 0.075, 1.54, 0.19)), 0.035, "cyan" if pose == 1 else "gold")
+    return m
+
+
+def candletable():
+    m = KModel()
+    m.cyl((0, 0, 0), (0, 0.05, 0), 0.26, "brass")
+    m.cyl((0, 0.05, 0), (0, 0.5, 0), 0.06, "brass")
+    m.cyl((0, 0.5, 0), (0, 0.55, 0), 0.62, "paper")
+    m.torus((0, 0.5, 0), 0.6, 0.035, "rose")
+    for k in range(10):
+        a = k * 2 * np.pi / 10
+        m.capsule((0.6 * np.cos(a), 0.5, 0.6 * np.sin(a)), (0.62 * np.cos(a), 0.3, 0.62 * np.sin(a)), 0.07, None, "paper")
+    m.cyl((0, 0.55, 0), (0, 0.6, 0), 0.1, "gold")
+    m.cyl((0, 0.6, 0), (0, 0.86, 0), 0.035, "snow")
+    m.sphere((0, 0.93, 0), 0.055, "gold")
+    for x in (-0.36, 0.36):
+        m.cyl((x, 0.55, 0.05), (x, 0.57, 0.05), 0.16, "snow")
+        m.cyl((x * 0.62, 0.55, -0.26), (x * 0.62, 0.78, -0.26), 0.045, "rose")
+    return m
+
+
+def beacon():
+    m = KModel()
+    m.cyl((0, 0, 0), (0, 0.06, 0), 0.17, "brass")
+    m.cyl((0, 0.06, 0), (0, 0.36, 0), 0.13, "gold")
+    m.cyl((0, 0.36, 0), (0, 0.42, 0), 0.18, "brass")
+    m.torus((0, 0.52, 0), 0.12, 0.025, "metal", axis=(0, 0, 1))
+    return m
+
+
+def plate():
+    """Something to stand on. It knows if you do."""
+    m = KModel()
+    m.cyl((0, 0, 0), (0, 0.05, 0), 0.62, "metal")
+    m.torus((0, 0.05, 0), 0.56, 0.05, "brass")
+    m.cyl((0, 0.05, 0), (0, 0.08, 0), 0.44, "dark")
+    m.torus((0, 0.08, 0), 0.24, 0.035, "gold")
+    return m
+
+
+def letter():
+    m, R, q = turned(0.5)
+    m.box(q((0, 0.2, 0)), (0.34, 0.22, 0.02), "paper", R=rot(yaw=0.6), r=0.01)
+    m.box(q((0, 0.2, 0.03)), (0.07, 0.07, 0.015), "rose", R=rot(yaw=0.6), r=0.02)
+    m.box(q((0.1, 0.02, 0.1)), (0.3, 0.012, 0.2), "paper", R=rot(yaw=0.1))
+    return m
+
+
 STAGE = {
+    "st_letter": (letter, 60, 60, 20),
+    "st_tram": (tram, 260, 250, 74), "st_skiff": (skiff, 190, 210, 56), "st_skiff2": (L(skiff, "cyan", "straw"), 190, 210, 56), "st_skiff3": (L(skiff, "violet", "rose"), 190, 210, 56), "st_skiff4": (L(skiff, "dark", "stone"), 190, 210, 56),
+    "st_watch0": (L(watcher, 0), 110, 130, 34), "st_watch1": (L(watcher, 1), 110, 130, 34), "st_watch2": (L(watcher, 2), 110, 130, 34), "st_ctable": (candletable, 100, 100, 36), "st_beacon": (beacon, 50, 60, 18), "st_plate": (plate, 100, 70, 34),
     "st_egg": (egg, 140, 160, 44),
     "st_lectern": (lectern, 80, 110, 26), "st_cot": (cot, 130, 90, 36), "st_chime1": (L(chime, "rose", 1.0), 70, 120, 24), "st_chime2": (L(chime, "gold", 0.75), 70, 120, 24), "st_chime3": (L(chime, "lime", 0.5), 70, 120, 24), "st_chime4": (L(chime, "cyan", 0.25), 70, 120, 24),
     "st_mirror_a": (mirror, 90, 130, 30), "st_mirror_b": (L(mirror, 1), 90, 130, 30), "st_vault": (vault, 120, 140, 40), "st_bucket": (bucket, 60, 64, 18), "st_bowl": (bowl, 66, 66, 20),
