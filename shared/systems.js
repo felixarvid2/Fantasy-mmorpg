@@ -9,6 +9,7 @@ import { makeContract } from './quests.js';
 import { weatherAt } from './sky.js';
 import { mobXp } from './formulas.js';
 import { keepMods, tickKeep } from './realm.js';
+import { cleanHome, tickHomes, nearUse } from './home.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const int = (v, lo, hi) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
@@ -53,7 +54,7 @@ export function bossMove(w, m, t, now) {
 }
 
 // ---- hooks
-export function onJoin(w, p) { p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
+export function onJoin(w, p) { cleanHome(p.c.x2); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
 export function onKill(w, m, shares, owner) {
   for (const [p] of shares) if (!m.M.hid) {
     const x = p.c.x2; x.kb[m.mob] = (x.kb[m.mob] || 0) + 1; count(p, 'kills'); if (x.kb[m.mob] === 1) { count(p, 'kinds', Object.keys(x.kb).length, true); p.dirty = true; } if (m.elite) count(p, 'elites'); if (m.boss) { count(p, 'bosses'); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); }
@@ -73,7 +74,7 @@ export function tickPlayer2(w, p, now, slow) {
 }
 export function tickWorld(w, now) { // once a second
   for (const z of Object.values(w.zones)) if (z.regrow) for (let i = z.regrow.length - 1; i >= 0; i--) if (z.regrow[i].t <= now) spawnNode(z, z.regrow.splice(i, 1)[0].s);
-  rift(w, now); tickKeep(w, now); for (const s of [...w.spires.values()]) spire(w, s, now); if (w.metaDirty && now > (w.metaAt || 0)) { w.metaDirty = false; w.metaAt = now + 20; w.onMeta(w.meta); }
+  rift(w, now); tickKeep(w, now); tickHomes(w); for (const s of [...w.spires.values()]) spire(w, s, now); if (w.metaDirty && now > (w.metaAt || 0)) { w.metaDirty = false; w.metaAt = now + 20; w.onMeta(w.meta); }
 }
 
 // ---- gathering
@@ -155,7 +156,7 @@ export const OPS2 = {
     p.z.near(p, { t: 'fx', k: 'splash', i: p.id, b: 0, x: n.x, y: n.y }); endWork(p); if (--n.left <= 0) { p.z.remove(n, 1); p.z.regrow.push({ s: 'fish', t: now + 40 + Math.random() * 40 }); }
   },
   craft(p, m) {
-    if (!p.nearNpc((q) => q.role === 'craft')) return; const r = RECIPES[int(m.r, 0, RECIPES.length - 1)], T = p.c.x2.trade.craft; if (T[0] < r.lv) return p.note(`Needs Crafting level ${r.lv}.`, 'warn'); let n = ITEMS[r.id].kind === 'gear' ? 1 : int(m.n || 1, 1, 50); for (const k in r.need) n = Math.min(n, Math.floor(p.count(k) / r.need[k])); if (r.cr) n = Math.min(n, Math.floor(p.c.cr / r.cr)); if (n < 1) return p.note('You are missing something for that.', 'warn');
+    if (!p.nearNpc((q) => q.role === 'craft') && !nearUse(p, 'craft')) return; const r = RECIPES[int(m.r, 0, RECIPES.length - 1)], T = p.c.x2.trade.craft; if (T[0] < r.lv) return p.note(`Needs Crafting level ${r.lv}.`, 'warn'); let n = ITEMS[r.id].kind === 'gear' ? 1 : int(m.n || 1, 1, 50); for (const k in r.need) n = Math.min(n, Math.floor(p.count(k) / r.need[k])); if (r.cr) n = Math.min(n, Math.floor(p.c.cr / r.cr)); if (n < 1) return p.note('You are missing something for that.', 'warn');
     const it = ITEMS[r.id].kind === 'gear' ? p.w.roll(r.id, 0) : { id: r.id, n: r.n * n }; if (p.c.inv.length >= 120 && !p.count(r.id)) return p.note('Your bag is full.', 'warn'); for (const k in r.need) p.take(k, r.need[k] * n); p.c.cr -= r.cr * n; p.give(it); p.send({ t: 'got', it: r.id, n: it.n || 1, craft: 1 }); count(p, 'craft', n); learn(p, 'craft', craftXp(r) * n); p.z.near(p, { t: 'fx', k: 'refine_ok', i: p.id, b: 0, x: p.x, y: p.y }); p.bag(); sendExt(p);
   },
   pet(p, m) {

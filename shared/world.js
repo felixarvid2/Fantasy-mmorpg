@@ -7,6 +7,7 @@ import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, ca
 import { QUESTS } from './quests.js';
 import { MAPS, MAP_IDS, WARP_COST, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
+import { HOME_OPS, nearUse } from './home.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
 
@@ -122,7 +123,7 @@ export class World {
     const o = { i: e.id, k: e.k, x: +e.x.toFixed(2), y: +e.y.toFixed(2) };
     if (e.k === 'd') return { ...o, it: e.item.id, n: e.item.n || 1, r: e.item.r || 0, cr: e.cr || 0 };
     if (e.k === 'n') return { ...o, npc: e.npc.id, n: e.npc.name, s: e.npc.sprite, d: e.npc.d, role: e.npc.role };
-    if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0 };
+    if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
     if (e.k === 'm') return { ...o, m: e.mob, ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
     if (e.k === 's') return { ...o, n: `${e.owner.c.name}'s ${e.nm}`, ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id };
@@ -405,7 +406,7 @@ export class Player {
   send(m) { this.out.push(m); }
   flush() { if (this.out.length) { this.raw(this.out); this.out = []; } }
   note(m, c = 'info') { this.send({ t: 'note', m, c }); }
-  snapshot() { const c = this.c; if (this.z && !this.z.inst) { c.map = this.z.map; c.x = this.x; c.y = this.y; } else if (this.z) Object.assign(c, { map: 'vael', x: 32.5, y: 22.5 }); c.hp = this.dead ? 1 : this.hp; c.sp = this.sp; if (this.dead) Object.assign(c, { map: c.save.map, x: c.save.x, y: c.save.y, hp: Math.floor(this.hpMax * 0.5) }); return c; }
+  snapshot() { const c = this.c; if (this.z && !this.z.inst) { c.map = this.z.map; c.x = this.x; c.y = this.y; } else if (this.z) Object.assign(c, this.z.home && this.homeBack ? this.homeBack : { map: 'vael', x: 32.5, y: 22.5 }); c.hp = this.dead ? 1 : this.hp; c.sp = this.sp; if (this.dead) Object.assign(c, { map: c.save.map, x: c.save.x, y: c.save.y, hp: Math.floor(this.hpMax * 0.5) }); return c; }
   recompute(tell) {
     const g = { statusp: [] }, c = this.c;
     for (const k in c.skills) { const s = SKILLS[k]; if (s && s.type === 'passive') { const m = {}; for (const q in s.mods) m[q] = lv(s.mods[q], c.skills[k]); addMods(g, m); } }
@@ -430,7 +431,7 @@ export class Player {
   heal(a, quiet) { if (this.dead) return; a = Math.floor(a); const before = this.hp; this.hp = Math.min(this.hpMax, this.hp + a); if (!quiet || this.hp > before) this.z.near(this, { t: 'heal', i: this.id, a, hp: Math.ceil(this.hp), q: quiet ? 1 : 0 }); if (this.hp !== before) this.meHp(); }
   buff(k, sec, mods, stealth) { if (this.dead) return; this.buffs[k] = { until: this.w.now + sec, mods }; this.recompute(true); this.z.near(this, { t: 'bf', i: this.id, k, on: 1, ms: sec * 1000 }); if (stealth) { this.hidden = true; this.tgt = null; this.z.near(this, { t: 'hide', i: this.id, on: 1 }); for (const m of this.z.mobs) if (m.tgt === this) { m.tgt = null; m.back = true; } } }
   unhide() { if (!this.hidden) return; this.hidden = false; delete this.buffs.cloak; this.recompute(true); this.z.near(this, { t: 'hide', i: this.id, on: 0 }); }
-  setSit(on) { if (this.dead || this.sit === on) return; this.sit = on; if (on) { this.w.halt(this); this.tgt = null; this.intent = null; } this.z.near(this, { t: 'sit', i: this.id, on: on ? 1 : 0 }); }
+  setSit(on) { if (this.dead || this.sit === on) return; this.sit = on; if (on) { this.w.halt(this); this.tgt = null; this.intent = null; } this.z.near(this, { t: 'sit', i: this.id, on: on ? 1 : 0, d: this.d }); }
   rise(pct) { this.dead = false; this.hp = Math.max(1, Math.floor(this.hpMax * pct)); this.sp = Math.max(this.sp, this.D.spMax * 0.2); this.grace = this.w.now + 4; this.z.near(this, { t: 'rise', i: this.id, hp: Math.ceil(this.hp) }); this.me(); }
   gain(xp, jx) {
     const c = this.c; xp = Math.round(xp); jx = Math.round(jx); let up = false, jup = false; if (c.level < BASE_CAP) c.xp += xp; if (c.job < JOB_CAP) c.jxp += jx;
@@ -475,7 +476,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3,
+  ...OPS2, ...OPS3, ...HOME_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
@@ -515,7 +516,7 @@ const OPS = {
   },
   card(p, m) { const C = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!C || C.kind !== 'card' || p.count(C.id) < 1) return; const slot = SLOTS.find((s) => p.c.equip[s] && p.c.equip[s].u === m.u), it = p.gear(m.u) || (slot && p.c.equip[slot]); if (!it) return; const I = ITEMS[it.id]; if (I.slot !== C.slot || (it.c || []).length >= I.cards) return p.note('That card does not fit there.', 'warn'); p.take(C.id, 1); (it.c = it.c || []).push(C.id); count(p, 'cards'); p.note(`${C.name} socketed into ${I.name}.`, 'good'); p.recompute(true); p.bag(); },
   store(p, m) {
-    if (!p.nearNpc((q) => q.role === 'operator')) return; const c = p.c, a = m.d === 'in' ? c.inv : c.store, b = m.d === 'in' ? c.store : c.inv, cap = m.d === 'in' ? STORE : BAG;
+    if (!p.nearNpc((q) => q.role === 'operator') && !nearUse(p, 'store')) return; const c = p.c, a = m.d === 'in' ? c.inv : c.store, b = m.d === 'in' ? c.store : c.inv, cap = m.d === 'in' ? STORE : BAG;
     if (m.u) { const i = a.findIndex((q) => q.u === m.u); if (i >= 0 && b.length < cap) b.push(a.splice(i, 1)[0]); } else if (m.i) { const i = a.findIndex((q) => q.id === m.i && !q.u); if (i < 0) return; const n = int(m.n, 1, a[i].n), s = b.find((q) => q.id === m.i && !q.u); if (!s && b.length >= cap) return; if (s) s.n += n; else b.push({ id: m.i, n }); if ((a[i].n -= n) <= 0) a.splice(i, 1); } p.bag(); p.send({ t: 'store', s: c.store });
   },
   warp(p, m) { if (!p.nearNpc((q) => q.role === 'operator') || !has(MAPS, m.to) || !p.c.visited.includes(m.to) || m.to === p.z.map) return; const fee = WARP_COST[m.to]; if (p.c.cr < fee) return p.note('Not enough credits.', 'warn'); p.c.cr -= fee; const z = p.w.zones[m.to], g = z.m.portals[0], s = MAPS[m.to].spawn; const [x, y] = s ? z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5) : z.freeSpot(g.x + 2.5, g.y + 1.5, 1.5); p.enter(m.to, x, y); },

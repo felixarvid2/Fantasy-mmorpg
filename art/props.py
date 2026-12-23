@@ -593,5 +593,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import scenery2                                       # registers the later sets and renders everything
-    scenery2.base.main(sys.argv[1:])
+    import furniture                                      # registers the later sets and renders everything
+    furniture.s2.base.main(sys.argv[1:])

@@ -10,12 +10,13 @@ import { EL_COLOR } from '../shared/formulas.js';
 import { dirOf } from '../shared/world.js';
 import { EMOTES } from './data.js';
 import { gameMixin } from './more.js';
+import { homeGame } from './home.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export class Game {
   constructor(net, cv, over) { this.net = net; this.r = new Renderer(cv, over); this.ents = new Map(); this.me = null; this.my = null; this.inv = []; this.eq = {}; this.cds = {}; this.keys = new Set(); this.mouse = null; this.ui = null; this.buffs = {}; this.playing = false; this.over = over; this.pets = new Map(); this.ext = null; this.bind(); }
   send(m) { this.net.send(m); }
-  reset() { this.ents.clear(); this.pets.clear(); this.ext = this.guild = this.rift = this.spire = this.keep = this.stall = null; this.me = this.my = null; this.target = 0; this.playing = false; this.party = null; this.buffs = {}; this.cds = {}; this.dead = null; this.aim = null; this.want = null; }
+  reset() { this.ents.clear(); this.pets.clear(); this.ext = this.guild = this.rift = this.spire = this.keep = this.stall = null; this.me = this.my = null; this.target = 0; this.playing = false; this.party = null; this.buffs = {}; this.cds = {}; this.dead = null; this.aim = null; this.want = null; this.home = this.placing = this.ghost = null; this.homeAt = ''; this.arrange = this.homeMine = false; }
 
   // ---- messages
   batch(list) { for (const m of list) { const f = this[`on_${m.t}`]; if (f) f.call(this, m); } }
@@ -54,7 +55,7 @@ export class Game {
   on_die(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 1; e.hp = 0; e.path = null; e.cast = null; this.anim(e, 'dead'); sfx('die'); }
   on_rise(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 0; e.hp = m.hp; this.anim(e, 'idle'); this.r.fx.skill({ k: 'revive', x: e.x, y: e.y }, e, e); if (m.i === this.id) { this.dead = null; this.ui.dead(null); } }
   on_dead(m) { this.dead = m; this.target = 0; this.aim = null; this.ui.dead(m); }
-  on_sit(m) { const e = this.ents.get(m.i); if (e) { e.sit = m.on; e.path = null; this.anim(e, m.on ? 'sit' : 'idle'); } }
+  on_sit(m) { const e = this.ents.get(m.i); if (e) { if (m.d != null) e.d = m.d; e.sit = m.on; e.path = null; this.anim(e, m.on ? 'sit' : 'idle'); } }
   on_bf(m) { const e = this.ents.get(m.i); if (e) { e.bf = (e.bf || []).filter((k) => k !== m.k); if (m.on) e.bf.push(m.k); } }
   on_hide(m) { const e = this.ents.get(m.i); if (e) { e.hid = m.on; if (m.on) this.r.fx.burst(e.x, e.y, 14, 'void', 20, 1.6); } }
   on_pt(m) { const e = this.ents.get(m.i); if (e) e.pt = m.pt; }
@@ -89,10 +90,10 @@ export class Game {
       if (e.path && !busy && !e.dead) { while (e.path && left > 0) { const [x, y] = e.path[0], dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy); if (d > 0.02) e.d = dirOf(dx, dy); if (d <= left) { e.x = x; e.y = y; left -= d; e.dist += d; e.path.shift(); if (!e.path.length) e.path = null; } else { e.x += (dx / d) * left; e.y += (dy / d) * left; e.dist += left; left = 0; } } if (e.anim !== 'walk' && !(e.anim === 'attack' && t - e.at < e.dur * 0.6)) this.anim(e, 'walk'); } else if (e.anim === 'walk') this.anim(e, 'idle');
       if ((e.anim === 'attack' || e.anim === 'hurt' || e.anim === 'cast') && t - e.at > e.dur) this.anim(e, e.dead ? 'dead' : e.sit ? 'sit' : 'idle');
     }
-    this.follow(dt); this.input(dt); const w = this.want && this.ents.get(this.want); if (w && this.my && D(w, this.my) < (w.k === 'n' ? 3 : w.k === 'p' ? 4.4 : 2) && t - (this.wantT || 0) > 0.25) { this.wantT = t; this.send(w.k === 'n' ? { t: 'npc', id: w.npc } : w.k === 'p' ? { t: 'vend', a: 'view', id: w.i } : { t: 'pick', id: w.i }); if (w.k === 'd' || w.k === 'p') this.want = null; }
+    this.follow(dt); this.input(dt); const w = this.want && this.ents.get(this.want); if (w && this.my && D(w, this.my) < (w.k === 'n' ? 3 : w.k === 'g' ? 2.6 : w.k === 'p' ? 4.4 : 2) && t - (this.wantT || 0) > 0.25) { this.wantT = t; this.send(w.k === 'n' ? { t: 'npc', id: w.npc } : w.k === 'g' ? { t: 'home', a: 'use', id: w.i } : w.k === 'p' ? { t: 'vend', a: 'view', id: w.i } : { t: 'pick', id: w.i }); if (w.k === 'd' || w.k === 'p' || w.k === 'g') this.want = null; }
     if (this.mouse && !this.touch) { const h = this.r.pick(this.mouse[0], this.mouse[1], { ok: (e) => e.i !== this.id && !e.gone }); this.hover = h ? h.i : 0; const c = this.aim ? 'crosshair' : !h ? 'default' : this.isFoe(h) ? 'crosshair' : 'pointer'; if (c !== this.cur) this.over.style.cursor = this.cur = c; }
   }
-  draw(dt) { if (this.playing && (this.wxT = (this.wxT || 0) - dt) < 0) { this.wxT = 0.5; const q = this.r.wx; weather(q ? q.k : '', q ? q.p : 0); this.r.onThunder = thunder; } const f = this.my || this.pos || { x: 30, y: 30 }; if (this.r.m) this.r.frame(dt, { ents: this.ents, pets: this.pets, me: this.id, target: this.target, party: this.party ? this.party.id : 0, focus: f, labels: this.playing, hover: this.hover, level: this.me ? this.me.level : 1, sp: this.me ? this.me.sp / this.me.D.spMax : null, marks: this.marks, under: (g, r) => this.aimCircle(g, r), shiftY: this.shiftY || 0 }); }
+  draw(dt) { if (this.playing && (this.wxT = (this.wxT || 0) - dt) < 0) { this.wxT = 0.5; const q = this.r.wx; weather(q ? q.k : '', q ? q.p : 0); this.r.onThunder = thunder; } const f = this.my || this.pos || { x: 30, y: 30 }; if (this.r.m) this.r.frame(dt, { ents: this.ents, pets: this.pets, me: this.id, target: this.target, party: this.party ? this.party.id : 0, focus: f, labels: this.playing, hover: this.hover, level: this.me ? this.me.level : 1, sp: this.me ? this.me.sp / this.me.D.spMax : null, marks: this.marks, under: (g, r) => { this.drawRoom(g, r); this.aimCircle(g, r); }, over: (r) => this.drawGhost(r), shiftY: this.shiftY || 0 }); }
   aimCircle(g, r) { if (!this.aim || !this.my) return; const s = SKILLS[this.aim], [mx, my] = this.mouse || [r.cssW / 2, r.cssH / 2], [x, y] = r.toWorld(mx, my), R = (s.aoe || s.r || 0.8) * 45.25; const c = (wx, wy, q, col) => { const [a, b] = r.toScreen(wx, wy); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.ellipse(a / r.k, b / r.k, q, q / 2, 0, 0, 7); g.stroke(); }; c(this.my.x, this.my.y, (s.range || 6) * 45.25, 'rgba(160,230,255,.5)'); g.fillStyle = 'rgba(120,220,255,.2)'; c(x, y, R, '#b8f4ff'); g.fill(); }
 
   // ---- input
@@ -105,7 +106,7 @@ export class Game {
   }
   tap(x, y) {
     if (this.dead || this.reel()) return; const [wx, wy] = this.r.toWorld(x, y); if (this.aim) { const k = this.aim; this.aim = null; this.send({ t: 'skill', k, x: wx, y: wy }); this.ui.slots(); return; }
-    const e = this.r.pick(x, y, { touch: this.touch, ok: (q) => q.i !== this.id && !q.gone && q.k !== 's' }); this.want = null;
+    const e = this.r.pick(x, y, { touch: this.touch, ok: (q) => q.i !== this.id && !q.gone && q.k !== 's' }); this.want = null; if (this.tapRoom(x, y, e)) return;
     if (e) { if (e.k === 'g' && e.nd) { this.send({ t: 'gather', id: e.i }); sfx('click'); return; } if (this.isFoe(e)) return this.attack(e); if (e.k === 'm') { this.target = e.i; this.ui.target(); return; } if (e.k === 'p' && e.sh) { this.want = e.i; this.wantT = 0; if (D(e, this.my) > 4) this.moveTo(e.x, e.y); sfx('click'); return; } if (e.k === 'd' || e.k === 'n') { this.want = e.i; this.wantT = this.r.t; this.send(e.k === 'n' ? { t: 'npc', id: e.npc } : { t: 'pick', id: e.i }); sfx('click'); return; } if (e.k === 'p') { this.target = e.i; this.ui.target(); return; } }
     this.holding = true; this.moveTo(wx, wy, true);
   }
@@ -129,10 +130,11 @@ export class Game {
   }
   key(e) {
     if (!this.playing || e.ctrlKey || e.metaKey || e.altKey) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''); if (e.code === 'Enter' && !typing) { e.preventDefault(); return this.ui.focusChat(); } if (typing) return; const c = e.code;
+    if (this.placing && (c === 'KeyR' || c === 'Escape')) { e.preventDefault(); if (c === 'KeyR') this.turn(); else { this.placing = null; this.ui.homeBar(); } return; }
     const n = c.startsWith('Digit') ? +c[5] - 1 : -1; if (n >= 0 && n < 9) { e.preventDefault(); if (!e.repeat) this.slot(n + (e.shiftKey ? 9 : 0)); return; } const row2 = ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyX', 'KeyC', 'KeyT', 'KeyY'].indexOf(c); if (row2 >= 0) { if (!e.repeat) this.slot(9 + row2); return; }
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) { e.preventDefault(); this.keys.add(c); return; } if (e.repeat) return;
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin);
+Object.assign(Game.prototype, gameMixin, homeGame);
 export { D as dist, A };

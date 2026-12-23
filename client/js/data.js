@@ -1,6 +1,7 @@
 // Words and small tables that only the client needs.
 export const EMOTES = ['!', '?', '♥', '♪', '…', '😄', '😢', '😡', '👍', '🙏', '💤', '✨'];
 export const NPC_TALK = {
+  steward: 'Maren Holt, ship steward. Four decks of empty cabins and nobody to complain about the plumbing. I can let you one. Bring your own slippers.',
   captain: 'Captain Halvard Rook. I keep this town standing. If you want work, I have more than I would like.', oracle: 'I was the voice of the ship. Now I am the voice of what is left. When your light outgrows its shape, I can give it a new one.', scholar: 'Ozren. I study what fell from the sky, and I can undo what you have learned, if you learned it badly.',
   operator: 'Kestrel Relay, Lune speaking. I can store your things, set your return point, or fold you to anywhere you have already walked.', smith: 'Borun. Bring ore, bring courage. I hit it, and it either gets better or it does not.', armorer: 'Tilda Voss. Everything here has been worn by someone who came back. I check.', alchemist: 'Pip Quillon! The red ones heal, the blue ones hum. Do not mix them. I mixed them.',
   angler: 'Wim. I fish. Click the rings on the water, wait for the float to dive, then pull. That is all there is to know, and it took me fifty years.', archkeeper: 'Shh. The books are listening, and some of them are hungry.', keeper: 'Do not step on the moss. Do not step near the moss. The moss remembers.', sleeper: 'Shh... stay a while. I am dreaming you, and I am rather good at it.',

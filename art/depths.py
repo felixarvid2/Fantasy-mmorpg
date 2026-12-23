@@ -591,6 +591,7 @@ NEW_NPC = {
     "cantor": dict(style="staff", outfit="robe", c1=(200, (0.5, 0.94), 0.05), c2=(80, (0.45, 0.88), 0.12), glow=190, hat="halocrown", weapon="staff", sleeve="c1", pads="mantle", back="cape", cape="c2", sex="f", fhair="long", bare=True, hair=(185, (0.4, 0.86), 0.1)),
     "fixer": dict(style="none", outfit="coat", c1=(345, (0.32, 0.72), 0.17), c2=(185, (0.4, 0.86), 0.13), glow=185, hat="visor", trim="c2", skirt="c1", strap="leather", sex="f", fhair="bob", bare=True, hair=(185, (0.45, 0.9), 0.14)),
     "noodler": dict(style="none", outfit="tunic", c1=(25, (0.36, 0.76), 0.17), c2=(80, (0.55, 0.95), 0.05), glow=70, hat="bandana", skirt="c2", sex="m", bare=True, hair=(280, (0.18, 0.46), 0.04)),
+    "steward": dict(style="none", outfit="coat", c1=(165, (0.28, 0.64), 0.09), c2=(80, (0.5, 0.9), 0.12), glow=80, hat="cap", trim="gold", skirt="c1", strap="leather", sex="f", fhair="bob", bare=True, hair=(30, (0.34, 0.7), 0.13)),
     "warmaster": dict(style="slash", outfit="plate", c1=(25, (0.3, 0.64), 0.17), c2=(280, (0.16, 0.4), 0.06), glow=70, metal=70, mlight=(0.3, 0.92), hat="crownhelm", pads="grand", back="longcape", tabard="c1", weapon="runesword", off="tower", sex="m", bare=True, hair=(60, (0.5, 0.92), 0.05)),
 }
 M.NPCS.update(NEW_NPC)

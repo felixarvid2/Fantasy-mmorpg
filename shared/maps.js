@@ -9,6 +9,7 @@ export const MAPS = {
     name: 'Hollowstar Haven', kind: 'town', size: 58, seed: 7, base: 'meadow', safe: true, spawn: [30, 35], ambient: [0.92, 0.94, 1.0], music: 'town', air: 'motes',
     portals: [{ x: 50, y: 32, to: 'meadow' }, { x: 9, y: 34, to: 'crucible' }],
     npcs: [
+      { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
       { id: 'oracle', name: 'Oracle Unit Seren', sprite: 'oracle', x: 26, y: 24, d: 2, role: 'evolve' },
       { id: 'scholar', name: 'Scholar Ozren', sprite: 'scholar', x: 22, y: 30, d: 1, role: 'reset' },
@@ -72,6 +73,10 @@ export const MAPS = {
   spire_b: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 302, base: 'voidtile', patch: ['voidf'], wall: 'pillar_v', ring: 'brazier_v', sea: 'void', ambient: [0.56, 0.48, 0.74], music: 'spire', air: 'void', portals: [], npcs: [] },
   spire_c: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 303, base: 'basaltc', patch: ['basalt'], wall: 'rock_v', ring: 'brazier', sea: 'lava', ambient: [0.74, 0.54, 0.5], music: 'spire', air: 'embers', portals: [], npcs: [] },
   spire_d: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 304, base: 'dreamf', patch: ['azure'], wall: 'dream_a', ring: 'holo', sea: 'clouds', ambient: [0.86, 0.76, 1], music: 'dream', air: 'dreams', portals: [], npcs: [] },
+  cabin_a: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 401, base: 'boards', wall: 'a', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.86, 0.8, 0.78], music: 'haven', portals: [], npcs: [] },
+  cabin_b: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 402, base: 'marble', wall: 'b', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.86, 0.88, 0.94], music: 'vael', portals: [], npcs: [] },
+  cabin_c: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 403, base: 'chrome', wall: 'c', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.78, 0.8, 0.88], music: 'underhull', portals: [], npcs: [] },
+  cabin_d: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 404, base: 'dreamf', wall: 'd', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.84, 0.76, 0.92], music: 'dream', portals: [], npcs: [] },
   crucible: { name: 'The Crucible', kind: 'arena', size: 44, seed: 5, base: 'cobble', pvp: true, ambient: [0.8, 0.76, 0.86], music: 'boss', air: 'embers', portals: [{ x: 22, y: 33, to: 'haven' }], npcs: [], mobs: {} },
 };
 export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
@@ -208,6 +213,9 @@ export function buildMap(id) {
     disc(c, c, 5, (k) => { g[k] = tid('marble'); }); decal('f_medal', c - 0.5, c - 0.5, 1); road([c, 51], [c, c + 15], 1.6, tid(M.patch[1])); road([c - 22, c], [c - 15, c], 1.4, tid(M.patch[1])); road([c + 22, c], [c + 15, c], 1.4, tid(M.patch[1])); disc(c, 51, 3, (k) => { g[k] = tid('flag'); keep[k] = 1; block[k] = 0; });
     for (const [k, x, y] of [['brazier', -4, -4], ['brazier', 4, -4], ['brazier', -4, 4], ['brazier', 4, 4], ['statue', -10, -10], ['statue', 10, -10], ['well', -10, 10], ['workbench', 10, 10], ['crate', 11, 10], ['barrel', 11, 9], ['forge', 10, -5], ['banner', -3, 13], ['banner', 3, 13], ['banner', -3, -13], ['banner', 3, -13], ['cart', -11, 5], ['tomb', -11, -4], ['lamp', -3, 9], ['lamp', 3, 9], ['lamp', -3, -9], ['lamp', 3, -9], ['tent', -16, 21], ['tent', 14, 21], ['crate', 8, 21], ['cart', -9, 20], ['wreck', 20, 19], ['wreck', -21, -19]]) put(k, c + x, c + y);
     for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { const k = at(x, y), r = h2(x, y, S + 5); if (keep[k] || g[k] >= LIQ0) continue; if (!inside(x, y, 5)) { if (r < 0.34) put(pick([['tree_a', 4], ['tree_b', 4], ['pine_a', 2]], h2(x, y, S + 6)), x, y); } else if (r < 0.045) put(pick([['tree_a', 3], ['rock_a', 2], ['bush_a', 3]], h2(x, y, S + 6)), x, y); else if (r > 0.74) put(pick([['grass_a', 8], ['flower_r', 2], ['flower_c', 1]], h2(x, y, S + 7)), x, y, false); }
+  } else if (M.kind === 'cabin') { // one room, eleven by eleven, two walls seen from inside and stars all around
+    block.fill(1); g.fill(tid('void')); for (let y = 6; y <= 16; y++) for (let x = 6; x <= 16; x++) { block[at(x, y)] = 0; g[at(x, y)] = tid(M.base); }
+    const wall = (x, y, k) => { g[at(x, y)] = tid(M.base); props.push({ k: `wall_h${k}${M.wall}`, x: x + 0.5, y: y + 0.5 }); }; wall(5, 5, 0); for (let i = 6; i <= 16; i++) { wall(i, 5, i === 15 ? 3 : i === 8 || i === 12 ? 1 : i === 10 ? 2 : 0); wall(5, i, i === 9 || i === 13 ? 1 : i === 11 ? 2 : 0); }
   } else if (M.kind === 'spire') {
     const c = n / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x + 0.5 - c, y + 0.5 - c), k = at(x, y), R = 13.2 + (fbm(x / 3, y / 3, S) - 0.5) * 3; if (d > R) { block[k] = 1; g[k] = tid(M.sea); } else if (d > 11.4 || Math.abs(d - 6) < 0.9) g[k] = tid(M.patch[0]); }
     for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * 6.2832, r = i % 3 === 1 ? 11.6 : 11.9; put(i % 3 === 1 ? M.ring : M.wall, Math.floor(c + r * Math.cos(a)), Math.floor(c + r * Math.sin(a))); }
@@ -244,7 +252,7 @@ export function buildMap(id) {
   for (const p of portals) props.push({ k: 'gate', x: p.x + 0.5, y: p.y + 0.5, portal: p.to });
   for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
-  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : at(portals[0].x, portals[0].y)];
+  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : at(portals[0].x, portals[0].y)];
   seen[st[0]] = 1;
   while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
   const free = [];

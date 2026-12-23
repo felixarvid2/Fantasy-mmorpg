@@ -10,6 +10,7 @@ import { formName } from '../shared/classes.js';
 import { clockText } from '../shared/sky.js';
 import { GUILD_COST, spireLevel } from '../shared/systems.js';
 import { dirOf } from '../shared/world.js';
+import { HOME } from '../shared/home.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), fmt = (n) => Math.floor(n).toLocaleString('en-US'), mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const gameMixin = {
@@ -107,6 +108,7 @@ export function uiMixin({ h, put, btn, figure }) {
     npcMore(n, o) { // extra choices when talking to people
       const go = (w, t) => () => { this.close('npc', true); this.open(w, t); };
       if (n.role === 'craft') o('Workbench', 'Craft from what you gather', go('craft', 'Workbench')); if (n.id === 'harbormaster' || n.id === 'captain') o('Contract board', 'Three hunts for your level', go('contracts', 'Contracts')); if (n.id === 'harbormaster') o('Spend seals', `${this.count('seal')} in your bag`, () => { this.tokShop = 'seal'; go('tokens', 'Harbor Seals')(); });
+      if (n.role === 'home') { const g = this.g; if (!g.home) o('Rent a cabin', `${HOME.price.toLocaleString('en-US')} credits, from level ${HOME.level}`, () => { this.send({ t: 'home', a: 'deed' }); this.close('npc', true); }); else { o('Go to my cabin', '', () => { this.send({ t: 'home', a: 'go' }); this.close('npc', true); }); o('Furniture catalogue', 'Delivered at once', () => { this.homeTab = 'shop'; this.send({ t: 'home', a: 'state' }); go('home', 'Your cabin')(); }); } o('Visit someone', 'Open cabins and party members', () => { this.homeTab = 'guests'; this.send({ t: 'home', a: 'state' }); go('home', 'Cabins')(); }); }
       if (n.role === 'siege') { o('Starfall Keep', 'One stone, one guild', () => { this.send({ t: 'keep', a: 'state' }); go('keep', 'Starfall Keep')(); }); o('Spend banners', `${this.count('banner')} in your bag`, () => { this.tokShop = 'banner'; go('tokens', 'Torn Banners')(); }); }
       if (n.role === 'spire') { o('Climb the Spire', this.g.ext && this.g.ext.spire ? `Best: floor ${this.g.ext.spire}` : 'From level 20', () => { this.send({ t: 'board' }); go('spire', 'The Endless Spire')(); }); o('Spend sigils', `${this.count('sigil')} in your bag`, () => { this.tokShop = 'spire'; go('tokens', 'Spire Sigils')(); }); }
     },

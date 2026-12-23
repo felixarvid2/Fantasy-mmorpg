@@ -1,4 +1,6 @@
 // The isometric scene. Everything is drawn into a low-resolution canvas and scaled up by a whole number.
+import { drawFurniture } from './home.js';
+import { piece } from '../shared/home.js';
 import { A, canvas, monsterSheet, npcSheet, heroSheet, drawHat, drawMount, drawFx } from './assets.js';
 import { TERRAIN, LIQUIDS, LIQ0, hash } from '../shared/maps.js';
 import { sky, weatherAt } from '../shared/sky.js';
@@ -30,7 +32,7 @@ const SHORE = {
 };
 const vn = (x, y, s) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; return (hash(a, b, s) * (1 - u) + hash(a + 1, b, s) * u) * (1 - v) + (hash(a, b + 1, s) * (1 - u) + hash(a + 1, b + 1, s) * u) * v; };
 
-const nodeName = (s) => (s === 'fish' ? 'Fishing spot' : ITEMS[NODES[s][0]].name.replace(/ Ore$/, ' vein'));
+const nodeName = (s, e) => (e && e.hf ? piece(e.fg ? `st:${e.fg}` : s)[0] :  (s === 'fish' ? 'Fishing spot' : ITEMS[NODES[s][0]].name.replace(/ Ore$/, ' vein')));
 const FIRE = ['#fff2b8', '#ffb347', '#f2542d', '#7a2630'], ICE = ['#ffffff', '#c4f2ff', '#6cc4ee', '#3c62b8'];
 export class Renderer {
   constructor(cv, over) {
@@ -130,7 +132,7 @@ export class Renderer {
   }
   drawEnt(e) {
     const g = this.g, [sx, sy] = iso(e.x, e.y), X = Math.round(sx - this.cx); let Y = Math.round(sy - this.cy); if (X < -160 || X > this.W + 160 || Y < -80 || Y > this.H + 200) return;
-    if (e.k === 'd') return this.drawDrop(e, X, Y); if (e.k === 'g') return this.drawNode(e, X, Y); const s = this.sheetOf(e), M = e.k === 'm' ? MOBS[e.m] : null, big = M ? (M.boss ? 34 : { S: 11, M: 15, L: 22 }[M.size] || 15) : 13; const alpha = (e.fade ?? 1) * (e.hid ? 0.4 : 1);
+    if (e.sit && this.m.own && this.m.block[(e.y | 0) * this.m.n + (e.x | 0)]) Y -= 9; if (e.k === 'd') return this.drawDrop(e, X, Y); if (e.k === 'g') return e.hf ? e.s[1] !== '_' && drawFurniture(this, e, X, Y) : this.drawNode(e, X, Y); const s = this.sheetOf(e), M = e.k === 'm' ? MOBS[e.m] : null, big = M ? (M.boss ? 34 : { S: 11, M: 15, L: 22 }[M.size] || 15) : 13; const alpha = (e.fade ?? 1) * (e.hid ? 0.4 : 1);
     if (e.i === this.target) { g.strokeStyle = M ? '#ff5a72' : '#7fe8ff'; g.lineWidth = 2; const r = big + 7 + Math.sin(this.t * 6) * 1.5; ell(g, X, Y, r, r / 2); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.setLineDash([4, 6]); g.lineDashOffset = this.t * 14; g.stroke(); g.setLineDash([]); }
     g.globalAlpha = (this.cast ? 0.24 : 0.36) * alpha; g.fillStyle = '#0e0a28'; ell(g, X, Y, big * (this.cast ? 0.85 : 1), big * (this.cast ? 0.42 : 0.5)); g.fill(); g.globalAlpha = alpha;
     if (e.k === 'p' && e.pt && e.pt === this.party && e.i !== this.me) { g.strokeStyle = '#7df0b0'; g.lineWidth = 1; ell(g, X, Y, 15, 7.5); g.stroke(); }
@@ -231,7 +233,7 @@ export class Renderer {
     for (const e of st.ents.values()) if (e.k !== 's' && !e.gone && Math.abs(e.x - f.x) < 9 && Math.abs(e.y - f.y) < 9) { const [a, b] = iso(e.x, e.y); this.see.push([a - this.cx, b - this.cy - (e.k === 'd' ? 6 : 20), e.x + e.y]); }
     const own = st.ents.get(st.me); if (own && (this.sky.night > 0.2 || this.m.def.dim || this.m.def.kind === 'dungeon')) { const [a, b] = iso(own.x, own.y); this.lights.push([a - this.cx, b - this.cy - 20, 130, '#6e6048']); }
     for (const p of list) if (p.fa) this.fauna.draw(this, p); else if (p.i) this.drawEnt(p); else if (p.k[1] === '_') { const G = GLOW[p.k]; if (G) { const [a, b] = iso(p.x, p.y); this.lights.push([a - this.cx, b - this.cy, G[1], G[0]]); } } else this.drawProp(p, st.noFade ? null : f);
-    this.fx.draw(g, this.cx, this.cy, this.lights); this.lighting(); this.weather(dt); this.storm(dt); this.o.clearRect(0, 0, this.over.width, this.over.height); if (st.labels) this.labels(st); this.drawNums(dt);
+    if (st.over) st.over(this); this.fx.draw(g, this.cx, this.cy, this.lights); this.lighting(); this.weather(dt); this.storm(dt); this.o.clearRect(0, 0, this.over.width, this.over.height); if (st.labels) this.labels(st); this.drawNums(dt);
   }
   // ---- crisp text on the overlay canvas
   text(s, x, y, col, size = 12, w = 700) { const o = this.o; o.font = `${w} ${size * this.dpr}px "Chakra Petch", sans-serif`; o.textAlign = 'center'; o.lineJoin = 'round'; o.lineWidth = 3.4 * this.dpr; o.strokeStyle = 'rgba(22,16,48,.9)'; o.strokeText(s, x * this.dpr, y * this.dpr); o.fillStyle = col; o.fillText(s, x * this.dpr, y * this.dpr); }
@@ -242,7 +244,7 @@ export class Renderer {
       if (e.k === 'm') { const M = MOBS[e.m]; if (e.anim === 'dead') continue; const E = ELITES[e.el], lv = e.lv || M.level; if (E && !hov) this.text(`${E.name} ${M.name}`, x, y + 17, E.color, 12); if (hov || M.boss) this.text(`${E ? `${E.name} ` : ''}${e.n || M.name}  Lv ${lv}`, x, y + 17, e.fr && e.fr === this.gd ? '#9dffc4' : E ? E.color : M.boss ? '#ffb0ea' : lv > st.level + 5 ? '#ff9a8a' : lv < st.level - 8 ? '#b9c2d6' : '#ffffff', M.boss ? 14 : 12); if (e.hp < e.mx || hov) this.bar(x, y + 22, M.boss ? 90 : 42, e.hp / e.mx, e.fr && e.fr === this.gd ? '#5fe08a' : '#ff5a72'); if (e.n && !hov && !M.boss) this.text(e.n, x, y + 17, '#ffb38a', 12); }
       else if (e.k === 'n') { this.text(e.n, x, y + 17, '#ffe9a8', 12); const q = st.marks && st.marks[e.npc]; if (q) { const b = Math.sin(this.t * 4) * 3; this.text(q, x, top - 8 + b, q === '?' ? '#8dff9a' : '#ffd54a', 30); } }
       else if (e.k === 'p') { const own = e.i === st.me; if (e.ti) this.text(e.ti, x, y + (own ? 43 : 30), '#ffd97a', 11, 500); if (e.sh) this.sign(e.sh, x - 18, top - 26); if (e.i === st.me && e.work) { const w = e.work; if (w.bite && this.t - w.bite < 1.5) this.text('!', x, top - 8, '#ffe14d', 34); else if (w.k !== 'fish') this.bar(x, top - 8, 46, (this.t - w.t) / (w.ms / 1000), '#ffd36b', 5); } this.text(e.gd ? `[${e.gd}] ${e.n}` : e.n, x, y + 17, own ? '#ffffff' : e.pt && e.pt === st.party ? '#9dffc4' : '#cfe8ff', 12); if (own || e.hp < e.mx || (e.pt && e.pt === st.party)) this.bar(x, y + 22, 40, e.hp / e.mx, own ? '#5fe08a' : '#7fd4ff'); if (own && st.sp != null) this.bar(x, y + 27, 40, st.sp, '#5f9bff', 3); }
-      else if (e.k === 'g') { if (e.rf) this.text('Rift', x, top - 4, '#e2b0ff', 14); else if (hov) this.text(nodeName(e.s), x, top - 4, '#fff3c9', 12); }
+      else if (e.k === 'g') { if (e.rf) this.text('Rift', x, top - 4, '#e2b0ff', 14); else if (hov) this.text(nodeName(e.s, e), x, top - 4, '#fff3c9', 12); }
       else if (e.k === 's') { if (!e.w || e.hp < e.mx || hov) this.bar(x, y + 8, 34, e.hp / e.mx, e.w ? '#7df0c8' : '#ffc04a', 3); } else if (e.k === 'd' && hov) this.text(e.label, x, y - 30 * this.k, e.rare || '#ffffff', 12);
       if (e.cast) { const f = (this.t - e.cast.t) / e.cast.d; if (f >= 1) e.cast = null; else { this.bar(x, top - 10, 54, f, '#8dffb0', 5); this.text(e.cast.n, x, top - 15, '#e9fff0', 11); } }
       if (e.say) { if (this.t > e.say.t) e.say = null; else this.bubble(e.say.m, x, top - (e.cast ? 34 : 14)); } if (e.emo) { if (this.t > e.emo.t) e.emo = null; else { const o = this.o, d = this.dpr; o.font = `${30 * d}px sans-serif`; o.textAlign = 'center'; o.fillStyle = '#fff'; o.fillText(e.emo.m, x * d, (top - 10 - Math.min(8, (this.t - e.emo.s) * 60)) * d); } }

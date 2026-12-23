@@ -1,4 +1,5 @@
 // All sound is synthesised: effects from oscillators and noise, music from a small generative sequencer.
+import { MAPS } from '../shared/maps.js';
 let ac = null, sfxBus, musBus, echo, noise; const vol = { sfx: 0.6, music: 0.35 };
 const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
 export function unlock() {
@@ -30,6 +31,7 @@ const T = {
   town: { bpm: 96, root: 60, sc: MAJ, ch: [0, 4, 5, 3, 0, 4, 3, 4], lead: 'triangle', arp: 1, drum: 1, seed: 5 }, field: { bpm: 112, root: 62, sc: LYD, ch: [0, 1, 0, 4, 5, 1, 3, 4], lead: 'square', arp: 1, drum: 2, seed: 12 }, wood: { bpm: 84, root: 57, sc: DOR, ch: [0, 3, 0, 6, 0, 3, 4, 0], lead: 'triangle', arp: 1, drum: 1, seed: 31 }, dunes: { bpm: 100, root: 57, sc: PHR, ch: [0, 1, 0, 1, 3, 1, 0, 6], lead: 'sawtooth', arp: 0, drum: 2, seed: 8 }, dungeon: { bpm: 78, root: 50, sc: MIN, ch: [0, 0, 5, 5, 3, 3, 4, 4], lead: 'triangle', arp: 1, drum: 1, seed: 17 },
   frost: { bpm: 80, root: 64, sc: MIN, ch: [0, 5, 2, 6, 0, 5, 3, 4], lead: 'sine', arp: 2, drum: 0, seed: 22 }, orbit: { bpm: 74, root: 61, sc: LYD, ch: [0, 0, 1, 1, 5, 5, 4, 1], lead: 'sine', arp: 2, drum: 0, seed: 41 }, boss: { bpm: 138, root: 52, sc: PHR, ch: [0, 0, 1, 0, 5, 5, 1, 1], lead: 'sawtooth', arp: 1, drum: 3, seed: 3 },
 };
+export const THEMES = Object.keys(T), TUNE_NAME = (k) => ({ field: 'Out in the Grass', boss: 'Everything Has a Name', spire: 'Floor by Floor', dream: 'Half Awake' }[k] || (MAPS[k] && !MAPS[k].inst ? MAPS[k].name : k[0].toUpperCase() + k.slice(1)));
 let theme = null, tune = null, step = 0, nextT = 0;
 export function play(name, force) { if (theme === name && !force) return; theme = name; if (!ac) return; const D = T[name] || T.field; let r = D.seed * 7919; const R = () => ((r = (r * 16807) % 2147483647) / 2147483647); const mel = (bars) => { const out = []; let d = 4; for (let i = 0; i < bars * 8; i++) { if (R() < (i % 2 ? 0.55 : 0.22)) { out.push(null); continue; } d += Math.round((R() - 0.5) * 4); d = Math.max(0, Math.min(11, d)); if (i % 4 === 0) d = Math.round(d / 2) * 2; out.push(d); } return out; }; const a = mel(2), b = mel(2); tune = { ...D, mel: [...a, ...b, ...a, ...mel(2)] }; step = 0; nextT = ac.currentTime + 0.3; }
 const deg = (D, d, o = 0) => D.root + 12 * (Math.floor(d / 7) + o) + D.sc[((d % 7) + 7) % 7];
