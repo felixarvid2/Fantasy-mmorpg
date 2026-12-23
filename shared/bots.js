@@ -2,7 +2,8 @@
 import { newChar } from './world.js';
 import { LINE_IDS, HAIR_COLORS, DYE_COLORS } from './classes.js';
 import { SKILLS, LINE_SKILLS } from './skills.js';
-import { ITEMS, canWear } from './items.js';
+import { ITEMS, COSTUMES, PETS, canWear } from './items.js';
+import { ext } from './systems.js';
 import { statPointsAt } from './formulas.js';
 
 const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
@@ -16,6 +17,7 @@ export function addBots(world, count, { map = null, level = null } = {}) {
     const c = newChar({ name: `${NAMES[i % NAMES.length]}${i >= NAMES.length ? i : ''}_bot`, line, sex: i % 2 ? 'f' : 'm', hair: (i * 5) % HAIR_COLORS.length, dye: (i * 3) % DYE_COLORS.length });
     c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); c.skp = c.job; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
     for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= lv) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `bot${i}${it.slot}`, r: 0, c: [] }; }
+    if (i % 3 !== 1) { const k = Object.keys(COSTUMES)[(i * 7 + 2) % 28]; c.equip.costume = { id: `cos_${k}`, u: `b${i}`, r: 0 }; } if (i % 2) { const k = Object.keys(PETS)[(i * 5) % 18]; Object.assign(ext(c), { pets: [{ id: k, n: PETS[k][0], b: 2, x: 0 }], pet: 0 }); }
     const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.bot = true; p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' });
   }
   return () => { for (const b of bots) think(world, b); };

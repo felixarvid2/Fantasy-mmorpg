@@ -1,8 +1,9 @@
 // The isometric scene. Everything is drawn into a low-resolution canvas and scaled up by a whole number.
-import { A, canvas, monsterSheet, npcSheet, heroSheet } from './assets.js';
+import { A, canvas, monsterSheet, npcSheet, heroSheet, drawHat } from './assets.js';
 import { TERRAIN, LIQUIDS, LIQ0, hash } from '../shared/maps.js';
 import { sky } from '../shared/sky.js';
-import { MOBS } from '../shared/monsters.js';
+import { ITEMS, NODES } from '../shared/items.js';
+import { MOBS, ELITES } from '../shared/monsters.js';
 import { Vfx, iso, ell } from './vfx.js';
 
 const CW = 256, CH = 128, TAU = Math.PI * 2;
@@ -26,6 +27,7 @@ const SHORE = {
 };
 const vn = (x, y, s) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; return (hash(a, b, s) * (1 - u) + hash(a + 1, b, s) * u) * (1 - v) + (hash(a, b + 1, s) * (1 - u) + hash(a + 1, b + 1, s) * u) * v; };
 
+const nodeName = (s) => (s === 'fish' ? 'Fishing spot' : ITEMS[NODES[s][0]].name.replace(/ Ore$/, ' vein'));
 export class Renderer {
   constructor(cv, over) {
     this.cv = cv; this.over = over; this.g = cv.getContext('2d', { alpha: false }); this.o = over.getContext('2d'); this.light = canvas(8, 8); this.hq = true; this.shc = canvas(8, 8); this.shg = this.shc.getContext('2d'); this.blo = canvas(8, 8); this.blg = this.blo.getContext('2d'); this.clock = 400; this.sky = sky(0.4); this.lg = this.light.getContext('2d'); this.fx = new Vfx(); this.zoomAdj = 0; this.cam = { x: 0, y: 0 }; this.t = 0; this.air = []; this.nums = []; this.chunks = new Map(); this.lightCache = new Map(); this.hits = []; this.resize();
@@ -108,27 +110,39 @@ export class Renderer {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#120a34'; g.fillRect(0, 0, this.W, this.H); this.g.globalAlpha = 0.16 + 0.22 * k; this.g.drawImage(this.shc, 0, 0); this.g.globalAlpha = 1; return true;
   }
   // ---- sprites
-  sheetOf(e) { return e.k === 'p' ? heroSheet(e.l, e.tr, e.sx, e.h, e.dy) : e.k === 'n' ? npcSheet(e.s) : monsterSheet(e.k === 's' ? e.s : e.m); }
-  frameOf(e, s) {
+  sheetOf(e) { return e.k === 'p' ? (e.co && heroSheet(e.l, e.tr, e.sx, e.h, e.dy, true)) || heroSheet(e.l, e.tr, e.sx, e.h, e.dy) : e.k === 'n' ? npcSheet(e.s) : monsterSheet(e.k === 's' ? e.s : e.m); }
+  frameOf(e, s) { return s.meta.frames[this.keyOf(e, s)] || s.meta.frames[`idle${e.d}0`]; }
+  keyOf(e, s) {
     const t = this.t - (e.at || 0), D = s.meta.anims; let a = e.anim || 'idle', i = 0; if (!D[a]) a = 'idle'; const n = D[a];
     if (a === 'attack') i = Math.min(n - 1, Math.floor((t / (e.dur || 0.5)) * n)); else if (a === 'dead') i = Math.min(n - 1, Math.floor(t * 5)); else if (a === 'walk') i = Math.floor(((e.dist || 0) * (e.k === 'p' ? 3.1 : 2.6)) % n); else i = Math.floor((this.t + (e.i % 7) * 0.13) * (a === 'cast' ? 6 : 4)) % n;
-    return s.meta.frames[`${a}${e.d}${i}`] || s.meta.frames[`idle${e.d}0`];
+    return `${a}${e.d}${i}`;
   }
   drawEnt(e) {
     const g = this.g, [sx, sy] = iso(e.x, e.y), X = Math.round(sx - this.cx), Y = Math.round(sy - this.cy); if (X < -160 || X > this.W + 160 || Y < -80 || Y > this.H + 200) return;
-    if (e.k === 'd') return this.drawDrop(e, X, Y); const s = this.sheetOf(e), M = e.k === 'm' ? MOBS[e.m] : null, big = M ? (M.boss ? 34 : { S: 11, M: 15, L: 22 }[M.size] || 15) : 13; const alpha = (e.fade ?? 1) * (e.hid ? 0.4 : 1);
+    if (e.k === 'd') return this.drawDrop(e, X, Y); if (e.k === 'g') return this.drawNode(e, X, Y); const s = this.sheetOf(e), M = e.k === 'm' ? MOBS[e.m] : null, big = M ? (M.boss ? 34 : { S: 11, M: 15, L: 22 }[M.size] || 15) : 13; const alpha = (e.fade ?? 1) * (e.hid ? 0.4 : 1);
     if (e.i === this.target) { g.strokeStyle = M ? '#ff5a72' : '#7fe8ff'; g.lineWidth = 2; const r = big + 7 + Math.sin(this.t * 6) * 1.5; ell(g, X, Y, r, r / 2); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.setLineDash([4, 6]); g.lineDashOffset = this.t * 14; g.stroke(); g.setLineDash([]); }
     g.globalAlpha = (this.cast ? 0.24 : 0.36) * alpha; g.fillStyle = '#0e0a28'; ell(g, X, Y, big * (this.cast ? 0.85 : 1), big * (this.cast ? 0.42 : 0.5)); g.fill(); g.globalAlpha = alpha;
     if (e.k === 'p' && e.pt && e.pt === this.party && e.i !== this.me) { g.strokeStyle = '#7df0b0'; g.lineWidth = 1; ell(g, X, Y, 15, 7.5); g.stroke(); }
-    if (!s) return; const f = this.frameOf(e, s); if (!f) return; let dx = X + f[4], dy = Y + f[5]; if (e.shakeT > 0) dx += Math.round(Math.sin(e.shakeT * 60) * 2); if (e.scale && e.scale !== 1) { g.drawImage(s.img, f[0], f[1], f[2], f[3], X + f[4] * e.scale, Y + f[5] * e.scale, f[2] * e.scale, f[3] * e.scale); } else g.drawImage(s.img, f[0], f[1], f[2], f[3], dx, dy, f[2], f[3]);
-    e.top = -(s.meta.frames[`idle${e.d}0`] || f)[5]; // height above the feet, for names and bars
-    if (e.flash > 0 || (e.st && e.st.length)) { const tint = e.flash > 0 ? 'rgba(255,255,255,.75)' : { freeze: 'rgba(110,210,255,.6)', stun: 'rgba(255,240,120,.3)', burn: 'rgba(255,110,40,.4)', poison: 'rgba(130,220,60,.4)', slow: 'rgba(90,140,255,.35)', root: 'rgba(150,80,220,.4)', blind: 'rgba(20,10,40,.45)', silence: 'rgba(160,160,190,.4)' }[e.st[0]]; if (tint) this.tint(s, f, dx, dy, tint); }
-    g.globalAlpha = 1; this.hits.push([e, dx, dy, f[2], f[3]]);
+    if (!s) return; const f = this.frameOf(e, s); if (!f) return; if (e.el && ELITES[e.el]) { const E = ELITES[e.el], q = 1.5 + Math.sin(this.t * 5 + e.i) * 0.5; for (const [i, j] of [[-q, 0], [q, 0], [0, -q], [0, q]]) this.tint(s, f, X + f[4] * e.scale + i, Y + f[5] * e.scale + j, E.color, e.scale); this.lights.push([X, Y - 18, 70, E.color]); if (Math.random() < 0.06) this.fx.rise(e.x, e.y, 0.5, { venom: 'terra', blaze: 'fire', void: 'void', gold: 'gold', swift: 'frost' }[e.el] || 'neutral', 1); } let dx = X + f[4], dy = Y + f[5]; if (e.shakeT > 0) dx += Math.round(Math.sin(e.shakeT * 60) * 2); if (e.scale && e.scale !== 1) { g.drawImage(s.img, f[0], f[1], f[2], f[3], X + f[4] * e.scale, Y + f[5] * e.scale, f[2] * e.scale, f[3] * e.scale); } else g.drawImage(s.img, f[0], f[1], f[2], f[3], dx, dy, f[2], f[3]); if (e.k === 'p' && e.co) drawHat(g, s, this.keyOf(e, s), e.co, X, Y);
+    if (e.k === 'c') { g.globalAlpha = 1; return; } if (e.work) this.drawWork(e, X, Y);
+    e.top = -(s.meta.frames[`idle${e.d}0`] || f)[5] * (e.scale || 1); // height above the feet, for names and bars
+    if (e.flash > 0 || (e.st && e.st.length)) { const tint = e.flash > 0 ? 'rgba(255,255,255,.75)' : { freeze: 'rgba(110,210,255,.6)', stun: 'rgba(255,240,120,.3)', burn: 'rgba(255,110,40,.4)', poison: 'rgba(130,220,60,.4)', slow: 'rgba(90,140,255,.35)', root: 'rgba(150,80,220,.4)', blind: 'rgba(20,10,40,.45)', silence: 'rgba(160,160,190,.4)' }[e.st[0]]; if (tint) this.tint(s, f, e.scale > 1 ? X + f[4] * e.scale : dx, e.scale > 1 ? Y + f[5] * e.scale : dy, tint, e.scale || 1); }
+    g.globalAlpha = 1; { const q = e.scale || 1; this.hits.push([e, X + f[4] * q, Y + f[5] * q, f[2] * q, f[3] * q]); }
     if (e.st && e.st.includes('stun')) for (let i = 0; i < 3; i++) { const a = this.t * 5 + (i * TAU) / 3; g.fillStyle = '#ffe66b'; g.fillRect(Math.round(X + Math.cos(a) * 11), Math.round(Y - e.top - 4 + Math.sin(a) * 4), 3, 3); }
     if (e.bf && e.bf.length && Math.random() < 0.08) this.fx.rise(e.x, e.y, 0.4, { paragon: 'gold', ascension: 'light', umbral: 'void', overclock: 'fire', exoframe: 'gold', aegis: 'cyan', haste: 'heal', blessing: 'light', runeblade: 'light', windstep: 'heal', timewarp: 'void', hunterspact: 'heal' }[e.bf[e.bf.length - 1]] || 'cyan', 1);
     if (M && ['fire', 'light', 'volt', 'void'].includes(M.el)) this.lights.push([X, Y - e.top / 2, M.boss ? 130 : 46, { fire: '#ff9a50', light: '#fff0b0', volt: '#ffe97a', void: '#b070ff' }[M.el]]);
   }
-  tint(s, f, x, y, col) { if (!this.tc) { this.tc = canvas(256, 256); this.tg = this.tc.getContext('2d'); } const g = this.tg, w = Math.min(256, f[2]), h = Math.min(256, f[3]); g.globalCompositeOperation = 'copy'; g.drawImage(s.img, f[0], f[1], w, h, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, h); this.g.drawImage(this.tc, 0, 0, w, h, x, y, w, h); }
+  drawNode(e, X, Y) { // ore, herbs, fishing spots and rifts
+    const g = this.g, f = A.props[e.s]; g.globalAlpha = e.fade ?? 1;
+    if (e.nd && e.s === 'fish') { for (let i = 0; i < 3; i++) { const q = (this.t * 0.45 + i / 3) % 1; g.globalAlpha = (1 - q) * 0.75; g.strokeStyle = '#eafcff'; g.lineWidth = 1; ell(g, X, Y + 4, 4 + q * 15, 2 + q * 7.5); g.stroke(); } const a = this.t * 1.1 + e.i; g.globalAlpha = 0.5; g.fillStyle = '#12324e'; for (let i = 0; i < 3; i++) { const b = a + i * 2.1; ell(g, X + Math.cos(b) * 9, Y + 4 + Math.sin(b) * 4.5, 4, 1.8); g.fill(); } g.globalAlpha = 1; e.top = 14; this.hits.push([e, X - 17, Y - 9, 34, 24]); return; }
+    if (!f) return; g.fillStyle = '#0e0a28'; g.globalAlpha = 0.3; ell(g, X, Y, 12, 6); g.fill(); g.globalAlpha = 1; g.drawImage(A.propImg, f[0], f[1], f[2], f[3], X + f[4], Y + f[5], f[2], f[3]); e.top = -f[5]; if (e.rf) { this.lights.push([X, Y - 30, 170 + Math.sin(this.t * 3) * 20, '#b45cff']); if (Math.random() < 0.3) this.fx.suck(e.x, e.y, 2.6, 'void', 2); g.globalAlpha = 0.5 + 0.3 * Math.sin(this.t * 3); g.strokeStyle = '#d59bff'; for (let i = 0; i < 2; i++) { const r = 20 + ((this.t * 16 + i * 22) % 44); g.globalAlpha = 0.7 * (1 - (r - 20) / 44); ell(g, X, Y, r, r / 2); g.stroke(); } g.globalAlpha = 1; return; }
+    if (e.nd) { const G = { ore_a: '#ffb347', ore_b: '#8dff9a', ore_c: '#7fe8ff', ore_d: '#d59bff', herb_a: '#ffd36b', herb_b: '#7fe8ff', herb_c: '#d59bff' }[e.s] || '#fff'; this.lights.push([X, Y - 10, 34, G]); const q = (this.t * 0.7 + e.i * 0.37) % 1; if (q < 0.35) { const s = Math.sin((q / 0.35) * Math.PI) * 4, x = X + ((e.i * 7) % 15) - 7, y = Y - 8 - ((e.i * 5) % 12); g.fillStyle = '#fff'; g.fillRect(x - s | 0, y, s * 2 | 0, 1); g.fillRect(x, y - s | 0, 1, s * 2 | 0); } this.hits.push([e, X + f[4], Y + f[5], f[2], f[3]]); }
+  }
+  drawWork(e, X, Y) {
+    const g = this.g, w = e.work, t = this.t - w.t; if (w.k !== 'fish') { const q = t % 0.75; if (e.anim === 'idle') { e.anim = 'attack'; e.at = this.t; e.dur = 0.7; } if (w.k === 'mine' && q < 0.05 && this.t - (w.sp || 0) > 0.4) { w.sp = this.t; this.fx.burst(w.x, w.y, 14, 'gold', 6, 1.6); } return; }
+    const [a, b] = iso(w.x, w.y), fx = Math.round(a - this.cx), bite = w.bite && this.t - w.bite < 1.5, fy = Math.round(b - this.cy + 3 + (bite ? 3 + Math.sin(this.t * 30) * 2 : Math.sin(this.t * 2.4))), dx = Math.sign(fx - X) || 1, hx = X + dx * 24, hy = Y - 44; g.lineWidth = 2; g.strokeStyle = '#6b4632'; g.beginPath(); g.moveTo(X + dx * 7, Y - 20); g.lineTo(hx, hy); g.stroke(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + fx) / 2, (hy + fy) / 2 + (bite ? 0 : 12), fx, fy); g.stroke(); g.fillStyle = '#ffffff'; g.fillRect(fx - 2, fy - 1, 4, 2); g.fillStyle = '#ff5a5a'; g.fillRect(fx - 2, fy - 4, 4, 3); if (bite && Math.random() < 0.4) this.fx.burst(w.x, w.y, 2, 'frost', 2, 0.8);
+  }
+  tint(s, f, x, y, col, k = 1) { if (!this.tc) { this.tc = canvas(256, 256); this.tg = this.tc.getContext('2d'); } const g = this.tg, w = Math.min(256, f[2]), h = Math.min(256, f[3]); g.globalCompositeOperation = 'copy'; g.drawImage(s.img, f[0], f[1], w, h, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, h); this.g.drawImage(this.tc, 0, 0, w, h, x, y, w * k, h * k); }
   drawDrop(e, X, Y) {
     const g = this.g, t = this.t - e.at, b = t < 0.4 ? Math.sin((t / 0.4) * Math.PI) * 26 : Math.abs(Math.sin(this.t * 2 + e.i)) * 2, p = A.icons.i[e.icon]; g.globalAlpha = 0.3; g.fillStyle = '#0e0a28'; ell(g, X, Y, 9, 4); g.fill(); g.globalAlpha = 1; if (e.rare) { g.globalAlpha = 0.35 + Math.sin(this.t * 4) * 0.1; g.fillStyle = e.rare; g.fillRect(X - 3, Y - 90, 6, 90); g.fillRect(X - 1, Y - 110, 2, 110); g.globalAlpha = 1; this.lights.push([X, Y - 10, 50, e.rare]); }
     if (p) g.drawImage(A.iconImg, p[0] * 40, p[1] * 40, 40, 40, X - 12, Math.round(Y - 22 - b), 24, 24); this.hits.push([e, X - 13, Y - 24, 26, 28]);
@@ -182,7 +196,7 @@ export class Renderer {
     const [tx, ty] = iso(f.x, f.y), px = this.cx, py = this.cy; if (this.snapCam) { this.cam.x = tx; this.cam.y = ty; } else { const k = 1 - Math.pow(0.0004, dt); this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k; }
     const sh = this.fx.shake; this.cx = Math.round(this.cam.x - this.W / 2 + (sh ? (Math.random() - 0.5) * sh : 0)); this.cy = Math.round(this.cam.y - this.H / 2 - 18 + (st.shiftY || 0) + (sh ? (Math.random() - 0.5) * sh : 0)); this.dcx = this.snapCam ? 0 : this.cx - px; this.dcy = this.snapCam ? 0 : this.cy - py;
         const list = [], R = (this.W / 32 + this.H / 16) / 4 + 6, [cx, cy] = this.toWorld(this.cssW / 2, this.cssH / 2); g.setTransform(1, 0, 0, 1, 0, 0); for (let j = Math.floor((cy - R) / 6); j <= (cy + R) / 6; j++) for (let i = Math.floor((cx - R) / 6); i <= (cx + R) / 6; i++) { const c = this.grid.get(j * 100 + i); if (c) for (const p of c) list.push(p); }
-    for (const e of st.ents.values()) list.push(e); this.ground(list); this.snapCam = false; this.fx.update(dt, (id) => st.ents.get(id)); this.cast = this.shadows(list); this.fx.drawFloor(g, this.cx, this.cy); if (st.under) st.under(g, this); for (const p of list) p.zz = p.x + p.y + (p.k === 'd' ? -0.2 : 0) + (p.anim === 'dead' ? -0.3 : 0); list.sort((a, b) => a.zz - b.zz); this.see = []; // screen points that tall props must not hide
+    for (const e of st.ents.values()) list.push(e); if (st.pets) for (const e of st.pets.values()) list.push(e); this.ground(list); this.snapCam = false; this.fx.update(dt, (id) => st.ents.get(id)); this.cast = this.shadows(list); this.fx.drawFloor(g, this.cx, this.cy); if (st.under) st.under(g, this); for (const p of list) p.zz = p.x + p.y + (p.k === 'd' ? -0.2 : 0) + (p.anim === 'dead' ? -0.3 : 0); list.sort((a, b) => a.zz - b.zz); this.see = []; // screen points that tall props must not hide
     for (const e of st.ents.values()) if (e.k !== 's' && !e.gone && Math.abs(e.x - f.x) < 9 && Math.abs(e.y - f.y) < 9) { const [a, b] = iso(e.x, e.y); this.see.push([a - this.cx, b - this.cy - (e.k === 'd' ? 6 : 20), e.x + e.y]); }
     const own = st.ents.get(st.me); if (own && (this.sky.night > 0.2 || this.m.def.dim || this.m.def.kind === 'dungeon')) { const [a, b] = iso(own.x, own.y); this.lights.push([a - this.cx, b - this.cy - 20, 130, '#6e6048']); }
     for (const p of list) if (p.i) this.drawEnt(p); else if (p.k[1] === '_') { const G = GLOW[p.k]; if (G) { const [a, b] = iso(p.x, p.y); this.lights.push([a - this.cx, b - this.cy, G[1], G[0]]); } } else this.drawProp(p, st.noFade ? null : f);
@@ -194,9 +208,10 @@ export class Renderer {
   labels(st) {
     for (const e of st.ents.values()) {
       if (e.fade != null && e.fade < 0.6) continue; const [x, y] = this.toScreen(e.x, e.y), top = y - (e.top || 40) * this.k; if (x < -80 || x > this.cssW + 80 || y < -20 || top > this.cssH + 40) continue; const hov = st.hover === e.i || st.target === e.i;
-      if (e.k === 'm') { const M = MOBS[e.m]; if (e.anim === 'dead') continue; if (hov || M.boss) this.text(`${M.name}  Lv ${M.level}`, x, y + 17, M.boss ? '#ffb0ea' : M.level > st.level + 5 ? '#ff9a8a' : M.level < st.level - 8 ? '#b9c2d6' : '#ffffff', M.boss ? 14 : 12); if (e.hp < e.mx || hov) this.bar(x, y + 22, M.boss ? 90 : 42, e.hp / e.mx, '#ff5a72'); }
+      if (e.k === 'm') { const M = MOBS[e.m]; if (e.anim === 'dead') continue; const E = ELITES[e.el], lv = e.lv || M.level; if (E && !hov) this.text(`${E.name} ${M.name}`, x, y + 17, E.color, 12); if (hov || M.boss) this.text(`${E ? `${E.name} ` : ''}${M.name}  Lv ${lv}`, x, y + 17, E ? E.color : M.boss ? '#ffb0ea' : lv > st.level + 5 ? '#ff9a8a' : lv < st.level - 8 ? '#b9c2d6' : '#ffffff', M.boss ? 14 : 12); if (e.hp < e.mx || hov) this.bar(x, y + 22, M.boss ? 90 : 42, e.hp / e.mx, '#ff5a72'); }
       else if (e.k === 'n') { this.text(e.n, x, y + 17, '#ffe9a8', 12); const q = st.marks && st.marks[e.npc]; if (q) { const b = Math.sin(this.t * 4) * 3; this.text(q, x, top - 8 + b, q === '?' ? '#8dff9a' : '#ffd54a', 30); } }
-      else if (e.k === 'p') { const own = e.i === st.me; this.text(e.n, x, y + 17, own ? '#ffffff' : e.pt && e.pt === st.party ? '#9dffc4' : '#cfe8ff', 12); if (own || e.hp < e.mx || (e.pt && e.pt === st.party)) this.bar(x, y + 22, 40, e.hp / e.mx, own ? '#5fe08a' : '#7fd4ff'); if (own && st.sp != null) this.bar(x, y + 27, 40, st.sp, '#5f9bff', 3); }
+      else if (e.k === 'p') { const own = e.i === st.me; if (e.ti) this.text(e.ti, x, y + (own ? 43 : 30), '#ffd97a', 11, 500); if (e.i === st.me && e.work) { const w = e.work; if (w.bite && this.t - w.bite < 1.5) this.text('!', x, top - 8, '#ffe14d', 34); else if (w.k !== 'fish') this.bar(x, top - 8, 46, (this.t - w.t) / (w.ms / 1000), '#ffd36b', 5); } this.text(e.gd ? `[${e.gd}] ${e.n}` : e.n, x, y + 17, own ? '#ffffff' : e.pt && e.pt === st.party ? '#9dffc4' : '#cfe8ff', 12); if (own || e.hp < e.mx || (e.pt && e.pt === st.party)) this.bar(x, y + 22, 40, e.hp / e.mx, own ? '#5fe08a' : '#7fd4ff'); if (own && st.sp != null) this.bar(x, y + 27, 40, st.sp, '#5f9bff', 3); }
+      else if (e.k === 'g') { if (e.rf) this.text('Rift', x, top - 4, '#e2b0ff', 14); else if (hov) this.text(nodeName(e.s), x, top - 4, '#fff3c9', 12); }
       else if (e.k === 's') this.bar(x, y + 8, 34, e.hp / e.mx, '#ffc04a', 3); else if (e.k === 'd' && hov) this.text(e.label, x, y - 30 * this.k, e.rare || '#ffffff', 12);
       if (e.cast) { const f = (this.t - e.cast.t) / e.cast.d; if (f >= 1) e.cast = null; else { this.bar(x, top - 10, 54, f, '#8dffb0', 5); this.text(e.cast.n, x, top - 15, '#e9fff0', 11); } }
       if (e.say) { if (this.t > e.say.t) e.say = null; else this.bubble(e.say.m, x, top - (e.cast ? 34 : 14)); } if (e.emo) { if (this.t > e.emo.t) e.emo = null; else { const o = this.o, d = this.dpr; o.font = `${30 * d}px sans-serif`; o.textAlign = 'center'; o.fillStyle = '#fff'; o.fillText(e.emo.m, x * d, (top - 10 - Math.min(8, (this.t - e.emo.s) * 60)) * d); } }

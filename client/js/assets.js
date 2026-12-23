@@ -25,8 +25,9 @@ function sheet(key, load) {
 }
 export const monsterSheet = (id) => sheet(`m:${id}`, () => Promise.all([image(`monsters/${id}.png`), json(`monsters/${id}.json`)]));
 export const npcSheet = (id) => sheet(`n:${id}`, () => Promise.all([image(`npcs/${id}.png`), json(`npcs/${id}.json`)]));
-export const heroSheet = (l, t, sx, hair, dye) => sheet(`h:${l}${t}${sx}${hair}.${dye}`, async () => {
-  const [img, meta] = await Promise.all([image(`heroes/${l}${t}_${sx}.png`), json(`heroes/${l}${t}_${sx}.json`)]);
+// `bare` picks the second set, drawn without class headgear, for characters wearing a costume.
+export const heroSheet = (l, t, sx, hair, dye, bare) => sheet(`h:${l}${t}${sx}${hair}.${dye}${bare ? 'b' : ''}`, async () => {
+  const dir = bare ? 'bare' : 'heroes', [img, meta] = await Promise.all([image(`${dir}/${l}${t}_${sx}.png`), json(`${dir}/${l}${t}_${sx}.json`)]);
   const swap = new Map(), rgb = (h) => parseInt(h.slice(1), 16), put = (from, to) => from.forEach((c, i) => to && to[i] && c !== to[i] && swap.set(rgb(c), rgb(to[i])));
   put(meta.ramps.hair, meta.hair[hair]); if (dye) put(meta.ramps.c1, meta.dye[dye]);
   if (!swap.size) return [img, meta];
@@ -34,11 +35,15 @@ export const heroSheet = (l, t, sx, hair, dye) => sheet(`h:${l}${t}${sx}${hair}.
   for (let i = 0; i < p.length; i += 4) if (p[i + 3]) { const v = swap.get((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]); if (v !== undefined) { p[i] = v >> 16; p[i + 1] = (v >> 8) & 255; p[i + 2] = v & 255; } }
   g.putImageData(d, 0, 0); return [c, meta];
 });
+const hatSheet = () => sheet('hats', () => Promise.all([image('heroes/hats.png'), json('heroes/hats.json')]));
+export function drawHat(g, s, key, hat, x, y, k = 1) { // costume headgear, placed on the head of whichever frame is showing
+  const H = hat && s.meta.head && s.meta.head[key], S = H && hatSheet(), f = S && !key.startsWith('dead') && S.meta.frames[`${hat}${H[2]}`]; if (f) g.drawImage(S.img, f[0], f[1], f[2], f[3], x + (H[0] + f[4]) * k, y + (H[1] + f[5]) * k, f[2] * k, f[3] * k);
+}
 // A small canvas with one frame of a sheet, for portraits and previews.
 export function drawFrame(g, s, key, x, y, k = 1) { const f = s.meta.frames[key]; if (f) g.drawImage(s.img, f[0], f[1], f[2], f[3], x + f[4] * k, y + f[5] * k, f[2] * k, f[3] * k); }
 
 const iconCache = new Map();
 export function icon(key, cls = '') {
   const e = document.createElement('span'); e.className = `ic ${cls}`; const p = A.icons && A.icons.i[key];
-  if (p) { if (!iconCache.has('u')) iconCache.set('u', assetUrl('world/icons.png')); e.style.backgroundImage = `url("${iconCache.get('u')}")`; e.style.backgroundPosition = `${-p[0] * 40}px ${-p[1] * 40}px`; } return e;
+  if (p) { if (!iconCache.has('u')) iconCache.set('u', assetUrl('world/icons.png')); e.style.backgroundSize = `${A.icons.w * 40}px auto`; e.style.backgroundImage = `url("${iconCache.get('u')}")`; e.style.backgroundPosition = `${-p[0] * 40}px ${-p[1] * 40}px`; } return e;
 }

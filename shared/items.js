@@ -241,7 +241,7 @@ export function describeMods(mods) {
     else if (k === 'res') for (const [e, n] of Object.entries(v)) out.push(`-${n}% ${e} damage taken`);
     else if (k === 'endow') out.push(`Attacks become ${v}`);
     else if (k === 'statusp') out.push(`${Math.round(v[1] * 100)}% chance to cause ${cap(v[0])}`);
-    else out.push(`${MOD_NAME[k] || k} ${v > 0 ? '+' : ''}${v}`);
+    else { const n = MOD_NAME[k] || k, neg = n.endsWith(' -%'), p = neg || n.endsWith(' %'); out.push(`${p ? n.slice(0, neg ? -3 : -2) : n} ${neg ? (v > 0 ? '-' : '+') : v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(v)}${p ? '%' : ''}`); }
   }
   return out;
 }

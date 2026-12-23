@@ -56,6 +56,9 @@ export class Vfx {
       case 'purge': { const q = b || P; this.ring(q.x, q.y, 1.4, 'frost'); this.rise(q.x, q.y, 0.6, 'frost', 18); break; }
       case 'quake': this.jolt(9); for (let i = 0; i < 3; i++) this.ring(P.x, P.y, 3.6 - i * 0.7, 'terra', 0.5, { delay: i * 0.08 }); for (let i = 0; i < 16; i++) { const t = Math.random() * TAU, d = rnd(0.8, 3.4); this.spike(P.x + Math.cos(t) * d, P.y + Math.sin(t) * d, 'terra', { delay: d * 0.06, life: 0.6 }); } break;
       case 'slam': this.boom(x, y, r, m.el || 'fire'); this.jolt(8); break;
+      case 'rift': for (let i = 0; i < 3; i++) this.ring(x, y, r - i * 0.8, 'void', 0.7, { delay: i * 0.1 }); this.burst(x, y, 20, 'void', 40, 4); this.add('rift', { x, y, c: RAMP.void, life: 0.7, light: 120 }); this.jolt(5); break;
+      case 'love': this.rise(P.x, P.y, 0.7, 'blood', 16); this.ring(P.x, P.y, 1.1, 'gold'); break;
+      case 'splash': this.burst(x, y, 4, 'frost', 26, 1.4); this.ring(x, y, 1.1, 'frost', 0.6); break;
       case 'refine_ok': this.rise(x, y, 0.7, 'gold', 26); this.ring(x, y, 1.2, 'gold'); break;
       case 'refine_bad': this.burst(x, y, 14, 'terra', 18); break;
       case 'megaturret': case 'turret': this.ring(x, y, 1.2, 'gold'); this.burst(x, y, 4, 'gold', 14); break;
