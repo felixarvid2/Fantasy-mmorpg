@@ -8,7 +8,7 @@ import { QUESTS } from '../shared/quests.js';
 import { MAPS, buildMap, walkable } from '../shared/maps.js';
 import { ITEMS } from '../shared/items.js';
 
-const rng = (s) => () => ((s = (s * 48271) % 2147483647) / 2147483647), asset = (p) => new URL(`../client/assets/${p}`, import.meta.url);
+const rng = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, asset = (p) => new URL(`../client/assets/${p}`, import.meta.url);
 function player(w, lv) { const c = newChar({ name: `Tester${lv}`, line: 'vanguard', sex: 'f', hair: 0, dye: 0 }), out = []; const p = w.join(c, (m) => { for (const q of Array.isArray(m) ? m : [m]) out.push(q); }); p.recv({ t: 'dev', lv, tier: lv > 40 ? 3 : lv > 20 ? 2 : 1, job: 30 }); p.out = out; return p; }
 export function playOnce(id, seed) {
   const w = new World({ dev: true }), R = rng(seed), T = TALES[id], p = player(w, Math.max(3, T.lv)); p.c.quests[`t_${id}`] = [0]; p.c.cr = 1e6; p.recv({ t: 'scene', a: 'start', id }); const S = p.z.stage; assert.ok(S, `${id} did not open`); let t = 0, still = 0, was = null, end = null, fails = 0;

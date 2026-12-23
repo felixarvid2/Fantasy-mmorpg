@@ -94,7 +94,7 @@ export class Stage {
   // ---- staging
   cut(on) { this.z.hold = !!on; for (const p of this.z.players) { p.lock = !!on; if (on) { p.tgt = null; p.intent = null; p.castNow = null; this.w.halt(p); } } this.send({ t: 'sc', a: 'cut', on: on ? 1 : 0 }); if (!on) this.cam(); }
   cam(x, y, ms = 900) { if (x == null) this.send({ t: 'sc', a: 'cam' }); else if (typeof x === 'object') this.send({ t: 'sc', a: 'cam', i: x.id, x: r2(x.x), y: r2(x.y), ms: y || 900 }); else this.send({ t: 'sc', a: 'cam', x, y, ms }); }
-  goal(m, o = {}) { const e = o.on; this.goalMsg = m ? { t: 'sc', a: 'goal', m, ...(e ? { i: e.id, x: r2(e.x), y: r2(e.y) } : {}), ...(o.x != null ? { x: o.x, y: o.y } : {}), ...(o.n != null ? { n: o.n, of: o.of } : {}), ...(o.time ? { ms: o.time * 1000 } : {}), ...(o.bar != null ? { bar: o.bar } : {}) } : { t: 'sc', a: 'goal' }; this.send(this.goalMsg); }
+  goal(m, o = {}) { const e = o.on; this.goalMsg = m ? { t: 'sc', a: 'goal', m, ...(e ? { i: e.id, x: r2(e.x), y: r2(e.y) } : {}), ...(o.x != null ? { x: o.x, y: o.y } : {}), ...(o.n != null ? { n: o.n, of: o.of } : {}), ...(o.time ? { ms: o.time * 1000 } : {}), ...(o.bar != null ? { bar: o.bar } : {}), ...(o.q ? { q: 1 } : {}) } : { t: 'sc', a: 'goal' }; this.send(this.goalMsg); }
   sky(o) { this.send({ t: 'sc', a: 'sky', ...o }); }
   music(k) { this.send({ t: 'sc', a: 'mus', k }); }
   sfx(k) { this.send({ t: 'sc', a: 'sfx', k }); }
@@ -119,7 +119,7 @@ export class Stage {
     return { kind: 'line', msg: say, k, o: o && o.o, begin: () => this.send(say) };
   }
   say(who, m) { const q = this.line(who, m); q.until = this.w.now + 90; q.late = true; q.auto = () => this.pull(true); return q; }
-  radio(who, m, s) { const q = { ...this.line(who, m).msg, a: 'chat', s: s || 2.4 + m.length * 0.055 }; this.send(q); }
+  radio(who, m, s) { const q = { ...this.line(who, m).msg, a: 'chat', sec: s || 2.4 + m.length * 0.055 }; this.send(q); }
   tell(m) { return this.say('', m); }
   ask(who, m, opts, time = 0) { const q = this.line(who, m, { o: opts, ...(time ? { ms: time * 1000 } : {}) }); q.kind = 'ask'; q.until = this.w.now + (time || 240); q.late = time ? -1 : 0; q.auto = (r) => this.pull(Math.floor(r * opts.length)); return q; }
   go(a, x, y, v) { if (a.k === 'p') this.w.walk(a, findPath(this.z.m, a.x, a.y, x, y, 2400)); else a.walk(x, y, v); return { done: () => (a.path ? null : true), until: this.w.now + 14, late: true, begin: null }; }
