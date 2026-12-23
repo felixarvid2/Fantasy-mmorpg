@@ -120,7 +120,22 @@ def chime(col="rose", tall=1.0):
     return m
 
 
+def egg():
+    """Somebody very large left this in a very small nest."""
+    m, g = KModel(), rng(8)
+    for q in range(26):
+        a = q * 2 * np.pi / 13 + g.uniform(-0.1, 0.1)
+        r = 0.78 + g.uniform(-0.06, 0.1)
+        m.capsule((r * np.cos(a), 0.1 + 0.12 * (q % 3), r * np.sin(a)), (r * np.cos(a + 0.62), 0.16 + 0.12 * ((q + 1) % 3), r * np.sin(a + 0.62)), 0.05, None, "wood" if q % 3 else "straw")
+    m.ellipsoid((0, 0.95, 0), (0.66, 0.9, 0.66), "paper")
+    for x, y, s, c in ((-0.3, 1.2, 0.16, "cyan"), (0.2, 0.86, 0.2, "cyan"), (0.42, 1.34, 0.12, "violet"), (-0.1, 1.58, 0.13, "violet"), (-0.5, 0.78, 0.13, "violet"), (0.02, 1.22, 0.09, "cyan"), (0.5, 0.66, 0.1, "cyan")):
+        z = 0.66 * np.sqrt(max(0.05, 1 - (x / 0.66) ** 2 - ((y - 0.95) / 0.9) ** 2))
+        m.ellipsoid((x, y, z), (s, s, 0.06), c)
+    return m
+
+
 STAGE = {
+    "st_egg": (egg, 140, 160, 44),
     "st_lectern": (lectern, 80, 110, 26), "st_cot": (cot, 130, 90, 36), "st_chime1": (L(chime, "rose", 1.0), 70, 120, 24), "st_chime2": (L(chime, "gold", 0.75), 70, 120, 24), "st_chime3": (L(chime, "lime", 0.5), 70, 120, 24), "st_chime4": (L(chime, "cyan", 0.25), 70, 120, 24),
     "st_mirror_a": (mirror, 90, 130, 30), "st_mirror_b": (L(mirror, 1), 90, 130, 30), "st_vault": (vault, 120, 140, 40), "st_bucket": (bucket, 60, 64, 18), "st_bowl": (bowl, 66, 66, 20),
     "st_lever_r": (L(lever, "rose"), 70, 104, 24), "st_lever_b": (L(lever, "cyan"), 70, 104, 24), "st_lever_g": (L(lever, "gold"), 70, 104, 24),

@@ -392,7 +392,7 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
       return;
     }
     if (scan && m.side && z.keep && z.keep.raid) for (const e of z.mobs) if (e.side && e.side !== m.side && !e.stone && dist(m, e) < 6) { m.tgt = e; return; }
-    if (scan && M.ag && (m.look = (m.look || 0) + 1) % 3 === 0) { let bd = m.boss ? 8 : 5.5; for (const p of z.players) if (!p.dead && !p.hidden && now > p.grace) { const d = dist(m, p); if (d < bd && p.c.level < m.level + 14 && this.hostile(m, p) && sight(z.m, m.x, m.y, p.x, p.y)) { bd = d; m.tgt = p; } } if (m.tgt) { z.near(m, { t: 'em', i: m.id, e: 0 }); return; } }
+    if (scan && M.ag && (m.look = (m.look || 0) + 1) % 3 === 0) { let bd = m.boss ? 8 : 5.5; const quiet = z.happen && z.happen.H.calm && !m.raid && z.happen; for (const p of z.players) if (!p.dead && !p.hidden && now > p.grace && !(quiet && dist(p, quiet) < 13)) { const d = dist(m, p); if (d < bd && p.c.level < m.level + 14 && this.hostile(m, p) && sight(z.m, m.x, m.y, p.x, p.y)) { bd = d; m.tgt = p; } } if (m.tgt) { z.near(m, { t: 'em', i: m.id, e: 0 }); return; } }
     if (now > m.next) { m.next = now + 3 + Math.random() * 6; const a = Math.random() * 6.283, r = 1 + Math.random() * 3.5, x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (Math.hypot(x - m.hx, y - m.hy) < 7 && sight(z.m, m.x, m.y, x, y) && !this.stuck(m)) this.walk(m, [[x, y]]); }
   }
 

@@ -236,3 +236,42 @@ plan('set_hall', { name: 'The Empty Concert Hall', base: 'boards', patch: 'marbl
   '#..............',
 ] });
 plan('set_hill', { name: 'Old Howl Hill', base: 'meadow', patch: 'path', spawn: [22, 27], key: { t: ['tree_a', 'moss'] }, ambient: [1.05, 0.9, 0.78], air: 'pollen', plan: glade(27, 11, () => '.') });
+plan('set_pods', { name: 'Hull Deck Zero', base: 'chrome', patch: 'grate', walls: H('c'), dim: true, spawn: [13, 14], ambient: [0.6, 0.66, 0.9], air: 'motes', key: { p: ['tank', 'grate'], c: ['crate', 'chrome'], b: ['barrel', 'chrome'], v: ['tank_v', 'grate'] }, plan: [
+  '##################################',
+  '#p.p.p.p............c.............',
+  '#,,,,,,,..c....b.........c....b...',
+  '#,,,,,,,......................c...',
+  '#,,,,,,,....c......b..c...........',
+  '#,,,,,,,..................b.......',
+  '#p.p.p.p.....b...c..........c.....',
+  '#.............c.......b...........',
+] });
+plan('set_deck', { name: 'The Upper Deck of the Halcyon', base: 'boards', patch: 'mosaic', sea: 'clouds', spawn: [17, 21], ambient: [1.05, 0.94, 0.84], key: { b: ['barrel', 'boards'], c: ['crate', 'boards'], m: ['cablepole', 'boards'], l: ['lamp_a', 'boards'] }, plan: [
+  '     .....     ',
+  '   ..l...l..   ',
+  '  ...........  ',
+  ' .,,,,,,,,,,,. ',
+  ' .,,,,,,,,,,,. ',
+  '..,,,,,,,,,,,..',
+  '..,,,,,,,,,,,..',
+  '..,,,,,,,,,,,..',
+  '..,,,,,,,,,,,..',
+  '..,,,,,,,,,,,..',
+  ' .,,,,,,,,,,,. ',
+  ' .,,,,,,,,,,,. ',
+  '  b.........c  ',
+  '   .l.....l.   ',
+] });
+plan('set_under', { name: 'Under the Ice', base: 'ice', patch: 'snow', sea: 'void', walls: ['stalag', 'cry_c', 'stalag'], spawn: [12, 15], dim: true, ambient: [0.5, 0.62, 0.96], air: 'motes', plan: [
+  '#########################################',
+  '#.........#..........#..................#',
+  '#.........#..........#..................#',
+  '#.........#..........#..................#',
+  '#....................................,,,#',
+  '#....................................,,,#',
+  '#.........#..........#..................#',
+  '#.........#..........#..................#',
+  '#.........#..........#..................#',
+  '#########################################',
+] });
+plan('set_star', { name: 'Inside the Light', base: 'crystalf', patch: 'voidtile', sea: 'void', spawn: [18, 22], ambient: [0.9, 0.76, 0.96], dim: true, air: 'motes', plan: glade(17, 7, (i, j, d) => (d < 3 ? ',' : '.')).map((r) => r.replace(/t/g, ' ')) });
