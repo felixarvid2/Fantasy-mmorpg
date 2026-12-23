@@ -2,7 +2,7 @@
 // The sprite id of a form is line + tier, e.g. "vanguard2" (see art/heroes.py).
 export const EVOLVE_BASE = [0, 20, 40]; // base level needed to become tier index+1
 export const JOB_CAP = 20;              // job level cap in every tier
-export const BASE_CAP = 60;
+export const BASE_CAP = 70;
 
 export const LINES = {
   vanguard: {

@@ -1,4 +1,4 @@
-// 79 monsters. Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
+// 122 monsters. Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
 // [name, level, race, element, size, options, card]
 // options: hp/atk/def/spd/xp multipliers, ag (aggressive), as (assists), rg (attack range), mg (magic),
 // st [status, chance, seconds], boss, fly, slam { every, r, mult, el } telegraphed area attack, adds [id, n]
@@ -91,6 +91,57 @@ const M = {
   abyssdrake: ['Abyss Drake', 62, 'dragon', 'void', 'L', { ag: 1, hp: 2, atk: 1.4, rg: 4, xp: 1.8 }, ['armor', { hpp: 10 }]],
   doomwalker: ['Doomwalker', 63, 'machine', 'void', 'L', { ag: 1, rg: 7, hp: 1.8, def: 2.4, atk: 1.3, xp: 1.8 }, ['weapon', { atk: 45 }]],
   nhalzur: ['Nhal\'Zur, the Hollow Star', 65, 'alien', 'void', 'L', { boss: 1, hp: 45, atk: 1.8, def: 3, spd: 0.9, rg: 5, mg: 1, fly: 1, xp: 60, slam: { every: 4.5, r: 5, mult: 2.1, el: 'void' }, adds: ['voidwraith', 4] }, ['accessory', { atkp: 8, matkp: 8, hpp: 8 }]],
+  // Tidewreck Coast
+  shellmop: ['Shellmop', 9, 'slime', 'frost', 'S', { hp: 1.2, def: 1.8, spd: 0.7 }, ['armor', { def: 4 }]],
+  pebblecrab: ['Pebble Crab', 10, 'beast', 'frost', 'S', { def: 2, hp: 1.1, spd: 0.8 }, ['armor', { reflect: 3 }]],
+  driftjelly: ['Drift Jelly', 11, 'slime', 'volt', 'S', { fly: 1, spd: 0.7, rg: 3, mg: 1, st: ['stun', 0.06, 1] }, ['cloak', { mdef: 5 }]],
+  skimray: ['Skimray', 12, 'beast', 'frost', 'M', { fly: 1, spd: 1.4, ag: 1, hp: 0.9 }, ['boots', { agi: 3 }]],
+  coralling: ['Coralling', 13, 'plant', 'frost', 'M', { spd: 0.5, atk: 1.2, rg: 2.4 }, ['head', { mdef: 5, int: 2 }]],
+  tidesnail: ['Tide Snail', 14, 'beast', 'terra', 'M', { hp: 1.7, def: 2.4, spd: 0.5, xp: 1.4 }, ['armor', { dmgred: 2 }]],
+  reefraptor: ['Reef Raptor', 16, 'beast', 'terra', 'M', { ag: 1, as: 1, spd: 1.5, atk: 1.1 }, ['weapon', { aspdp: 4 }]],
+  wrecker: ['Wrecker', 17, 'humanoid', 'neutral', 'M', { ag: 1, as: 1, hp: 1.2, atk: 1.15 }, ['accessory', { luk: 3, hit: 4 }]],
+  tidemaw: ['Old Tidemaw', 20, 'dragon', 'frost', 'L', { boss: 1, hp: 21, atk: 1.45, def: 1.8, spd: 0.8, rg: 3, xp: 30, slam: { every: 6.5, r: 3.6, mult: 1.9, el: 'frost' }, adds: ['skimray', 3] }, ['cloak', { hpp: 6, res: { frost: 25 } }]],
+  // Glowcap Caverns
+  glowmoth: ['Glowmoth', 17, 'spirit', 'light', 'S', { fly: 1, spd: 1.1, hp: 0.9 }, ['cloak', { flee: 9 }]],
+  cavelizard: ['Glimmerback Newt', 18, 'beast', 'terra', 'M', { ag: 1, spd: 1.2 }, ['boots', { vit: 3 }]],
+  gemsnail: ['Gem Snail', 19, 'golem', 'light', 'M', { hp: 1.8, def: 2.8, spd: 0.4, xp: 1.6 }, ['accessory', { luk: 5 }]],
+  cavebat: ['Echo Bat', 20, 'beast', 'void', 'S', { fly: 1, ag: 1, as: 1, spd: 1.4, hp: 0.8, st: ['silence', 0.12, 2] }, ['weapon', { crit: 4 }]],
+  gemspider: ['Gemweaver', 21, 'beast', 'light', 'M', { ag: 1, spd: 1.2, st: ['slow', 0.25, 3] }, ['boots', { flee: 7 }]],
+  gloomminer: ['Gloom Miner', 23, 'undead', 'void', 'M', { ag: 1, as: 1, hp: 1.3, atk: 1.2 }, ['weapon', { vs: { golem: 14 } }]],
+  capbrute: ['Capbrute', 24, 'plant', 'terra', 'L', { ag: 1, hp: 2, atk: 1.35, spd: 0.9, xp: 1.6 }, ['armor', { hpp: 5 }]],
+  lumora: ['Lumora, Lamp of the Deep', 26, 'spirit', 'light', 'L', { boss: 1, fly: 1, mg: 1, hp: 23, atk: 1.5, def: 1.6, spd: 1.1, rg: 5, xp: 32, slam: { every: 5.5, r: 3.6, mult: 2, el: 'light' }, adds: ['glowmoth', 5] }, ['head', { matkp: 5, spp: 8 }]],
+  // Brass Reliquary
+  tomeling: ['Biting Tome', 28, 'spirit', 'neutral', 'S', { fly: 1, ag: 1, mg: 1, rg: 4 }, ['head', { int: 5 }]],
+  gearspin: ['Gearspinner', 29, 'machine', 'volt', 'M', { ag: 1, spd: 1.3, def: 1.6 }, ['weapon', { aspdp: 6 }]],
+  inkmop: ['Ink Mop', 30, 'slime', 'void', 'M', { hp: 1.5, st: ['blind', 0.3, 4] }, ['cloak', { mdef: 11 }]],
+  clockowl: ['Clockwork Owl', 31, 'machine', 'light', 'M', { fly: 1, ag: 1, spd: 1.2, atk: 1.15 }, ['weapon', { dex: 5 }]],
+  chestling: ['Reliquary Chest', 32, 'spirit', 'neutral', 'M', { ag: 1, atk: 1.4, hp: 1.3, xp: 1.6 }, ['accessory', { luk: 7 }]],
+  brassraptor: ['Brass Raptor', 33, 'machine', 'fire', 'M', { ag: 1, as: 1, spd: 1.5, atk: 1.15 }, ['boots', { movep: 5, agi: 2 }]],
+  archivist: ['Hollow Archivist', 34, 'undead', 'light', 'M', { ag: 1, rg: 6, mg: 1, atk: 1.15 }, ['weapon', { matk: 22 }]],
+  clockguard: ['Hour Guard', 35, 'machine', 'neutral', 'M', { ag: 1, as: 1, hp: 1.6, def: 2, atk: 1.2, xp: 1.4 }, ['armor', { def: 13 }]],
+  orrery: ['The Grand Orrery', 38, 'machine', 'light', 'L', { boss: 1, fly: 1, hp: 27, atk: 1.6, def: 2.4, spd: 0.8, rg: 3, xp: 35, slam: { every: 5.5, r: 4, mult: 2, el: 'light' }, adds: ['gearspin', 4] }, ['accessory', { castp: 6, aspdp: 6 }]],
+  // Verdant Dome
+  snapjaw: ['Snapjaw', 37, 'plant', 'terra', 'M', { spd: 0.4, rg: 2.6, atk: 1.4, hp: 1.3 }, ['weapon', { vs: { beast: 16 } }]],
+  dartfrog: ['Dart Frog', 38, 'beast', 'terra', 'S', { rg: 5, st: ['poison', 0.4, 6], hp: 0.9 }, ['weapon', { statusp: ['poison', 0.1, 6] }]],
+  vinepanther: ['Vine Panther', 39, 'beast', 'terra', 'M', { ag: 1, spd: 1.55, atk: 1.2 }, ['weapon', { crit: 7, agi: 2 }]],
+  pollenmoth: ['Pollen Moth', 40, 'spirit', 'terra', 'M', { fly: 1, mg: 1, rg: 5, st: ['blind', 0.25, 4] }, ['cloak', { flee: 16 }]],
+  orchidmantis: ['Orchid Mantis', 41, 'beast', 'light', 'M', { ag: 1, atk: 1.4, spd: 1.2 }, ['weapon', { critdmg: 14 }]],
+  canopyraptor: ['Canopy Raptor', 42, 'beast', 'terra', 'M', { ag: 1, as: 1, spd: 1.5, atk: 1.15 }, ['boots', { aspdp: 5 }]],
+  domehunter: ['Dome Hunter', 43, 'humanoid', 'terra', 'M', { ag: 1, as: 1, rg: 7, atk: 1.2 }, ['weapon', { atk: 24 }]],
+  domeape: ['Silverback Warden', 44, 'beast', 'terra', 'L', { hp: 2.2, def: 1.8, atk: 1.4, xp: 1.7 }, ['armor', { hpp: 7 }]],
+  rootfather: ['Rootfather', 47, 'plant', 'terra', 'L', { boss: 1, hp: 29, atk: 1.65, def: 2.4, spd: 0.8, rg: 2.6, xp: 37, slam: { every: 5.5, r: 4.3, mult: 2.05, el: 'terra' }, adds: ['snapjaw', 4] }, ['armor', { hpp: 9, hpregen: 0.4 }]],
+  // The Hollow Dream
+  lullsheep: ['Lullsheep', 61, 'spirit', 'light', 'M', { hp: 1.2, st: ['slow', 0.4, 3] }, ['cloak', { hpregen: 0.4, spregen: 20 }]],
+  papercrane: ['Paper Crane', 62, 'spirit', 'neutral', 'M', { fly: 1, ag: 1, as: 1, spd: 1.5, hp: 0.9, atk: 1.15 }, ['boots', { agi: 8, flee: 8 }]],
+  plushling: ['Plushling', 63, 'golem', 'neutral', 'M', { ag: 1, as: 1, hp: 1.5, atk: 1.25 }, ['armor', { dmgred: 5 }]],
+  grinmask: ['Grinning Mask', 64, 'spirit', 'void', 'M', { fly: 1, ag: 1, mg: 1, rg: 6, atk: 1.2, st: ['silence', 0.2, 3] }, ['head', { matkp: 8 }]],
+  slumberray: ['Slumber Ray', 65, 'spirit', 'light', 'L', { fly: 1, ag: 1, mg: 1, rg: 4, hp: 1.6, xp: 1.3 }, ['cloak', { mdef: 26, spp: 8 }]],
+  hourowl: ['Hour Owl', 66, 'spirit', 'light', 'M', { fly: 1, ag: 1, atk: 1.35, spd: 1.3 }, ['weapon', { castp: 6, matk: 40 }]],
+  dreamjester: ['Dream Jester', 67, 'humanoid', 'void', 'M', { ag: 1, as: 1, spd: 1.3, atk: 1.4, hp: 1.2 }, ['weapon', { crit: 12, luk: 6 }]],
+  nightmare: ['Nightmare', 68, 'beast', 'void', 'L', { ag: 1, as: 1, spd: 1.6, atk: 1.4, hp: 1.5, xp: 1.4 }, ['boots', { movep: 10, str: 5 }]],
+  dreamgolem: ['Sandcastle Titan', 69, 'golem', 'light', 'L', { hp: 2.5, def: 3, spd: 0.6, atk: 1.4, xp: 1.9 }, ['armor', { def: 28, hpp: 5 }]],
+  mirrorknight: ['Mirror Knight', 70, 'undead', 'light', 'M', { ag: 1, as: 1, hp: 1.8, def: 2.2, atk: 1.45, xp: 1.7 }, ['weapon', { atkp: 6, reflect: 6 }]],
+  oneiros: ['Oneiros, the Sleeping Sky', 73, 'spirit', 'light', 'L', { boss: 1, fly: 1, mg: 1, hp: 46, atk: 1.8, def: 2.8, spd: 0.9, rg: 5, xp: 62, slam: { every: 4.5, r: 5, mult: 2.1, el: 'light' }, adds: ['papercrane', 5] }, ['accessory', { atkp: 9, matkp: 9, spp: 12 }]],
 };
 // race -> common material, zone rank -> shared material
 export const MOBS = {};
@@ -98,3 +149,8 @@ for (const [id, [name, level, race, el, size, o, card]] of Object.entries(M)) {
   MOBS[id] = { id, name, level, race, el, size, hp: 1, atk: 1, def: 1, spd: 1, xp: 1, ...o, card };
 }
 export const MOB_IDS = Object.keys(MOBS);
+// champions: one ordinary monster in thirty wakes up like this
+export const ELITES = {
+  swift: { name: 'Swift', color: '#7fe8ff', spd: 1.5, atk: 1.1 }, iron: { name: 'Ironhide', color: '#c8d2e6', def: 2.4, spd: 0.9 }, venom: { name: 'Venomous', color: '#b0ff6a', st: ['poison', 0.5, 6], atk: 1.1 },
+  blaze: { name: 'Blazing', color: '#ff9a4a', st: ['burn', 0.4, 4], atk: 1.2 }, void: { name: 'Hollow', color: '#d08aff', atk: 1.35, leech: 1 }, gold: { name: 'Gilded', color: '#ffd45e', hp: 1.2, gold: 1 },
+};

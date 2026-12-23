@@ -14,7 +14,8 @@ export function openDb(file) {
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, salt BLOB NOT NULL, hash BLOB NOT NULL, created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS chars(id INTEGER PRIMARY KEY, account INTEGER NOT NULL REFERENCES accounts(id), name TEXT NOT NULL UNIQUE COLLATE NOCASE, data TEXT NOT NULL, updated INTEGER NOT NULL);
-    CREATE INDEX IF NOT EXISTS chars_account ON chars(account);`);
+    CREATE INDEX IF NOT EXISTS chars_account ON chars(account);
+    CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, data TEXT NOT NULL);`);
   const q = {
     acc: db.prepare('SELECT * FROM accounts WHERE name=?'), addAcc: db.prepare('INSERT INTO accounts(name,salt,hash,created) VALUES(?,?,?,?)'),
     list: db.prepare('SELECT data FROM chars WHERE account=? ORDER BY id'), one: db.prepare('SELECT data FROM chars WHERE account=? AND name=?'), taken: db.prepare('SELECT 1 FROM chars WHERE name=?'),
@@ -37,6 +38,8 @@ export function openDb(file) {
     nameTaken: (name) => !!q.taken.get(name),
     addChar: (account, c) => { q.add.run(account, c.name, JSON.stringify(c), Date.now()); },
     saveChar: (c) => { q.save.run(JSON.stringify(c), Date.now(), c.name); },
+    meta: () => { const r = db.prepare('SELECT data FROM meta WHERE k=?').get('world'); return r ? JSON.parse(r.data) : null; },
+    saveMeta: (m) => { db.prepare('INSERT INTO meta(k,data) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET data=excluded.data').run('world', JSON.stringify(m)); },
     delChar: (account, name) => { q.del.run(account, name); },
     tx(f) { db.exec('BEGIN'); try { f(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } },
     close: () => db.close(),

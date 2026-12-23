@@ -1,18 +1,20 @@
 """Item and skill icons (40x40), sculpted with the same pipeline. z = right, y = up, x = towards the viewer."""
 import kit
+import headgear
 from kit import *
 
 kit.PITCH = 14.0
 SIZE, S = 40, 18.0
 kit.PPU = S
 RAMP = dict(
+    straw=(90, 6, (0.45, 0.93), 0.1), navy=(262, 6, (0.18, 0.55), 0.09), moss=(130, 6, (0.25, 0.68), 0.1), pink=(355, 5, (0.55, 0.92), 0.12),
     steel=(250, 7, (0.25, 0.97), 0.02), dark=(270, 5, (0.14, 0.42), 0.03), gold=(82, 6, (0.4, 0.95), 0.13), wood=(55, 6, (0.26, 0.7), 0.08), white=(250, 6, (0.5, 0.99), 0.015),
     rose=(12, 6, (0.32, 0.85), 0.19), amber=(65, 6, (0.4, 0.93), 0.15), lime=(140, 6, (0.36, 0.92), 0.17), cyan=(215, 6, (0.38, 0.94), 0.13), violet=(305, 6, (0.34, 0.88), 0.18),
     fire=(42, 6, (0.45, 0.94), 0.18), skin=(60, 5, (0.45, 0.88), 0.07))
 MATS = {k: Material(k, gain=0.95, bias=0.06, spec=0.4, shine=14) for k in RAMP}
 MATS.update({k: Material(k, gain=0.7, bias=0.28, spec=0.7, shine=14) for k in ("cyan", "violet", "lime", "amber", "rose", "fire")})
 MATS.update(steel=Material("steel", gain=0.92, bias=0.04, spec=1.0, shine=18), gold=Material("gold", gain=0.92, bias=0.06, spec=1.0, shine=18), dark=Material("dark", gain=0.9, bias=0.1, spec=0.3))
-TIER = [("steel", "wood"), ("steel", "lime"), ("steel", "cyan"), ("dark", "violet"), ("gold", "fire"), ("white", "rose"), ("gold", "cyan")]
+TIER = [("steel", "wood"), ("steel", "lime"), ("steel", "cyan"), ("dark", "violet"), ("gold", "fire"), ("white", "rose"), ("gold", "cyan"), ("violet", "white")]
 
 
 def roll(a):
@@ -305,6 +307,60 @@ def skull(m, r, x=0.0, y=0.05, mat="white"):
         m.sphere((x + r * 0.8, y + r * 0.1, r * 0.42 * s), r * 0.3, "dark")
 
 
+def g_herb(m, c):
+    for i, (a, L) in enumerate(((1.57, 0.8), (1.05, 0.65), (2.1, 0.65))):
+        e = np.array(P(L, a)) + np.array((0.05 * i, -0.45, 0))
+        m.capsule((0, -0.85, 0), e, 0.05, None, "moss")
+        for q in range(5):
+            m.sphere(e + np.array(P(0.17, q * 1.2566)), 0.13, c)
+        m.sphere(e + np.array((0.12, 0, 0)), 0.09, "white")
+    for s in (1, -1):
+        m.ellipsoid((0.05, -0.55, 0.3 * s), (0.08, 0.14, 0.34), "moss", R=roll(0.5 * s))
+
+
+def fish(m, c):
+    b = "cyan" if c == "white" else c
+    m.ellipsoid((0, 0.05, 0.1), (0.24, 0.36, 0.62), b, R=roll(0.35))
+    m.ellipsoid((0.07, -0.06, 0.14), (0.22, 0.24, 0.52), "white", R=roll(0.35))
+    for s in (1, -1):
+        m.capsule((0, -0.17, -0.45), (0, -0.25 + 0.34 * s, -0.86), 0.12, 0.05, b, k=0.06)
+    m.capsule((0, 0.35, 0.05), (0, 0.6, -0.2), 0.1, 0.04, b, k=0.08)
+    m.sphere((0.22, 0.24, 0.42), 0.1, "white")
+    m.sphere((0.3, 0.24, 0.43), 0.055, "dark")
+
+
+def dish(m, c):
+    m.ellipsoid((0, -0.3, 0), (0.75, 0.42, 0.78), "white")
+    m.torus((0, -0.12, 0), 0.72, 0.09, "steel")
+    m.ellipsoid((0, -0.1, 0), (0.66, 0.24, 0.66), c)
+    for y, z, q in ((0.12, -0.25, "amber"), (0.16, 0.2, "white"), (0.1, 0.0, "lime")):
+        m.sphere((0.2, y, z), 0.15, q)
+    for z in (-0.25, 0.2):
+        crescent(m, "white", 0.2, 0.2, 2.8, 0.05, (-0.2, 0.55, z))
+
+
+def egg(m, el):
+    c, d = dict(neutral=("white", "wood"), fire=("fire", "amber"), frost=("cyan", "white"), volt=("amber", "dark"), terra=("moss", "lime"), light=("white", "gold"), void=("violet", "rose"), toxic=("lime", "violet")).get(el, ("white", "cyan"))
+    m.ellipsoid((0, -0.15, 0), (0.56, 0.6, 0.56), c)
+    m.ellipsoid((0, 0.1, 0), (0.44, 0.7, 0.44), c, k=0.1)
+    for y, z in ((0.35, 0.12), (-0.05, -0.3), (-0.3, 0.25), (0.1, 0.36), (-0.55, -0.1), (0.62, -0.1)):
+        r = 0.5 if y < 0.2 else 0.36
+        m.sphere((math.sqrt(max(0.02, r * r - z * z)), y, z), 0.13, d)
+
+
+def cog(m, c):
+    g_gear(m, "gold", "cyan", 0.42)
+
+
+def silk(m, c):
+    m.cyl((0, -0.45, -0.1), (0, 0.45, -0.1), 0.42, c)
+    for y in (-0.52, 0.52):
+        m.cyl((0, y - 0.07, -0.1), (0, y + 0.07, -0.1), 0.52, "wood")
+    for i in range(4):
+        m.torus((0, -0.3 + 0.2 * i, -0.1), 0.42, 0.045, "white")
+    crescent(m, "white", 0.4, -1.4, 0.8, 0.09, (0.2, -0.35, 0.45))
+
+
 # ---- skill-only glyphs
 def g_bolt(m, c, s=1.0, dz=0.0):
     for a, b in (((0.85, 0.2), (0.02, -0.28)), ((0.02, -0.28), (0.1, 0.28)), ((0.1, 0.28), (-0.85, -0.2))):
@@ -530,19 +586,21 @@ SKILL = dict(
     repair=lambda m: (wrench(m), plus(m, "lime", 0.5, 0.4)), quake=quake, megaturret=lambda m: turret(m, "fire", True), exoframe=exo, reactor=reactor,
 )
 GEAR = dict(sword=g_sword, staff=g_staff, bow=g_bow, dagger=g_dagger, mace=g_mace, hammer=g_hammer, plate=g_plate, leather=g_leather, robe=g_robe, helm=g_helm, boots=g_boots, cloak=g_cloak, shield=g_shield, book=g_book, bracer=g_bracer, gear=g_gear, ring=g_ring)
-STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, card=g_card)
-TINTS = "potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
+STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, card=g_card, herb=g_herb, fish=fish, dish=dish, egg=egg, cog=cog, silk=silk)
+TINTS = "potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
 
 
 def names():
-    out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(7)]
-    return out + ["credits:gold"]
+    out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)]
+    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES]))
 
 
 def build(name):
     m = KModel()
     a, b = name.split(":")
-    if a == "s":
+    if a == "hat":
+        headgear.hat(m, b)
+    elif a == "s":
         SKILL[b](m)
     elif a == "credits":
         for y, z, x in ((-0.45, -0.3, 0), (-0.25, -0.3, 0), (-0.05, -0.3, 0), (-0.45, 0.4, 0.2), (-0.25, 0.4, 0.2)):
@@ -552,7 +610,7 @@ def build(name):
     elif b.isdigit():
         GEAR[a](m, *TIER[int(b)])
     else:
-        STUFF[a](m, b)
+        STUFF[a](m, b.rstrip("2"))
     return m
 
 
@@ -560,12 +618,18 @@ PAL = Palette.generated({k: dict(hue=h, n=n, light=l, chroma=c, shift_dark=25) f
 
 
 def one(name):
+    if name[:4] == "hat:":
+        kit.PPU = 44.0
+        try:
+            return name, sprite(build(name), MATS, PAL, (SIZE, SIZE), 13 - 0.1 * 44 + (4 if name[4:] in ("visor", "frog", "fin", "phones") else 0), yaw=62.0, ss=4)
+        finally:
+            kit.PPU = S
     return name, sprite(build(name), MATS, PAL, (SIZE, SIZE), SIZE / 2, yaw=72.0, ss=3)
 
 
 if __name__ == "__main__":
     fr = dict(parallel(one, names()))
-    keys, W = names(), 20
+    keys, W = names(), 24
     canvas = np.zeros((SIZE * math.ceil(len(keys) / W), SIZE * W), np.uint8)
     idx = {}
     for i, k in enumerate(keys):

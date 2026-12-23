@@ -16,7 +16,7 @@ export function addBots(world, count, { map = null, level = null } = {}) {
     const c = newChar({ name: `${NAMES[i % NAMES.length]}${i >= NAMES.length ? i : ''}_bot`, line, sex: i % 2 ? 'f' : 'm', hair: (i * 5) % HAIR_COLORS.length, dye: (i * 3) % DYE_COLORS.length });
     c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); c.skp = c.job; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
     for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= lv) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `bot${i}${it.slot}`, r: 0, c: [] }; }
-    const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' });
+    const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.bot = true; p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' });
   }
   return () => { for (const b of bots) think(world, b); };
 }

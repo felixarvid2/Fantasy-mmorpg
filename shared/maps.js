@@ -19,28 +19,56 @@ export const MAPS = {
     ],
   },
   meadow: { name: 'Glimmer Meadows', kind: 'field', size: 84, seed: 11, lv: [1, 10], base: 'meadow', patch: ['moss', 'dirt'], liquid: ['water', 0.7], path: 'path', ambient: [1, 1, 0.98], music: 'field', air: 'motes', trees: [['tree_a', 5], ['tree_b', 4], ['tree_c', 5], ['shroom_a', 1]], solid: [['rock_a', 2], ['rock_b', 1], ['cry_c', 1], ['bush_a', 4]], clutter: [['grass_a', 9], ['flower_c', 3], ['flower_r', 3], ['flower_v', 2], ['reed', 1]], wood: 0.5,
-    portals: [{ x: 12, y: 42, to: 'haven' }, { x: 71, y: 40, to: 'rustwood' }], npcs: [], mobs: { glimmop: 20, moonhare: 14, buzzbit: 12, sporeling: 12, dewtoad: 9, petalwing: 9, honeymop: 5, puffcap: 7 } },
+    portals: [{ x: 12, y: 42, to: 'haven' }, { x: 71, y: 40, to: 'rustwood' }, { x: 34, y: 71, to: 'coast' }], npcs: [], nodes: { herb_a: 7, ore_b: 3, fish: 4 }, decals: [['f_petals', 2], ['f_leaves', 2], ['f_stones', 1]], sets: [['well', 1], ['fence', 5], ['cart', 1], ['statue', 1]], mobs: { glimmop: 20, moonhare: 14, buzzbit: 12, sporeling: 12, dewtoad: 9, petalwing: 9, honeymop: 5, puffcap: 7 } },
   rustwood: { name: 'Rustwood Thicket', kind: 'field', size: 88, seed: 23, lv: [11, 19], base: 'rustgrass', patch: ['moss', 'mud'], liquid: ['water', 0.77], path: 'dirt', ambient: [0.86, 0.8, 0.78], music: 'wood', air: 'leaves', trees: [['rust_a', 6], ['rust_b', 5], ['dead', 2], ['tree_b', 1]], solid: [['wreck', 1.6], ['rock_b', 2], ['bush_b', 3], ['pillar_b', 0.7], ['barrel', 0.8]], clutter: [['grass_b', 8], ['grass_a', 3], ['flower_v', 1]], wood: 0.44, boss: [66, 66, 'bramble'],
-    portals: [{ x: 13, y: 44, to: 'meadow' }, { x: 74, y: 26, to: 'mire' }], npcs: [{ id: 'ranger', name: 'Ranger Ysolde', sprite: 'ranger', x: 20, y: 40, d: 1, role: 'quest' }], mobs: { gloombat: 10, rustwolf: 15, thornling: 11, cogbeetle: 11, raider: 11, hollowhare: 9, timbermimic: 6, mossgolem: 8 } },
+    portals: [{ x: 13, y: 44, to: 'meadow' }, { x: 74, y: 26, to: 'mire' }, { x: 38, y: 74, to: 'glowcap' }], nodes: { herb_a: 5, ore_a: 6, fish: 3 }, decals: [['f_leaves', 5], ['f_oil', 1], ['f_stones2', 1]], sets: [['gears', 3], ['sign', 1], ['tank', 1], ['antenna', 1]], npcs: [{ id: 'ranger', name: 'Ranger Ysolde', sprite: 'ranger', x: 20, y: 40, d: 1, role: 'quest' }], mobs: { gloombat: 10, rustwolf: 15, thornling: 11, cogbeetle: 11, raider: 11, hollowhare: 9, timbermimic: 6, mossgolem: 8 } },
   mire: { name: 'Luminous Mire', kind: 'field', size: 84, seed: 31, lv: [18, 25], base: 'bog', patch: ['moss', 'mud'], liquid: ['swamp', 0.58], path: 'mud', ambient: [0.55, 0.68, 0.72], music: 'wood', air: 'spores', trees: [['shroom_a', 5], ['shroom_b', 5], ['dead', 4]], solid: [['cry_v', 1], ['rock_b', 1.5], ['cry_c', 0.7]], clutter: [['reed', 7], ['grass_a', 4], ['flower_v', 2], ['flower_c', 2]], wood: 0.55, boss: [20, 66, 'mothergulp'],
-    portals: [{ x: 12, y: 28, to: 'rustwood' }, { x: 71, y: 54, to: 'dunes' }], npcs: [], mobs: { mirejelly: 10, bogtoad: 11, leechworm: 12, venomcap: 10, fenwisp: 11, mirestalker: 11, gulper: 8, sporeacolyte: 8 } },
+    portals: [{ x: 12, y: 28, to: 'rustwood' }, { x: 71, y: 54, to: 'dunes' }], nodes: { herb_b: 8, ore_b: 4, fish: 5 }, decals: [['f_goo', 2], ['f_moss', 3], ['f_puddle', 2]], sets: [['shroomring', 3], ['obelisk', 2], ['tomb', 3], ['eggs', 2]], npcs: [], mobs: { mirejelly: 10, bogtoad: 11, leechworm: 12, venomcap: 10, fenwisp: 11, mirestalker: 11, gulper: 8, sporeacolyte: 8 } },
   dunes: { name: 'Chrome Dunes', kind: 'field', size: 92, seed: 43, lv: [26, 34], base: 'sand', patch: ['redsand', 'chrome'], liquid: ['coolant', 0.83], path: 'path', ambient: [1, 0.95, 0.85], music: 'dunes', air: 'sand', trees: [['cry_a', 3], ['dead', 1.5], ['rock_s', 5]], solid: [['ribs', 1], ['wreck', 0.8], ['pillar_b', 1.4], ['rock_s', 3]], clutter: [['dry', 8]], wood: 0.7, boss: [70, 20, 'sandmaw'],
-    portals: [{ x: 13, y: 60, to: 'mire' }, { x: 46, y: 45, to: 'underhull' }, { x: 78, y: 70, to: 'frost' }], npcs: [{ id: 'nomad', name: 'Kadir of the Glass Road', sprite: 'nomad', x: 21, y: 57, d: 1, role: 'shop', shop: 'nomad' }, { id: 'kestrel_dunes', name: 'Kestrel Unit K-3', sprite: 'robot', x: 19, y: 64, d: 1, role: 'operator' }],
+    portals: [{ x: 13, y: 60, to: 'mire' }, { x: 46, y: 45, to: 'underhull' }, { x: 78, y: 70, to: 'frost' }, { x: 34, y: 16, to: 'vael' }], nodes: { ore_a: 9, ore_c: 4, herb_a: 2 }, decals: [['f_stones2', 3], ['f_crack', 3]], sets: [['obelisk', 3], ['antenna', 2], ['statue', 1], ['gears', 1], ['cart', 1]], npcs: [{ id: 'nomad', name: 'Kadir of the Glass Road', sprite: 'nomad', x: 21, y: 57, d: 1, role: 'shop', shop: 'nomad' }, { id: 'kestrel_dunes', name: 'Kestrel Unit K-3', sprite: 'robot', x: 19, y: 64, d: 1, role: 'operator' }],
     mobs: { wisp: 11, scorpion: 13, vulturebot: 11, sandworm: 11, sunmantis: 11, miragejelly: 9, saltgolem: 8, dunechief: 8 } },
   underhull: { name: 'The Underhull', kind: 'dungeon', size: 80, seed: 57, lv: [34, 41], base: 'deck', patch: ['deckrust', 'grate'], walls: ['wall_a', 'wall_b', 'wall_c'], liquid: ['coolant', 0.8], ambient: [0.42, 0.48, 0.62], music: 'dungeon', air: 'sparks', props: [['console', 2], ['crate', 3], ['barrel', 3], ['lamp', 2]],
-    portals: [{ x: 0, y: 0, to: 'dunes' }], npcs: [], mobs: { drone: 12, weldbug: 10, coolantmop: 10, cableworm: 10, crawler: 13, sparkwisp: 10, gunwalker: 9, cratemimic: 6, trooper: 13 }, bossMob: 'warden' },
+    portals: [{ x: 0, y: 0, to: 'dunes' }], npcs: [], mobs: { drone: 12, weldbug: 10, coolantmop: 10, cableworm: 10, crawler: 13, sparkwisp: 10, gunwalker: 9, cratemimic: 6, trooper: 13 }, bossMob: 'warden', nodes: { ore_c: 8 }, decals: [['f_oil', 3], ['f_crackv', 1], ['f_crack', 2]], sets: [['tank', 4], ['rack', 6], ['holo', 3]] },
   frost: { name: 'Frostglass Reach', kind: 'field', size: 90, seed: 61, lv: [42, 50], base: 'snow', patch: ['ice', 'ice'], liquid: ['water', 0.76], path: 'flag', ambient: [0.84, 0.92, 1.06], music: 'frost', air: 'snow', trees: [['pine_a', 7], ['pine_b', 2], ['cry_c', 1.5]], solid: [['rock_i', 4], ['cry_big', 1], ['cry_c', 1.5], ['pillar_b', 1]], clutter: [['dry', 3]], wood: 0.5, boss: [68, 68, 'aurorawyrm'],
-    portals: [{ x: 14, y: 24, to: 'dunes' }, { x: 76, y: 40, to: 'foundry' }], npcs: [{ id: 'kestrel_frost', name: 'Kestrel Unit K-7', sprite: 'robot', x: 20, y: 28, d: 1, role: 'operator' }], mobs: { glacierhare: 9, icebat: 11, froststalker: 13, rimejelly: 10, icewraith: 11, frostdrake: 9, crystalgolem: 9, frostknight: 11 } },
+    portals: [{ x: 14, y: 24, to: 'dunes' }, { x: 76, y: 40, to: 'foundry' }], nodes: { ore_c: 9, herb_b: 4, fish: 4 }, decals: [['f_cracki', 5], ['f_stones', 1]], sets: [['tomb', 4], ['obelisk', 2], ['statue', 1], ['brazier', 3]], npcs: [{ id: 'kestrel_frost', name: 'Kestrel Unit K-7', sprite: 'robot', x: 20, y: 28, d: 1, role: 'operator' }], mobs: { glacierhare: 9, icebat: 11, froststalker: 13, rimejelly: 10, icewraith: 11, frostdrake: 9, crystalgolem: 9, frostknight: 11 } },
   foundry: { name: 'Ember Foundry', kind: 'field', size: 88, seed: 71, lv: [49, 55], base: 'ash', patch: ['basaltc', 'basalt'], liquid: ['lava', 0.68], path: 'deckrust', ambient: [0.72, 0.52, 0.46], music: 'dungeon', air: 'embers', trees: [['rock_v', 6], ['cry_a', 2], ['dead', 1.5]], solid: [['wreck', 1.5], ['barrel', 1.5], ['crate', 1], ['pillar', 1], ['wall_c', 1]], clutter: [], wood: 0.62, boss: [20, 66, 'vulkar'],
-    portals: [{ x: 13, y: 40, to: 'frost' }, { x: 74, y: 60, to: 'orbit' }], npcs: [{ id: 'kestrel_foundry', name: 'Kestrel Unit K-9', sprite: 'robot', x: 19, y: 44, d: 1, role: 'operator' }], mobs: { magmop: 11, cinderhound: 13, firemantis: 11, forgewalker: 9, ashwraith: 11, pyromancer: 10, emberdrake: 9, slaggolem: 9 } },
+    portals: [{ x: 13, y: 40, to: 'frost' }, { x: 74, y: 60, to: 'orbit' }], nodes: { ore_a: 9, ore_d: 3 }, decals: [['f_crackl', 6], ['f_oil', 2]], sets: [['forge', 3], ['gears', 4], ['brazier', 4], ['tank', 1]], npcs: [{ id: 'kestrel_foundry', name: 'Kestrel Unit K-9', sprite: 'robot', x: 19, y: 44, d: 1, role: 'operator' }], mobs: { magmop: 11, cinderhound: 13, firemantis: 11, forgewalker: 9, ashwraith: 11, pyromancer: 10, emberdrake: 9, slaggolem: 9 } },
   orbit: { name: 'Shattered Orbit', kind: 'field', size: 90, seed: 83, lv: [53, 60], base: 'crystalf', patch: ['voidf', 'chrome'], liquid: ['void', 0.5], edge: 'void', path: 'chrome', ambient: [0.62, 0.58, 0.84], music: 'orbit', air: 'stars', trees: [['cry_v', 4], ['cry_c', 3], ['cry_r', 2]], solid: [['pillar', 2], ['cry_big', 1], ['console', 0.8]], clutter: [['flower_v', 2], ['flower_c', 2]], wood: 0.68,
-    portals: [{ x: 14, y: 50, to: 'foundry' }, { x: 74, y: 30, to: 'core' }], npcs: [{ id: 'kestrel_orbit', name: 'Kestrel Unit K-12', sprite: 'robot', x: 20, y: 52, d: 1, role: 'operator' }], mobs: { comethare: 8, starwing: 11, nebulajelly: 11, starspawn: 12, sentinel: 10, lunarmantis: 11, voidworm: 11, prismite: 8, starknight: 11 } },
+    portals: [{ x: 14, y: 50, to: 'foundry' }, { x: 74, y: 30, to: 'core' }], nodes: { ore_d: 9, herb_c: 5 }, decals: [['f_crackv', 4], ['f_circlec', 1]], sets: [['asteroid', 6], ['antenna', 3], ['holo', 2], ['tank_v', 1]], npcs: [{ id: 'kestrel_orbit', name: 'Kestrel Unit K-12', sprite: 'robot', x: 20, y: 52, d: 1, role: 'operator' }], mobs: { comethare: 8, starwing: 11, nebulajelly: 11, starspawn: 12, sentinel: 10, lunarmantis: 11, voidworm: 11, prismite: 8, starknight: 11 } },
   core: { name: 'Core Sanctum', kind: 'field', size: 76, seed: 97, lv: [58, 63], base: 'voidf', patch: ['voidtile', 'basaltc'], liquid: ['void', 0.62], edge: 'void', path: 'voidtile', ambient: [0.46, 0.38, 0.62], music: 'boss', air: 'void', trees: [['spire', 6], ['cry_v', 3]], solid: [['pillar_v', 2], ['rock_v', 2]], clutter: [], wood: 0.62, boss: [56, 36, 'nhalzur'],
-    portals: [{ x: 13, y: 38, to: 'orbit' }], npcs: [], mobs: { voidacolyte: 12, eclipsehound: 12, voidwraith: 11, watcher: 8, abyssdrake: 8, doomwalker: 8 } },
+    portals: [{ x: 13, y: 38, to: 'orbit' }, { x: 40, y: 13, to: 'dream' }], nodes: { ore_d: 6, herb_c: 5 }, decals: [['f_crackv', 5], ['f_circle', 2]], sets: [['monolith', 4], ['obelisk_v', 4], ['altar', 1], ['brazier_v', 4], ['eggs', 4]], npcs: [], mobs: { voidacolyte: 12, eclipsehound: 12, voidwraith: 11, watcher: 8, abyssdrake: 8, doomwalker: 8 } },
+  coast: { name: 'Tidewreck Coast', kind: 'field', size: 86, seed: 131, lv: [9, 17], base: 'sand', patch: ['azure', 'wetsand'], liquid: ['sea', 0.66], sea: 'sea', edge: 'sea', path: 'boards', ambient: [1.04, 1.0, 0.94], music: 'coast', air: 'pollen', rays: '#fff2c0', trees: [['palm', 6], ['palm_b', 4], ['coral_a', 1]], solid: [['rock_a', 2], ['rock_s', 2], ['driftwood', 2], ['crate', 1], ['barrel', 1]], clutter: [['shells', 4], ['dry', 4], ['grass_a', 2], ['flower_c', 1]], wood: 0.6, boss: [66, 26, 'tidemaw'],
+    portals: [{ x: 20, y: 14, to: 'meadow' }], nodes: { fish: 11, herb_a: 4, ore_c: 4 }, decals: [['f_shells', 4], ['f_stones', 1], ['f_dock', 0.4]], sets: [['shipwreck', 2], ['lighthouse', 1, 1], ['coral_a', 6], ['coral_b', 5], ['fence_x', 3]], npcs: [{ id: 'angler', name: 'Old Angler Wim', sprite: 'angler', x: 25, y: 19, d: 1, role: 'shop', shop: 'angler' }],
+    mobs: { shellmop: 13, pebblecrab: 14, driftjelly: 10, skimray: 11, coralling: 9, tidesnail: 8, reefraptor: 11, wrecker: 11 } },
+  glowcap: { name: 'Glowcap Caverns', kind: 'dungeon', size: 82, seed: 149, lv: [17, 24], base: 'cave', patch: ['moss', 'cave'], alt: 'mud', cave: true, walls: ['wall_r', 'wall_r2', 'wall_r3'], ambient: [0.4, 0.46, 0.66], music: 'cavern', air: 'spores', fog: '#5ad8d0', props: [['stalag', 4], ['stalag_g', 3], ['shroom_a', 2], ['shroom_b', 2], ['cry_c', 1], ['fern_g', 3]],
+    portals: [{ x: 0, y: 0, to: 'rustwood' }], nodes: { ore_b: 6, ore_c: 6, herb_b: 8, fish: 0 }, decals: [['f_moss', 4], ['f_puddle', 3], ['f_goo', 1], ['f_stones', 2]], sets: [['shroomring', 6], ['cry_big', 4], ['fern_g', 10], ['eggs', 2], ['cart', 1]], npcs: [], mobs: { glowmoth: 13, cavelizard: 13, gemsnail: 9, cavebat: 13, gemspider: 12, gloomminer: 12, capbrute: 9 }, bossMob: 'lumora' },
+  reliquary: { name: 'The Brass Reliquary', kind: 'dungeon', size: 80, seed: 167, lv: [28, 35], base: 'marble', patch: ['brickf', 'brickf'], alt: 'boards', walls: ['wall_g', 'wall_g2', 'wall_g3'], ambient: [0.62, 0.52, 0.46], music: 'clockwork', air: 'steam', fog: '#ffcf90', props: [['gears', 3], ['rack', 1], ['chest', 1], ['brazier', 3], ['crate', 1], ['statue', 1]],
+    portals: [{ x: 0, y: 0, to: 'vael' }], nodes: { ore_a: 11 }, decals: [['f_rug', 3], ['f_oil', 2], ['f_crack', 2]], sets: [['clock', 2, 1], ['gears', 8], ['statue', 4], ['holo_a', 4], ['brazier', 6]], npcs: [{ id: 'archkeeper', name: 'Archkeeper Ibsen', sprite: 'archkeeper', x: 0, y: 0, d: 1, role: 'quest', by: 1 }], mobs: { tomeling: 13, gearspin: 13, inkmop: 10, clockowl: 11, chestling: 7, brassraptor: 12, archivist: 10, clockguard: 13 }, bossMob: 'orrery' },
+  dome: { name: 'The Verdant Dome', kind: 'field', size: 90, seed: 181, lv: [37, 44], base: 'litter', patch: ['moss', 'mud'], liquid: ['water', 0.7], path: 'flag', ambient: [0.74, 0.86, 0.7], music: 'jungle', air: 'pollen', rays: '#e8ffb0', fog: '#c8ffb0', trees: [['jungle_a', 5], ['jungle_b', 5], ['bigleaf', 2]], solid: [['bigleaf', 3], ['rock_a', 1], ['fern', 3], ['pillar_b', 1]], clutter: [['fern', 6], ['grass_b', 4], ['flower_r', 2], ['fern_g', 1], ['flower_v', 1]], wood: 0.42, dense: 0.2, boss: [68, 66, 'rootfather'],
+    portals: [{ x: 14, y: 30, to: 'vael' }], nodes: { herb_a: 6, herb_b: 6, ore_b: 6, fish: 4 }, decals: [['f_leaves', 3], ['f_moss', 4], ['f_petals', 1], ['f_circlec', 0.3]], sets: [['greenhouse', 1, 1], ['obelisk', 3], ['statue', 2], ['arch', 2], ['tomb', 3], ['tank', 2]], npcs: [{ id: 'keeper', name: 'Dome Keeper Ansa', sprite: 'keeper', x: 21, y: 32, d: 1, role: 'quest' }, { id: 'kestrel_dome', name: 'Kestrel Unit K-5', sprite: 'robot', x: 19, y: 27, d: 1, role: 'operator' }],
+    mobs: { snapjaw: 10, dartfrog: 11, vinepanther: 13, pollenmoth: 11, orchidmantis: 11, canopyraptor: 12, domehunter: 12, domeape: 9 } },
+  dream: { name: 'The Hollow Dream', kind: 'field', size: 92, seed: 199, lv: [61, 70], base: 'dreamf', patch: ['azure', 'marble'], liquid: ['clouds', 0.56], sea: 'clouds', edge: 'clouds', path: 'boards', ambient: [0.9, 0.8, 1.02], music: 'dream', air: 'dreams', rays: '#ffd8ff', fog: '#ffc8f8', trees: [['dream_a', 6], ['blossom_a', 2], ['meltclock', 1.5]], solid: [['meltclock', 1.5], ['cry_r', 1], ['cry_v', 1], ['door_a', 0.5], ['door_b', 0.5]], clutter: [['flower_v', 3], ['flower_c', 3], ['flower_r', 2]], wood: 0.6, boss: [68, 66, 'oneiros'],
+    portals: [{ x: 15, y: 46, to: 'core' }], nodes: { ore_d: 7, herb_c: 9 }, decals: [['f_petals', 3], ['f_circle', 1.5], ['f_rug', 0.6]], sets: [['door_a', 3], ['door_b', 3], ['stairs', 3], ['clock', 1, 1], ['meltclock', 5], ['asteroid', 4], ['arch', 2]], npcs: [{ id: 'sleeper', name: 'The Sleeper', sprite: 'sleeper', x: 21, y: 43, d: 1, role: 'quest' }, { id: 'kestrel_dream', name: 'Kestrel Unit K-?', sprite: 'robot', x: 20, y: 50, d: 1, role: 'operator' }],
+    mobs: { lullsheep: 9, papercrane: 12, plushling: 12, grinmask: 11, slumberray: 9, hourowl: 10, dreamjester: 11, nightmare: 11, dreamgolem: 8, mirrorknight: 11 } },
+  vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8',
+    portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }],
+    npcs: [
+      { id: 'harbormaster', name: 'Harbormaster Isolde Crane', sprite: 'harbormaster', x: 35, y: 29, d: 1, role: 'quest' },
+      { id: 'operator_vael', name: 'Kestrel Operator Brisk', sprite: 'operator', x: 29, y: 37, d: 1, role: 'operator' },
+      { id: 'artificer', name: 'Artificer Nell Bramwick', sprite: 'artificer', x: 44, y: 25, d: 1, role: 'craft', refine: true },
+      { id: 'tailor', name: 'Tailor Perrin Lisle', sprite: 'tailor', x: 22, y: 26, d: 1, role: 'shop', shop: 'tailor' },
+      { id: 'towerkeeper', name: 'Spirekeeper Aurelie', sprite: 'towerkeeper', x: 32, y: 20, d: 1, role: 'spire', shop: 'spire' },
+      { id: 'trader', name: 'Skytrader Odo', sprite: 'nomad', x: 42, y: 40, d: 3, role: 'shop', shop: 'vael' },
+      { id: 'beastkeeper', name: 'Beastkeeper Junia', sprite: 'beastkeeper', x: 21, y: 40, d: 1, role: 'shop', shop: 'pets' },
+    ] },
+  spire_a: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 301, base: 'marble', patch: ['brickf'], wall: 'pillar', ring: 'brazier', sea: 'clouds', ambient: [0.92, 0.88, 0.96], music: 'boss', air: 'motes', portals: [], npcs: [] },
+  spire_b: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 302, base: 'voidtile', patch: ['voidf'], wall: 'pillar_v', ring: 'brazier_v', sea: 'void', ambient: [0.56, 0.48, 0.74], music: 'boss', air: 'void', portals: [], npcs: [] },
+  spire_c: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 303, base: 'basaltc', patch: ['basalt'], wall: 'rock_v', ring: 'brazier', sea: 'lava', ambient: [0.74, 0.54, 0.5], music: 'boss', air: 'embers', portals: [], npcs: [] },
+  spire_d: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 304, base: 'dreamf', patch: ['azure'], wall: 'dream_a', ring: 'holo', sea: 'clouds', ambient: [0.86, 0.76, 1], music: 'dream', air: 'dreams', portals: [], npcs: [] },
   crucible: { name: 'The Crucible', kind: 'arena', size: 44, seed: 5, base: 'cobble', pvp: true, ambient: [0.8, 0.76, 0.86], music: 'boss', air: 'embers', portals: [{ x: 22, y: 33, to: 'haven' }], npcs: [], mobs: {} },
 };
-export const MAP_IDS = Object.keys(MAPS);
-export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0 };
+export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
+export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200 };
 
 // ---- integer hash noise
 const h2 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -52,6 +80,21 @@ function noise(x, y, s) {
 const fbm = (x, y, s) => noise(x, y, s) * 0.6 + noise(x * 2.1, y * 2.1, s + 9) * 0.28 + noise(x * 4.3, y * 4.3, s + 21) * 0.12;
 const pick = (list, r) => { let t = 0; for (const [, w] of list) t += w; r *= t; for (const [k, w] of list) { r -= w; if (r <= 0) return k; } return list[0][0]; };
 
+// Skyharbor Vael: four floating districts around a white square, joined by plank bridges
+function vael({ n, S, g, block, keep, props, at, inside, put, disc, decal }) {
+  g.fill(tid('clouds')); block.fill(1); const c = 32, land = (x, y, r, t) => disc(x, y, r + 1.4, (k, X, Y) => { const d = Math.hypot(X - x, Y - y), e = r + (fbm(X / 3.2, Y / 3.2, S) - 0.5) * 3.2; if (d <= e) { g[k] = tid(t); block[k] = 0; } });
+  land(c, c, 13, 'azure'); land(c, 14, 8.5, 'azure'); land(13, c, 8.5, 'azure'); land(51, c, 8.5, 'azure'); land(46, 46, 8, 'azure'); land(17, 47, 8, 'azure'); land(47, 18, 7.5, 'azure'); land(18, 18, 7, 'azure');
+  const area = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { g[at(x, y)] = tid(t); block[at(x, y)] = 0; keep[at(x, y)] = 1; } };
+  area(10, 31, 54, 33, 'boards'); area(31, 9, 33, 46, 'boards'); area(20, 25, 44, 26, 'boards'); area(20, 39, 44, 40, 'boards'); area(43, 22, 44, 42, 'boards'); area(20, 22, 21, 44, 'boards'); area(31, 46, 33, 54, 'boards'); area(28, 52, 36, 56, 'boards');
+  disc(c + 0.5, c + 0.5, 8.4, (k) => { g[k] = tid('marble'); block[k] = 0; keep[k] = 1; }); disc(c, 14, 4.5, (k) => { g[k] = tid('marble'); keep[k] = 1; }); disc(13, c, 3.6, (k) => { g[k] = tid('marble'); keep[k] = 1; }); disc(51, c, 3.6, (k) => { g[k] = tid('marble'); keep[k] = 1; });
+  const big = (k, x, y, r) => { props.push({ k, x: x + 0.5, y: y + 0.5, ...(r ? { r } : {}) }); for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) { block[at(i, j)] = 1; keep[at(i, j)] = 1; } };
+  decal('f_medal2', 32, 32, 1); big('fountain', 32, 32, 1); big('airship', 40, 54, 2); big('observatory', 48, 17, 1); big('clock', 37, 13, 1); big('greenhouse', 16, 46, 1); big('tower_b', 27, 12, 1);
+  for (const [k, x, y] of [['house_c', 25, 22], ['house_e', 39, 22], ['house_d', 47, 45], ['house_a', 43, 49], ['house_e', 13, 26], ['house_d', 51, 26], ['house_a', 25, 43], ['house_c', 39, 43], ['house_b', 17, 17], ['house_e', 51, 38], ['house_c', 13, 38], ['tower_a', 20, 50]]) if (inside(x, y, 4)) big(k, x, y, 1);
+  for (const [k, x, y] of [['stall_a', 44, 38], ['stall_b', 23, 28], ['stall_a', 19, 38], ['workbench', 46, 24], ['forge', 42, 27], ['board', 37, 27], ['statue', 28, 28], ['statue', 36, 36]]) big(k, x, y, 0);
+  for (const [k, x, y] of [['lamp', 27, 30], ['lamp', 37, 34], ['lamp_a', 30, 26], ['lamp_a', 34, 38], ['lamp', 30, 18], ['lamp', 34, 18], ['lamp_a', 17, 30], ['lamp_a', 47, 30], ['lamp_a', 17, 34], ['lamp_a', 47, 34], ['bench', 28, 35], ['bench', 36, 29], ['planter', 26, 27], ['planter_v', 38, 37], ['planter', 26, 36], ['planter_v', 38, 28], ['banner', 30, 11], ['banner', 34, 11], ['banner', 14, 29], ['banner', 14, 35], ['crate', 35, 54], ['crate', 36, 53], ['barrel', 29, 55], ['chest', 28, 53], ['sign', 34, 48], ['obelisk', 29, 14], ['obelisk', 35, 15], ['cart', 42, 42], ['fence_x', 23, 41], ['holo', 45, 20], ['arch', 36, 22]]) if (!block[at(x, y)]) put(k, x, y);
+  for (const [k, x, y] of [['f_petals', 28, 30], ['f_petals', 36, 35], ['f_petals', 24, 32], ['f_petals', 41, 32], ['f_leaves', 32, 42], ['f_petals', 32, 24], ['f_rug', 32, 17], ['f_oil', 43, 25], ['f_petals', 16, 33], ['f_petals', 48, 32]]) decal(k, x, y);
+  for (let y = 3; y < n - 3; y++) for (let x = 3; x < n - 3; x++) { const k = at(x, y), r = h2(x, y, S + 5); if (g[k] >= LIQ0) { if (h2(x, y, S + 40) > 0.9965) props.push({ k: 'asteroid', x: x + 0.5, y: y + 0.5 }); continue; } if (keep[k] || block[k]) continue; const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => keep[at(x + a, y + b)]); if (r < 0.1 && !near) put(pick([['blossom_a', 5], ['blossom_b', 4], ['bush_a', 2], ['tree_c', 1]], h2(x, y, S + 6)), x, y); else if (r > 0.7) put(pick([['grass_a', 6], ['flower_r', 3], ['flower_v', 3], ['flower_c', 1]], h2(x, y, S + 7)), x, y, false); }
+}
 const cache = {};
 export function buildMap(id) {
   if (cache[id]) return cache[id];
@@ -68,7 +111,17 @@ export function buildMap(id) {
       disc(x, y, w, (k) => { if (t != null) g[k] = t; keep[k] = 1; block[k] = 0; });
     }
   };
-  const portals = M.portals.map((p) => ({ ...p }));
+  const portals = M.portals.map((p) => ({ ...p })), npcs = M.npcs.map((p) => ({ ...p }));
+  // landmarks: each takes a clear footprint of its own beside the roads
+  const setPieces = (mg) => {
+    for (const [i, [k, cnt, r = 0]] of (M.sets || []).entries()) for (let j = 0, tries = 0; j < cnt && tries < 60; tries++) {
+      const x = mg + r + Math.floor(h2(tries, i * 7 + 1, S + j) * (n - 2 * mg - 2 * r)), y = mg + r + Math.floor(h2(tries, i * 7 + 2, S + j) * (n - 2 * mg - 2 * r)); let ok = true;
+      for (let b = -r - 1; b <= r + 1 && ok; b++) for (let a = -r - 1; a <= r + 1; a++) { const q = at(x + a, y + b); if (g[q] >= LIQ0 || block[q] || (keep[q] && Math.max(Math.abs(a), Math.abs(b)) <= r)) { ok = false; break; } }
+      if (!ok || portals.some((p) => Math.hypot(p.x - x, p.y - y) < 6) || (bossAt && Math.hypot(bossAt.x - x, bossAt.y - y) < 7)) continue;
+      props.push({ k, x: x + 0.5, y: y + 0.5, ...(r ? { r } : {}) }); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) block[at(x + a, y + b)] = 1; for (let b = -r - 1; b <= r + 1; b++) for (let a = -r - 1; a <= r + 1; a++) keep[at(x + a, y + b)] = 1; j++;
+    }
+  };
+  const decal = (k, x, y, al) => props.push({ k, x: x + 0.5, y: y + 0.5, ...(al ? { al } : {}) });
   let bossAt = null;
 
   if (M.kind === 'field') {
@@ -84,10 +137,11 @@ export function buildMap(id) {
     for (let i = 0; i < 5; i++) { const a = [mg + 6 + h2(i, 1, S) * (n - 2 * mg - 12), mg + 6 + h2(i, 2, S) * (n - 2 * mg - 12)]; road(a, i ? c : pts[0], 1.3, i % 2 ? null : tid(M.path)); disc(a[0], a[1], 4.2, (k) => { if (g[k] >= LIQ0) g[k] = tid(M.base); block[k] = 0; if (h2(k, 3, S) > 0.3) keep[k] = 1; }); }
     if (M.boss) { const b = M.boss; road([b[0], b[1]], c, 1.6, tid(M.path)); disc(b[0], b[1], 6.5, (k) => { g[k] = tid(M.patch[0]); block[k] = 0; keep[k] = 1; }); bossAt = { x: b[0], y: b[1], mob: b[2] }; }
     for (const p of pts) disc(p[0], p[1], 3.4, (k) => { g[k] = tid(M.path); block[k] = 0; keep[k] = 1; });
+    setPieces(mg + 3);
     for (const q of M.npcs) disc(q.x, q.y, 1.8, (k) => { if (g[k] >= LIQ0) g[k] = tid(M.path); block[k] = 0; keep[k] = 1; });
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const k = at(x, y), r = h2(x, y, S + 5), liquid = g[k] >= LIQ0;
-      if (liquid) continue;
+      if (liquid) continue; if (M.decals && !block[k] && r > 0.4 && r < 0.4 + (M.dec || 0.022)) decal(pick(M.decals, h2(x, y, S + 14)), x, y);
       const border = !inside(x, y, mg);
       if (border) { if (inside(x, y, 1) && r < 0.3) put(pick(M.trees, h2(x, y, S + 6)), x, y); continue; }
       if (keep[k]) { if (r > 0.985 && M.clutter.length) put(pick(M.clutter, h2(x, y, S + 7)), x, y, false); continue; }
@@ -105,12 +159,18 @@ export function buildMap(id) {
     }
     rooms.sort((a, b) => a.cx + a.cy - b.cx - b.cy);
     const fill = (x0, y0, w, h, t) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (inside(x, y, 2)) { block[at(x, y)] = 0; g[at(x, y)] = t; } };
-    rooms.forEach((r, i) => fill(r.x, r.y, r.w, r.h, tid(i % 3 === 1 ? M.patch[0] : i % 4 === 3 ? 'chrome' : M.base)));
+    rooms.forEach((r, i) => fill(r.x, r.y, r.w, r.h, tid(i % 3 === 1 ? M.patch[0] : i % 4 === 3 ? M.alt || 'chrome' : M.base)));
     const hall = (a, b) => { const x0 = Math.min(a.cx, b.cx), x1 = Math.max(a.cx, b.cx), y0 = Math.min(a.cy, b.cy), y1 = Math.max(a.cy, b.cy); fill(x0 - 1, a.cy - 1, x1 - x0 + 3, 3, tid(M.patch[1])); fill(b.cx - 1, y0 - 1, 3, y1 - y0 + 3, tid(M.patch[1])); };
     for (let i = 1; i < rooms.length; i++) { hall(rooms[i - 1], rooms[i]); if (i > 2 && i % 3 === 0) hall(rooms[i - 3], rooms[i]); }
     const first = rooms[0], last = rooms[rooms.length - 1];
     portals[0].x = first.cx; portals[0].y = first.cy;
     bossAt = { x: last.cx, y: last.cy, mob: M.bossMob };
+    if (M.cave) for (let y = 3; y < n - 3; y++) for (let x = 3; x < n - 3; x++) { const k = at(x, y); if (!block[k] && [k - 1, k + 1, k - n, k + n].some((q) => block[q]) && fbm(x / 4, y / 4, S + 60) > 0.6 && !rooms.some((r) => Math.abs(x - r.cx) < 3 || Math.abs(y - r.cy) < 3)) keep[k] = 2; } // ragged cave edges
+    if (M.cave) for (let k = 0; k < n * n; k++) if (keep[k] === 2) { block[k] = 1; keep[k] = 0; }
+    for (const q of npcs) if (q.by) { q.x = first.cx + 3; q.y = first.cy; }
+    for (const r of rooms) for (let d = -1; d <= 1; d++) { for (let x = r.x; x < r.x + r.w; x++) keep[at(x, r.cy + d)] = 1; for (let y = r.y; y < r.y + r.h; y++) keep[at(r.cx + d, y)] = 1; }
+    if (M.decals) for (const r of rooms) for (let q = 0; q < 3; q++) { const x = r.x + 1 + Math.floor(h2(q, r.x, S + 15) * (r.w - 2)), y = r.y + 1 + Math.floor(h2(q, r.y, S + 16) * (r.h - 2)); if (!block[at(x, y)]) decal(pick(M.decals, h2(x, y, S + 14)), x, y); }
+    setPieces(4);
     const door = (x, y) => rooms.some((r) => (Math.abs(x - r.cx) < 3 || Math.abs(y - r.cy) < 3));
     for (const r of rooms) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
       const e = x === r.x || y === r.y || x === r.x + r.w - 1 || y === r.y + r.h - 1;
@@ -122,6 +182,11 @@ export function buildMap(id) {
       if (near) props.push({ k: M.walls[h2(x, y, S) < 0.16 ? 1 : h2(x, y, S) < 0.26 ? 2 : 0], x: x + 0.5, y: y + 0.5 });
       else g[at(x, y)] = LIQ0 + LIQUIDS.indexOf('void');
     }
+  } else if (M.kind === 'spire') {
+    const c = n / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x + 0.5 - c, y + 0.5 - c), k = at(x, y), R = 13.2 + (fbm(x / 3, y / 3, S) - 0.5) * 3; if (d > R) { block[k] = 1; g[k] = tid(M.sea); } else if (d > 11.4 || Math.abs(d - 6) < 0.9) g[k] = tid(M.patch[0]); }
+    for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * 6.2832, r = i % 3 === 1 ? 11.6 : 11.9; put(i % 3 === 1 ? M.ring : M.wall, Math.floor(c + r * Math.cos(a)), Math.floor(c + r * Math.sin(a))); }
+    props.push({ k: M.sea === 'void' ? 'f_circle' : 'f_medal', x: c, y: c, al: 0.9 });
+  } else if (id === 'vael') { vael({ M, n, S, g, block, keep, props, at, inside, put, disc, decal });
   } else if (M.kind === 'arena') {
     const c = n / 2;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x - c, y - c), k = at(x, y); if (d > 14) { block[k] = 1; g[k] = d > 15.5 ? tid('lava') : tid('basaltc'); } else if (d < 5) g[k] = tid('voidtile'); }
@@ -137,26 +202,29 @@ export function buildMap(id) {
     area(19, 17, 33, 20, 'deck');
     const big = (k, x, y, r) => { props.push({ k, x: x + 0.5, y: y + 0.5, r }); for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) { block[at(i, j)] = 1; keep[at(i, j)] = 1; } };
     props.push({ k: 'hull', x: 26, y: 14, r: 4 }); for (let y = 11; y <= 16; y++) for (let x = 21; x <= 31; x++) { block[at(x, y)] = 1; keep[at(x, y)] = 1; }
-    big('core', 30, 30, 1);
-    for (const [k, x, y] of [['house_a', 37, 17], ['house_b', 45, 19], ['house_b', 16, 26], ['house_a', 15, 40], ['house_a', 46, 40], ['house_b', 37, 48], ['house_a', 24, 48], ['house_b', 46, 27]]) big(k, x, y, 1);
-    for (const [k, x, y] of [['stall_a', 38, 26], ['stall_b', 38, 40], ['stall_a', 24, 39]]) big(k, x, y, 0);
+    big('core', 30, 30, 1); decal('f_medal', 30, 31, 1);
+    for (const [k, x, y] of [['house_c', 37, 17], ['house_b', 45, 19], ['house_d', 16, 26], ['house_a', 15, 40], ['house_e', 46, 40], ['house_b', 37, 48], ['house_a', 24, 48], ['house_c', 46, 27], ['tower_a', 13, 20], ['house_a', 31, 50]]) big(k, x, y, 1);
+    for (const [k, x, y] of [['stall_a', 38, 26], ['stall_b', 38, 40], ['stall_a', 24, 39], ['well', 18, 38], ['forge', 43, 22], ['workbench', 19, 28], ['board', 36, 27], ['statue', 26, 27], ['fountain', 35, 40]]) big(k, x, y, 0);
+    for (const [k, x, y] of [['bench', 26, 36], ['bench', 34, 26], ['planter', 24, 33], ['planter', 37, 33], ['planter', 28, 41], ['planter_v', 34, 42], ['planter_v', 25, 24], ['cart', 44, 37], ['sign', 48, 30], ['sign', 12, 31], ['fence', 13, 37], ['fence', 14, 37], ['fence', 15, 37], ['fence', 16, 37], ['fence', 45, 43], ['fence', 46, 43], ['fence', 47, 43], ['chest', 43, 38], ['holo', 22, 18]]) if (!block[at(x, y)]) put(k, x, y);
+    for (const [k, x, y] of [['f_leaves', 20, 36], ['f_petals', 34, 34], ['f_leaves', 40, 30], ['f_petals', 24, 26], ['f_stones', 45, 33], ['f_moss', 22, 41], ['f_moss', 41, 34], ['f_oil', 29, 19], ['f_oil', 42, 24], ['f_puddle', 31, 44], ['f_rug', 26, 26]]) decal(k, x, y);
     for (const [k, x, y] of [['lamp', 25, 31], ['lamp', 36, 31], ['lamp_a', 28, 25], ['lamp_a', 33, 37], ['lamp', 28, 37], ['lamp_a', 44, 31], ['lamp_a', 16, 31], ['lamp', 28, 45], ['lamp', 33, 45], ['banner', 47, 31], ['banner', 47, 36], ['crate', 39, 27], ['barrel', 41, 26], ['crate', 42, 26], ['crate', 39, 41], ['barrel', 23, 38], ['console', 24, 21], ['console', 28, 21]]) put(k, x, y);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const k = at(x, y), r = h2(x, y, S + 5);
       if (g[k] >= LIQ0 || keep[k] || (block[k] && inside(x, y, 6))) continue;
-      if (!inside(x, y, 6)) { if (inside(x, y, 1) && r < 0.34) put(pick([['tree_a', 4], ['tree_b', 4], ['tree_c', 3], ['cry_c', 0.4]], h2(x, y, S + 6)), x, y); } else if (r < 0.05) put(pick([['tree_a', 3], ['tree_c', 3], ['bush_a', 4], ['cry_c', 1]], h2(x, y, S + 6)), x, y);
+      if (!inside(x, y, 6)) { if (inside(x, y, 1) && r < 0.34) put(pick([['tree_a', 4], ['tree_b', 4], ['tree_c', 3], ['cry_c', 0.4]], h2(x, y, S + 6)), x, y); } else if (r < 0.05) put(pick([['tree_a', 3], ['tree_c', 3], ['blossom_a', 2], ['bush_a', 4], ['cry_c', 1]], h2(x, y, S + 6)), x, y);
       else if (r > 0.72) put(pick([['grass_a', 7], ['flower_c', 2], ['flower_r', 2], ['flower_v', 2]], h2(x, y, S + 7)), x, y, false);
     }
   }
   for (const p of portals) props.push({ k: 'gate', x: p.x + 0.5, y: p.y + 0.5, portal: p.to });
-  for (const q of M.npcs) block[at(q.x, q.y)] = 1;
+  for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
-  const seen = new Uint8Array(n * n), st = [at(portals[0].x, portals[0].y)];
+  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : at(portals[0].x, portals[0].y)];
   seen[st[0]] = 1;
   while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
   const free = [];
   for (let k = 0; k < n * n; k++) { if (!seen[k]) block[k] = 1; else free.push(k); }
-  return (cache[id] = { id, n, g, block, props, portals, npcs: M.npcs, bossAt, free, def: M });
+  const shore = []; if (M.liquid || M.sea) for (const k of free) { const x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 1], [2, 1], [1, 2]]) if (inside(x + dx, y + dy, 2) && g[at(x + dx, y + dy)] >= LIQ0) { shore.push([x + 0.5, y + 0.5, x + dx + 0.5, y + dy + 0.5]); break; } } // where a fishing line reaches water
+  return (cache[id] = { id, n, g, block, props, portals, npcs, bossAt, free, shore, def: M });
 }
 export const walkable = (m, x, y) => x >= 0 && y >= 0 && x < m.n && y < m.n && !m.block[(y | 0) * m.n + (x | 0)];
 

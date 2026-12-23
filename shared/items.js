@@ -1,12 +1,12 @@
-// Items: consumables, materials, seven tiers of gear per weapon type and armour weight, boss relics, one card per monster.
+// Items: consumables, materials, eight tiers of gear per weapon type and armour weight, boss relics, one card per monster.
 import { MOBS } from './monsters.js';
 import { LINES } from './classes.js';
 
-export const TIER_LV = [1, 8, 16, 26, 36, 46, 55];
-export const TIER_COST = [120, 700, 2600, 8000, 20000, 46000, 95000];
-export const TIER_COLOR = ['#c9d2de', '#8fe08a', '#6cc3ff', '#b78bff', '#ffb14d', '#ff6f91', '#fff08a'];
-export const SLOTS = ['weapon', 'offhand', 'head', 'armor', 'cloak', 'boots', 'acc1', 'acc2'];
-export const SLOT_NAME = { weapon: 'Weapon', offhand: 'Off hand', head: 'Head', armor: 'Body', cloak: 'Cloak', boots: 'Boots', acc1: 'Relic I', acc2: 'Relic II' };
+export const TIER_LV = [1, 8, 16, 26, 36, 46, 55, 64];
+export const TIER_COST = [120, 700, 2600, 8000, 20000, 46000, 95000, 190000];
+export const TIER_COLOR = ['#c9d2de', '#8fe08a', '#6cc3ff', '#b78bff', '#ffb14d', '#ff6f91', '#fff08a', '#8ffbe6'];
+export const SLOTS = ['weapon', 'offhand', 'head', 'armor', 'cloak', 'boots', 'acc1', 'acc2', 'costume'];
+export const SLOT_NAME = { weapon: 'Weapon', offhand: 'Off hand', head: 'Head', armor: 'Body', cloak: 'Cloak', boots: 'Boots', acc1: 'Relic I', acc2: 'Relic II', costume: 'Costume' };
 
 export const ITEMS = {};
 const add = (id, o) => { ITEMS[id] = { id, ...o }; };
@@ -44,20 +44,59 @@ mat('runeshard', 'Rune Shard', 40, 'Hums near the Core. Needed for the first evo
 mat('starcore', 'Star Core', 200, 'A sliver of the Hollowstar\'s engine. Needed for the second evolution.', 'shard:amber');
 export const RACE_MAT = { slime: 'm_slime', beast: 'm_beast', machine: 'm_machine', plant: 'm_plant', spirit: 'm_spirit', golem: 'm_golem', humanoid: 'm_humanoid', undead: 'm_undead', dragon: 'm_dragon', alien: 'm_alien' };
 
+// gathered with a pick, a knife or a rod
+mat('mt_amber', 'Emberite Ore', 60, 'Keeps a little of the sun it was buried with.', 'rock:amber');
+mat('mt_lime', 'Verdant Ore', 45, 'Stone that has decided to be a plant.', 'rock:lime2');
+mat('mt_cyan', 'Azurite Ore', 110, 'Cold hull metal, folded by the crash.', 'rock:cyan2');
+mat('mt_violet', 'Umbral Ore', 240, 'Heavier at night.', 'rock:violet');
+mat('hb_sun', 'Sunpetal', 40, 'Opens for anyone who whistles.', 'herb:amber');
+mat('hb_glow', 'Glowmint', 80, 'Chew it and you can read in the dark.', 'herb:cyan');
+mat('hb_dream', 'Dreamcap', 200, 'Do not sleep near it. Do not not sleep near it.', 'herb:violet');
+mat('fs_minnow', 'Silver Minnow', 35, 'Small, quick, delicious.', 'fish:white');
+mat('fs_koi', 'Lantern Koi', 75, 'Its belly light still works.', 'fish:amber');
+mat('fs_eel', 'Capacitor Eel', 130, 'Hold it by the rubber glove.', 'fish:cyan');
+mat('fs_moon', 'Moonfish', 260, 'Only bites when it is feeling sentimental.', 'fish:violet');
+mat('pearl', 'Tide Pearl', 900, 'A small moon that lost its way.', 'orb:white');
+mat('clockwork', 'Brass Clockwork', 180, 'Still keeping perfect time for nobody.', 'cog:amber');
+mat('dreamsilk', 'Dream Silk', 420, 'Woven while everyone was asleep.', 'silk:violet');
+// tokens
+mat('seal', 'Harbor Seal', 0, 'Vael pays its contractors in these.', 'badge:cyan');
+mat('sigil', 'Spire Sigil', 0, 'Proof of a climb. The Spirekeeper trades for them.', 'badge:violet');
+mat('riftshard', 'Rift Shard', 0, 'The edge of somewhere else. Artificers can use it.', 'shard:violet');
+export const FISH = ['fs_minnow', 'fs_koi', 'fs_eel', 'fs_moon'];
+// node sprite -> [what it gives, trade, trade level needed, xp]
+export const NODES = {
+  ore_b: ['mt_lime', 'mine', 1, 14], ore_a: ['mt_amber', 'mine', 5, 22], ore_c: ['mt_cyan', 'mine', 12, 36], ore_d: ['mt_violet', 'mine', 22, 60],
+  herb_a: ['hb_sun', 'herb', 1, 14], herb_b: ['hb_glow', 'herb', 10, 32], herb_c: ['hb_dream', 'herb', 22, 60], fish: [null, 'fish', 1, 30],
+};
+export const TRADES = { mine: 'Mining', herb: 'Herbalism', fish: 'Fishing', craft: 'Crafting' };
+export const TRADE_CAP = 40;
+export const tradeNeed = (l) => Math.round(40 + l * 22 + l * l * 2.2);
+
+// ---- food and draughts from the workbench
+use('f_minnow', 'Grilled Minnow', 90, 1, { buff: 'food', dur: 600, mods: { hpregen: 0.6, vit: 2 } }, '10 minutes: +2 VIT and faster HP recovery.', 'dish:amber');
+use('f_koi', 'Lantern Skewers', 220, 12, { buff: 'food', dur: 600, mods: { aspdp: 7, agi: 4 } }, '10 minutes: +4 AGI, +7% attack speed.', 'dish:rose');
+use('f_eel', 'Eel Stew', 420, 25, { buff: 'food', dur: 600, mods: { atkp: 7, str: 5, dex: 5 } }, '10 minutes: +5 STR, +5 DEX, +7% ATK.', 'dish:lime');
+use('f_moon', 'Moonfish Broth', 800, 38, { buff: 'food', dur: 600, mods: { matkp: 9, int: 6, spregen: 25 } }, '10 minutes: +6 INT, +9% MATK, SP recovery.', 'dish:cyan');
+use('f_dream', 'Dreamcap Cake', 1600, 55, { buff: 'food', dur: 900, mods: { atkp: 8, matkp: 8, hpp: 6, movep: 5 } }, '15 minutes: +8% ATK and MATK, +6% HP, +5% speed.', 'dish:violet');
+use('elixir', 'Phoenix Elixir', 2400, 30, { hp: 1, hpp: 100, sp: 1, spp: 100 }, 'Fully restores HP and SP.', 'potion:fire');
+use('tonic', 'Scholar\'s Tonic', 1500, 10, { buff: 'tonic', dur: 900, mods: { xpp: 25 } }, '15 minutes: +25% experience.', 'potion:cyan');
+use('clover', 'Clover Draught', 1500, 10, { buff: 'clover', dur: 900, mods: { dropp: 30 } }, '15 minutes: +30% drop chance.', 'potion:gold');
+
 // ---- gear
 const NAMES = {
-  sword: ['Militia Blade', 'Pulse Sabre', 'Rune Falchion', 'Ion Longsword', 'Dragonbreaker', 'Aurora Edge', 'Starsunder'],
-  staff: ['Ash Rod', 'Prism Wand', 'Circuit Staff', 'Void Sceptre', 'Tesla Crook', 'Glacier Spire', 'Collapsar'],
-  bow: ['Hunting Bow', 'Recurve Mk II', 'Coil Bow', 'Railbow', 'Mirage Longbow', 'Frostline', 'Lightyear'],
-  dagger: ['Paring Knives', 'Shock Fangs', 'Venom Pair', 'Phase Knives', 'Widowmakers', 'Icepick Twins', 'Eclipse Pair'],
-  mace: ['Pilgrim Staff', 'Halo Rod', 'Chime of Dawn', 'Sunlit Crosier', 'Beacon Staff', 'Aurora Crosier', 'Seraph Relay'],
-  hammer: ['Pipe Wrench', 'Piston Maul', 'Steam Hammer', 'Magnet Maul', 'Warhead', 'Permafrost Ram', 'Worldforge'],
-  plate: ['Watch Cuirass', 'Riveted Plate', 'Rune Plate', 'Chrome Harness', 'Bulkhead Armour', 'Frostforged Plate', 'Aegis Shell'],
-  leather: ['Trail Jacket', 'Wolfhide Vest', 'Mire Leathers', 'Dune Duster', 'Phase Suit', 'Stalker Coat', 'Orbit Skinsuit'],
-  robe: ['Novice Robe', 'Prism Robe', 'Mirelight Robe', 'Mirage Vestment', 'Circuit Mantle', 'Aurora Robe', 'Nebula Raiment'],
+  sword: ['Militia Blade', 'Pulse Sabre', 'Rune Falchion', 'Ion Longsword', 'Dragonbreaker', 'Aurora Edge', 'Starsunder', 'Lucid Edge'],
+  staff: ['Ash Rod', 'Prism Wand', 'Circuit Staff', 'Void Sceptre', 'Tesla Crook', 'Glacier Spire', 'Collapsar', 'Dreamcatcher'],
+  bow: ['Hunting Bow', 'Recurve Mk II', 'Coil Bow', 'Railbow', 'Mirage Longbow', 'Frostline', 'Lightyear', 'Last Constellation'],
+  dagger: ['Paring Knives', 'Shock Fangs', 'Venom Pair', 'Phase Knives', 'Widowmakers', 'Icepick Twins', 'Eclipse Pair', 'Sleep and Death'],
+  mace: ['Pilgrim Staff', 'Halo Rod', 'Chime of Dawn', 'Sunlit Crosier', 'Beacon Staff', 'Aurora Crosier', 'Seraph Relay', 'Morningbringer'],
+  hammer: ['Pipe Wrench', 'Piston Maul', 'Steam Hammer', 'Magnet Maul', 'Warhead', 'Permafrost Ram', 'Worldforge', 'Waking Hammer'],
+  plate: ['Watch Cuirass', 'Riveted Plate', 'Rune Plate', 'Chrome Harness', 'Bulkhead Armour', 'Frostforged Plate', 'Aegis Shell', 'Mirrorplate'],
+  leather: ['Trail Jacket', 'Wolfhide Vest', 'Mire Leathers', 'Dune Duster', 'Phase Suit', 'Stalker Coat', 'Orbit Skinsuit', 'Nightmare Hide'],
+  robe: ['Novice Robe', 'Prism Robe', 'Mirelight Robe', 'Mirage Vestment', 'Circuit Mantle', 'Aurora Robe', 'Nebula Raiment', 'Cloth of Slumber'],
 };
-const W_ATK = [18, 36, 58, 84, 114, 150, 196];
-const D_BODY = [10, 18, 28, 40, 53, 67, 84];
+const W_ATK = [18, 36, 58, 84, 114, 150, 196, 246];
+const D_BODY = [10, 18, 28, 40, 53, 67, 84, 103];
 const lineOf = (k, v) => Object.keys(LINES).filter((l) => LINES[l][k] === v);
 for (const w of ['sword', 'staff', 'bow', 'dagger', 'mace', 'hammer']) {
   NAMES[w].forEach((name, t) => {
@@ -79,9 +118,9 @@ for (const a of ['plate', 'leather', 'robe']) {
     add(`a_${a}_${t + 1}`, { name, kind: 'gear', slot: 'armor', tier: t, lvl: TIER_LV[t], lines: lineOf('armor', a), price: Math.round(TIER_COST[t] * 0.9), mods, cards: 1, icon: `${a}:${t}` });
   });
 }
-const pre = ['Worn', 'Riveted', 'Runed', 'Chrome', 'Void-lined', 'Aurora', 'Starforged'];
+const pre = ['Worn', 'Riveted', 'Runed', 'Chrome', 'Void-lined', 'Aurora', 'Starforged', 'Oneiric'];
 pre.forEach((p, t) => {
-  const d = [3, 6, 9, 13, 18, 23, 30][t], c = Math.round(TIER_COST[t] * 0.55);
+  const d = [3, 6, 9, 13, 18, 23, 30, 37][t], c = Math.round(TIER_COST[t] * 0.55);
   const base = { kind: 'gear', tier: t, lvl: TIER_LV[t], price: c, cards: 1 };
   add(`h_${t + 1}`, { ...base, name: `${p} Circlet`, slot: 'head', mods: { def: d, mdef: 1 + t * 2 }, icon: `helm:${t}` });
   add(`b_${t + 1}`, { ...base, name: `${p} Boots`, slot: 'boots', mods: { def: d, movep: 2 + t }, icon: `boots:${t}` });
@@ -104,8 +143,41 @@ relic('r_sandmaw', 'Maw Greaves', 'boots', 34, { def: 20, movep: 9, vit: 4 }, 'b
 relic('r_warden', 'Warden\'s Plate Core', 'offhand', 42, { def: 34, dmgred: 5, hp: 260 }, 'gear:6', 'Still following its last order.');
 relic('r_aurora', 'Aurora Mantle', 'cloak', 50, { def: 20, flee: 12, mdef: 24, res: { frost: 25 } }, 'cloak:5', 'The northern sky, folded.');
 relic('r_vulkar', 'Furnace Heart', 'acc', 55, { atkp: 7, matkp: 7, res: { fire: 25 } }, 'ring:3', 'Beats once a minute.');
+relic('r_tide', 'Tidemaw Whisker', 'acc', 18, { agi: 3, vit: 3, res: { frost: 10 } }, 'ring:1', 'It twitches before rain.');
+relic('r_lumora', 'Lamp of the Deep', 'offhand', 24, { matk: 14, atk: 14, sp: 60, mdef: 8 }, 'cell:cyan', 'Moths follow you now.');
+relic('r_orrery', 'Escapement Heart', 'acc', 36, { aspdp: 6, castp: 6, dex: 5 }, 'gear:4', 'Tick. Tick. Tick.');
+relic('r_root', 'Rootfather\'s Mask', 'head', 45, { def: 28, hpp: 8, hpregen: 0.5, vit: 5 }, 'helm:1', 'Smells like rain on warm soil.');
+relic('r_dream', 'Sleeping Sky', 'cloak', 66, { def: 34, flee: 18, mdef: 34, atkp: 6, matkp: 6 }, 'cloak:7', 'Stars move in the folds.');
+relic('r_spire1', 'Climber\'s Knot', 'acc', 30, { hpp: 5, movep: 4, dmgred: 2 }, 'ring:7', 'Never comes undone.');
+relic('r_spire2', 'Spire Signet', 'acc', 50, { atkp: 6, matkp: 6, crit: 6 }, 'ring:4', 'Points up, always.');
+relic('r_spire3', 'Crown of the Hundredth Floor', 'head', 60, { def: 34, atkp: 6, matkp: 6, hpp: 8 }, 'helm:7', 'Nobody has asked what is on floor one hundred and one.');
+relic('r_rift', 'Riftwalker Treads', 'boots', 48, { def: 26, movep: 12, flee: 10, aspdp: 4 }, 'boots:7', 'One step here, one step elsewhere.');
 relic('r_hollow', 'Eye of the Hollow Star', 'acc', 60, { atkp: 10, matkp: 10, critdmg: 15, castp: 8 }, 'ring:6', 'It looks back.');
-export const BOSS_RELIC = { bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow' };
+export const BOSS_RELIC = { bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream' };
+
+// ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.
+export const COSTUMES = {
+  cat: ['Cat Ears', 4000, { agi: 1 }, 'tailor'], bunny: ['Bunny Ears', 4000, { luk: 1 }, 'tailor'], straw: ['Straw Hat', 2500, { vit: 1 }, 'tailor'], beanie: ['Propeller Beanie', 6000, { movep: 1 }, 'tailor'],
+  tophat: ['Gentle Top Hat', 9000, { dex: 1 }, 'tailor'], pirate: ['Wrecker\'s Tricorne', 12000, { str: 1 }, 'tailor'], wreath: ['Flower Wreath', 5000, { spregen: 3 }, 'tailor'], phones: ['Relay Headphones', 15000, { hit: 3 }, 'tailor'],
+  chef: ['Chef\'s Hat', 0, { hpregen: 0.1 }, 'craft'], miner: ['Miner\'s Lamp', 0, { def: 2 }, 'craft'], fishhat: ['Fish Hat', 0, { luk: 2 }, 'craft'], cogs: ['Clockwork Topper', 0, { aspdp: 1 }, 'craft'],
+  shroom: ['Glowcap Hood', 0, { matk: 4 }, 'craft'], frog: ['Frog Hood', 0, { flee: 3 }, 'craft'], sprout: ['Sprout', 0, { hp: 60 }, 'craft'], slime: ['Glimmop on Head', 0, { hp: 40, luk: 1 }, 'craft'],
+  devil: ['Imp Horns', 0, { atk: 5 }, 'spire'], halo: ['Borrowed Halo', 0, { mdef: 4 }, 'spire'], crown: ['Paper Crown', 0, { hpp: 1 }, 'spire'], starhat: ['Star Tiara', 0, { matkp: 1, atkp: 1 }, 'spire'], visor: ['Void Diver Helm', 0, { def: 4, mdef: 4 }, 'spire'],
+  jester: ['Jester\'s Bells', 0, { crit: 2 }, 'boss'], ram: ['Lull Horns', 0, { hp: 150 }, 'boss'], moth: ['Lumora\'s Feelers', 0, { sp: 40 }, 'boss'], fin: ['Tidemaw Fin', 0, { agi: 2 }, 'boss'], antler: ['Rootfather Antlers', 0, { vit: 2 }, 'boss'], moon: ['Pet Moon', 0, { castp: 2 }, 'boss'],
+  laurel: ['Laurels of the First Hundred', 0, { luk: 2 }, 'feat'], plushie: ['Plush Passenger', 0, { hp: 100 }, 'feat'], cat2: ['Hollow Cat Ears', 0, { agi: 2 }, 'feat'],
+};
+for (const [k, [name, price, mods, from]] of Object.entries(COSTUMES)) add(`cos_${k}`, { name, kind: 'gear', slot: 'costume', look: k, tier: 0, lvl: 1, price: price || 8000, mods, cards: 0, unique: true, from, icon: `hat:${k}`, desc: 'A costume. It shows over whatever you wear.' });
+export const BOSS_COSTUME = { tidemaw: 'cos_fin', lumora: 'cos_moth', orrery: 'cos_cogs', rootfather: 'cos_antler', oneiros: 'cos_moon', nhalzur: 'cos_cat2', dreamjester: 'cos_jester', lullsheep: 'cos_ram' };
+
+// ---- companions: a hatched egg follows its owner and shares a gift that grows with the bond
+export const PETS = {
+  glimmop: ['Glimmop', { hpp: 0.6 }, 3000], moonhare: ['Moonhare', { movep: 0.7 }, 5000], buzzbit: ['Buzzbit', { aspdp: 0.6 }, 5000], petalwing: ['Petalwing', { flee: 1.4 }, 0], shellmop: ['Shellmop', { def: 1.6 }, 0], pebblecrab: ['Pebble Crab', { dmgred: 0.35 }, 0],
+  glowmoth: ['Glowmoth', { spregen: 3 }, 0], cogbeetle: ['Cogbeetle', { hit: 1.6 }, 0], tomeling: ['Biting Tome', { matkp: 0.55 }, 0], clockowl: ['Clockwork Owl', { castp: 0.7 }, 0], sparkwisp: ['Spark Wisp', { crit: 0.7 }, 0], glacierhare: ['Glacier Hare', { agi: 0.8 }, 0],
+  magmop: ['Magmop', { atkp: 0.55 }, 0], starwing: ['Starwing', { dropp: 1.2 }, 0], dartfrog: ['Dart Frog', { luk: 1.2 }, 0], lullsheep: ['Lullsheep', { xpp: 0.8 }, 0], plushling: ['Plushling', { hpp: 0.7, vit: 0.4 }, 0], papercrane: ['Paper Crane', { atkp: 0.4, matkp: 0.4 }, 0],
+};
+export const BOND_CAP = 10;
+export const bondNeed = (b) => 40 + b * b * 25; // shared kills to the next bond level
+for (const [k, [name, , price]] of Object.entries(PETS)) add(`egg_${k}`, { name: `${name} Egg`, kind: 'egg', pet: k, price: price || 4000, icon: `egg:${MOBS[k].el}`, desc: `Hatches a ${name} companion.` });
+export const petMods = (p) => { const m = {}; for (const [k, v] of Object.entries(PETS[p.id][1])) m[k] = +(v * (2 + p.b)).toFixed(2); return m; };
 
 // ---- cards
 for (const m of Object.values(MOBS)) {
@@ -124,6 +196,10 @@ export function dropsOf(m) {
   if (m.level >= 28) d.push(['starcore', 0.11, 1, 1]);
   if (m.level >= 8) d.push(['aetherore', 0.02, 1, 1], ['staralloy', 0.012, 1, 1]);
   d.push([`card_${m.id}`, m.boss ? 0.12 : 0.006, 1, 1]);
+  if (PETS[m.id]) d.push([`egg_${m.id}`, 0.007, 1, 1]);
+  if (m.race === 'machine' && m.level >= 28 && m.level < 45) d.push(['clockwork', 0.12, 1, 1]);
+  if (m.level >= 60) d.push(['dreamsilk', 0.08, 1, 1]);
+  if (BOSS_COSTUME[m.id]) d.push([BOSS_COSTUME[m.id], m.boss ? 0.15 : 0.004, 1, 1]);
   if (m.boss) d.push([BOSS_RELIC[m.id], 0.35, 1, 1], ['staralloy', 1, 2, 4], ['aetherore', 1, 2, 5], [pot, 1, 5, 9]);
   return d;
 }
@@ -138,13 +214,23 @@ export const SHOPS = {
   alchemist: ['potion_s', 'potion_m', 'potion_l', 'potion_x', 'ether_s', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'ration', 'stim', 'aetherore', 'staralloy'],
   nomad: ['potion_m', 'potion_l', 'ether_m', 'scrubber', 'blinkchip', 'beacon', 'stim', ...upTo(4, (i) => i.tier >= 3 && i.slot === 'weapon')],
   field: ['potion_m', 'potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration'],
+  angler: ['potion_s', 'potion_m', 'ether_s', 'blinkchip', 'beacon', 'f_minnow', ...upTo(2, (i) => i.tier === 1 || i.tier === 2 && i.slot === 'weapon')],
+  tailor: Object.keys(COSTUMES).filter((k) => COSTUMES[k][3] === 'tailor').map((k) => `cos_${k}`),
+  pets: ['egg_glimmop', 'egg_moonhare', 'egg_buzzbit', 'potion_l', 'beacon'],
+  vael: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration', 'aetherore', 'staralloy', ...upTo(5, (i) => i.tier >= 4 || i.slot === 'acc')],
+  spire: [],
+};
+// priced in tokens instead of credits: item -> [token, amount]
+export const TOKEN_SHOP = {
+  spire: { r_spire1: ['sigil', 40], r_spire2: ['sigil', 160], r_spire3: ['sigil', 420], cos_devil: ['sigil', 60], cos_halo: ['sigil', 60], cos_crown: ['sigil', 45], cos_starhat: ['sigil', 120], cos_visor: ['sigil', 120], egg_papercrane: ['sigil', 150], elixir: ['sigil', 6], staralloy: ['sigil', 3], aetherore: ['sigil', 2] },
+  seal: { tonic: ['seal', 3], clover: ['seal', 3], staralloy: ['seal', 3], aetherore: ['seal', 2], egg_petalwing: ['seal', 30], egg_cogbeetle: ['seal', 30], egg_starwing: ['seal', 60], cos_plushie: ['seal', 50], starcore: ['seal', 1], runeshard: ['seal', 1] },
 };
 export const sellPrice = (it) => Math.max(1, Math.floor(it.price * (it.kind === 'gear' ? 0.25 : it.kind === 'mat' ? 1 : 0.4)));
 export const canWear = (it, c) => it.kind === 'gear' && c.level >= it.lvl && (!it.lines || it.lines.includes(c.line));
 
 export const MOD_NAME = {
   str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK', atk: 'ATK', matk: 'MATK', def: 'DEF', mdef: 'MDEF', hp: 'Max HP', sp: 'Max SP', hpp: 'Max HP %', spp: 'Max SP %', atkp: 'ATK %', matkp: 'MATK %',
-  hit: 'HIT', flee: 'FLEE', crit: 'Critical %', critdmg: 'Critical damage %', aspdp: 'Attack speed %', movep: 'Move speed %', castp: 'Cast time -%', dmgred: 'Damage taken -%', reflect: 'Reflect %', lifesteal: 'Life steal %',
+  hit: 'HIT', flee: 'FLEE', crit: 'Critical %', critdmg: 'Critical damage %', aspdp: 'Attack speed %', movep: 'Move speed %', castp: 'Cast time -%', dmgred: 'Damage taken -%', xpp: 'Experience %', dropp: 'Drop chance %', reflect: 'Reflect %', lifesteal: 'Life steal %',
   hpregen: 'HP regen %', spregen: 'SP regen %', healp: 'Healing %', range: 'Range', defp: 'DEF %',
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);

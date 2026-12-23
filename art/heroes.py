@@ -1,9 +1,14 @@
 """The 18 playable looks: six classes, three forms each, two body types."""
 import sys
 
+import kit
+from kit import _camera_basis
+
 from chibi import *
 
 W = dict  # shorthand
+BARE = "bare" in sys.argv                  # a second set without headgear, for costumes (python heroes.py bare)
+DIR = "bare" if BARE else "heroes"
 LOOKS = {
     # ---- Vanguard line: sword and shield, cyan runes
     "vanguard1": W(style="slash", outfit="tunic", c1=(255, (0.27, 0.72), 0.13), c2=(250, (0.25, 0.55), 0.03), glow=205, hat="band", pads="small",
@@ -57,7 +62,7 @@ DYES = {"Class": None, "Scarlet": 22, "Amber": 70, "Moss": 135, "Teal": 195, "Co
 
 def frame_job(job):
     name, sex, anim, i, d, yaw = job
-    L = LOOKS[name]
+    L = LOOKS[name] if not BARE else {**LOOKS[name], "hat": None}
     pal = palette(L)
     m = build(L, sex, pose_for(L["style"], anim, i, ANIMS[anim]))
     return job, sprite(m, MATS, pal, CELL, FOOT, yaw=yaw, ss=3)
@@ -75,6 +80,21 @@ def make(spec):
     return Palette.generated({"x": spec}).ramps["x"]
 
 
+def heads(L, ys):
+    """Where the head sits in every frame, and which of the 8 headgear views matches the way it is turned."""
+    out = {}
+    face = V(1, 0, 0)
+    axes = [np.stack(_camera_basis(camera(CELL, FOOT, y))[1:4]) for y in ys]
+    for a, n in ANIMS.items():
+        for i in range(n):
+            J = solve(pose_for(L["style"], a, i, n))
+            for d in range(8):
+                p = axes[d] @ J["head"]
+                f = axes[d] @ (J["Rh"] @ face)
+                out[f"{a}{d}{i}"] = [round(float(p[1]) * kit.PPU), -round(float(p[2]) * kit.PPU), int(np.argmax([(axes[q] @ face) @ f for q in range(8)]))]
+    return out
+
+
 def main(only=None):
     ys = yaws()
     names = [n for n in LOOKS if not only or n in only]
@@ -87,11 +107,11 @@ def main(only=None):
             if len(fr) == need:
                 L = LOOKS[n]
                 pal = palette(L)
-                rects = pack_atlas(fr, pal, OUT / "heroes" / f"{n}_{s}.png", CELL[0] // 2, CELL[1] - FOOT)
-                write_json(OUT / "heroes" / f"{n}_{s}.json", dict(anims=ANIMS, frames=rects, **meta_for(L, pal)))
+                rects = pack_atlas(fr, pal, OUT / DIR / f"{n}_{s}.png", CELL[0] // 2, CELL[1] - FOOT)
+                write_json(OUT / DIR / f"{n}_{s}.json", dict(anims=ANIMS, frames=rects, **({"head": heads(L, ys)} if BARE else {}), **meta_for(L, pal)))
                 print("hero", n, s, flush=True)
                 del acc[(n, s)]
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([a for a in sys.argv[1:] if a != "bare"])

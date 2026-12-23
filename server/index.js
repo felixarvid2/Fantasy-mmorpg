@@ -34,7 +34,7 @@ async function serve(req, res) {
 
 export function start({ port = 8080, host, dbFile = join(ROOT, 'data', 'world.db'), dev = false, xpRate = 1, dropRate = 1, maxPlayers = 500, trustProxy = false, quiet = false, bots = 0 } = {}) {
   const db = openDb(dbFile), dirty = new Map(), tokens = new Map(), tries = new Map();
-  const world = new World({ dev, xpRate, dropRate, onSave: (c) => dirty.set(c.name, c) });
+  const world = new World({ dev, xpRate, dropRate, onSave: (c) => dirty.set(c.name, c), meta: db.meta(), onMeta: (m) => { try { db.saveMeta(m); } catch (e) { console.error('meta save failed', e); } } });
   const think = bots ? addBots(world, bots) : () => {};
   const flush = () => { if (!dirty.size) return; const l = [...dirty.values()]; dirty.clear(); try { db.tx(() => l.forEach(db.saveChar)); } catch (e) { l.forEach((c) => dirty.has(c.name) || dirty.set(c.name, c)); console.error('save failed', e); } };
   const http = createServer(serve), wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 8192, perMessageDeflate: { threshold: 1024, concurrencyLimit: 4 } });

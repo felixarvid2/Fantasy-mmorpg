@@ -1,0 +1,302 @@
+"""Costume headgear: drawn as a separate layer over bare-headed heroes, so any hat fits any class.
+Each hat is rendered in 8 directions around an invisible head that cuts away what it would hide."""
+import kit
+from kit import *
+
+RAMP = dict(
+    steel=(250, 7, (0.25, 0.97), 0.02), dark=(270, 5, (0.14, 0.42), 0.03), gold=(82, 6, (0.4, 0.95), 0.13), wood=(55, 6, (0.26, 0.7), 0.08), white=(250, 6, (0.5, 0.99), 0.015),
+    rose=(12, 6, (0.32, 0.85), 0.19), amber=(65, 6, (0.4, 0.93), 0.15), lime=(140, 6, (0.36, 0.92), 0.17), cyan=(215, 6, (0.38, 0.94), 0.13), violet=(305, 6, (0.34, 0.88), 0.18),
+    fire=(42, 6, (0.45, 0.94), 0.18), skin=(60, 5, (0.45, 0.88), 0.07), straw=(90, 6, (0.45, 0.93), 0.1), navy=(262, 6, (0.18, 0.55), 0.09), moss=(130, 6, (0.25, 0.68), 0.1), pink=(355, 5, (0.55, 0.92), 0.12))
+MATS = {k: Material(k, gain=0.88, bias=0.1, spec=0.2, shine=10) for k in RAMP}
+MATS.update(steel=Material("steel", gain=0.92, bias=0.04, spec=1.0, shine=18), gold=Material("gold", gain=0.92, bias=0.06, spec=1.0, shine=18), cyan=Material("cyan", gain=0.6, bias=0.4, spec=0.7), wood=Material("wood", gain=0.9, bias=0.08, bump=0.4, bump_freq=22.0))
+YY = V(0, 1, 0)
+
+
+def ears(m, a, b, h=0.17, w=0.075, z=0.14, lean=0.05):
+    for s in (-1, 1):
+        m.cyl((-0.01, 0.16, z * s), (-0.02, 0.2 + h, (z + lean) * s), w, a, k=0.015, r2=0.012)
+        m.cyl((0.03, 0.17, z * s), (0.022, 0.17 + h, (z + lean * 0.9) * s), w * 0.6, b, r2=0.008)
+
+
+def curve(m, pts, r0, r1, mat, k=0.01):
+    n = len(pts) - 1
+    for i in range(n):
+        a, b = i / n, (i + 1) / n
+        m.capsule(pts[i], pts[i + 1], r0 + (r1 - r0) * a, r0 + (r1 - r0) * b, mat, k=k)
+
+
+def brim(m, r, y, mat, pitch=0.08, th=0.028):
+    m.ellipsoid((-0.02, y, 0), (r, th, r), mat, R=rot(pitch=pitch))
+
+
+def horns(m, mat, r=0.13, thick=0.06, turns=1.5, z=0.2, y=0.12):
+    for s in (-1, 1):
+        t = np.linspace(0, turns * math.pi, 12)
+        curve(m, [(-0.02 - r * math.sin(a) * 0.9, y + r * (1 - math.cos(a)) * -0.6 + 0.08 * math.sin(a), (z + 0.035 * a) * s) for a in t], thick, 0.014, mat)
+
+
+def hood(m, mat, r=0.262):
+    m.ellipsoid((-0.05, 0.045, 0), (r, r, r + 0.005), mat)
+    m.torus((0.075, 0.03, 0), 0.222, 0.036, mat, axis=(1, 0.18, 0), k=0.02)
+    m.capsule((-0.12, -0.12, 0), (-0.13, -0.2, 0), 0.17, 0.15, mat, k=0.04)
+
+
+def hat(m, n):
+    if n in ("cat", "cat2"):
+        ears(m, "dark" if n == "cat2" else "amber", "violet" if n == "cat2" else "pink")
+        m.torus((-0.02, 0.06, 0), 0.236, 0.014, "dark", axis=(0, 0.1, 1) if 0 else (1, 0.02, 0))
+        if n == "cat2":
+            for s in (-1, 1):
+                m.sphere((0.0, 0.2, 0.2 * s), 0.03, "violet")
+    elif n == "bunny":
+        for s in (-1, 1):
+            m.capsule((-0.01, 0.2, 0.09 * s), (-0.03, 0.5, (0.13 if s < 0 else 0.16) * s), 0.052, 0.06, "white", k=0.02)
+            m.capsule((0.03, 0.24, 0.092 * s), (0.02, 0.48, (0.13 if s < 0 else 0.16) * s), 0.028, 0.034, "pink")
+        m.capsule((-0.03, 0.5, 0.16), (0.07, 0.42, 0.25), 0.06, 0.04, "white", k=0.03)
+        m.torus((-0.01, 0.05, 0), 0.238, 0.02, "rose", axis=(1, 0.02, 0))
+    elif n == "straw":
+        brim(m, 0.4, 0.13, "straw")
+        m.ellipsoid((-0.02, 0.17, 0), (0.225, 0.14, 0.225), "straw", k=0.02)
+        m.torus((-0.02, 0.165, 0), 0.224, 0.024, "rose")
+        for r in (0.3, 0.36):
+            m.torus((-0.02, 0.146, 0), r, 0.008, "wood", axis=rot(pitch=0.08) @ YY)
+    elif n == "beanie":
+        for i, c in enumerate(("rose", "amber", "lime", "cyan")):
+            a = i * math.pi / 2
+            m.ellipsoid((-0.02 + 0.06 * math.cos(a), 0.13, 0.06 * math.sin(a)), (0.2, 0.17, 0.2), c)
+        m.torus((-0.02, 0.11, 0), 0.236, 0.026, "navy")
+        m.capsule((-0.02, 0.28, 0), (-0.02, 0.37, 0), 0.016, None, "steel")
+        for s in (-1, 1):
+            m.ellipsoid((-0.02, 0.375, 0.11 * s), (0.036, 0.012, 0.11), "amber", R=rot(pitch=0.3 * s))
+        m.sphere((-0.02, 0.38, 0), 0.028, "rose")
+    elif n == "tophat":
+        brim(m, 0.33, 0.14, "dark", 0.05, 0.024)
+        m.cyl((-0.02, 0.14, 0), (-0.03, 0.44, 0), 0.2, "dark", r2=0.225)
+        m.cyl((-0.02, 0.16, 0), (-0.022, 0.215, 0), 0.206, "violet", r2=0.209)
+        m.sphere((0.17, 0.19, 0.08), 0.03, "gold")
+    elif n == "pirate":
+        for a in (0, 2.094, 4.189):
+            c, s = math.cos(a + 1.047), math.sin(a + 1.047)
+            m.ellipsoid((-0.02 + 0.2 * c, 0.21, 0.2 * s), (0.05, 0.11, 0.27), "navy", R=rot(yaw=-(a + 1.047)) @ rot(pitch=0.25))
+        m.ellipsoid((-0.02, 0.16, 0), (0.24, 0.15, 0.24), "navy")
+        m.sphere((0.225, 0.22, 0.09), 0.055, "white")
+        m.box((0.25, 0.165, 0.09), (0.02, 0.022, 0.034), "white", r=0.01)
+        curve(m, [(-0.1, 0.2, -0.2), (-0.2, 0.36, -0.26), (-0.32, 0.38, -0.26)], 0.03, 0.05, "rose", 0.03)
+        m.torus((-0.02, 0.12, 0), 0.25, 0.02, "gold")
+    elif n in ("wreath", "laurel"):
+        for i in range(14):
+            a = i / 14 * 2 * math.pi
+            p = V(-0.02 + 0.235 * math.cos(a), 0.115 + 0.012 * math.cos(a), 0.235 * math.sin(a))
+            if n == "laurel":
+                if abs(a - math.pi * 0) > 0.3 and a < 6:
+                    m.ellipsoid(p + V(0, 0.03, 0), (0.02, 0.06, 0.034), "gold", R=rot(yaw=-a) @ rot(roll=0.6 if a < math.pi else -0.6))
+            else:
+                m.sphere(p, 0.036, "moss")
+                if i % 2 == 0:
+                    c = ("rose", "white", "amber", "violet", "pink", "cyan", "white")[i // 2]
+                    for q in range(5):
+                        b = q * 1.2566
+                        m.sphere(p * 1.06 + V(-math.sin(a) * 0.036 * math.cos(b), 0.02 + 0.036 * math.sin(b), math.cos(a) * 0.036 * math.cos(b)), 0.027, c)
+                    m.sphere(p * 1.17 + V(0, 0.0, 0), 0.02, "gold")
+        if n == "laurel":
+            m.torus((-0.02, 0.11, 0), 0.235, 0.012, "gold")
+    elif n == "phones":
+        curve(m, [(-0.01, 0.06 + 0.245 * math.sin(a), 0.262 * math.cos(a)) for a in np.linspace(0.1, math.pi - 0.1, 12)], 0.026, 0.026, "dark")
+        for s in (-1, 1):
+            m.cyl((0, 0.0, 0.225 * s), (0, 0.0, 0.29 * s), 0.09, "steel")
+            m.torus((0, 0.0, 0.29 * s), 0.055, 0.018, "cyan", axis=(0, 0, 1))
+        curve(m, [(0.02, -0.06, 0.27), (0.13, -0.15, 0.22), (0.22, -0.15, 0.1)], 0.012, 0.012, "steel")
+        m.sphere((0.225, -0.15, 0.09), 0.024, "rose")
+    elif n == "chef":
+        m.cyl((-0.02, 0.1, 0), (-0.02, 0.24, 0), 0.226, "white", r2=0.21)
+        for i in range(7):
+            a = i / 7 * 6.283
+            m.sphere((-0.02 + 0.15 * math.cos(a), 0.33, 0.15 * math.sin(a)), 0.115, "white", k=0.02)
+        m.sphere((-0.02, 0.38, 0), 0.15, "white", k=0.03)
+    elif n == "miner":
+        m.ellipsoid((-0.03, 0.09, 0), (0.262, 0.2, 0.262), "amber")
+        brim(m, 0.31, 0.09, "amber", 0.1, 0.022)
+        m.capsule((-0.2, 0.22, 0), (0.17, 0.25, 0), 0.028, None, "wood")
+        m.cyl((0.2, 0.19, 0), (0.29, 0.2, 0), 0.066, "steel")
+        m.sphere((0.29, 0.2, 0), 0.05, "cyan")
+    elif n == "fishhat":
+        m.ellipsoid((0.0, 0.2, 0), (0.33, 0.13, 0.14), "cyan")
+        m.ellipsoid((0.02, 0.16, 0), (0.3, 0.1, 0.12), "white")
+        for s in (-1, 1):
+            m.capsule((-0.3, 0.2, 0), (-0.43, 0.2 + 0.12 * s, 0), 0.05, 0.03, "cyan", k=0.03)
+            m.sphere((0.2, 0.225, 0.105 * s), 0.045, "white")
+            m.sphere((0.225, 0.23, 0.135 * s), 0.024, "dark")
+        m.ellipsoid((-0.03, 0.34, 0), (0.12, 0.07, 0.018), "cyan", R=rot(pitch=-0.3), k=0.02)
+    elif n == "cogs":
+        brim(m, 0.32, 0.14, "wood", 0.06, 0.026)
+        m.cyl((-0.02, 0.14, 0), (-0.03, 0.37, 0), 0.2, "wood", r2=0.19)
+        m.torus((-0.02, 0.17, 0), 0.204, 0.022, "gold")
+        for c, r, mt in (((0.18, 0.28, 0.06), 0.075, "gold"), ((0.17, 0.22, -0.08), 0.052, "steel")):
+            m.torus(c, r, 0.02, mt, axis=(1, 0.05, 0))
+            for i in range(8):
+                a = i * 0.785
+                m.sphere((c[0], c[1] + (r + 0.02) * math.sin(a), c[2] + (r + 0.02) * math.cos(a)), 0.02, mt)
+            m.sphere(c, 0.026, "cyan")
+        m.capsule((-0.08, 0.36, -0.1), (-0.09, 0.47, -0.11), 0.034, None, "gold")
+    elif n == "shroom":
+        m.ellipsoid((-0.02, 0.14, 0), (0.38, 0.2, 0.38), "violet")
+        m.ellipsoid((-0.02, 0.09, 0), (0.34, 0.08, 0.34), "white")
+        for a, r, y, s in ((0.3, 0.27, 0.24, 0.055), (1.7, 0.22, 0.285, 0.065), (3.0, 0.27, 0.24, 0.05), (4.3, 0.24, 0.27, 0.06), (5.3, 0.3, 0.2, 0.045), (0.9, 0.1, 0.335, 0.05)):
+            m.sphere((-0.02 + r * math.cos(a), y, r * math.sin(a)), s, "cyan")
+    elif n == "frog":
+        hood(m, "lime")
+        for s in (-1, 1):
+            m.sphere((0.05, 0.27, 0.13 * s), 0.085, "lime", k=0.02)
+            m.sphere((0.11, 0.285, 0.135 * s), 0.054, "white")
+            m.sphere((0.155, 0.29, 0.135 * s), 0.026, "dark")
+            m.ellipsoid((0.17, 0.15, 0.13 * s), (0.02, 0.02, 0.035), "pink")
+    elif n == "sprout":
+        m.capsule((0, 0.2, 0), (-0.01, 0.35, 0.01), 0.02, 0.016, "moss")
+        for s in (-1, 1):
+            m.ellipsoid((-0.01, 0.4, 0.1 * s), (0.06, 0.025, 0.11), "lime", R=rot(roll=0.4 * s))
+        m.sphere((0, 0.22, 0), 0.045, "wood", k=0.02)
+    elif n == "slime":
+        m.ellipsoid((-0.02, 0.3, 0), (0.2, 0.15, 0.2), "cyan")
+        m.ellipsoid((-0.02, 0.22, 0), (0.235, 0.08, 0.235), "cyan", k=0.05)
+        for s in (-1, 1):
+            m.sphere((0.155, 0.3, 0.07 * s), 0.028, "dark")
+            m.sphere((0.03, 0.42, 0.06 * s), 0.02, "cyan")
+            m.capsule((-0.02, 0.42, 0.05 * s), (-0.02, 0.52, 0.09 * s), 0.012, None, "steel")
+            m.sphere((-0.02, 0.53, 0.09 * s), 0.028, "amber")
+        m.ellipsoid((0.08, 0.38, 0.07), (0.04, 0.03, 0.04), "white")
+    elif n == "devil":
+        for s in (-1, 1):
+            curve(m, [(0.05, 0.18, 0.12 * s), (0.07, 0.27, 0.19 * s), (0.04, 0.35, 0.2 * s), (0.0, 0.41, 0.17 * s)], 0.055, 0.012, "rose")
+            m.torus((0.05, 0.19, 0.125 * s), 0.05, 0.015, "dark", axis=(0.1, 1, 0.5 * s))
+    elif n == "halo":
+        m.torus((-0.04, 0.4, 0), 0.19, 0.028, "amber", axis=(-0.18, 1, 0))
+        m.torus((-0.04, 0.4, 0), 0.19, 0.013, "white", axis=(-0.18, 1, 0))
+        for s in (-1, 1):
+            for i in range(3):
+                m.capsule((-0.09, 0.1 - 0.05 * i, 0.22 * s), (-0.19, 0.2 - 0.075 * i, (0.38 - 0.03 * i) * s), 0.04, 0.02, "white")
+    elif n in ("crown", "starhat"):
+        g = "gold" if n == "crown" else "steel"
+        y, r = (0.2, 0.15) if n == "crown" else (0.13, 0.236)
+        m.torus((-0.02, y, 0), r, 0.026, g)
+        if n == "crown":
+            m.cyl((-0.02, y, 0), (-0.02, y + 0.09, 0), r + 0.012, g, r2=r + 0.03)
+            for i in range(6):
+                a = i * 1.047
+                q = V(-0.02 + (r + 0.02) * math.cos(a), y + 0.09, (r + 0.02) * math.sin(a))
+                m.cyl(q - V(0, 0.03, 0), q + V(0.02 * math.cos(a), 0.11, 0.02 * math.sin(a)), 0.055, g, r2=0.012)
+                m.sphere(q + V(0.02 * math.cos(a), 0.11, 0.02 * math.sin(a)), 0.024, "rose" if i % 2 else "cyan")
+        else:
+            for z, h, c in ((0, 0.12, "amber"), (-0.12, 0.075, "cyan"), (0.12, 0.075, "cyan")):
+                x = 0.21 - abs(z) * 0.45
+                for i in range(5):
+                    a = math.pi / 2 + i * 1.2566
+                    m.cyl((x + 0.02, y + 0.05 + h * 0.5, z), (x + 0.02, y + 0.05 + h * 0.5 + h * math.sin(a), z + h * math.cos(a)), h * 0.4, c, r2=0.008, k=0.01)
+    elif n == "visor":
+        m.ellipsoid((-0.02, 0.02, 0), (0.29, 0.285, 0.285), "navy")
+        m.ellipsoid((0.09, 0.0, 0), (0.215, 0.17, 0.225), "cyan")
+        m.torus((0.1, 0.0, 0), 0.215, 0.026, "steel", axis=(1, 0.08, 0))
+        for s in (-1, 1):
+            m.cyl((-0.02, 0.0, 0.26 * s), (-0.02, 0.0, 0.32 * s), 0.07, "steel")
+        m.capsule((-0.06, 0.28, 0.17), (-0.08, 0.46, 0.2), 0.014, 0.01, "steel")
+        m.sphere((-0.08, 0.47, 0.2), 0.026, "rose")
+    elif n == "jester":
+        m.ellipsoid((-0.02, 0.09, 0), (0.25, 0.2, 0.255), "violet")
+        m.torus((-0.02, 0.09, 0), 0.248, 0.03, "gold")
+        for a, c in ((1.2, "rose"), (3.3, "cyan"), (5.2, "violet")):
+            d = V(math.cos(a), 0, math.sin(a))
+            curve(m, [V(-0.02, 0.2, 0) + d * 0.08, V(-0.02, 0.4, 0) + d * 0.19, V(-0.02, 0.4, 0) + d * 0.34, V(-0.02, 0.27, 0) + d * 0.4], 0.12, 0.03, c, 0.03)
+            m.sphere(V(-0.02, 0.22, 0) + d * 0.41, 0.046, "gold")
+    elif n == "ram":
+        horns(m, "straw", 0.12, 0.066, 1.7, 0.21, 0.13)
+        for i in range(9):
+            a = i * 0.7
+            m.sphere((-0.03 + 0.12 * math.cos(a) * (i % 3 > 0), 0.24 + 0.02 * (i % 2), 0.12 * math.sin(a) * (i % 3 > 0)), 0.075, "white", k=0.01)
+    elif n == "moth":
+        for s in (-1, 1):
+            pts = [(0.09, 0.2, 0.07 * s), (0.13, 0.33, 0.13 * s), (0.14, 0.44, 0.22 * s), (0.11, 0.48, 0.33 * s)]
+            curve(m, pts, 0.018, 0.01, "straw")
+            for i in range(9):
+                f = i / 8 * 2.99
+                j = int(f)
+                q = V(*pts[j]) * (1 - f + j) + V(*pts[j + 1]) * (f - j)
+                L = 0.075 * math.sin((i + 1) / 10 * math.pi) + 0.02
+                m.capsule(q, q + V(0, L * 0.7, L * 0.8 * s), 0.014, 0.007, "straw")
+                m.capsule(q, q + V(0, -L * 0.7, L * 0.5 * s), 0.014, 0.007, "straw")
+            m.sphere((0.11, 0.48, 0.33 * s), 0.03, "cyan")
+        m.torus((-0.02, 0.1, 0), 0.24, 0.02, "white")
+    elif n == "fin":
+        hood(m, "navy")
+        m.ellipsoid((-0.05, 0.36, 0), (0.17, 0.16, 0.03), "navy", R=rot(pitch=-0.5), k=0.03)
+        for i in range(9):
+            a = -1.2 + i * 0.3
+            m.cyl((0.13, 0.03 + 0.21 * math.cos(a), 0.21 * math.sin(a)), (0.19, 0.03 + 0.15 * math.cos(a), 0.15 * math.sin(a)), 0.034, "white", r2=0.006)
+        for s in (-1, 1):
+            m.sphere((0.12, 0.2, 0.17 * s), 0.036, "rose")
+    elif n == "antler":
+        m.torus((-0.02, 0.12, 0), 0.236, 0.03, "moss")
+        for s in (-1, 1):
+            b = [(0, 0.19, 0.12 * s), (-0.03, 0.32, 0.22 * s), (-0.02, 0.45, 0.25 * s), (0.0, 0.56, 0.21 * s)]
+            curve(m, b, 0.036, 0.016, "wood")
+            m.capsule(b[1], (0.05, 0.4, 0.33 * s), 0.024, 0.01, "wood")
+            m.capsule(b[2], (-0.08, 0.54, 0.35 * s), 0.02, 0.01, "wood")
+            m.ellipsoid((0.05, 0.42, 0.33 * s), (0.03, 0.045, 0.03), "lime")
+            m.ellipsoid((0.0, 0.58, 0.2 * s), (0.03, 0.045, 0.03), "lime")
+        m.sphere((0.2, 0.15, 0.05), 0.04, "rose")
+    elif n == "moon":
+        for i in range(11):
+            a = -1.25 + i * 0.25
+            m.sphere((-0.02, 0.47 + 0.125 * math.sin(a), -0.03 + 0.125 * math.cos(a)), 0.055 * math.cos(a * 1.05) + 0.012, "amber", k=0.01)
+        for p in ((0.05, 0.4, -0.16), (0.0, 0.55, -0.12)):
+            m.sphere(p, 0.022, "white")
+        m.torus((-0.02, 0.3, 0), 0.16, 0.01, "cyan", axis=(0.25, 1, 0.1))
+    elif n == "plushie":
+        m.sphere((-0.02, 0.34, 0), 0.13, "pink")
+        m.ellipsoid((-0.05, 0.22, 0), (0.11, 0.09, 0.12), "pink", k=0.02)
+        for s in (-1, 1):
+            m.sphere((-0.03, 0.45, 0.1 * s), 0.052, "pink")
+            m.sphere((0.1, 0.36, 0.055 * s), 0.021, "dark")
+            m.capsule((0.0, 0.22, 0.1 * s), (0.12, 0.18, 0.12 * s), 0.044, None, "pink")
+        m.ellipsoid((0.105, 0.31, 0), (0.035, 0.032, 0.045), "white")
+        m.sphere((0.135, 0.325, 0), 0.015, "rose")
+
+
+NAMES = "cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2".split()
+OVER = {"visor"}                         # these cover the face, so the head must not cut them
+SIZE, FOOT = (76, 76), 26
+HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)
+
+
+def hold(m, n):
+    k = 0.985
+    m.ellipsoid((0, 0, 0), (0.225 * k, 0.225 * k, 0.222 * k), "hold")
+    if n not in OVER:
+        m.ellipsoid((-0.035, 0.045, 0), (0.232 * k, 0.232 * k, 0.243 * k), "hold")
+    m.capsule((-0.1, -0.05, 0), (-0.12, -0.2, 0), 0.15, 0.1, "hold")
+    m.ellipsoid((0, -0.45, 0), (0.16, 0.2, 0.2), "hold")
+
+
+def pal_for(n):
+    m = KModel()
+    hat(m, n)
+    return Palette.generated({**{k: dict(hue=h, n=q, light=l, chroma=c, shift_dark=25) for k, (h, q, l, c) in RAMP.items()}, "hold": HOLD})
+
+
+def one(job):
+    n, d, yaw = job
+    m = KModel()
+    hat(m, n)
+    hold(m, n)
+    pal = pal_for(n)
+    im = sprite(m, {**MATS, "hold": Material("hold")}, pal, SIZE, FOOT, yaw=yaw, ss=4)
+    held = {tuple(int(v) for v in c) for c in pal.ramps["hold"]}
+    bad = [i for i, c in enumerate(pal.colors) if i and tuple(int(v) for v in c) in held]
+    im[np.isin(im, bad)] = 0
+    return f"{n}{d}", im
+
+
+if __name__ == "__main__":
+    ys = yaws()
+    fr = dict(parallel(one, [(n, d, ys[d]) for n in NAMES for d in range(8)]))
+    rects = pack_atlas(fr, pal_for("cat"), OUT / "heroes" / "hats.png", SIZE[0] // 2, SIZE[1] - FOOT, 512)
+    write_json(OUT / "heroes" / "hats.json", dict(frames=rects))
+    print("hats", len(rects))
