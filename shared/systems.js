@@ -9,6 +9,7 @@ import { makeContract } from './quests.js';
 import { weatherAt } from './sky.js';
 import { mobXp } from './formulas.js';
 import { keepMods, tickKeep } from './realm.js';
+import { press, albumMods } from './album.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -18,7 +19,7 @@ export const GUILD_COST = 20000, GUILD_MAX = 40, guildNeed = (l) => 400 * l * l;
 
 // the part of a character added after launch; fills in old saves
 export function ext(c) {
-  const x = (c.x2 = c.x2 || {}); x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.mounts = x.mounts || []; x.ride = x.ride || ''; x.spire = x.spire || 0; return x;
+  const x = (c.x2 = c.x2 || {}); x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.mounts = x.mounts || []; x.ride = x.ride || ''; x.spire = x.spire || 0; x.alb = x.alb || {}; return x;
 }
 export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', rl: wp ? wp.el : '', sh: p.shop ? p.shop.title : '' }; };
 export const tellLook = (p) => { if (p.z) p.z.near(p, { t: 'look', i: p.id, ...look(p) }); };
@@ -31,9 +32,9 @@ export function count(p, k, n = 1, set = false) {
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true);
 }
-export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride }); }
+export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb }); }
 export function modsOf(p) { // companion and guild
-  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); out.push(...keepMods(p)); return out;
+  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); out.push(...keepMods(p), ...albumMods(x.alb)); return out;
 }
 
 export function unmount(p) { if (!p.mount) return; p.mount = ''; p.recompute(true); tellLook(p); }
@@ -149,6 +150,7 @@ export function sendGuild(w, p) { const g = p.guild; p.send({ t: 'guild', g: g ?
 function leaveGuild(w, name, g) { g.m = g.m.filter((q) => q.n !== name); const p = w.players.get(name.toLowerCase()); if (p) { p.guild = null; p.recompute(true); tellLook(p); sendGuild(w, p); } if (!g.m.length) delete w.meta.guilds[g.id]; else { if (g.lead === name) g.lead = g.m[0].n; guildAll(w, g, `${name} left the guild.`, 'info'); } w.metaDirty = true; }
 
 export const OPS2 = {
+  album(p, m) { const r = press(p, m); if (!r) return p.note('No new cards to press.', 'warn'); count(p, 'album', Object.keys(p.c.x2.alb).length, true); for (const q of r.pages) { p.send({ t: 'page', m: q.map }); count(p, 'pages'); } p.note(r.n > 1 ? `${r.n} cards pressed into the album.` : 'Card pressed into the album.', 'good'); p.recompute(true); p.bag(); sendExt(p); },
   gather(p, m) { const n = p.z.ents.get(m.id); if (!n || n.k !== 'g' || !n.node) return; const S = NODES[n.s], T = p.c.x2.trade[S[1]]; if (T[0] < S[2]) return p.note(`Needs ${TRADES[S[1]]} level ${S[2]}.`, 'warn'); if (p.sit) p.setSit(false); unmount(p); endWork(p); p.tgt = null; p.intent = null; p.work = { id: n.id, on: 0 }; const at = n.sx ? [n.sx, n.sy] : [n.x, n.y]; if (Math.hypot(p.x - at[0], p.y - at[1]) >= (n.sx ? 0.9 : 1.6)) { const path = findPath(p.z.m, p.x, p.y, ...at); p.w.walk(p, path); } },
   reel(p, m, now) {
     const k = p.work, n = k && p.z.ents.get(k.id); if (!k || !k.on || !n || n.s !== 'fish') return; if (!k.bite) { p.note('Too early. The float had not moved.', 'warn'); return endWork(p); }

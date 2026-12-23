@@ -214,7 +214,7 @@ export function dropsOf(m) {
   if (m.level >= 5 && m.level <= 32) d.push(['runeshard', 0.14, 1, 1]);
   if (m.level >= 28) d.push(['starcore', 0.11, 1, 1]);
   if (m.level >= 8) d.push(['aetherore', 0.02, 1, 1], ['staralloy', 0.012, 1, 1]);
-  d.push([`card_${m.id}`, m.boss ? 0.12 : 0.006, 1, 1]);
+  d.push([`card_${m.id}`, m.boss ? 0.12 : 0.01, 1, 1]);
   if (PETS[m.id]) d.push([`egg_${m.id}`, 0.007, 1, 1]);
   if (m.race === 'machine' && m.level >= 28 && m.level < 54) d.push(['clockwork', 0.12, 1, 1]);
   if (m.level >= 60) d.push(['dreamsilk', 0.08, 1, 1]);

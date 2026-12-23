@@ -126,8 +126,17 @@ def windmill():
     hub = d * 1.05 + V(0, 2.95, 0)
     m.cyl(d * 0.5 + V(0, 2.95, 0), hub + d * 0.1, 0.1, "bark")
     m.sphere(hub + d * 0.12, 0.13, "gold")
+    return ruled(m, planks({"plank"}, 0.16), masonry({"brick"}, 0.3, 0.15), roofing({"slate"}))
+
+
+def sails(turn=0.0):
+    """The mill's sails on their own, one frame of the turn; drawn over the mill by the client."""
+    m = KModel()
+    d = unit(V(1, 0, 1))
+    s = V(-d[2], 0, d[0])
+    hub = d * 1.05 + V(0, 2.95, 0)
     for q in range(4):
-        a = q * TAU / 4 + 0.35
+        a = q * TAU / 4 + turn
         u = s * math.cos(a) + V(0, math.sin(a), 0)
         v = -s * math.sin(a) + V(0, math.cos(a), 0)
         m.capsule(hub, hub + u * 1.72, 0.045, 0.03, "bark")
@@ -136,9 +145,10 @@ def windmill():
             m.capsule(p, p + v * 0.42, 0.02, None, "wood")
         m.capsule(hub + u * 0.42 + v * 0.42, hub + u * 1.68 + v * 0.42, 0.022, None, "wood")
         B = np.stack([u, v, d], 1).astype(f32)
-        for lo, hi in ((0.44, 0.96), (1.06, 1.62)) if q % 2 else ((0.44, 1.62),):
+        for lo, hi in ((0.44, 0.96), (1.06, 1.62)):
             m.box(hub + u * (lo + hi) / 2 + v * 0.22 - d * 0.02, ((hi - lo) / 2, 0.18, 0.012), "cloth", R=B, r=0.005)
-    return ruled(m, planks({"plank"}, 0.16), masonry({"brick"}, 0.3, 0.15), roofing({"slate"}))
+    m.sphere(hub + d * 0.12, 0.13, "gold")
+    return m
 
 
 def chapel():
@@ -309,7 +319,7 @@ def f_salt():
 L = lambda f, *a: (lambda: f(*a))
 VILLAGE = {
     "gl_house": (crooked, 230, 330, 72), "gl_house2": (L(crooked, "roof2", "lime", 2, False), 230, 300, 72), "gl_house3": (L(crooked, "roof", "violet", 1, True), 230, 280, 72),
-    "gl_mill": (windmill, 230, 330, 66), "gl_chapel": (chapel, 200, 280, 70), "gl_fence": (ironfence, 60, 70, 22), "gl_lamp": (lamppost, 70, 110, 18),
+    "gl_mill": (windmill, 230, 330, 66), **{f"gl_sail{i}": (L(sails, i * TAU / 32), 230, 330, 66) for i in range(8)}, "gl_chapel": (chapel, 200, 280, 70), "gl_fence": (ironfence, 60, 70, 22), "gl_lamp": (lamppost, 70, 110, 18),
     "gl_pump": (patch, 90, 70, 32), "gl_pump2": (L(patch, 1), 96, 76, 34), "gl_candle": (candles, 60, 56, 22), "gl_cross": (cross, 66, 82, 24), "gl_cross2": (L(cross, 1), 66, 82, 24),
     "gl_tree": (L(twisted, 0), 150, 160, 34), "gl_tree2": (L(twisted, 3, True), 150, 160, 34), "gl_tree3": (L(twisted, 7), 150, 160, 34), "gl_hay": (haystack, 84, 82, 32),
 }

@@ -1,0 +1,20 @@
+// The card album. A card pressed into the album is gone for good, but the hunter keeps what it taught them.
+import { MAPS } from './maps.js';
+import { MOBS } from './monsters.js';
+
+export const PER_CARD = { hp: 8, sp: 1 };
+// area -> [name of the finished page, what it gives for ever]
+const PAGE = {
+  meadow: ['Page of Glimmer', { hp: 120, luk: 1 }], coast: ['Page of Tides', { flee: 4, agi: 1 }], rustwood: ['Page of Rust', { atk: 8, str: 1 }], glowcap: ['Page of Spores', { matk: 8, int: 1 }], mire: ['Page of Lanterns', { hpregen: 0.2, vit: 1 }], choir: ['Page of Low Notes', { sp: 30, spregen: 3 }],
+  dunes: ['Page of Chrome', { hit: 6, dex: 1 }], reliquary: ['Page of Hours', { aspdp: 1.5, castp: 1.5 }], underhull: ['Page of Sparks', { def: 8, hpp: 1 }], dome: ['Page of Green', { hpp: 1.5, vit: 1 }], frost: ['Page of Glass', { mdef: 8, res: { frost: 4 } }], warrens: ['Page of Neon', { crit: 2, dropp: 3 }],
+  foundry: ['Page of Embers', { atkp: 1, res: { fire: 4 } }], orbit: ['Page of Orbits', { matkp: 1, movep: 2 }], gloam: ['Page of Dusk', { luk: 3, xpp: 2 }], core: ['Page of the Hollow', { critdmg: 4, res: { void: 4 } }], dream: ['Page of Sleep', { atkp: 1.5, matkp: 1.5 }],
+};
+export const PAGES = Object.entries(PAGE).map(([map, [name, mods]]) => { const M = MAPS[map]; return { map, name, mods, mobs: [...Object.keys(M.mobs), ...[M.bossMob || (M.boss && M.boss[2])].filter(Boolean)].filter((k) => MOBS[k]) }; });
+const KNOWN = new Set(PAGES.flatMap((p) => p.mobs));
+export const pageDone = (alb, p) => p.mobs.every((k) => alb[k]);
+export const albumMods = (alb) => { const n = Object.keys(alb || {}).length; return n ? [{ hp: PER_CARD.hp * n, sp: PER_CARD.sp * n }, ...PAGES.filter((p) => pageDone(alb, p)).map((p) => p.mods)] : []; };
+// op: { t: 'album', i: monster id } or { t: 'album', all: 1 } for every spare card in the bag
+export function press(p, m) {
+  const alb = p.c.x2.alb, add = (m.all ? [...KNOWN] : [String(m.i)]).filter((k) => KNOWN.has(k) && !alb[k] && p.count(`card_${k}`) > 0); if (!add.length) return null; const before = PAGES.filter((q) => pageDone(alb, q));
+  for (const k of add) { p.take(`card_${k}`, 1); alb[k] = 1; } return { n: add.length, pages: PAGES.filter((q) => pageDone(alb, q) && !before.includes(q)) };
+}
