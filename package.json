@@ -1,0 +1,16 @@
+{
+  "name": "hollowstar-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hollowstar Online: an isometric sci-fi fantasy MMORPG for the browser",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "DEV=1 node --watch server/index.js",
+    "test": "node --test test/*.test.js",
+    "bots": "node tools/bots.js",
+    "solo": "node tools/build-solo.js"
+  },
+  "dependencies": { "ws": "^8.18.0" }
+}

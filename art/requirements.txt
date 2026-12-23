@@ -1,0 +1,5 @@
+# PixelForge is the art engine: every sprite, prop and terrain texture is generated with it.
+pixelforge @ git+https://github.com/saldestechnology/pixelforge@f364063ab3a1ae4415d39cfa142e5118648d0c02
+numba
+numpy
+pillow

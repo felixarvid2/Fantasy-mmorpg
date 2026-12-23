@@ -1,0 +1,35 @@
+// Simple adventurers that play through the same messages as a client. Used to populate quiet worlds and for soak tests.
+import { newChar } from './world.js';
+import { LINE_IDS, HAIR_COLORS, DYE_COLORS } from './classes.js';
+import { SKILLS, LINE_SKILLS } from './skills.js';
+import { ITEMS, canWear } from './items.js';
+import { statPointsAt } from './formulas.js';
+
+const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
+const FOCUS = { vanguard: ['str', 'vit', 'agi'], arcanist: ['int', 'dex'], strider: ['dex', 'agi'], shade: ['str', 'agi', 'luk'], acolyte: ['int', 'vit', 'dex'], tinker: ['str', 'vit', 'dex'] };
+const LINESAY = ['Anyone up for Elder Bramble later?', 'These slimes have antennas. Why do they have antennas.', 'Refined my weapon to +5. I am never touching it again.', 'Watch out near the pond.', 'Ship lights are bright tonight.', 'Oracle says I am almost ready to evolve.', 'LF party, any level!', 'I heard the Warden dropped a card.', 'Sitting down heals you faster, by the way.'];
+
+export function addBots(world, count, { map = null, level = null } = {}) {
+  const bots = [];
+  for (let i = 0; i < count; i++) {
+    const line = LINE_IDS[i % LINE_IDS.length], home = map || ['meadow', 'meadow', 'haven', 'rustwood'][i % 4], lv = level || (home === 'rustwood' ? 12 + (i % 6) : 3 + ((i * 3) % 7));
+    const c = newChar({ name: `${NAMES[i % NAMES.length]}${i >= NAMES.length ? i : ''}_bot`, line, sex: i % 2 ? 'f' : 'm', hair: (i * 5) % HAIR_COLORS.length, dye: (i * 3) % DYE_COLORS.length });
+    c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); c.skp = c.job; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
+    for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= lv) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `bot${i}${it.slot}`, r: 0, c: [] }; }
+    const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' });
+  }
+  return () => { for (const b of bots) think(world, b); };
+}
+function think(w, b) {
+  const p = b.p; if (p.gone || w.now < b.next) return; b.next = w.now + 0.5 + Math.random() * 0.5; const c = p.c;
+  if (p.dead) { if (!b.dieAt) b.dieAt = w.now + 5; else if (w.now > b.dieAt) { b.dieAt = 0; p.rise(0.6); } return; }
+  if (c.pts > 1) for (const k of FOCUS[c.line]) p.recv({ t: 'stat', k, n: 3 }); if (c.skp > 0) { const L = LINE_SKILLS[c.line].slice(0, 4 * c.tier); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } if (c.level > 24) c.xp = 0;
+  if (Math.random() < 0.002) p.recv({ t: 'chat', c: Math.random() < 0.3 ? 'all' : 'say', m: LINESAY[Math.floor(Math.random() * LINESAY.length)] }); if (Math.random() < 0.004) p.recv({ t: 'emote', e: Math.floor(Math.random() * 12) });
+  if (b.idle) { if (!p.path && Math.random() < 0.1) { if (Math.random() < 0.3) p.recv({ t: 'sit' }); else { const [x, y] = p.z.freeSpot(30, 34, 9); p.recv({ t: 'move', x, y }); } } return; }
+  if (p.hp < p.hpMax * 0.45) p.recv({ t: 'use', i: 'potion_s' }); if (p.count('potion_s') < 10) p.give({ id: 'potion_s', n: 50 }); if (p.c.inv.length > 60) p.c.inv.splice(20);
+  if (!p.tgt && p.hp < p.hpMax * 0.5 && w.now - p.lastHit > 4) { if (!p.sit) p.recv({ t: 'sit' }); return; }
+  for (const d of p.z.drops) if (Math.hypot(d.x - p.x, d.y - p.y) < 2 && (!d.owner || d.owner === c.name)) { p.recv({ t: 'pick', id: d.id }); return; }
+  if (p.tgt) { const ks = Object.keys(c.skills).filter((k) => SKILLS[k].type !== 'passive' && !['dash', 'taunt', 'res', 'cleanse'].includes(SKILLS[k].type)); if (ks.length && Math.random() < 0.5) { const k = ks[Math.floor(Math.random() * ks.length)]; if (SKILLS[k].type !== 'heal' || p.hp < p.hpMax * 0.7) p.recv({ t: 'skill', k, id: p.tgt.id, x: p.tgt.x, y: p.tgt.y }); } return; }
+  let best = null, bd = 13; for (const m of p.z.mobs) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd && m.level <= c.level + 3 && !m.boss && (!m.tgt || m.tgt === p)) { bd = d; best = m; } }
+  if (best) p.recv({ t: 'atk', id: best.id }); else if (!p.path) { const [x, y] = p.z.randomSpot(4); p.recv({ t: 'move', x: p.x + (x - p.x) * 0.3, y: p.y + (y - p.y) * 0.3 }); }
+}

@@ -1,0 +1,29 @@
+// Two transports with the same protocol: a WebSocket to the server, or the world simulation running in this page.
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch { /* storage is blocked */ } } };
+export { store };
+
+export class Online {
+  constructor(on) { this.on = on; this.solo = false; this.ping = 0; this.tries = 0; this.connect(); setInterval(() => this.send({ t: 'ping', c: Math.round(performance.now()) }), 5000); }
+  connect() {
+    const u = new URL('ws', location.href.replace(/[^/]*([?#].*)?$/, '')); u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'; const ws = (this.ws = new WebSocket(u));
+    ws.onopen = () => { this.tries = 0; this.on({ t: 'open' }); }; ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === 'pong') this.ping = Math.round(performance.now() - m.c); else this.on(m); };
+    ws.onclose = (e) => { this.on({ t: 'closed', kicked: e.code === 4001 }); if (e.code !== 4001) setTimeout(() => this.connect(), Math.min(8000, 600 * 2 ** this.tries++)); };
+  }
+  send(m) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); }
+}
+
+export class Solo {
+  constructor(on) { this.on = on; this.solo = true; this.ping = 0; this.mem = store.get('hs.chars') || []; this.boot(); }
+  async boot() {
+    const [{ World, newChar }, { addBots }] = await Promise.all([import('../shared/world.js'), import('../shared/bots.js')]); this.newChar = newChar;
+    this.world = new World({ bossRespawn: 180, onSave: (c) => { if (this.mem.includes(c)) store.set('hs.chars', this.mem); } }); const bots = addBots(this.world, 12); let last = performance.now();
+    setInterval(() => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; bots(); this.world.tick(dt); for (const p of this.world.players.values()) p.flush(); }, 100);
+    addEventListener('pagehide', () => this.world.saveAll()); this.list();
+  }
+  list() { this.on({ t: 'chars', c: this.mem, slots: 4 }); }
+  send(m) {
+    m = JSON.parse(JSON.stringify(m)); if (this.player && m.t !== 'logout') return this.player.recv(m);
+    if (m.t === 'create') { try { if (this.mem.some((c) => c.name.toLowerCase() === m.name.toLowerCase())) throw new Error('That name is taken.'); this.mem.push(this.newChar(m)); store.set('hs.chars', this.mem); this.list(); } catch (e) { this.on({ t: 'err', m: e.message }); } }
+    if (m.t === 'remove') { this.mem = this.mem.filter((c) => c.name !== m.name); store.set('hs.chars', this.mem); this.list(); } if (m.t === 'enter') { const c = this.mem.find((q) => q.name === m.name); if (c) { this.on({ t: 'enter' }); this.player = this.world.join(c, (b) => this.on({ t: 'b', m: b })); } } if (m.t === 'logout') { if (this.player) { this.world.leave(this.player); this.player = null; } this.list(); }
+  }
+}

@@ -1,0 +1,132 @@
+// Client state: applies server messages, animates entities, turns input into messages.
+import { Renderer } from './render.js';
+import { sfx, play } from './audio.js';
+import { A } from './assets.js';
+import { buildMap, MAPS } from '../shared/maps.js';
+import { MOBS } from '../shared/monsters.js';
+import { ITEMS, TIER_COLOR } from '../shared/items.js';
+import { SKILLS } from '../shared/skills.js';
+import { EL_COLOR } from '../shared/formulas.js';
+import { dirOf } from '../shared/world.js';
+import { EMOTES } from './data.js';
+
+const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export class Game {
+  constructor(net, cv, over) { this.net = net; this.r = new Renderer(cv, over); this.ents = new Map(); this.me = null; this.my = null; this.inv = []; this.eq = {}; this.cds = {}; this.keys = new Set(); this.mouse = null; this.ui = null; this.buffs = {}; this.playing = false; this.over = over; this.bind(); }
+  send(m) { this.net.send(m); }
+  reset() { this.ents.clear(); this.me = this.my = null; this.target = 0; this.playing = false; this.party = null; this.buffs = {}; this.cds = {}; this.dead = null; this.aim = null; this.want = null; }
+
+  // ---- messages
+  batch(list) { for (const m of list) { const f = this[`on_${m.t}`]; if (f) f.call(this, m); } }
+  on_map(m) { this.ents.clear(); this.target = 0; this.want = null; this.aim = null; this.id = m.i; this.r.setMap(buildMap(m.id)); this.mapId = m.id; this.pos = { x: m.x, y: m.y }; this.playing = true; this.dead = null; this.ui.dead(null); play(MAPS[m.id].music); sfx('portal'); this.ui.map(MAPS[m.id]); }
+  on_me(m) { const old = this.me; this.me = m; for (const [k, ms] of m.bf) this.buffs[k] = { end: performance.now() + ms, ms: Math.max(ms, this.buffs[k]?.ms || 0) }; for (const k in this.buffs) if (!m.bf.some((b) => b[0] === k)) delete this.buffs[k]; if (this.my && m.D) { this.my.mx = m.D.hpMax; if (m.hp != null) this.my.hp = m.hp; } this.ui.me(old); }
+  on_hs(m) { if (!this.me) return; this.me.hp = m.hp; this.me.sp = m.sp; const e = this.ents.get(this.id); if (e) { e.hp = m.hp; e.mx = this.me.D.hpMax; } this.ui.vitals(); }
+  on_inv(m) { this.inv = m.inv; this.eq = m.eq; if (this.me) this.me.cr = m.cr; this.ui.bag(); }
+  on_sp({ e }) {
+    const o = this.ents.get(e.i); Object.assign(e, { fade: 0, at: this.r.t, dist: 0, ox: 0, oy: 0, anim: e.dead ? 'dead' : e.sit ? 'sit' : 'idle' }); if (o) this.ents.delete(e.i); e.pub = true;
+    if (e.k === 'd') { const it = ITEMS[e.it]; e.icon = e.cr ? 'credits:gold' : it.icon; e.label = e.cr ? `${e.cr} credits` : `${e.r ? `+${e.r} ` : ''}${it.name}${e.n > 1 ? ` x${e.n}` : ''}`; e.rare = it && (it.kind === 'card' ? '#e79bff' : it.unique ? '#ffd23d' : it.kind === 'gear' ? TIER_COLOR[it.tier] : ['aetherore', 'staralloy'].includes(it.id) ? '#8fffb0' : null); if (e.rare && it.kind !== 'mat') sfx('rare'); }
+    if (e.p && e.p.length) e.path = e.p.map((q) => [...q]); this.ents.set(e.i, e); if (e.i === this.id) { this.my = e; if (this.me) this.ui.me(this.me); } if (e.k === 'm' && MOBS[e.m].boss) { sfx('boss', 2); }
+  }
+  on_de(m) { const e = this.ents.get(m.i); if (!e) return; if (m.w === 1 && e.k !== 'd') { this.anim(e, 'dead'); e.gone = 1; e.path = null; e.hp = 0; this.r.fx.burst(e.x, e.y, 14, e.k === 'm' ? (MOBS[e.m].el === 'neutral' ? 'neutral' : MOBS[e.m].el) : 'gold', e.k === 'm' && MOBS[e.m].boss ? 60 : 12, 2); sfx('kill'); if (e.k === 'm' && MOBS[e.m].boss) this.r.fx.jolt(10); } else this.ents.delete(m.i); if (this.target === m.i) { this.target = 0; this.ui.target(); } if (this.want === m.i) this.want = null; }
+  on_mv(m) { const e = this.ents.get(m.i); if (!e) return; const err = Math.hypot(e.x - m.x, e.y - m.y); if (err > 3) { e.x = m.x; e.y = m.y; e.ox = e.oy = 0; } else { e.ox = m.x - e.x; e.oy = m.y - e.y; } e.v = m.v; e.path = m.p.length ? m.p : null; e.sit = 0; }
+  on_tp(m) { const e = this.ents.get(m.i); if (!e) return; e.path = null; const d = Math.hypot(e.x - m.x, e.y - m.y); if (d < 6) { e.ox = m.x - e.x; e.oy = m.y - e.y; e.fast = 1; } else { e.x = m.x; e.y = m.y; e.ox = e.oy = 0; if (e.i === this.id) this.r.snapCam = d > 14; } }
+  on_atk(m) { const a = this.ents.get(m.a), b = this.ents.get(m.b); if (!a) return; if (b) a.d = dirOf(b.x - a.x, b.y - a.y); this.anim(a, 'attack', m.ms / 1000); setTimeout(() => { const A2 = this.ents.get(m.a), B = this.ents.get(m.b); if (A2 && B) this.r.fx.basic(A2, B, m.rg, m.el, a.l); }, m.ms * 0.3); if (this.near(a)) sfx(m.rg ? 'shot' : 'swing'); }
+  on_dmg(m) {
+    const b = this.ents.get(m.b), a = this.ents.get(m.a); if (!b) return; const mine = m.b === this.id, el = m.el, col = mine ? '#ff6b78' : m.c ? '#ffd83d' : el !== 'neutral' ? EL_COLOR[el] : '#ffffff', delay = a && m.k === 0 ? 170 : 0; b.hp = m.hp;
+    m.d.forEach((d, i) => setTimeout(() => { if (!d) { this.r.num(b, 'MISS', '#b9c4e0'); if (this.near(b)) sfx('miss'); return; } this.r.num(b, m.c ? `${d}!` : d, col, m.c || (m.d.length === 1 && d > 999)); b.flash = 0.09; b.shakeT = 0.18; if (this.near(b)) { this.r.fx.impact(b, el, m.c); sfx(mine ? 'hurt' : m.c ? 'crit' : 'hit'); } if (b.anim === 'idle') this.anim(b, 'hurt', 0.2); }, delay + i * 90)); if (mine && m.c) this.r.fx.jolt(4); if (m.b === this.target) this.ui.target();
+    if (mine && a && a.k === 'm' && !this.target) { this.lastFoe = a.i; }
+  }
+  on_hp(m) { const e = this.ents.get(m.i); if (e) { e.hp = m.hp; if (m.mx) e.mx = m.mx; if (this.target === m.i) this.ui.target(); } }
+  on_heal(m) { const e = this.ents.get(m.i); if (!e) return; e.hp = m.hp; if (!m.q) { this.r.num(e, `+${m.a}`, '#7dff9a'); this.r.fx.rise(e.x, e.y, 0.5, 'heal', 10); if (this.near(e)) sfx('heal', 0.2); } }
+  on_st(m) { const e = this.ents.get(m.i); if (!e) return; e.st = (e.st || []).filter((k) => k !== m.k); if (m.on) { e.st.push(m.k); if (['stun', 'freeze'].includes(m.k)) e.path = null; } if (m.i === this.id) this.ui.buffs(); }
+  on_cast(m) { const e = this.ents.get(m.i); if (!e) return; const s = SKILLS[m.k]; e.cast = { t: this.r.t, d: m.ms / 1000, n: s.name }; if (m.b && m.b !== m.i) { const b = this.ents.get(m.b); if (b) e.d = dirOf(b.x - e.x, b.y - e.y); } else if (m.x) e.d = dirOf(m.x - e.x, m.y - e.y); this.anim(e, 'cast', m.ms / 1000); if (s.aim === 'ground') this.r.fx.ring(m.x, m.y, m.r || 1.5, s.el || 'cyan', m.ms / 1000); this.r.fx.rise(e.x, e.y, 0.8, s.el || 'cyan', 14); if (this.near(e)) sfx('cast'); }
+  on_castx(m) { const e = this.ents.get(m.i); if (e) { e.cast = null; this.anim(e, 'idle'); } }
+  on_fx(m) {
+    const a = this.ents.get(m.i), b = this.ents.get(m.b), s = SKILLS[m.k]; if (a && s && !m.trig) { a.cast = null; if (m.d != null) a.d = m.d; this.anim(a, s.type === 'hit' || s.type === 'dash' ? 'attack' : 'cast', 0.42); if (a.i !== this.id) a.say = { m: `${s.name}!`, t: this.r.t + 1.1 }; }
+    this.r.fx.skill(m, a, b); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', quake: 'terra', bomb: 'shot' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? 'equip' : s.el || 'swing') : 'hit'));
+  }
+  on_fd(m) { this.r.fx.fields.set(m.i, { ...m, t: 0, life: m.ms / 1000 }); }
+  on_fe(m) { const f = this.r.fx.fields.get(m.i); if (f) f.life = Math.min(f.life, f.t + 0.3); }
+  on_tg(m) { this.r.fx.tele(m.x, m.y, m.r, m.el, m.ms); sfx('warn', 0.3); }
+  on_say(m) { const e = this.ents.get(m.i); if (e) e.say = { m: m.m, t: this.r.t + 2.5 }; }
+  on_em(m) { const e = this.ents.get(m.i); if (e) e.emo = { m: EMOTES[m.e] || '!', s: this.r.t, t: this.r.t + (e.k === 'm' ? 0.9 : 2.4) }; }
+  on_die(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 1; e.hp = 0; e.path = null; e.cast = null; this.anim(e, 'dead'); sfx('die'); }
+  on_rise(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 0; e.hp = m.hp; this.anim(e, 'idle'); this.r.fx.skill({ k: 'revive', x: e.x, y: e.y }, e, e); if (m.i === this.id) { this.dead = null; this.ui.dead(null); } }
+  on_dead(m) { this.dead = m; this.target = 0; this.aim = null; this.ui.dead(m); }
+  on_sit(m) { const e = this.ents.get(m.i); if (e) { e.sit = m.on; e.path = null; this.anim(e, m.on ? 'sit' : 'idle'); } }
+  on_bf(m) { const e = this.ents.get(m.i); if (e) { e.bf = (e.bf || []).filter((k) => k !== m.k); if (m.on) e.bf.push(m.k); } }
+  on_hide(m) { const e = this.ents.get(m.i); if (e) { e.hid = m.on; if (m.on) this.r.fx.burst(e.x, e.y, 14, 'void', 20, 1.6); } }
+  on_pt(m) { const e = this.ents.get(m.i); if (e) e.pt = m.pt; }
+  on_lvup(m) { const e = this.ents.get(m.i); if (!e) return; if (m.b) e.lv = m.b; this.r.fx.levelUp(e, !!m.b); if (m.i === this.id) { sfx(m.b ? 'level' : 'job'); this.ui.levelUp(m); } }
+  on_evo(m) { const e = this.ents.get(m.i); if (!e) return; e.tr = m.tr; this.r.fx.evolve(e); sfx('evolve'); if (m.i === this.id) this.ui.evolved(m.tr); }
+  on_xp(m) { this.ui.xp(m); }
+  on_got(m) { sfx(m.it === 'credits' ? 'coin' : 'pickup'); this.ui.got(m); }
+  on_refine(m) { this.ui.refined(m); }
+  on_note(m) { this.ui.toast(m.m, m.c); if (m.c === 'warn') sfx('warn', 0.2); }
+  on_sys(m) { this.ui.chat({ c: 'sys', m: m.m, k: m.c }); if (m.c === 'boss') { this.ui.banner(m.m); sfx('boss', 2); } }
+  on_chat(m) { this.ui.chat(m); if (m.c === 'say' || m.c === 'party') { const e = this.ents.get(m.i); if (e) e.say = { m: m.m, t: this.r.t + 4 + m.m.length * 0.03 }; } if (m.i !== this.id) sfx('chat', 0.3); }
+  on_party(m) { this.party = m.id ? m : null; this.ui.party(); }
+  on_pinv(m) { this.ui.ask(`${m.n} invites you to a party.`, 'Join', () => this.send({ t: 'party', a: 'accept' })); }
+  on_tinv(m) { this.ui.ask(`${m.n} wants to trade with you.`, 'Trade', () => this.send({ t: 'trade', a: 'accept' })); }
+  on_trade(m) { this.ui.trade(m); }
+  on_npc(m) { this.want = null; const n = MAPS[this.mapId].npcs.find((q) => q.id === m.id); if (n) this.ui.npc(n); }
+  on_store(m) { this.stored = m.s; this.ui.storage(); }
+  on_cd(m) { this.cds[m.k] = { end: performance.now() + m.ms, ms: m.ms }; }
+  on_qp(m) { if (this.me.quests[m.q]) this.me.quests[m.q][m.i] = m.n; this.ui.quests(m); }
+  on_qdone(m) { if (!m.q.startsWith('evo')) this.ui.questDone(m.q); }
+  on_used(m) { const e = this.ents.get(m.i); if (e) this.r.fx.rise(e.x, e.y, 0.4, { rose: 'blood', amber: 'gold', cyan: 'cyan', violet: 'void', lime: 'heal', white: 'light' }[ITEMS[m.it].icon.split(':')[1]] || 'light', 12); }
+
+  near(e) { return !this.my || D(e, this.my) < 14; }
+  anim(e, a, dur) { if (e.anim === 'dead' && a !== 'idle' && e.gone) return; e.anim = a; e.at = this.r.t; e.dur = dur || 0.45; }
+
+  // ---- per frame
+  update(dt) {
+    const t = this.r.t; for (const e of this.ents.values()) {
+      e.fade = Math.min(1, (e.fade ?? 0) + dt * 5); if (e.flash > 0) e.flash -= dt; if (e.shakeT > 0) e.shakeT -= dt; if (e.gone) { const q = t - e.at; e.fade = Math.min(1, 1.6 - q); if (q > 1.6) this.ents.delete(e.i); continue; }
+      if (e.ox || e.oy) { const k = Math.min(1, dt * (e.fast ? 16 : 6)); e.x += e.ox * k; e.y += e.oy * k; e.ox *= 1 - k; e.oy *= 1 - k; if (Math.abs(e.ox) + Math.abs(e.oy) < 0.01) { e.ox = e.oy = 0; e.fast = 0; } }
+      let left = (e.v || 0) * dt; const busy = e.st && (e.st.includes('stun') || e.st.includes('freeze') || e.st.includes('root'));
+      if (e.path && !busy && !e.dead) { while (e.path && left > 0) { const [x, y] = e.path[0], dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy); if (d > 0.02) e.d = dirOf(dx, dy); if (d <= left) { e.x = x; e.y = y; left -= d; e.dist += d; e.path.shift(); if (!e.path.length) e.path = null; } else { e.x += (dx / d) * left; e.y += (dy / d) * left; e.dist += left; left = 0; } } if (e.anim !== 'walk' && !(e.anim === 'attack' && t - e.at < e.dur * 0.6)) this.anim(e, 'walk'); } else if (e.anim === 'walk') this.anim(e, 'idle');
+      if ((e.anim === 'attack' || e.anim === 'hurt' || e.anim === 'cast') && t - e.at > e.dur) this.anim(e, e.dead ? 'dead' : e.sit ? 'sit' : 'idle');
+    }
+    this.input(dt); const w = this.want && this.ents.get(this.want); if (w && this.my && D(w, this.my) < (w.k === 'n' ? 3 : 2) && t - (this.wantT || 0) > 0.25) { this.wantT = t; this.send(w.k === 'n' ? { t: 'npc', id: w.npc } : { t: 'pick', id: w.i }); if (w.k === 'd') this.want = null; }
+    if (this.mouse && !this.touch) { const h = this.r.pick(this.mouse[0], this.mouse[1], { ok: (e) => e.i !== this.id && !e.gone }); this.hover = h ? h.i : 0; const c = this.aim ? 'crosshair' : !h ? 'default' : h.k === 'm' ? 'crosshair' : 'pointer'; if (c !== this.cur) this.over.style.cursor = this.cur = c; }
+  }
+  draw(dt) { const f = this.my || this.pos || { x: 30, y: 30 }; if (this.r.m) this.r.frame(dt, { ents: this.ents, me: this.id, target: this.target, party: this.party ? this.party.id : 0, focus: f, labels: this.playing, hover: this.hover, level: this.me ? this.me.level : 1, sp: this.me ? this.me.sp / this.me.D.spMax : null, marks: this.marks, under: (g, r) => this.aimCircle(g, r), shiftY: this.shiftY || 0 }); }
+  aimCircle(g, r) { if (!this.aim || !this.my) return; const s = SKILLS[this.aim], [mx, my] = this.mouse || [r.cssW / 2, r.cssH / 2], [x, y] = r.toWorld(mx, my), R = (s.aoe || s.r || 0.8) * 45.25; const c = (wx, wy, q, col) => { const [a, b] = r.toScreen(wx, wy); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.ellipse(a / r.k, b / r.k, q, q / 2, 0, 0, 7); g.stroke(); }; c(this.my.x, this.my.y, (s.range || 6) * 45.25, 'rgba(160,230,255,.5)'); g.fillStyle = 'rgba(120,220,255,.2)'; c(x, y, R, '#b8f4ff'); g.fill(); }
+
+  // ---- input
+  bind() {
+    const o = this.over; o.addEventListener('contextmenu', (e) => e.preventDefault());
+    o.addEventListener('pointerdown', (e) => { if (!this.playing) return; document.activeElement?.blur?.(); this.touch = e.pointerType !== 'mouse'; this.mouse = [e.offsetX, e.offsetY]; if (e.button === 2) { this.aim = null; this.target = 0; this.send({ t: 'stop' }); this.ui.target(); return; } if (e.button) return; try { o.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } this.tap(e.offsetX, e.offsetY); });
+    o.addEventListener('pointermove', (e) => { this.mouse = [e.offsetX, e.offsetY]; }); const up = () => { this.holding = false; }; o.addEventListener('pointerup', up); o.addEventListener('pointercancel', up); o.addEventListener('pointerleave', () => { if (!this.holding) { this.hover = 0; } });
+    addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { this.keys.delete(e.code); }); addEventListener('blur', () => { this.keys.clear(); this.holding = false; });
+    addEventListener('resize', () => { this.r.resize(); });
+  }
+  tap(x, y) {
+    if (this.dead) return; const [wx, wy] = this.r.toWorld(x, y); if (this.aim) { const k = this.aim; this.aim = null; this.send({ t: 'skill', k, x: wx, y: wy }); this.ui.slots(); return; }
+    const pvp = MAPS[this.mapId].pvp, e = this.r.pick(x, y, { touch: this.touch, ok: (q) => q.i !== this.id && !q.gone && q.k !== 's' }); this.want = null;
+    if (e) { if (e.k === 'm' || (e.k === 'p' && pvp && !e.dead && !(e.pt && this.party && e.pt === this.party.id))) return this.attack(e); if (e.k === 'd' || e.k === 'n') { this.want = e.i; this.wantT = this.r.t; this.send(e.k === 'n' ? { t: 'npc', id: e.npc } : { t: 'pick', id: e.i }); sfx('click'); return; } if (e.k === 'p') { this.target = e.i; this.ui.target(); return; } }
+    this.holding = true; this.moveTo(wx, wy, true);
+  }
+  moveTo(x, y, mark) { this.send({ t: 'move', x, y }); this.lastMove = performance.now(); if (mark) this.r.fx.ring(x, y, 0.45, 'cyan', 0.35); }
+  attack(e) { this.target = e.i; this.want = null; this.send({ t: 'atk', id: e.i }); this.ui.target(); sfx('click'); }
+  input() {
+    if (!this.playing || this.dead || !this.my) return; const now = performance.now(), K = this.keys; let sx = 0, sy = 0; if (K.has('KeyA') || K.has('ArrowLeft')) sx--; if (K.has('KeyD') || K.has('ArrowRight')) sx++; if (K.has('KeyW') || K.has('ArrowUp')) sy--; if (K.has('KeyS') || K.has('ArrowDown')) sy++;
+    if (sx || sy) { this.want = null; if (now - (this.lastMove || 0) > 140) { const dx = sx + sy, dy = sy - sx, L = Math.hypot(dx, dy); let k = 2.2; const m = this.r.m; for (; k > 0.6; k -= 0.4) { const X = this.my.x + (dx / L) * k, Y = this.my.y + (dy / L) * k; if (!m.block[(Y | 0) * m.n + (X | 0)]) break; } this.moveTo(this.my.x + (dx / L) * k, this.my.y + (dy / L) * k); this.wasd = true; } } else if (this.wasd) { this.wasd = false; this.send({ t: 'stop' }); }
+    if (this.holding && this.mouse && now - this.lastMove > 220) { const [x, y] = this.r.toWorld(...this.mouse); if (Math.hypot(x - this.my.x, y - this.my.y) > 0.8) this.moveTo(x, y); }
+  }
+  foes() { const pvp = MAPS[this.mapId].pvp; return [...this.ents.values()].filter((e) => !e.gone && !e.dead && e.i !== this.id && (e.k === 'm' || (pvp && e.k === 'p' && !(this.party && e.pt === this.party.id))) && D(e, this.my) < 13).sort((a, b) => D(a, this.my) - D(b, this.my)); }
+  attackNearest() { const f = this.foes(); const e = this.ents.get(this.target); if (e && f.includes(e)) this.attack(e); else if (f[0]) this.attack(f[0]); else this.ui.toast('No enemy nearby.', 'info'); }
+  loot() { const d = [...this.ents.values()].filter((e) => e.k === 'd' && D(e, this.my) < 12).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (d) { this.want = d.i; this.wantT = 0; this.send({ t: 'pick', id: d.i }); } else { const n = [...this.ents.values()].filter((e) => e.k === 'n' && D(e, this.my) < 5).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (n) { this.want = n.i; this.send({ t: 'npc', id: n.npc }); } } }
+  slot(i, clicked) {
+    const h = this.me && this.me.hot[i]; if (!h || this.dead) return; if (h.startsWith('i:')) { this.send({ t: 'use', i: h.slice(2) }); return; } const s = SKILLS[h], t = this.ents.get(this.target); if (this.cds[h] && this.cds[h].end > performance.now()) return;
+    if (s.aim === 'enemy') { let e = t && this.foes().includes(t) ? t : null; if (!e && this.hover) { const q = this.ents.get(this.hover); if (q && q.k === 'm') e = q; } e = e || this.foes()[0]; if (!e) return this.ui.toast('No enemy nearby.', 'info'); this.target = e.i; this.ui.target(); this.send({ t: 'skill', k: h, id: e.i }); } else if (s.aim === 'ground') { if (!clicked && this.mouse && !this.touch) { const [x, y] = this.r.toWorld(...this.mouse); this.send({ t: 'skill', k: h, x, y }); } else if (this.touch && t && t.k === 'm' && !s.blink) this.send({ t: 'skill', k: h, x: t.x, y: t.y }); else { this.aim = this.aim === h ? null : h; if (this.aim) this.ui.toast('Pick a spot on the ground.', 'info'); this.ui.slots(); } } else if (s.aim === 'ally') this.send({ t: 'skill', k: h, id: t && t.k === 'p' ? t.i : this.id }); else if (s.aim === 'corpse') { const c = [...this.ents.values()].filter((e) => e.k === 'p' && e.dead).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (c) this.send({ t: 'skill', k: h, id: c.i }); else this.ui.toast('No fallen ally nearby.', 'info'); } else this.send({ t: 'skill', k: h });
+  }
+  key(e) {
+    if (!this.playing || e.ctrlKey || e.metaKey || e.altKey) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''); if (e.code === 'Enter' && !typing) { e.preventDefault(); return this.ui.focusChat(); } if (typing) return; const c = e.code;
+    const n = c.startsWith('Digit') ? +c[5] - 1 : -1; if (n >= 0 && n < 9) { e.preventDefault(); if (!e.repeat) this.slot(n + (e.shiftKey ? 9 : 0)); return; } const row2 = ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyX', 'KeyC', 'KeyT', 'KeyY'].indexOf(c); if (row2 >= 0) { if (!e.repeat) this.slot(9 + row2); return; }
+    if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) { e.preventDefault(); this.keys.add(c); return; } if (e.repeat) return;
+    if (c === 'Space') { e.preventDefault(); this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
+  }
+}
+export { D as dist, A };

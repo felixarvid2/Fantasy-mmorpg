@@ -1,0 +1,579 @@
+"""Item and skill icons (40x40), sculpted with the same pipeline. z = right, y = up, x = towards the viewer."""
+import kit
+from kit import *
+
+kit.PITCH = 14.0
+SIZE, S = 40, 18.0
+kit.PPU = S
+RAMP = dict(
+    steel=(250, 7, (0.25, 0.97), 0.02), dark=(270, 5, (0.14, 0.42), 0.03), gold=(82, 6, (0.4, 0.95), 0.13), wood=(55, 6, (0.26, 0.7), 0.08), white=(250, 6, (0.5, 0.99), 0.015),
+    rose=(12, 6, (0.32, 0.85), 0.19), amber=(65, 6, (0.4, 0.93), 0.15), lime=(140, 6, (0.36, 0.92), 0.17), cyan=(215, 6, (0.38, 0.94), 0.13), violet=(305, 6, (0.34, 0.88), 0.18),
+    fire=(42, 6, (0.45, 0.94), 0.18), skin=(60, 5, (0.45, 0.88), 0.07))
+MATS = {k: Material(k, gain=0.95, bias=0.06, spec=0.4, shine=14) for k in RAMP}
+MATS.update({k: Material(k, gain=0.7, bias=0.28, spec=0.7, shine=14) for k in ("cyan", "violet", "lime", "amber", "rose", "fire")})
+MATS.update(steel=Material("steel", gain=0.92, bias=0.04, spec=1.0, shine=18), gold=Material("gold", gain=0.92, bias=0.06, spec=1.0, shine=18), dark=Material("dark", gain=0.9, bias=0.1, spec=0.3))
+TIER = [("steel", "wood"), ("steel", "lime"), ("steel", "cyan"), ("dark", "violet"), ("gold", "fire"), ("white", "rose"), ("gold", "cyan")]
+
+
+def roll(a):
+    """Rotation in the picture plane, counter-clockwise."""
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[1, 0, 0], [0, c, s], [0, -s, c]], f32)
+
+
+def P(r, a, x=0.0):
+    return (x, r * math.sin(a), r * math.cos(a))
+
+
+def blade(m, a0, a1, w, mat, tip=True, edge=None):
+    """Flat blade from point a0 to a1 (y, z pairs)."""
+    a, b = np.array(a0, float), np.array(a1, float)
+    d = b - a
+    L = np.linalg.norm(d)
+    ang = math.atan2(d[0], d[1])
+    c = (a + b) / 2
+    m.box((0, c[0], c[1]), (0.05, w, L / 2), mat, R=roll(ang), r=0.03)
+    if tip:
+        m.cyl((0, b[0], b[1]), (0, b[0] + d[0] / L * w * 2, b[1] + d[1] / L * w * 2), w * 0.95, mat, r2=0.01)
+    if edge:
+        m.box((0.05, c[0], c[1]), (0.03, w * 0.28, L / 2 * 0.9), edge, R=roll(ang), r=0.02)
+
+
+def g_sword(m, a="steel", b="gold"):
+    blade(m, (-0.35, -0.35), (0.6, 0.6), 0.15, a, edge=None if b == "wood" else b)
+    m.capsule((0.05, -0.1, -0.6), (0.05, -0.6, -0.1), 0.09, None, "gold")
+    m.capsule((0, -0.4, -0.4), (0, -0.78, -0.78), 0.075, None, "wood")
+    m.sphere((0, -0.82, -0.82), 0.12, "gold")
+
+
+def g_dagger(m, a="steel", b="gold"):
+    for s in (1, -1):
+        blade(m, (-0.2, -0.2 * s), (0.5, 0.5 * s), 0.13, a, edge=None if b == "wood" else b)
+        m.capsule((0.08 * s, -0.08, -0.38 * s), (0.08 * s, -0.38, -0.08 * s), 0.07, None, "gold")
+        m.capsule((0.05 * s, -0.25, -0.25 * s), (0.05 * s, -0.7, -0.7 * s), 0.08, None, "wood")
+
+
+def g_staff(m, a="steel", b="cyan"):
+    m.capsule((0, -0.9, -0.75), (0, 0.4, 0.35), 0.075, None, "wood" if a == "steel" else a)
+    m.torus((0, 0.52, 0.45), 0.3, 0.06, a, axis=(1, 0, 0))
+    m.sphere((0.05, 0.52, 0.45), 0.2, "cyan" if b == "wood" else b)
+
+
+def g_mace(m, a="steel", b="amber"):
+    m.capsule((0, -0.9, -0.7), (0, 0.35, 0.25), 0.075, None, "gold" if a != "gold" else "white")
+    m.torus((0, 0.55, 0.42), 0.32, 0.07, "gold", axis=(1, 0, 0))
+    m.box((0.04, 0.55, 0.42), (0.05, 0.22, 0.06), "amber" if b == "wood" else b)
+    m.box((0.04, 0.55, 0.42), (0.05, 0.06, 0.22), "amber" if b == "wood" else b)
+
+
+def g_hammer(m, a="steel", b="wood"):
+    m.capsule((0, -0.85, -0.7), (0, 0.4, 0.3), 0.09, None, "wood")
+    m.box((0, 0.42, 0.32), (0.26, 0.24, 0.5), a, R=roll(-0.85), r=0.06)
+    if b != "wood":
+        m.box((0.24, 0.42, 0.32), (0.04, 0.1, 0.4), b, R=roll(-0.85), r=0.03)
+
+
+def g_bow(m, a="wood", b="steel", arrow=True):
+    pts = [P(0.95, t, 0) for t in np.linspace(-0.62, 2.2, 9)]
+    pts = [(p[0], p[1] - 0.15, p[2] - 0.2) for p in pts]
+    for i in range(8):
+        m.capsule(pts[i], pts[i + 1], 0.075 + 0.03 * (1 - abs(i - 3.5) / 3.5), None, a if a != "steel" else "wood", k=0.02)
+    m.capsule(pts[0], pts[-1], 0.025, None, "white")
+    if b != "wood":
+        m.sphere(pts[4], 0.15, b)
+    if arrow:
+        g_arrow(m, -0.75, 0.62, "steel" if b == "wood" else b)
+
+
+def g_arrow(m, s=-0.8, e=0.7, head="steel", off=0.0, ang=None, x=0.05):
+    R = np.array([[math.cos(ang or 0.785), -math.sin(ang or 0.785)], [math.sin(ang or 0.785), math.cos(ang or 0.785)]])
+    q = lambda u, v: (x, *(R @ np.array([u, v]))[::-1])
+    m.capsule(q(s, off), q(e, off), 0.045, None, "wood")
+    m.cyl(q(e - 0.1, off), q(e + 0.25, off), 0.15, head, r2=0.01)
+    for d in (0.1, -0.1):
+        m.capsule(q(s, off), q(s + 0.02, off + d * 1.6), 0.05, None, head)
+        m.capsule(q(s + 0.15, off), q(s + 0.12, off + d * 1.6), 0.05, None, head)
+
+
+def g_shield(m, a="steel", b="cyan"):
+    m.ellipsoid((0, 0.18, 0), (0.18, 0.62, 0.66), a)
+    m.cyl((0, 0.1, 0), (0, -0.85, 0), 0.56, a, r2=0.05, k=0.12)
+    m.box((0.28, 0.12, 0), (0.3, 0.5, 0.06), "gold" if b == "wood" else b)
+    m.box((0.28, 0.22, 0), (0.3, 0.06, 0.42), "gold" if b == "wood" else b)
+
+
+def g_plate(m, a="steel", b="cyan"):
+    m.ellipsoid((0, 0.12, 0), (0.35, 0.58, 0.5), a)
+    m.ellipsoid((0, -0.45, 0), (0.3, 0.35, 0.42), a, k=0.1)
+    for s in (1, -1):
+        m.sphere((0, 0.45, 0.58 * s), 0.27, a)
+        m.torus((0, 0.45, 0.58 * s), 0.25, 0.05, "gold", axis=(0.4, 0.3, s))
+    m.sphere((0.33, 0.12, 0), 0.15, "gold" if b == "wood" else b)
+    m.torus((0, 0.62, 0), 0.24, 0.07, "gold")
+
+
+def g_leather(m, a="steel", b="wood"):
+    m.ellipsoid((0, 0.05, 0), (0.3, 0.68, 0.46), "wood", k=0.05)
+    for s in (1, -1):
+        m.capsule((0, 0.45, 0.42 * s), (0, -0.1, 0.72 * s), 0.17, 0.14, "wood", k=0.05)
+        m.capsule((0.26, 0.5, 0.18 * s), (0.28, -0.55, 0.12 * s), 0.07, None, a)
+    m.torus((0, -0.3, 0), 0.42, 0.07, "gold" if b == "wood" else b)
+
+
+def g_robe(m, a="steel", b="violet"):
+    b = "violet" if b == "wood" else b
+    m.cyl((0, 0.55, 0), (0, -0.85, 0), 0.28, b, r2=0.6)
+    for s in (1, -1):
+        m.cyl((0, 0.42, 0.25 * s), (0.05, -0.2, 0.72 * s), 0.17, b, r2=0.24)
+    m.box((0.42, -0.2, 0), (0.12, 0.7, 0.07), "gold")
+    m.torus((0, 0.58, 0), 0.24, 0.09, "white")
+
+
+def g_helm(m, a="steel", b="cyan"):
+    m.torus((0, -0.1, 0), 0.6, 0.12, a)
+    for t in (0, 0.6, -0.6):
+        m.cyl((0.6 * math.cos(t), 0, 0.6 * math.sin(t)), (0.66 * math.cos(t), 0.55 - abs(t) * 0.3, 0.66 * math.sin(t)), 0.14, a, r2=0.03)
+    m.sphere((0.72, 0.0, 0), 0.15, "rose" if b == "wood" else b)
+
+
+def g_boots(m, a="steel", b="wood"):
+    for s, x in ((-1, 0.0), (1, 0.25)):
+        z = 0.33 * s - 0.1
+        m.capsule((x, 0.5, z), (x, -0.4, z), 0.2, 0.17, "wood", k=0.04)
+        m.capsule((x, -0.5, z), (x + 0.1, -0.52, z + 0.38), 0.18, 0.15, a, k=0.06)
+        m.torus((x, 0.5, z), 0.2, 0.07, "gold" if b == "wood" else b)
+
+
+def g_cloak(m, a="steel", b="rose"):
+    b = "rose" if b == "wood" else b
+    m.cyl((0, 0.55, 0), (0, -0.8, 0), 0.3, b, r2=0.68)
+    m.torus((0, 0.58, 0), 0.3, 0.12, "white")
+    m.sphere((0.36, 0.5, 0), 0.13, "gold")
+
+
+def g_book(m, a="steel", b="cyan"):
+    R = roll(0.2) @ rot(yaw=0.35)
+    m.box((0, 0, 0), (0.16, 0.7, 0.52), "violet" if a in ("steel", "white") else a, R=R, r=0.05)
+    m.box((0.02, -0.03, 0.05), (0.12, 0.66, 0.5), "white", R=R)
+    m.sphere((0.2, 0.05, 0), 0.2, "gold")
+    m.sphere((0.3, 0.05, 0), 0.14, "cyan" if b == "wood" else b)
+
+
+def g_bracer(m, a="steel", b="cyan"):
+    m.cyl((0, -0.6, -0.3), (0, 0.55, 0.25), 0.36, a, r2=0.5)
+    for f in (0.1, 0.9):
+        m.torus((0, -0.6 + 1.15 * f, -0.3 + 0.55 * f), 0.36 + 0.13 * f, 0.07, "gold", axis=(0, 1.15, 0.55))
+    m.box((0.42, 0, 0), (0.08, 0.28, 0.12), "gold" if b == "wood" else b, R=roll(-0.45))
+
+
+def g_gear(m, a="steel", b="amber", r=0.55):
+    m.torus((0, 0, 0), r, 0.17, a, axis=(1, 0, 0))
+    for i in range(8):
+        t = i * math.pi / 4
+        m.box(P(r + 0.2, t), (0.14, 0.12, 0.14), a, R=roll(t), r=0.03)
+    m.sphere((0.05, 0, 0), 0.3, "amber" if b == "wood" else b)
+
+
+def g_ring(m, a="steel", b="cyan"):
+    m.torus((0, -0.2, 0), 0.5, 0.12, "gold" if a != "gold" else "white", axis=(1, 0.3, 0))
+    m.sphere((0.05, 0.42, 0), 0.25, b)
+    m.torus((0.05, 0.32, 0), 0.2, 0.06, "gold")
+
+
+# ---- consumables and materials
+def g_potion(m, c):
+    m.sphere((0, -0.28, 0), 0.56, c)
+    m.cyl((0, 0.1, 0), (0, 0.62, 0), 0.2, c, k=0.12)
+    m.torus((0, 0.55, 0), 0.2, 0.07, "steel")
+    m.cyl((0, 0.58, 0), (0, 0.85, 0), 0.16, "wood")
+
+
+def g_cell(m, c):
+    m.cyl((0, -0.65, 0), (0, 0.6, 0), 0.38, c)
+    for y in (-0.72, 0.62):
+        m.cyl((0, y - 0.08, 0), (0, y + 0.1, 0), 0.44, "steel")
+    m.cyl((0, 0.7, 0), (0, 0.9, 0), 0.17, "gold")
+    m.box((0.4, 0, 0), (0.05, 0.5, 0.08), "steel")
+
+
+def g_chip(m, c):
+    m.box((0, 0, 0), (0.12, 0.55, 0.55), "dark", r=0.05)
+    m.box((0.14, 0, 0), (0.05, 0.28, 0.28), c, r=0.04)
+    for i in (-0.33, 0, 0.33):
+        for s in (1, -1):
+            m.box((0, i, 0.68 * s), (0.04, 0.07, 0.16), "gold")
+            m.box((0, 0.68 * s, i), (0.04, 0.16, 0.07), "gold")
+
+
+def g_ration(m, c):
+    m.box((0, -0.1, 0), (0.3, 0.42, 0.68), c, r=0.12)
+    m.box((0.02, -0.1, 0), (0.31, 0.44, 0.14), "white", r=0.1)
+    m.box((0, 0.4, 0), (0.12, 0.12, 0.6), "steel", r=0.04)
+    star(m, 0.24, "gold", (0.34, -0.08, 0))
+
+
+def star(m, r, mat, c=(0, 0, 0), n=5, inner=0.05, x=0.0):
+    for i in range(n):
+        t = math.pi / 2 + i * 2 * math.pi / n
+        m.cyl(np.add(c, P(0, 0)), np.add(c, P(r, t, x)), r * 0.42, mat, r2=0.02, k=inner)
+
+
+def g_orb(m, c):
+    m.sphere((0, 0, 0), 0.6, c)
+    m.sphere((0.3, 0.12, 0.1), 0.3, "white" if c != "violet" else "rose")
+    for t in (0.4, 2.2, 3.9):
+        m.sphere(P(0.68, t), 0.16, c, k=0.1)
+
+
+def g_hide(m, c):
+    m.ellipsoid((0, 0, 0), (0.12, 0.6, 0.5), "wood")
+    for y, z in ((0.55, 0.55), (0.55, -0.55), (-0.6, 0.55), (-0.6, -0.55), (-0.85, 0)):
+        m.capsule((0, 0, 0), (0, y, z), 0.2, 0.12, "wood", k=0.12)
+    m.ellipsoid((0.1, 0, 0), (0.1, 0.35, 0.25), c)
+
+
+def g_scrap(m, c):
+    m.box((0, 0, 0), (0.1, 0.5, 0.62), "steel", R=roll(0.3), r=0.05)
+    m.box((0.12, 0.1, 0.05), (0.05, 0.12, 0.45), "rose", R=roll(0.3))
+    for y, z in ((0.42, 0.28), (-0.2, 0.6), (0.2, -0.6), (-0.42, -0.28)):
+        m.sphere((0.12, y, z), 0.09, "gold")
+
+
+def g_leaf(m, c):
+    m.ellipsoid((0, 0.1, 0.05), (0.12, 0.3, 0.7), c, R=roll(0.8))
+    m.capsule((0.1, -0.75, -0.6), (0.12, 0.5, 0.5), 0.05, None, "wood")
+    m.ellipsoid((0, -0.35, 0.2), (0.1, 0.16, 0.36), c, R=roll(0.1))
+
+
+def g_dust(m, c):
+    g = np.random.default_rng(3)
+    for i in range(13):
+        y = g.uniform(-0.75, 0.75)
+        m.sphere((g.uniform(-0.2, 0.2), y, g.uniform(-0.6, 0.6)), g.uniform(0.07, 0.2), c if i % 3 else "white")
+
+
+def g_rock(m, c):
+    for y, z, r in ((-0.25, 0.2, 0.5), (0.1, -0.25, 0.5), (0.35, 0.2, 0.36)):
+        m.box((0, y, z), (r * 0.7, r * 0.75, r * 0.75), "dark", R=roll(y + z * 3) @ rot(yaw=y * 2), r=0.1, k=0.05)
+    for y, z in ((0.1, 0), (-0.3, 0.35), (0.3, -0.35)):
+        m.sphere((0.36, y, z), 0.14, c)
+
+
+def g_badge(m, c):
+    m.cyl((-0.05, -0.1, 0), (0.1, -0.1, 0), 0.5, "gold" if c == "amber" else "steel")
+    star(m, 0.4, c, (0.16, -0.1, 0))
+    m.box((-0.05, 0.6, 0), (0.05, 0.3, 0.2), "rose")
+
+
+def g_scale(m, c):
+    for y, z in ((0.35, 0), (0, -0.33), (0, 0.33), (-0.38, 0)):
+        m.ellipsoid((0.1 - y * 0.3, y, z), (0.12, 0.42, 0.34), c)
+
+
+def g_ingot(m, c):
+    for y, z, s in ((-0.35, -0.35, 1), (-0.35, 0.38, 1), (0.15, 0.02, 1)):
+        m.box((0, y, z), (0.55, 0.2, 0.32), "gold" if c == "amber" else "steel", R=rot(yaw=0.5), r=0.06)
+    m.sphere((0.4, 0.5, 0.3), 0.09, "white")
+
+
+def g_shard(m, c, n=3):
+    for y, z, h, t in ((0.05, 0, 0.8, 0.12), (-0.25, 0.42, 0.45, -0.45), (-0.25, -0.42, 0.45, 0.55))[:n]:
+        d = np.array(P(h, math.pi / 2 + t))
+        o = np.array((0, y, z))
+        m.cyl(o - d * 0.6, o + d * 0.4, 0.2, c)
+        m.cyl(o + d * 0.4, o + d * 0.95, 0.2, c, r2=0.01)
+        m.cyl(o - d * 0.6, o - d * 0.95, 0.2, c, r2=0.01)
+
+
+def g_card(m, c):
+    R = roll(-0.18)
+    f = "gold" if c == "boss" else "steel"
+    m.box((0, 0, 0), (0.06, 0.8, 0.58), f, R=R, r=0.05)
+    m.box((0.06, 0, 0), (0.03, 0.68, 0.46), "violet" if c == "boss" else "cyan", R=R)
+    if c == "boss":
+        skull(m, 0.3, x=0.12)
+    else:
+        m.ellipsoid((0.12, -0.05, 0), (0.1, 0.26, 0.32), "white")
+        for s in (1, -1):
+            m.sphere((0.24, 0.0, 0.11 * s), 0.055, "dark")
+
+
+def skull(m, r, x=0.0, y=0.05, mat="white"):
+    m.sphere((x, y + r * 0.2, 0), r, mat)
+    m.box((x + r * 0.2, y - r * 0.75, 0), (r * 0.5, r * 0.35, r * 0.5), mat, r=0.05)
+    for s in (1, -1):
+        m.sphere((x + r * 0.8, y + r * 0.1, r * 0.42 * s), r * 0.3, "dark")
+
+
+# ---- skill-only glyphs
+def g_bolt(m, c, s=1.0, dz=0.0):
+    for a, b in (((0.85, 0.2), (0.02, -0.28)), ((0.02, -0.28), (0.1, 0.28)), ((0.1, 0.28), (-0.85, -0.2))):
+        m.capsule((0, a[0] * s, a[1] * s + dz), (0, b[0] * s, b[1] * s + dz), 0.13 * s, 0.1 * s, c)
+
+
+def g_flame(m, c="fire", s=1.0, y=0.0):
+    m.sphere((0, -0.3 * s + y, 0), 0.5 * s, c)
+    m.cyl((0, -0.1 * s + y, 0), (0, 0.85 * s + y, 0.12 * s), 0.42 * s, c, r2=0.02, k=0.1)
+    m.cyl((0, -0.1 * s + y, -0.25 * s), (0, 0.45 * s + y, -0.45 * s), 0.25 * s, c, r2=0.02, k=0.1)
+    m.sphere((0.3 * s, -0.35 * s + y, 0), 0.32 * s, "amber")
+    m.sphere((0.5 * s, -0.42 * s + y, 0), 0.18 * s, "white")
+
+
+def g_ice(m):
+    g_shard(m, "cyan")
+
+
+def crescent(m, c, r=0.62, a0=-0.7, a1=2.3, w=0.17, cen=(0, 0, 0)):
+    q = np.linspace(a0, a1, 12)
+    for i in range(11):
+        f = math.sin((i + 0.5) / 11 * math.pi)
+        m.capsule(np.add(cen, P(r, q[i])), np.add(cen, P(r, q[i + 1])), w * f + 0.02, None, c, k=0.02)
+
+
+def wing(m, s, c="white", y=0.0):
+    for i, (t, L) in enumerate(((1.15, 0.95), (0.75, 0.9), (0.35, 0.75), (-0.05, 0.55))):
+        m.capsule((0.05 * i, -0.3 + y, 0.1 * s), (0.05 * i, -0.3 + L * math.sin(t) + y, (0.1 + L * math.cos(t)) * s), 0.13, 0.07, c)
+
+
+def turret(m, c="cyan", big=False):
+    m.cyl((0, -0.8, 0), (0, -0.5, 0), 0.5, "dark", r2=0.35)
+    m.sphere((0, -0.2, -0.1), 0.42, "steel")
+    for dy in ((0.12, -0.12) if big else (0,)):
+        m.cyl((0.1, -0.05 + dy * 1.4, 0), (0.1, 0.3 + dy * 1.4, 0.75), 0.15 if big else 0.13, "steel")
+        m.sphere((0.1, 0.32 + dy * 1.4, 0.78), 0.13, c)
+    m.sphere((0.38, -0.15, -0.15), 0.15, c)
+
+
+def gear2(m):
+    g_gear(m, "steel", "amber", 0.5)
+
+
+def heart(m, c="rose", s=1.0):
+    for q in (1, -1):
+        m.sphere((0, 0.2 * s, 0.27 * q * s), 0.36 * s, c)
+        m.capsule((0, 0.1 * s, 0.33 * q * s), (0, -0.6 * s, 0), 0.26 * s, 0.05, c, k=0.05)
+
+
+def plus(m, c="lime", s=1.0, x=0.0):
+    m.box((x, 0, 0), (0.16, 0.7 * s, 0.24 * s), c, r=0.08)
+    m.box((x, 0, 0), (0.16, 0.24 * s, 0.7 * s), c, r=0.08)
+
+
+def eye(m, c="amber"):
+    m.ellipsoid((0, 0, 0), (0.25, 0.42, 0.78), "white")
+    m.sphere((0.18, 0, 0), 0.32, c)
+    m.sphere((0.42, 0, 0), 0.14, "dark")
+
+
+def halo(m, y=0.0, r=0.55, c="amber"):
+    m.torus((0, y, 0), r, 0.09, c, axis=(0.35, 1, 0))
+
+
+def beam(m, c="amber", w=0.3):
+    m.cyl((0, -0.7, 0), (0, 0.9, 0), w, c, r2=w * 0.7)
+    m.cyl((0.1, -0.7, 0), (0.1, 0.9, 0), w * 0.5, "white", r2=w * 0.3)
+    m.torus((0, -0.7, 0), 0.62, 0.09, c)
+
+
+def clock(m, c="cyan"):
+    m.torus((0, 0, 0), 0.66, 0.1, "gold", axis=(1, 0, 0))
+    m.cyl((-0.1, 0, 0), (0.0, 0, 0), 0.6, c)
+    m.capsule((0.1, 0, 0), (0.1, 0.45, 0), 0.06, None, "dark")
+    m.capsule((0.1, 0, 0), (0.1, 0.12, 0.35), 0.06, None, "dark")
+
+
+def hood(m, c="dark", glow="rose"):
+    m.sphere((0, 0.12, 0), 0.62, c)
+    m.cyl((0, 0.0, 0), (0, -0.85, 0), 0.5, c, r2=0.8, k=0.1)
+    m.ellipsoid((0.42, 0.05, 0), (0.3, 0.42, 0.36), "dark")
+    for s in (1, -1):
+        m.sphere((0.72, 0.1, 0.16 * s), 0.1, glow)
+
+
+def target(m, c="rose"):
+    for r in (0.68, 0.32):
+        m.torus((0, 0, 0), r, 0.08, c, axis=(1, 0, 0))
+    for t in range(4):
+        m.capsule(P(0.55, t * math.pi / 2), P(0.95, t * math.pi / 2), 0.07, None, c)
+    m.sphere((0.05, 0, 0), 0.13, "white")
+
+
+def hole(m):
+    m.torus((0, 0, 0), 0.62, 0.13, "violet", axis=(0.6, 1, 0.2))
+    m.torus((0, 0, 0), 0.82, 0.06, "rose", axis=(0.6, 1, 0.2))
+    m.sphere((0, 0, 0), 0.42, "dark")
+
+
+def hand(m, c="violet"):
+    m.sphere((0, -0.3, 0), 0.36, c)
+    for i, t in enumerate((2.35, 1.85, 1.45, 1.05, 0.45)):
+        L = 0.95 if 0 < i < 4 else 0.75
+        m.capsule((0, -0.25, 0), P(L, t), 0.13, 0.08, c, k=0.03)
+
+
+def bomb(m):
+    m.sphere((0, -0.15, 0), 0.58, "dark")
+    m.cyl((0, 0.3, 0.2), (0, 0.55, 0.3), 0.18, "steel")
+    m.capsule((0, 0.55, 0.3), (0, 0.8, 0.5), 0.05, None, "wood")
+    m.sphere((0, 0.82, 0.55), 0.17, "fire")
+    m.box((0.5, -0.15, 0), (0.1, 0.12, 0.3), "amber", r=0.03)
+
+
+def magnet(m):
+    crescent(m, "rose", 0.5, math.pi - 0.05, 2 * math.pi + 0.05, 0.22)
+    for s in (1, -1):
+        m.capsule((0, 0, 0.5 * s), (0, 0.4, 0.5 * s), 0.2, None, "rose")
+        m.capsule((0, 0.5, 0.5 * s), (0, 0.62, 0.5 * s), 0.2, None, "white")
+    g_bolt(m, "amber", 0.5)
+
+
+def wrench(m):
+    m.capsule((0, -0.7, -0.6), (0, 0.3, 0.3), 0.14, None, "steel")
+    crescent(m, "steel", 0.3, -0.5, 3.7 - 1.6 + 1.6, 0.2, (0, 0.5, 0.45))
+
+
+def quake(m):
+    for i, (z, h) in enumerate(((-0.6, 0.5), (-0.2, 1.0), (0.25, 1.35), (0.65, 0.7))):
+        m.cyl((0, -0.8, z), (0.0, -0.8 + h, z * 1.15), 0.26, "wood", r2=0.02)
+    m.ellipsoid((0, -0.8, 0), (0.4, 0.14, 0.9), "wood")
+    m.sphere((0.2, 0.7, -0.4), 0.13, "wood")
+
+
+def arrows_up(m, c):
+    for i, z in enumerate((-0.45, 0.45, 0)):
+        y = 0.25 if i == 2 else -0.1
+        m.cyl((0.1 * i, y - 0.5, z), (0.1 * i, y + 0.1, z), 0.13, c)
+        m.cyl((0.1 * i, y + 0.05, z), (0.1 * i, y + 0.55, z), 0.3, c, r2=0.01)
+
+
+def meteor(m):
+    m.sphere((0, -0.35, -0.35), 0.42, "wood")
+    m.sphere((0.3, -0.3, -0.25), 0.16, "fire")
+    for a, r in ((0.0, 0.36), (0.35, 0.22), (-0.35, 0.22)):
+        m.cyl((-0.1, -0.2, -0.2), (-0.1, 0.85 * math.sin(0.785 + a), 0.85 * math.cos(0.785 + a)), r, "fire", r2=0.02)
+
+
+def ghosts(m, c="cyan"):
+    for i, z in enumerate((-0.45, 0, 0.45)):
+        mat = (c, c, "white")[i]
+        m.capsule((0.15 * i, 0.25, z), (0.15 * i, -0.65, z - 0.12), 0.2, 0.12, mat)
+        m.sphere((0.15 * i, 0.5, z), 0.2, mat)
+
+
+def drop(m, c="lime", s=1.0, o=(0, 0, 0)):
+    m.sphere(np.add(o, (0, -0.2 * s, 0)), 0.45 * s, c)
+    m.cyl(np.add(o, (0, -0.05 * s, 0)), np.add(o, (0, 0.75 * s, 0)), 0.4 * s, c, r2=0.02, k=0.05)
+
+
+def scythe(m):
+    m.capsule((0, -0.9, -0.5), (0, 0.65, 0.35), 0.07, None, "dark")
+    crescent(m, "rose", 0.75, 1.0, 2.9, 0.17, (0, 0.0, 0.4))
+
+
+def fist(m, c="steel"):
+    m.box((0, 0.05, 0), (0.4, 0.4, 0.48), c, r=0.14)
+    for i in range(4):
+        m.capsule((0.38, 0.28, -0.36 + 0.24 * i), (0.42, -0.05, -0.36 + 0.24 * i), 0.13, None, c)
+    m.cyl((0, -0.35, 0), (0, -0.85, 0), 0.32, "gold")
+
+
+def exo(m):
+    g_plate(m, "steel", "fire")
+    for s in (1, -1):
+        m.capsule((0.1, 0.3, 0.72 * s), (0.2, -0.6, 0.78 * s), 0.13, 0.17, "gold")
+
+
+def reactor(m, c="fire"):
+    m.cyl((0, -0.75, 0), (0, 0.75, 0), 0.4, c)
+    for y in (-0.72, -0.25, 0.25, 0.72):
+        m.torus((0, y, 0), 0.42, 0.11, "steel")
+    m.sphere((0.4, 0, 0), 0.16, "white")
+
+
+def multi(*fs):
+    def f(m):
+        for g in fs:
+            g(m)
+    return f
+
+
+SKILL = dict(
+    bash=lambda m: (g_sword(m, "steel", "cyan"), star(m, 0.34, "amber", (0.15, 0.55, 0.55), 4)), guardmastery=lambda m: g_shield(m, "steel", "cyan"),
+    provoke=lambda m: (m.cyl((0, -0.1, -0.5), (0, 0.15, 0.45), 0.16, "gold", r2=0.5), crescent(m, "rose", 0.75, -0.5, 1.0, 0.1), m.capsule((0, -0.1, -0.5), (0, -0.2, -0.85), 0.1, None, "wood")),
+    sweep=lambda m: (crescent(m, "cyan", 0.72, -0.4, 2.8, 0.2), blade(m, (-0.7, -0.3), (0.2, 0.15), 0.1, "steel")), runeblade=lambda m: (g_sword(m, "gold", "amber"), crescent(m, "amber", 0.8, 0.2, 1.4, 0.07)),
+    charge=lambda m: (g_boots(m, "steel", "cyan"), g_bolt(m, "amber", 0.8, 0.45)), ironwill=lambda m: g_plate(m, "steel", "amber"),
+    spiral=lambda m: (crescent(m, "white", 0.75, 0, 2.2, 0.13), crescent(m, "cyan", 0.52, 2.1, 4.6, 0.13), crescent(m, "white", 0.3, 4.4, 6.8, 0.12), g_arrow(m, -0.2, 0.55)),
+    aegis=lambda m: (m.torus((0, 0, 0), 0.85, 0.07, "cyan", axis=(1, 0, 0)), g_shield(m, "gold", "cyan")), starfall=lambda m: (star(m, 0.62, "amber", (0, -0.2, -0.15)), m.cyl((-0.1, 0, 0), (-0.1, 0.85, 0.75), 0.28, "white", r2=0.02)),
+    reprisal=lambda m: (g_shield(m, "steel", "rose"), [m.cyl(P(0.6, t), P(1.0, t), 0.14, "steel", r2=0.01) for t in np.arange(8) * 0.785]), paragon=lambda m: (g_helm(m, "gold", "cyan"), wing(m, 1, "white", 0.1), wing(m, -1, "white", 0.1)),
+    firebolt=lambda m: g_flame(m), frostlance=g_ice, focus=lambda m: (m.sphere((0, 0, 0), 0.34, "cyan"), m.torus((0, 0, 0), 0.72, 0.06, "violet", axis=(0.7, 1, 0.3)), m.torus((0, 0, 0), 0.72, 0.06, "violet", axis=(0.7, -1, 0.3))),
+    fireball=lambda m: (m.sphere((0, 0, 0), 0.48, "fire"), [m.cyl(P(0.35, t), P(0.95, t), 0.17, "fire", r2=0.01, k=0.04) for t in np.arange(8) * 0.785], m.sphere((0.3, 0, 0), 0.32, "white")),
+    thunder=lambda m: (g_bolt(m, "amber", 1.0), m.ellipsoid((-0.2, 0.65, 0), (0.25, 0.25, 0.75), "steel")), blink=lambda m: (g_shard(m, "violet", 1), m.torus((0, -0.7, 0), 0.6, 0.07, "cyan"), m.torus((0, 0.6, 0), 0.4, 0.05, "cyan")),
+    voidrift=lambda m: (m.ellipsoid((0, 0, 0), (0.1, 0.95, 0.3), "violet", R=roll(0.3)), m.ellipsoid((0.1, 0, 0), (0.1, 0.75, 0.16), "dark", R=roll(0.3)), [m.sphere(P(0.7, t), 0.1, "rose") for t in (0.2, 3.3)]),
+    amplify=lambda m: arrows_up(m, "violet"), blackhole=hole, meteor=meteor, timewarp=lambda m: clock(m, "violet"), eventhorizon=lambda m: (hole(m), arrows_up(m, "amber")),
+    doubleshot=lambda m: (g_arrow(m, off=0.25), g_arrow(m, off=-0.25)), eagleeye=lambda m: eye(m, "lime"), arrowrain=lambda m: [g_arrow(m, -0.6 + abs(o) * 0.3, 0.55 - abs(o) * 0.3, "lime", o, -1.75) for o in (-0.5, 0, 0.5)],
+    snare=lambda m: (m.torus((0, -0.35, 0), 0.72, 0.1, "steel"), [m.cyl((0.72 * math.cos(t), -0.35, 0.72 * math.sin(t)), (0.6 * math.cos(t), 0.1, 0.6 * math.sin(t)), 0.1, "steel", r2=0.01) for t in np.arange(8) * 0.785], g_bolt(m, "amber", 0.7)),
+    railshot=lambda m: (g_arrow(m, -0.8, 0.65, "cyan"), m.capsule((0, -0.45, -0.75), (0, 0.4, 0.05), 0.06, None, "amber"), m.capsule((0, -0.75, -0.45), (0, 0.05, 0.4), 0.06, None, "amber")),
+    windstep=lambda m: (g_boots(m, "steel", "lime"), wing(m, 1, "white", 0.4)), weakspot=lambda m: target(m, "rose"), backstep=lambda m: (g_boots(m, "steel", "lime"), crescent(m, "lime", 0.8, 0.6, 2.6, 0.12)),
+    photonvolley=lambda m: [g_arrow(m, -0.75, 0.6, "amber", 0.0, 0.785 + a) for a in (-0.45, 0, 0.45)], orbital=lambda m: beam(m, "amber"), starsight=lambda m: (eye(m, "violet"), star(m, 0.26, "amber", (0.1, 0.65, 0.5), 4)),
+    hunterspact=lambda m: (m.ellipsoid((0, -0.3, 0), (0.25, 0.36, 0.42), "lime"), [m.sphere((0, 0.25 + 0.2 * (abs(z) < 0.4), z), 0.18, "lime") for z in (-0.6, -0.22, 0.22, 0.6)]),
+    doublestab=lambda m: g_dagger(m, "steel", "rose"), evasion=ghosts, venom=lambda m: (blade(m, (-0.4, -0.4), (0.55, 0.55), 0.14, "steel", edge="lime"), drop(m, "lime", 0.6, (0.2, -0.35, 0.45))), cloak=lambda m: hood(m, "violet"),
+    phasestep=lambda m: (ghosts(m, "violet"), crescent(m, "rose", 0.8, -1.2, 0.6, 0.09)), bladedance=lambda m: [blade(m, P(0.2, t)[1:], P(0.65, t + 0.5)[1:], 0.12, "steel" if i % 2 else "white") for i, t in enumerate(np.arange(6) * 1.047)],
+    bloodedge=lambda m: (blade(m, (-0.6, -0.6), (0.5, 0.5), 0.14, "steel", edge="rose"), drop(m, "rose", 0.7, (0.2, -0.25, 0.4))), shadowbind=hand,
+    eclipse=lambda m: ([m.cyl(P(0.4, t), P(0.98, t), 0.16, "rose", r2=0.01) for t in np.arange(10) * 0.628], m.sphere((0.1, 0, 0), 0.55, "dark")), assassinate=scythe,
+    deathmark=lambda m: skull(m, 0.6), umbral=lambda m: hood(m, "dark", "violet"),
+    mend=plus, smite=lambda m: (g_mace(m, "gold", "amber"), star(m, 0.34, "white", (0.2, -0.45, 0.45), 4)), blessing=lambda m: (hand(m, "skin"), halo(m, 0.55, 0.5)), faith=lambda m: g_book(m, "white", "amber"),
+    sanctuary=lambda m: (m.torus((0, -0.5, 0), 0.8, 0.09, "amber"), plus(m, "white", 0.8)), haste=lambda m: (clock(m, "lime"), wing(m, 1, "white", 0.3)), revive=lambda m: (heart(m, "rose"), g_bolt(m, "amber", 0.7)),
+    purge=lambda m: (drop(m, "cyan", 0.9), star(m, 0.3, "white", (0.3, 0.45, 0.5), 4)), judgement=lambda m: (beam(m, "amber", 0.4), halo(m, 0.2, 0.7, "gold")), choir=lambda m: (halo(m, -0.45, 0.7), halo(m, 0.05, 0.55), halo(m, 0.5, 0.4)),
+    wings=lambda m: (wing(m, 1), wing(m, -1)), ascension=lambda m: (wing(m, 1), wing(m, -1), halo(m, 0.65, 0.35), m.capsule((0.1, 0.25, 0), (0.1, -0.7, 0), 0.2, 0.08, "gold")),
+    wallop=lambda m: (g_hammer(m), star(m, 0.4, "amber", (0.35, 0.5, 0.55), 6)), toughhide=lambda m: fist(m), bomb=bomb, turret=turret, overclock=lambda m: (gear2(m), g_bolt(m, "amber", 0.9)), magfield=magnet,
+    plating=lambda m: [m.box((0.1 * i, 0.4 - 0.4 * i, -0.15 + 0.15 * i), (0.08, 0.3, 0.6), "steel", r=0.06) for i in range(3)] + [m.sphere((0.1 * i + 0.1, 0.4 - 0.4 * i, z - 0.15 + 0.15 * i), 0.08, "gold") for i in range(3) for z in (-0.4, 0.4)],
+    repair=lambda m: (wrench(m), plus(m, "lime", 0.5, 0.4)), quake=quake, megaturret=lambda m: turret(m, "fire", True), exoframe=exo, reactor=reactor,
+)
+GEAR = dict(sword=g_sword, staff=g_staff, bow=g_bow, dagger=g_dagger, mace=g_mace, hammer=g_hammer, plate=g_plate, leather=g_leather, robe=g_robe, helm=g_helm, boots=g_boots, cloak=g_cloak, shield=g_shield, book=g_book, bracer=g_bracer, gear=g_gear, ring=g_ring)
+STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, card=g_card)
+TINTS = "potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
+
+
+def names():
+    out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(7)]
+    return out + ["credits:gold"]
+
+
+def build(name):
+    m = KModel()
+    a, b = name.split(":")
+    if a == "s":
+        SKILL[b](m)
+    elif a == "credits":
+        for y, z, x in ((-0.45, -0.3, 0), (-0.25, -0.3, 0), (-0.05, -0.3, 0), (-0.45, 0.4, 0.2), (-0.25, 0.4, 0.2)):
+            m.cyl((x, y - 0.08, z), (x, y + 0.08, z), 0.42, "gold")
+        m.cyl((0.3, 0.2, 0.15), (0.42, 0.2, 0.15), 0.4, "gold")
+        m.sphere((0.42, 0.2, 0.15), 0.16, "cyan")
+    elif b.isdigit():
+        GEAR[a](m, *TIER[int(b)])
+    else:
+        STUFF[a](m, b)
+    return m
+
+
+PAL = Palette.generated({k: dict(hue=h, n=n, light=l, chroma=c, shift_dark=25) for k, (h, n, l, c) in RAMP.items()})
+
+
+def one(name):
+    return name, sprite(build(name), MATS, PAL, (SIZE, SIZE), SIZE / 2, yaw=72.0, ss=3)
+
+
+if __name__ == "__main__":
+    fr = dict(parallel(one, names()))
+    keys, W = names(), 20
+    canvas = np.zeros((SIZE * math.ceil(len(keys) / W), SIZE * W), np.uint8)
+    idx = {}
+    for i, k in enumerate(keys):
+        x, y = i % W, i // W
+        canvas[y * SIZE:(y + 1) * SIZE, x * SIZE:(x + 1) * SIZE] = fr[k]
+        idx[k] = [x, y]
+    im = Image.fromarray(canvas, "P")
+    im.putpalette(lut(PAL).tobytes())
+    im.save(OUT / "world" / "icons.png", transparency=0, optimize=True)
+    write_json(OUT / "world" / "icons.json", {"size": SIZE, "w": W, "h": math.ceil(len(keys) / W), "i": idx})
+    print("icons", len(keys), im.size)
