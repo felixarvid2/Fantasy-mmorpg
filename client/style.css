@@ -120,3 +120,12 @@ input[type=range] { accent-color: var(--teal); }
 @media (max-width: 640px) { .album { grid-template-columns: 1fr; } .pages { display: flex; max-height: none; overflow-x: auto; } .pages button { min-width: 132px; } .spread { max-height: 46vh; } .tcards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .tcard.new { animation: none; box-shadow: 0 0 0 3px #ffd36b; } }
 .w-album { width: 860px; } @media (max-width: 760px) { .w-album { width: 100%; } }
+/* boss plate */
+.bossbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: min(560px, 46vw); color: #fff; text-align: center; pointer-events: none; } .bossbar[hidden] { display: none; }
+.bossbar .bn { display: flex; justify-content: center; align-items: baseline; gap: 10px; } .bossbar .bn b { font: 700 26px/1 "Grenze Gotisch"; color: #ffefc4; text-shadow: 0 2px 0 #5c2030, 0 3px 10px #000; } .bossbar .bn span { font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000; } .bossbar small { display: block; margin-top: 3px; font-size: 13px; color: #f3e6ff; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.bossbar .bb { position: relative; height: 16px; margin-top: 5px; background: #1a1032; border: 2px solid #0d0820; outline: 2px solid #c79a4a; border-radius: 3px; overflow: hidden; } .bossbar .bb i { position: absolute; inset: 0 auto 0 0; transition: width .12s linear; } .bossbar .bb .hp { background: linear-gradient(#ff8a8a, #e0304e 45%, #9c1440); } .bossbar .bb .lag { background: #ffe08a; } .bossbar .bb u { position: absolute; top: 0; bottom: 0; width: 2px; background: #0d0820aa; }
+.bossbar.rage .bb { outline-color: #ff5a3a; animation: bossrage .7s ease-in-out infinite alternate; } @keyframes bossrage { to { box-shadow: 0 0 16px 3px #ff5a3a; } } .bossbar.down { opacity: 0; transition: opacity .8s .9s; }
+.bossbar.enter .bn b { animation: bossname .9s cubic-bezier(.2, 1.4, .4, 1) both; } .bossbar.enter .bb { animation: bossfill 1s .15s ease-out both; } @keyframes bossname { from { transform: scale(2.4); opacity: 0; letter-spacing: .3em; } } @keyframes bossfill { from { clip-path: inset(-6px 50% -6px 50%); } to { clip-path: inset(-6px -6px -6px -6px); } }
+.spire:not([hidden]) ~ .bossbar { top: 62px; }
+@media (max-width: 760px) { .bossbar { top: 172px; width: calc(100vw - 40px); } .bossbar .bn b { font-size: 21px; } .bossbar small { font-size: 12px; } .bossbar .bb { height: 13px; } }
+@media (prefers-reduced-motion: reduce) { .bossbar, .bossbar * { animation: none !important; } }

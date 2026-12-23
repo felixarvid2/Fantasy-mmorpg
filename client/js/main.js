@@ -59,7 +59,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!game.playing) { const t = now / 1000, [, x, y] = TOUR[stop]; stopT += dt; if (view !== 'create' && stopT > STOP) backdrop((stop + 1) % TOUR.length); game.pos = { x: x + Math.sin(t * 0.07) * 4.5, y: y + Math.cos(t * 0.09) * 4 }; game.my = null; fade.style.opacity = lost ? 0 : Math.max(0, 1 - stopT / 1.1, view !== 'create' ? (stopT - STOP + 1) / 1 : 0); } else fade.style.opacity = 0;
-  try { game.update(dt); game.draw(dt); } catch (e) { console.error(e); } requestAnimationFrame(loop);
+  const slow = game.slow > 0 && game.playing; if (slow) game.slow -= dt; try { game.update(dt); game.draw(slow ? dt * 0.28 : dt); } catch (e) { console.error(e); } requestAnimationFrame(loop);
 }
 
 async function start() {
