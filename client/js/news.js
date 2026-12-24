@@ -25,7 +25,7 @@ export const newsUi = ({ h, btn, store }) => ({
       row('Reactions', 'Put two different elements on the same monster, and something happens. There are seventeen to find.', btn('The notebook', go(() => this.open('react', 'Reactions')), 'sm')),
       row('Odd things', 'Three in every area. They glint when you come close, and the map has a hint for each of them.', btn('The map', go(() => this.open('world')), 'sm')),
       row(MAPS.orchard.name, `A new place for level ${MAPS.orchard.lv[0]} to ${MAPS.orchard.lv[1]}, where clouds grow on trees.${me.level > MAPS.orchard.lv[1] + 5 ? ' You are too strong for it by now, but the people there have still got tales to tell.' : ''}`, g.mapId !== 'orchard' && way('orchard')),
-      row('Sets, keys and a gamepad', 'Keep four sets of gear in your bag, and change with Alt and a number. You can move every key, and plug in a gamepad.', btn('Bag', go(() => this.open('bag')), 'sm'), btn('Keys and gamepad', go(() => this.open('controls')), 'sm'))),
+      row('Sets, keys and a gamepad', 'Keep four sets of gear in your bag, and change with Alt and a number. You can move every key, and plug in a gamepad.', btn('Bag', go(() => this.open('bag')), 'sm'), btn('Keys and gamepad', go(() => this.open('controls')), 'sm')), g.net.solo && row('Take a hero along', 'Your heroes live in this browser only. In the list of heroes there is now "Take along" under each of them: it turns a hero into a piece of text, to keep safe or to paste into another browser.')),
     h('div', { class: 'row' }, btn('Go and play', () => this.close('news'), 'pri'))];
   },
 });

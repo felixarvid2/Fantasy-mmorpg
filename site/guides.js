@@ -235,6 +235,7 @@ ${uniques}`,
 <p>${link('play/', 'Open the single-player game')}. There is nothing to install and no account. The whole world runs in the page, with twelve computer-run adventurers for company.</p>
 <ul>
 <li>Your heroes are saved in this browser, on this device. If you clear the browser's data, they are gone.</li>
+<li>To keep a hero safe, or to move one to another device, choose <b>Take along</b> under the hero in the list. You get a piece of text. Copy it, and paste it into the game in the other browser.</li>
 <li>There is room for four heroes.</li>
 <li>You cannot meet other players there. For that you need a server.</li>
 </ul>

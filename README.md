@@ -110,7 +110,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Music**: every piece is written in code and played by [Tone.js](https://tonejs.github.io). You can play the instruments yourself, alone or in a band
 
-The game can be installed from the browser, and the solo game then works offline. Maps open in the Tiled editor, and there is a Capacitor configuration for a phone app: see [docs/APPS.md](docs/APPS.md).
+Solo heroes live in the browser. **Take along** turns one into a piece of text, to keep or to paste into another browser. The game can be installed from the browser, and the solo game then works offline. Maps open in the Tiled editor, and there is a Capacitor configuration for a phone app: see [docs/APPS.md](docs/APPS.md).
 
 Controls: click or WASD to move, click a monster to attack, `Space` nearest target, `1`-`9` and `Q E R F G X C T Y` hotbar, `Z` pick up or talk, `V` sit, `Enter` chat, `F2` photo mode. In the quest log, **Show me the way** points an arrow at the next step. With a gamepad: left stick to walk, right stick to pick a target, and the menu shows the rest. Every key can be moved in the menu.
 

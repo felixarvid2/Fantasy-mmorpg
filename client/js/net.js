@@ -21,6 +21,12 @@ export class Solo {
     setInterval(() => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; try { bots(); this.world.tick(dt); } catch (e) { console.error('tick failed', e); } for (const p of this.world.players.values()) p.flush(); }, 100);
     addEventListener('pagehide', () => this.world.saveAll()); this.list();
   }
+  // a hero as text, out and in. Resolves to the text, or to the name of whoever has arrived
+  async carry(name) { this.world?.saveAll(); const c = this.mem.find((q) => q.name === name); return (await import('../shared/carry.js')).packHero(c); }
+  async arrive(text) {
+    const { unpackHero, tryHero } = await import('../shared/carry.js'), [c, { World }] = await Promise.all([unpackHero(text), import('../shared/world.js')]), old = this.mem.findIndex((q) => q.name.toLowerCase() === c.name.toLowerCase());
+    if (old >= 0) throw new Error(`There is already a ${this.mem[old].name} here. Delete that one first, if this is the one that you want.`); if (this.mem.length >= 4) throw new Error('All four places are taken.'); tryHero(World, c); this.mem.push(c); store.set('hs.chars', this.mem); this.list(); return c.name;
+  }
   list() { this.on({ t: 'chars', c: this.mem, slots: 4 }); }
   send(m) {
     m = JSON.parse(JSON.stringify(m)); if (this.player && m.t !== 'logout') return this.player.recv(m);
