@@ -65,8 +65,13 @@ class Zone {
     }
     const k = this.m.free[0]; return [(k % this.m.n) + 0.5, Math.floor(k / this.m.n) + 0.5];
   }
+  // the way in is gentle: what is strong for the area lives deeper inside it, what is weak lives near the gate
+  wildSpot(M) {
+    const lv = this.def.lv, g = this.m.portals && this.m.portals[0]; let s = this.randomSpot(); if (!lv || !g || lv[1] <= lv[0]) return s; const k = Math.max(0, Math.min(1, (M.level - lv[0]) / (lv[1] - lv[0]))), far = this.m.n * (k > 0.55 ? 0.2 + k * 0.17 : 0), D = (q) => Math.hypot(q[0] - g.x, q[1] - g.y);
+    for (let i = 0; i < 12 && D(s) < far; i++) s = this.randomSpot(); if (k < 0.3) { const o = this.randomSpot(); if (D(o) < D(s)) s = o; } return s;
+  }
   spawnMob(id, x, y, extra = {}) {
-    const M = MOBS[id]; const wild = x == null; if (wild) [x, y] = this.randomSpot();
+    const M = MOBS[id]; const wild = x == null; if (wild) [x, y] = this.wildSpot(M);
     const l = extra.lvl || M.level, hp = Math.floor(mobHp(l) * M.hp);
     const e = { id: EID++, k: 'm', mob: id, M, x, y, hx: x, hy: y, d: Math.floor(Math.random() * 8), hp, hpMax: hp, atk: mobAtk(l) * M.atk, matk: mobAtk(l) * M.atk, def: mobDef(l) * M.def, sdef: l * 0.3, mdef: mobDef(l) * (M.mg ? 1.2 : 0.7),
       hit: l * 1.5 + 14, flee: l * 1.25 + (M.fly ? 6 : 0), el: M.el, race: M.race, boss: !!M.boss, level: l, speed: 2.5 * M.spd, st: {}, dmgBy: new Map(), next: Math.random() * 4, nextAtk: 0, path: null, ...extra };
@@ -392,7 +397,7 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
       return;
     }
     if (scan && m.side && z.keep && z.keep.raid) for (const e of z.mobs) if (e.side && e.side !== m.side && !e.stone && dist(m, e) < 6) { m.tgt = e; return; }
-    if (scan && M.ag && (m.look = (m.look || 0) + 1) % 3 === 0) { let bd = m.boss ? 8 : 5.5; const quiet = z.happen && z.happen.H.calm && !m.raid && z.happen; for (const p of z.players) if (!p.dead && !p.hidden && now > p.grace && !(quiet && dist(p, quiet) < 13)) { const d = dist(m, p); if (d < bd && p.c.level < m.level + 14 && this.hostile(m, p) && sight(z.m, m.x, m.y, p.x, p.y)) { bd = d; m.tgt = p; } } if (m.tgt) { z.near(m, { t: 'em', i: m.id, e: 0 }); return; } }
+    if (scan && M.ag && (m.look = (m.look || 0) + 1) % 3 === 0) { let bd = m.boss ? 8 : 5.5; const quiet = z.happen && z.happen.H.calm && !m.raid && z.happen; for (const p of z.players) if (!p.dead && !p.hidden && !p.calm && now > p.grace && !(quiet && dist(p, quiet) < 13)) { const d = dist(m, p); if (d < bd && p.c.level < m.level + 14 && this.hostile(m, p) && sight(z.m, m.x, m.y, p.x, p.y)) { bd = d; m.tgt = p; } } if (m.tgt) { z.near(m, { t: 'em', i: m.id, e: 0 }); return; } }
     if (now > m.next) { m.next = now + 3 + Math.random() * 6; const a = Math.random() * 6.283, r = 1 + Math.random() * 3.5, x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (Math.hypot(x - m.hx, y - m.hy) < 7 && sight(z.m, m.x, m.y, x, y) && !this.stuck(m)) this.walk(m, [[x, y]]); }
   }
 

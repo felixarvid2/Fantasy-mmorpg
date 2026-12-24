@@ -69,7 +69,7 @@ export class Stage {
   save(n, x, y) { if (n > this.cp) { this.cp = n; this.cpAt = x == null ? [this.hero.x, this.hero.y] : [x, y]; } }
   finish(end) { // an ending has been reached
     const E = this.T.ends.find((e) => e[0] === end) || this.T.ends[0]; this.cut(true); this.over = this.w.now + 600; const t = Math.round(this.w.now - this.t0);
-    for (const p of this.z.players) { const fresh = reward(p, this, E, p === this.hero); p.send({ t: 'sc', a: 'end', id: this.id, e: E[0], m: E[1], sub: E[2], n: Object.keys(p.c.x2.tale[this.id]).length, of: this.T.ends.length, fresh: fresh ? 1 : 0, s: t }); } this.after = () => this.close();
+    for (const p of this.z.players) { const fresh = reward(p, this, E, p === this.hero); p.send({ t: 'sc', a: 'end', id: this.id, e: E[0], m: this.epi ? this.epi[0] : E[1], sub: this.epi ? this.epi[1] : E[2], n: Object.keys(p.c.x2.tale[this.id]).length, of: this.T.ends.length, fresh: fresh ? 1 : 0, s: t }); } this.after = () => this.close();
   }
   // ---- casting
   cast(o) { const a = new Actor(this, { id: this.w.nextId(), ...o }); this.actors.add(a); this.z.add(a); return a; }
@@ -153,18 +153,18 @@ export class Stage {
 }
 function reward(p, S, E, lead) {
   const x = p.c.x2, T = S.T, was = (x.tale[S.id] = x.tale[S.id] || {}), fresh = !was[E[0]], first = !Object.keys(was).length; was[E[0]] = (was[E[0]] || 0) + 1; p.bumpTale && p.bumpTale();
-  if (first) p.finishTale(S.id, E); else if (fresh) { p.gain(T.xp * 0.4 * p.w.xpRate, T.xp * 0.3 * p.w.xpRate); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.finishTale(S.id, null); } else p.finishTale(S.id, null);
+  if (first) p.finishTale(S.id, E); else if (fresh && !T.job) { p.gain(T.xp * 0.4 * p.w.xpRate, T.xp * 0.3 * p.w.xpRate); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.finishTale(S.id, null); } else p.finishTale(S.id, null);
   if (fresh && E[3]) for (const [it, n] of E[3]) if (p.give({ id: it, n })) p.send({ t: 'got', it, n }); p.bag(); return fresh;
 }
 
 // ---- how a tale begins
-export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || Object.keys(p.c.x2.tale[id] || {}).length > 0); };
+export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (!T.job && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
 export function beginTale(p, id) {
-  const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); if (w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
+  const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); const sp = T.spot, here = sp && sp[0] === p.z.map && Math.hypot(sp[1] + 0.5 - p.x, sp[2] + 0.5 - p.y) < 3; if (!here && w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
   const folk = [p]; if (p.party && p.party.lead === p && !T.alone) for (const q of p.party.m) if (q !== p && q.z === p.z && !q.dead && !q.trade && !q.shop && D2(p, q) < 14) folk.push(q); const S = new Stage(w, p, id); S.open(folk); return S;
 }
 // quests that begin at a place in the world: walk there and you are asked
-export function taleSpots(p, now) { if (p.z.inst || p.lock || p.dead) return; for (const q in p.c.quests) { const Q = has(QUESTS, q) ? QUESTS[q] : null, id = Q && Q.goals[0].scene; if (!id || p.c.quests[q][0]) continue; const s = TALES[id].spot; if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 2.2) { if (p.spotAt !== id) { p.spotAt = id; p.send({ t: 'sc', a: 'offer', id }); } return; } } p.spotAt = ''; }
+export function taleSpots(p, now) { p.calm = false; if (p.z.inst || p.lock || p.dead) return; for (const q in p.c.quests) { const Q = has(QUESTS, q) ? QUESTS[q] : null, id = Q && Q.goals[0].scene; if (!id || p.c.quests[q][0]) continue; const s = TALES[id].spot; if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 5.5) p.calm = true; /* nothing picks a fight next to a waiting scene */ if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 2.2) { if (p.spotAt !== id) { p.spotAt = id; p.send({ t: 'sc', a: 'offer', id }); } return; } } p.spotAt = ''; }
 
 const S0 = (N, p, e) => N.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y));
 export const STAGE_OPS = {

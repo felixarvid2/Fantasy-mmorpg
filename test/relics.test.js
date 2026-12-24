@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { TALES } from '../shared/tales/index.js';
 import assert from 'node:assert/strict';
 import { World, newChar } from '../shared/world.js';
 import { RELICS, RELIC_QUESTS, growth } from '../shared/relics.js';
@@ -13,7 +14,7 @@ const run = (w, s) => { for (let i = 0; i < s * 10; i++) w.tick(0.1); };
 test('every class line has a two-part trial that ends with its own weapon', () => {
   for (const l in LINES) {
     const [id, R] = Object.entries(RELICS).find(([, r]) => r.line === l), I = ITEMS[id]; assert.equal(I.wtype, LINES[l].weapon); assert.deepEqual(I.lines, [l]); assert.equal(RELIC_QUESTS[`rt_${l}2`].items[0][0], id); assert.ok(R.says && QUESTS[`rt_${l}1`]);
-    for (const q of [1, 2]) for (const g of RELIC_QUESTS[`rt_${l}${q}`].goals) assert.ok(g.kill ? MOBS[g.kill] : ITEMS[g.item], JSON.stringify(g));
+    for (const q of [1, 2]) for (const g of RELIC_QUESTS[`rt_${l}${q}`].goals) assert.ok(g.scene ? TALES[g.scene] : g.kill ? MOBS[g.kill] : ITEMS[g.item], JSON.stringify(g));
     const a = growth(I, 46), b = growth(I, 70); for (const k in a) assert.ok(b[k] >= a[k] && Number.isFinite(b[k]), k); assert.ok(b.atk > a.atk);
   }
 });
