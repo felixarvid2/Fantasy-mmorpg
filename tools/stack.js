@@ -1,7 +1,7 @@
 // Puts several indexed PNGs of the same width on top of each other in one file, without touching a colour. A static host may allow only so many files.
 import { inflateSync, deflateSync, crc32 } from 'node:zlib';
 
-function read(buf) {
+export function read(buf) {
   let p = 8, w, h, depth, type, pal, alpha = Buffer.alloc(0); const idat = [];
   while (p < buf.length) {
     const n = buf.readUInt32BE(p), k = buf.toString('latin1', p + 4, p + 8), d = buf.subarray(p + 8, p + 8 + n); p += 12 + n;
@@ -25,7 +25,21 @@ export function stack(files) { // -> { png, at: [[y, w, h], ...] }
     if (i.w !== w) throw new Error('widths differ'); const map = []; at.push([y, i.w, i.h]);
     for (let r = 0; r < i.h; r++, y++) for (let x = 0; x < w; x++) { const v = i.out[r * w + x]; if (map[v] === undefined) { const c = i.colour(v), key = c & 255 ? c : 0; if (!ids.has(key)) ids.set(key, ids.size); map[v] = ids.get(key); } raw[y * (w + 1) + 1 + x] = map[v]; }
   }
+  return { at, png: write(w, h, raw, ids) };
+}
+
+// raw: one filter byte and w colour numbers for every row; ids: colour (rrggbbaa) -> number
+function write(w, h, raw, ids) {
   if (ids.size > 256) throw new Error('too many colours'); const pal = Buffer.alloc(ids.size * 3), alpha = Buffer.alloc(ids.size); for (const [c, i] of ids) { pal[i * 3] = c >>> 24; pal[i * 3 + 1] = (c >>> 16) & 255; pal[i * 3 + 2] = (c >>> 8) & 255; alpha[i] = c & 255; }
   const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 3;
-  return { at, png: Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('PLTE', pal), chunk('tRNS', alpha), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]) };
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('PLTE', pal), chunk('tRNS', alpha), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+}
+
+// A few frames of one sheet side by side, all of them standing on the same spot. For pages that want a moving picture without loading the whole sheet.
+export function strip(file, frames) { // frames: [x, y, w, h, dx, dy] as in the sheet's index -> { png, w, h }, the size of one frame
+  const S = read(file), half = Math.max(...frames.map((f) => Math.max(-f[4], f[4] + f[2]))), top = Math.max(...frames.map((f) => -f[5])), foot = Math.max(...frames.map((f) => f[5] + f[3])), w = half * 2, h = top + foot, W = w * frames.length, raw = Buffer.alloc((W + 1) * h), ids = new Map([[0, 0]]);
+  frames.forEach(([fx, fy, fw, fh, dx, dy], n) => {
+    for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) { const c = S.colour(S.out[(fy + y) * S.w + fx + x]), key = c & 255 ? c : 0; if (!ids.has(key)) ids.set(key, ids.size); raw[(top + dy + y) * (W + 1) + 1 + n * w + half + dx + x] = ids.get(key); }
+  });
+  return { png: write(W, h, raw, ids), w, h };
 }

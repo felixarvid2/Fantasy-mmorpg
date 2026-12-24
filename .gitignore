@@ -1,6 +1,7 @@
 node_modules/
 data/
 dist/
+_site/
 __pycache__/
 *.egg-info/
 *.log

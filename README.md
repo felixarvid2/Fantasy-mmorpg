@@ -12,6 +12,12 @@ A starship fell on a kingdom of mages. People still live in the wreck.
 
 ![The Long Watch: keep the lamp lit until morning](docs/watch.png)
 
+## The website
+
+**[felixarvid2.github.io/Fantasy-mmorpg](https://felixarvid2.github.io/Fantasy-mmorpg/)** has every class with all its evolutions and skills, the areas with their monsters, guides, and the single-player game.
+
+`npm run site` builds it into `_site/`. Classes, skills, areas and numbers come from `shared/`, so they follow the game. The texts are in `site/`. `.github/workflows/pages.yml` publishes the default branch, once **Settings > Pages > Source** is set to **GitHub Actions**.
+
 ## Play
 
 You need Node 22.13 or newer.
