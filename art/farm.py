@@ -148,11 +148,45 @@ def cat(s):
     return m
 
 
+def magpie(s):
+    """Black, white, long in the tail, and it has got something of yours."""
+    m = KModel()
+    x = lunge(s, 0.14)
+    b = 0.06 * abs(s.s) if s.walk else 0.008 * s.s
+    R = rot(pitch=0.12 - 0.35 * max(s.atk, 0) + (0.4 if s.idle and s.i in (1, 2) else 0) * 0.5, roll=1.4 * s.dead)
+    c = V(x, 0.36 + b - 0.2 * s.dead, 0)
+    P = frame(c, R)
+    m.ellipsoid(P(0, 0, 0), (0.23, 0.17, 0.165), "b", R=R)
+    m.ellipsoid(P(0.05, 0.07, 0), (0.17, 0.12, 0.155), "a", R=R, k=0.03)
+    fl = 0.5 * max(s.atk, 0) + (0.25 * abs(s.s) if s.walk else 0)
+    for z in (-1, 1):
+        m.ellipsoid(P(-0.05, 0.05 + fl * 0.22, (0.15 + fl * 0.12) * z), (0.2, 0.1, 0.045), "a", R=R @ rot(roll=-(0.15 + fl) * z))
+        m.ellipsoid(P(0.03, 0.06 + fl * 0.22, (0.185 + fl * 0.12) * z), (0.09, 0.055, 0.02), "b", R=R @ rot(roll=-(0.15 + fl) * z))
+        t = TAU * (s.t + (0.5 if z > 0 else 0))
+        ft = V(x + 0.02 + (0.09 * math.cos(t) if s.walk else 0), 0.02 + (0.05 * max(math.sin(t), 0) if s.walk else 0), 0.075 * z)
+        m.capsule(P(0, -0.12, 0.07 * z), ft, 0.02, None, "eye")
+        m.capsule(ft, ft + V(0.09, 0, 0.02 * z), 0.018, None, "eye")
+    tip = P(-0.66, 0.1 + 0.05 * s.s, 0)
+    m.capsule(P(-0.18, 0.03, 0), tip, 0.06, 0.035, "a", k=0.02)
+    m.capsule(P(-0.3, 0.075, 0), tip + R @ V(0, 0.03, 0), 0.03, 0.02, "c")
+    H = P(0.2, 0.2, 0)
+    m.sphere(H, 0.125, "a", k=0.03)
+    Q = frame(H, R)
+    m.cyl(Q(0.1, -0.01, 0), Q(0.27, -0.035, 0), 0.042, "eye", r2=0.008)
+    for z in (-1, 1):
+        m.sphere(Q(0.07, 0.035, 0.085 * z), 0.03, "glow")
+        m.sphere(Q(0.085, 0.037, 0.103 * z), 0.018, "eye")
+    m.torus(Q(0.24, -0.09, 0), 0.05, 0.014, "metal")
+    m.hd, m.bk = (H, R, 0.12), (P(-0.02, 0.14, 0), R, 0.14)
+    return m
+
+
 sp, LT, DK = M.sp, (0.6, 0.99), M.DK
 FARM = {
     "goose": sp(goose, (240, LT, 0.012), (240, (0.5, 0.94), 0.02), (250, (0.4, 0.8), 0.025), glow=25, k=1.15),
     "hatgoose": sp(hatgoose, (240, LT, 0.012), (240, (0.5, 0.94), 0.02), (250, (0.4, 0.8), 0.025), glow=25, k=1.15, metal=280, mlight=(0.14, 0.52)),
     "hen": sp(hen, (55, (0.5, 0.95), 0.07), (35, (0.3, 0.72), 0.12), (25, (0.2, 0.5), 0.09), glow=25, k=1.2),
+    "magpie": sp(magpie, (262, (0.14, 0.42), 0.05), (240, LT, 0.012), (190, (0.34, 0.8), 0.12), glow=90, metal=85, k=1.15),
     "cow": sp(cow, (70, LT, 0.02), (40, (0.18, 0.46), 0.05), (15, (0.55, 0.88), 0.09), glow=25, k=1.05),
     "cat": sp(cat, (62, (0.4, 0.86), 0.14), (45, (0.26, 0.58), 0.12), (80, (0.7, 0.98), 0.04), glow=135, k=1.05),
 }

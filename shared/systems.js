@@ -1,5 +1,6 @@
 // Everything around the fighting: companions, trades and crafting, champions, rifts, the Endless Spire,
 // contracts, guilds, achievements. world.js calls the hooks; OPS2 holds the client messages.
+import { chartDrop, hoardKill } from './charts.js';
 import { MOBS, MOB_IDS, ELITES } from './monsters.js';
 import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_SPEED, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
 import { MAPS, findPath, walkable } from './maps.js';
@@ -60,8 +61,9 @@ export function bossMove(w, m, t, now) {
 }
 
 // ---- hooks
-export function onJoin(w, p) { cleanHome(p.c.x2); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
+export function onJoin(w, p) { cleanHome(p.c.x2); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
 export function onKill(w, m, shares, owner) {
+  if (m.hoard) hoardKill(w, m); else for (const [p] of shares) if (!m.M.hid) chartDrop(p, m);
   for (const [p] of shares) if (!m.M.hid) {
     const x = p.c.x2; x.kb[m.mob] = (x.kb[m.mob] || 0) + 1; count(p, 'kills'); if (x.kb[m.mob] === 1) { count(p, 'kinds', Object.keys(x.kb).length, true); p.dirty = true; } if (m.elite) count(p, 'elites'); if (m.boss) { count(p, 'bosses'); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); }
     x.con.forEach((c, i) => { if (c.on && c.mob === m.mob && c.p < c.n) { c.p++; p.send({ t: 'con', i, p: c.p }); if (c.p === c.n) p.note('Contract fulfilled. Report to the harbormaster or Captain Rook.', 'good'); } });
@@ -166,7 +168,7 @@ export const OPS2 = {
   gather(p, m) { const n = p.z.ents.get(m.id); if (!n || n.k !== 'g' || !n.node) return; const S = NODES[n.s], T = p.c.x2.trade[S[1]]; if (T[0] < S[2]) return p.note(`Needs ${TRADES[S[1]]} level ${S[2]}.`, 'warn'); if (p.sit) p.setSit(false); unmount(p); endWork(p); p.tgt = null; p.intent = null; p.work = { id: n.id, on: 0 }; const at = n.sx ? [n.sx, n.sy] : [n.x, n.y]; if (Math.hypot(p.x - at[0], p.y - at[1]) >= (n.sx ? 0.9 : 1.6)) { const path = findPath(p.z.m, p.x, p.y, ...at); p.w.walk(p, path); } },
   reel(p, m, now) {
     const k = p.work, n = k && p.z.ents.get(k.id); if (!k || !k.on || !n || n.s !== 'fish') return; if (!k.bite) { p.note('Too early. The float had not moved.', 'warn'); return endWork(p); }
-    const T = p.c.x2.trade.fish, r = Math.random(); if (r < 0.02 + T[0] * 0.001) yieldOf(p, 'pearl', 1, 'fish', 60); else if (r < 0.07) { yieldOf(p, 'm_machine', 1); p.note('An old boot. A mechanical one.', 'info'); } else { const f = fishFor(p.z, T[0]); yieldOf(p, f, now - k.from < 0.45 ? 2 : 1, 'fish', 26 + FISH.indexOf(f) * 12); }
+    const T = p.c.x2.trade.fish, r = Math.random(); if (r < 0.02 + T[0] * 0.001) yieldOf(p, 'pearl', 1, 'fish', 60); else if (r < 0.085 && p.c.level >= 5) { yieldOf(p, 'chart', 1, 'fish', 40); p.note('A bottle, with something rolled up in it.', 'good'); } else if (r < 0.13) { yieldOf(p, 'm_machine', 1); p.note('An old boot. A mechanical one.', 'info'); } else { const f = fishFor(p.z, T[0]); yieldOf(p, f, now - k.from < 0.45 ? 2 : 1, 'fish', 26 + FISH.indexOf(f) * 12); }
     p.z.near(p, { t: 'fx', k: 'splash', i: p.id, b: 0, x: n.x, y: n.y }); endWork(p); if (--n.left <= 0) { p.z.remove(n, 1); p.z.regrow.push({ s: 'fish', t: now + 40 + Math.random() * 40 }); }
   },
   craft(p, m) {

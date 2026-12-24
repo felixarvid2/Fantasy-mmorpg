@@ -29,6 +29,7 @@ use('ration', 'Star Ration', 400, 15, { buff: 'ration', dur: 300, mods: { atkp: 
 
 // ---- materials
 const mat = (id, name, price, desc, icon) => add(id, { name, kind: 'mat', price, desc, icon });
+add('chart', { name: 'Torn Chart', kind: 'use', price: 2400, lvl: 5, effect: { chart: true }, desc: 'Part of a map, with a cross on it. Use it to unroll it, then find the place and dig.', icon: 'chart:amber' });
 mat('m_slime', 'Gel Core', 14, 'Still wobbling.', 'orb:lime');
 mat('m_beast', 'Tough Hide', 18, 'Leatherworkers love it.', 'hide:amber');
 mat('m_machine', 'Scrap Plate', 20, 'Older than the kingdom.', 'plate:white');
@@ -180,6 +181,7 @@ export const COSTUMES = {
   jester: ['Jester\'s Bells', 0, { crit: 2 }, 'boss'], ram: ['Lull Horns', 0, { hp: 150 }, 'boss'], moth: ['Lumora\'s Feelers', 0, { sp: 40 }, 'boss'], fin: ['Tidemaw Fin', 0, { agi: 2 }, 'boss'], antler: ['Rootfather Antlers', 0, { vit: 2 }, 'boss'], moon: ['Pet Moon', 0, { castp: 2 }, 'boss'],
   mask: ['Chorister\'s Veil', 0, { sp: 40 }, 'boss'], neko: ['Lucky Cat Mask', 0, { luk: 3 }, 'boss'], pumpkin: ['Pumpkin Head', 0, { hp: 120, luk: 1 }, 'boss'], festive: ['Lanternfall Cap', 12000, { hp: 60, sp: 15 }, 'toymaker'], pudding: ['Steaming Pudding', 0, { hpp: 1, luk: 1 }, 'boss'], witch: ['Candler\'s Pointed Hat', 32000, { matkp: 1 }, 'candler'], neon: ['Neon Mohawk', 26000, { aspdp: 1 }, 'noodler'], crownk: ['Keepholder\'s Crown', 0, { hpp: 1, spp: 1 }, 'keep'],
   whale: ['Very Small Sky Whale', 0, { hp: 80, flee: 3 }, 'boss'],
+  goldbug: ['Gold Bug', 0, { dropp: 2 }, 'chart'],
   laurel: ['Laurels of the First Hundred', 0, { luk: 2 }, 'feat'], plushie: ['Plush Passenger', 0, { hp: 100 }, 'feat'], cat2: ['Hollow Cat Ears', 0, { agi: 2 }, 'feat'],
 };
 for (const [k, [name, price, mods, from]] of Object.entries(COSTUMES)) add(`cos_${k}`, { name, kind: 'gear', slot: 'costume', look: k, tier: 0, lvl: 1, price: price || 8000, mods, cards: 0, unique: true, from, icon: `hat:${k}`, desc: 'A costume. It shows over whatever you wear.' });
@@ -192,7 +194,7 @@ export const PETS = {
   magmop: ['Magmop', { atkp: 0.55 }, 0], starwing: ['Starwing', { dropp: 1.2 }, 0], dartfrog: ['Dart Frog', { luk: 1.2 }, 0], lullsheep: ['Lullsheep', { xpp: 0.8 }, 0], plushling: ['Plushling', { hpp: 0.7, vit: 0.4 }, 0], papercrane: ['Paper Crane', { atkp: 0.4, matkp: 0.4 }, 0],
   brineprancer: ['Brine Prancer', { sp: 12, spp: 0.4 }, 0], glitchcat: ['Glitchcat', { crit: 0.5, luk: 0.6 }, 0], spambot: ['Spambot', { dropp: 1, xpp: 0.3 }, 0], snowling: ['Snowling', { mdef: 2, spp: 0.4 }, 0], giftmimic: ['Unwrapped', { dropp: 1.2, luk: 0.4 }, 0], pumpling: ['Pumpling', { hpp: 0.4, luk: 0.8 }, 0], lampghost: ['Lamplight Ghost', { matkp: 0.35, spp: 0.5 }, 0],
   kiteling: ['Loose Kite', { movep: 0.5, flee: 0.8 }, 0], balloonsquid: ['Balloon Squid', { hpp: 0.5, sp: 8 }, 0],
-  goose: ['Goose', { atkp: 0.45, hpp: 0.3 }, 0], hen: ['Hen', { hpregen: 0.08, luk: 0.6 }, 0], cat: ['Cat', { flee: 1, crit: 0.4 }, 0],
+  goose: ['Goose', { atkp: 0.45, hpp: 0.3 }, 0], hen: ['Hen', { hpregen: 0.08, luk: 0.6 }, 0], cat: ['Cat', { flee: 1, crit: 0.4 }, 0], magpie: ['Magpie', { dropp: 1, luk: 0.6 }, 0],
 };
 // Mounts are learned from an item and ridden outside of combat.
 export const MOUNTS = { leaf: ['Great Leaf', 24000, 10, 'tailor'], board: ['Hoverboard', 60000, 20, 'vael'], rug: ['Harbor Carpet', 0, 20, 'seal'], manta: ['Tame Skimray', 0, 15, 'boss'], tome: ['Overdue Folio', 0, 30, 'boss'], cloud: ['Pocket Cloud', 0, 30, 'spire'], comet: ['Comet Shard', 0, 40, 'craft'], sleigh: ['Express Sleigh', 48000, 30, 'toymaker'], basket: ['Retired Balloon Basket', 72000, 40, 'kitemaker'] };
@@ -240,7 +242,7 @@ export const SHOPS = {
   alchemist: ['potion_s', 'potion_m', 'potion_l', 'potion_x', 'ether_s', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'ration', 'stim', 'aetherore', 'staralloy'],
   nomad: ['potion_m', 'potion_l', 'ether_m', 'scrubber', 'blinkchip', 'beacon', 'stim', ...upTo(4, (i) => i.tier >= 3 && i.slot === 'weapon')],
   field: ['potion_m', 'potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration'],
-  angler: ['potion_s', 'potion_m', 'ether_s', 'blinkchip', 'beacon', 'f_minnow', ...upTo(2, (i) => i.tier === 1 || i.tier === 2 && i.slot === 'weapon')],
+  angler: ['chart', 'potion_s', 'potion_m', 'ether_s', 'blinkchip', 'beacon', 'f_minnow', ...upTo(2, (i) => i.tier === 1 || i.tier === 2 && i.slot === 'weapon')],
   tailor: Object.keys(COSTUMES).filter((k) => COSTUMES[k][3] === 'tailor').map((k) => `cos_${k}`).concat('mnt_leaf'),
   pets: ['egg_glimmop', 'egg_moonhare', 'egg_buzzbit', 'potion_l', 'beacon'],
   vael: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'scrubber', 'blinkchip', 'beacon', 'stim', 'ration', 'aetherore', 'staralloy', 'mnt_board', ...upTo(5, (i) => i.tier >= 4 || i.slot === 'acc')],

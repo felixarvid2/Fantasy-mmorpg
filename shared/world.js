@@ -10,6 +10,7 @@ import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, ma
 import { gearMods, trigger } from './relics.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
+import { CHART_OPS, readChart, tickDig, tellChart } from './charts.js';
 import { tickGlide } from './glide.js';
 import { NINE_OPS, tickNines } from './nines.js';
 import { STAGE_OPS, taleSpots, lockedOut } from './stage.js';
@@ -204,7 +205,7 @@ export class World {
   }
   provoke(b, a) { const src = a.k === 's' ? a.owner : a; if (b.k === 'm' && !b.M.still && (!b.tgt || (b.raid && b.tgt.k === 'm' && Math.random() < 0.5)) && (src.k === 'p')) { b.tgt = src; b.path = null; b.back = false; if (b.M.as) for (const m of b.z.mobs) if (m.mob === b.mob && !m.tgt && dist(m, b) < 7) { m.tgt = src; m.back = false; } } }
   hurt(a, b, d, show = false) {
-    if (b.dead || b.hp <= 0) return;
+    if (b.dead || b.hp <= 0 || b.glide) return;
     if (b.low && (b.ward || b.hp - d < b.low)) { d = b.ward ? 0 : Math.max(0, b.hp - b.low); b.z.near(b, { t: 'hp', i: b.id, hp: Math.ceil(b.hp - d) }); } // the big one of a scene, between rounds
     b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
     if (show) b.z.near(b, { t: 'dmg', a: 0, b: b.id, d: [d], c: 0, el: 'neutral', k: 'dot', hp: Math.max(0, Math.ceil(b.hp)) });
@@ -268,6 +269,7 @@ export class World {
     this.tickStatus(p, now); if (p.dead) return;
     let changed = false; for (const k in p.buffs) if (p.buffs[k].until <= now) { delete p.buffs[k]; changed = true; if (k === 'cloak') p.unhide(); p.z.near(p, { t: 'bf', i: p.id, k, on: 0 }); }
     if (changed) p.recompute(true);
+    if (p.dig) tickDig(this, p, now);
     if ((p.glide || p.z.m.pads) && tickGlide(this, p, now)) return;
     if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy) this.portal(p, now); }
     if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt) this.autoAttack(p, now);
@@ -504,7 +506,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
@@ -513,7 +515,7 @@ const OPS = {
   emote(p, m) { p.z.near(p, { t: 'em', i: p.id, e: int(m.e, 0, 11) }); },
   pick(p, m) { const d = p.z.ents.get(m.id); if (!d || d.k !== 'd') return; if (dist(p, d) < 2.2) p.pickup(d); else { p.tgt = null; p.intent = null; p.w.walk(p, findPath(p.z.m, p.x, p.y, d.x, d.y)); } },
   use(p, m, now) {
-    const it = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!it || it.kind !== 'use' || p.count(it.id) < 1 || now < (p.useAt || 0)) return; if (p.c.level < it.lvl) return p.note(`Needs level ${it.lvl}.`, 'warn'); const e = it.effect; p.useAt = now + 0.45;
+    const it = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!it || it.kind !== 'use' || p.count(it.id) < 1 || now < (p.useAt || 0)) return; if (p.c.level < it.lvl) return p.note(`Needs level ${it.lvl}.`, 'warn'); const e = it.effect; p.useAt = now + 0.45; if (e.chart) return readChart(p.w, p);
     if (e.home && p.z.def.pvp && !p.z.keep) return p.note('Not in here.', 'warn'); p.take(it.id, 1); if (e.hp) p.heal(e.hp + (p.hpMax * (e.hpp || 0)) / 100); if (e.sp) { p.sp = Math.min(p.D.spMax, p.sp + e.sp + (p.D.spMax * (e.spp || 0)) / 100); p.meHp(); }
     if (e.cleanse) for (const k in p.st) p.w.cure(p, k); if (e.buff) p.buff(e.buff, e.dur, e.mods); if (e.blink) { const [x, y] = p.z.randomSpot(0); p.tgt = null; p.intent = null; p.w.warpTo(p, x, y); } if (e.home) { const s = p.c.save; p.enter(s.map, s.x, s.y); } p.z.near(p, { t: 'used', i: p.id, it: it.id }); p.bag();
   },

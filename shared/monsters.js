@@ -188,6 +188,7 @@ const M = {
   // the farmyard: only ever seen in scripted scenes
   goose: ['Goose', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.3 }, ['boots', { movep: 1 }]],
   hatgoose: ['Goose in a Hat', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.5 }, ['head', { luk: 1 }]],
+  magpie: ['Magpie', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.4 }, ['accessory', { luk: 1 }]],
   hen: ['Hen', 12, 'beast', 'neutral', 'S', { hid: 1, ag: 1, spd: 1.2 }, ['cloak', { flee: 1 }]],
   cow: ['Cow', 12, 'beast', 'neutral', 'L', { hid: 1, spd: 0.7 }, ['armor', { hpp: 1 }]],
   cat: ['Cat', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.4 }, ['weapon', { crit: 1 }]],

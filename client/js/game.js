@@ -12,6 +12,7 @@ import { EMOTES } from './data.js';
 import { buskGame } from './busk.js';
 import { encoreGame } from './encore.js';
 import { ninesGame } from './nines.js';
+import { chartGame } from './charts.js';
 import { gameMixin } from './more.js';
 import { homeGame } from './home.js';
 import { stageGame, stageMap } from './stage.js';
@@ -143,5 +144,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame);
+Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame);
 export { D as dist, A };
