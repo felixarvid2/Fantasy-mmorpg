@@ -25,6 +25,8 @@ export function drawFx(g, name, i, ramp, X, Y, sx = 1, sy = sx, rot = 0, keep = 
   if (!c) { c = canvas(F.w, F.h); const q = c.getContext('2d'), d = q.createImageData(F.w, F.h), px = new Uint32Array(d.data.buffer), L = [0, 1, 2, 3, 4].map((k) => { if (!k) return 0; const h = ramp[Math.min(k, ramp.length) - 1], v = parseInt(h.slice(1), 16); return (255 << 24) | ((v & 255) << 16) | (v & 0xff00) | (v >> 16); }); for (let j = 0; j < px.length; j++) px[j] = L[F.lv[j]]; q.putImageData(d, 0, 0); F.tint.set(ramp, c); }
   const h = Math.max(1, Math.round(f[3] * keep)); if (rot) { g.save(); g.translate(X, Y); g.rotate(rot); g.drawImage(c, f[0], f[1], f[2], h, f[4] * sx, f[5] * sy, f[2] * sx, h * sy); g.restore(); } else g.drawImage(c, f[0], f[1], f[2], h, Math.round(X + f[4] * sx), Math.round(Y + (f[5] + f[3] - h) * sy), Math.round(f[2] * sx), Math.round(h * sy));
 }
+// the painted map of the world, and which area each of its pixels belongs to
+export const atlasArt = () => once('atlas', async () => { const [a, b] = await Promise.all([image('world/atlas.png'), image('world/atlasid.png')]), read = (im) => { const c = canvas(im.width, im.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }, d = read(b), id = new Uint8Array(d.length / 4); for (let i = 0; i < id.length; i++) id[i] = d[i * 4]; return { px: read(a), id }; });
 const sheets = new Map(); // key -> { img, meta } once ready
 function sheet(key, load) {
   const s = sheets.get(key); if (s) return s.img ? s : null;

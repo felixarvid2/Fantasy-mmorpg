@@ -135,6 +135,8 @@ for (const [line, rows] of Object.entries(T)) { add(line, rows, 1, 0); add(line,
 add('novice', MORE.novice, 1, 0);
 for (const [line, L] of Object.entries(EXTRA)) { if (line === 'novice') add(line, L, 1, 0, 2); else { add(line, L[0], 1, 0, 2); add(line, L[1], 2, 0, 1); add(line, L[2], 2, 1, 1); } }
 for (const [line, L] of Object.entries(FULL)) { add(line, L[0], 1, 0, 6); add(line, L[1], 2, 0, 5); add(line, L[2], 2, 1, 5); }
+// whoever holds the shield, or the lamp, has to be able to walk alone as well: their own roads hit harder than the rows say
+for (const [line, own, first] of [['acolyte', 1.75, { smite: 1.3, smallcandle: 1.3 }], ['vanguard', 1.6, {}]]) for (const id of LINE_SKILLS[line]) { const s = SKILLS[id], k = first[id] || (s.tier > 1 && s.br === 0 && s.type !== 'heal' ? own : 1); if (s.mult && k > 1) s.mult = s.mult.map((v) => +(v * k).toFixed(2)); }
 // first forms are shared by both roads; from the second form on, a skill belongs to one of them. Whoever stayed without a calling may also borrow every first-form skill, once they have evolved
 export const canLearn = (s, c) => (s.line === c.line ? s.tier <= c.tier && (s.tier === 1 || s.br === (c.br || 0)) : c.line === 'novice' && c.tier > 1 && s.tier === 1);
 export const roadSkills = (line, tier, br = 0) => LINE_SKILLS[line].filter((k) => SKILLS[k].tier === tier && (tier === 1 || SKILLS[k].br === br));

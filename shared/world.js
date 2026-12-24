@@ -9,6 +9,7 @@ import { joinQuest } from './craft/index.js';
 import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
+import { spend, outgrown } from './fit.js';
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
@@ -296,6 +297,7 @@ export class World {
     if (p.dig) tickDig(this, p, now);
     if ((p.glide || p.z.m.pads) && tickGlide(this, p, now)) return;
     if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy) this.portal(p, now); }
+    if (p.next && !p.castNow && now >= p.next.at) { const n = p.next; p.next = null; if (now < n.end) this.begin(p, n.k, n.o, now); }
     if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt) this.autoAttack(p, now);
     tickPlayer2(this, p, now, slow); if (slow) { tickProcs(this, p, now); overTick(this, p, now); }
     if ((p.regen += dt) >= 2) {
@@ -333,7 +335,9 @@ export class World {
   begin(p, k, o, now) {
     const s = SKILLS[k], l = Math.min(int(o.l || 99, 1, 99), p.c.skills[k] || 0); if (!s || !l || s.type === 'passive') return;
     if (p.dead || this.stunned(p)) return; if (p.st.silence) return p.note('You are silenced.', 'warn');
-    if ((p.cds[k] || 0) > now || p.gcd > now) return; const sp = this.spOf(p, s, l); if (p.sp < sp) return p.note('Not enough SP.', 'warn');
+    // a key pressed a little early is remembered, and a spell that is on its way is never started over
+    const wait = p.castNow ? p.castNow.t - now : Math.max(p.cds[k] || 0, p.gcd || 0) - now; if (wait > 0) { if (p.castNow ? p.castNow.k !== k : wait < 0.6) p.next = { k, o, at: now + wait, end: now + wait + 0.6 }; return; } p.next = null;
+    const sp = this.spOf(p, s, l); if (p.sp < sp) return p.note('Not enough SP.', 'warn');
     if (p.sit) p.setSit(false); unmount(p);
     const q = { x: num(o.x), y: num(o.y), id: 0 };
     if (s.aim === 'enemy') { const t = p.z.ents.get(o.id) || p.tgt; if (!this.hostile(p, t)) return p.note('Pick a target first.', 'warn'); q.id = t.id; } else if (s.aim === 'ally') { const t = p.z.ents.get(o.id); q.id = t && t.k === 'p' && !t.dead && !this.hostile(p, t) ? t.id : p.id; } else if (s.aim === 'corpse') { const t = p.z.ents.get(o.id); if (!t || t.k !== 'p' || !t.dead) return p.note('Target a fallen ally.', 'warn'); q.id = t.id; } else if (s.aim === 'ground') { if (!walkable(p.z.m, q.x, q.y) && s.blink) return p.note('You cannot go there.', 'warn'); }
@@ -566,7 +570,7 @@ export class Player {
 
 const OPS = {
   ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...DERBY_OPS, ...OVER_OPS,
-  move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
+  move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
   skill(p, m, now) { if (has(SKILLS, m.k)) p.w.begin(p, m.k, m, now); },
@@ -583,7 +587,7 @@ const OPS = {
     const old = p.c.equip[slot]; p.c.inv.splice(p.c.inv.indexOf(it), 1); if (old) p.c.inv.push(old); p.c.equip[slot] = it; p.recompute(true); p.bag(); if (slot === 'costume' || slot === 'weapon') tellLook(p);
   },
   unequip(p, m) { if (!SLOTS.includes(m.slot) || !p.c.equip[m.slot]) return; if (p.c.inv.length >= BAG) return p.note('Your bag is full.', 'warn'); p.c.inv.push(p.c.equip[m.slot]); delete p.c.equip[m.slot]; p.recompute(true); p.bag(); if (m.slot === 'costume') tellLook(p); },
-  stat(p, m) { if (!STATS.includes(m.k)) return; let n = int(m.n || 1, 1, 10); while (n-- > 0) { const v = p.c.stats[m.k], c = statCost(v); if (v >= STAT_CAP || p.c.pts < c) break; p.c.stats[m.k]++; p.c.pts -= c; } p.recompute(true); },
+  stat(p, m) { if (m.auto) { const plan = spend(p.c); for (const k in plan) for (let i = 0; i < plan[k]; i++) { p.c.pts -= statCost(p.c.stats[k]); p.c.stats[k]++; } return p.recompute(true); } if (!STATS.includes(m.k)) return; let n = int(m.n || 1, 1, 10); while (n-- > 0) { const v = p.c.stats[m.k], c = statCost(v); if (v >= STAT_CAP || p.c.pts < c) break; p.c.stats[m.k]++; p.c.pts -= c; } p.recompute(true); },
   learn(p, m) { const s = has(SKILLS, m.k) ? SKILLS[m.k] : null, c = p.c; if (!s || !canLearn(s, c) || c.skp < 1 || (c.skills[m.k] || 0) >= s.max) return; for (const r in s.req) if ((c.skills[r] || 0) < s.req[r]) return; c.skills[m.k] = (c.skills[m.k] || 0) + 1; c.skp--; if (s.type !== 'passive' && !c.hot.includes(m.k)) { const i = [0, 1, 2, 3, 4, 5, 6].find((q) => !c.hot[q]); if (i != null) c.hot[i] = m.k; } p.recompute(true); },
   hot(p, m) { if (!Array.isArray(m.s)) return; p.c.hot = m.s.slice(0, 18).map((v) => (typeof v === 'string' && (has(SKILLS, v) || (v.startsWith('i:') && has(ITEMS, v.slice(2)))) ? v : null)); },
   respawn(p) { if (!p.dead) return; const s = p.c.save; p.dead = false; p.hp = Math.floor(p.hpMax * 0.5); p.sp = Math.floor(p.D.spMax * 0.5); if (p.z.keep) { const [x, y] = p.z.freeSpot(29.5, 49, 1.2); p.enter('keep', x, y); } else if (p.z.def.pvp) { const [x, y] = p.z.randomSpot(0); p.enter(p.z.id, x, y); } else p.enter(s.map, s.x, s.y); },
@@ -600,7 +604,7 @@ const OPS = {
     const n = p.nearNpc((q) => q.shop && has(SHOPS, q.shop) && SHOPS[q.shop].includes(m.i)) || (p.nearNpc((q) => q.role === 'operator') && SHOPS.field.includes(m.i)); if (!n) return; const it = ITEMS[m.i], q = it.kind === 'gear' ? 1 : int(m.n, 1, 999), cost = it.price * q; if (p.c.cr < cost) return p.note('Not enough credits.', 'warn');
     if (!p.give(it.kind === 'gear' ? { id: it.id, u: uid(), r: 0, c: [] } : { id: it.id, n: q })) return p.note('Your bag is full.', 'warn'); p.c.cr -= cost; p.send({ t: 'got', it: it.id, n: q, buy: 1 }); p.bag();
   },
-  sell(p, m) { if (!p.nearNpc((q) => q.shop || q.role === 'operator')) return; let got = 0; if (m.u) { const it = p.gear(m.u); if (!it) return; if (ITEMS[it.id].bound) return p.note('This one stays with you.', 'warn'); p.c.inv.splice(p.c.inv.indexOf(it), 1); got = sellPrice(ITEMS[it.id]) * (1 + 0.3 * (it.r || 0)); } else if (has(ITEMS, m.i)) { const n = int(m.n, 1, p.count(m.i)); if (!p.count(m.i) || !p.take(m.i, n)) return; got = sellPrice(ITEMS[m.i]) * n; } p.c.cr += Math.floor(got); p.send({ t: 'got', it: 'credits', n: Math.floor(got) }); p.bag(); },
+  sell(p, m) { if (!p.nearNpc((q) => q.shop || q.role === 'operator')) return; let got = 0; if (m.old) { for (const it of outgrown(p.c, p.c.inv)) { p.c.inv.splice(p.c.inv.indexOf(it), 1); got += Math.floor(sellPrice(ITEMS[it.id])); } if (!got) return; } else if (m.u) { const it = p.gear(m.u); if (!it) return; if (ITEMS[it.id].bound) return p.note('This one stays with you.', 'warn'); p.c.inv.splice(p.c.inv.indexOf(it), 1); got = sellPrice(ITEMS[it.id]) * (1 + 0.3 * (it.r || 0)); } else if (has(ITEMS, m.i)) { const n = int(m.n, 1, p.count(m.i)); if (!p.count(m.i) || !p.take(m.i, n)) return; got = sellPrice(ITEMS[m.i]) * n; } p.c.cr += Math.floor(got); p.send({ t: 'got', it: 'credits', n: Math.floor(got) }); p.bag(); },
   refine(p, m) {
     if (!p.nearNpc((q) => q.refine)) return; const slot = SLOTS.find((s) => p.c.equip[s] && p.c.equip[s].u === m.u), it = p.gear(m.u) || (slot && p.c.equip[slot]); if (!it) return; const I = ITEMS[it.id]; if (I.slot === 'acc' || I.slot === 'costume' || it.r >= 10) return p.note('That cannot be refined further.', 'warn');
     const ore = I.slot === 'weapon' ? 'staralloy' : 'aetherore', fee = 100 * (I.tier + 1) * (it.r + 1); if (p.count(ore) < 1) return p.note(`You need ${ITEMS[ore].name}.`, 'warn'); if (p.c.cr < fee) return p.note('Not enough credits.', 'warn'); p.take(ore, 1); p.c.cr -= fee;

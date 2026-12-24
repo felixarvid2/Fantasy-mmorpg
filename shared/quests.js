@@ -1,8 +1,8 @@
 import { MOBS } from './monsters.js';
-import { mobXp } from './formulas.js';
+import { mobXp, needBase } from './formulas.js';
 import { MAPS } from './maps.js';
 import { RELIC_QUESTS } from './relics.js';
-import { CALL } from './classes.js';
+import { CALL, BASE_CAP } from './classes.js';
 import { TALES, TALE_IDS, STORY_IDS } from './tales/index.js';
 import { CRAFT } from './craft/index.js';
 // goals: { kill: mob, n } | { zone: map, n } (any monster there) | { item, n } (handed in) | { visit: map }
@@ -107,6 +107,10 @@ const BOUNTY = [['meadow', 3, 260, 160], ['rustwood', 11, 2200, 520], ['mire', 1
 // what used to be a bounty by the head is now whatever trouble turns up: one short scene, and never the same one twice running
 const NOTICE = ['Somebody in the area needs a hand. The note does not say with what. It has a pie stain on it.', 'A notice on the board, in a hurry: "HELP. Not URGENT help. But SOON."', 'Three people have asked, and none of them would tell me what it is about. One of them was laughing.', 'Odd job. Fair pay. No questions, because I have not got any answers.'];
 BOUNTY.forEach(([map, lv, xp, cr], i) => { const id = `b_${map}`, T = TALES[`job_${map}`], q = QUESTS[id] = { npc: ['reliquary', 'dome', 'dream', 'warrens', 'inkwood', 'verdigris', 'morrow', 'leftover', 'nightglass', 'hush'].includes(map) ? 'harbormaster' : 'captain', name: `Odd job: ${MAPS[map].name}`, map, lv, repeat: true, text: NOTICE[i % NOTICE.length], goals: [{ scene: `job_${map}`, text: 'Go and see what the trouble is' }], xp, cr, done: 'Paid in full. There is always somebody.' }; Object.assign(T, { name: q.name, npc: q.npc, lv, text: q.text, xp, cr, q: id }); });
+
+// no single errand may carry anybody past the places in between: a chapter is worth a level and a bit, a side story rather less than one
+export const worth = (q, story) => (q.lv < 6 || q.lv >= BASE_CAP ? q.xp : Math.min(q.xp, Math.round(needBase(q.lv) * (q.evolve ? 1.4 : story ? 1.2 : 0.7) / 10) * 10));
+for (const id in QUESTS) { const q = QUESTS[id]; q.xp = worth(q, /^s\d/.test(id) || id.startsWith('rt_')); for (const g of q.goals) if (g.scene && TALES[g.scene] && TALES[g.scene].q === id) TALES[g.scene].xp = q.xp; }
 
 // ---- contracts from the board in Vael: always three on offer, scaled to whoever is reading
 export function makeContract(level, rnd = Math.random) {

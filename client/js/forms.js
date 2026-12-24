@@ -5,11 +5,11 @@ import { SKILLS, STATUS, lv, skillSp, canLearn, roadSkills } from '../shared/ski
 import { describeMods } from '../shared/items.js';
 import { EL_COLOR } from '../shared/formulas.js';
 import { sfx } from './audio.js';
+import { suits } from '../shared/fit.js';
 import { QUESTS } from '../shared/quests.js';
 import { TALES } from '../shared/tales/index.js';
 
-const STAT = 'Strength and Vitality|Strength and Agility|Intellect and Dexterity|Intellect and Dexterity|Dexterity and Agility|Agility and Dexterity|Agility and Strength|Agility and Luck|Intellect and Vitality|Strength and Agility|Dexterity and Strength|Dexterity and Intellect|Dexterity and Agility|Agility and Dexterity|Intellect and Dexterity|Intellect and Vitality|Dexterity and Agility|Dexterity and Luck|Intellect and Vitality|Intellect and Dexterity'.split('|');
-export const suits = (line, br = 0) => (line === 'novice' ? 'A little of everything' : STAT[LINE_IDS.indexOf(line) * 2 + (br ? 1 : 0)]);
+export { suits };
 const an = (n) => `${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}`, list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}`), P100 = (v) => `${Math.round(v * 100)}%`;
 // the parts of a skill that the ordinary card does not mention
 export function traitsOf(s, L) {

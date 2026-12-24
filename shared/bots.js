@@ -10,7 +10,6 @@ import { duelThink } from './duel.js';
 import { cupIdle } from './cup.js';
 
 const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
-const FOCUS = { vanguard: ['str', 'vit', 'agi'], arcanist: ['int', 'dex'], strider: ['dex', 'agi'], shade: ['str', 'agi', 'luk'], acolyte: ['int', 'vit', 'dex'], tinker: ['str', 'vit', 'dex'], minstrel: ['dex', 'agi', 'int'], caller: ['int', 'dex', 'vit'], gunner: ['dex', 'agi', 'luk'], summoner: ['int', 'dex', 'vit'], novice: ['str', 'vit', 'agi'] };
 const LINESAY = ['Anyone up for Elder Bramble later?', 'These slimes have antennas. Why do they have antennas.', 'Refined my weapon to +5. I am never touching it again.', 'Watch out near the pond.', 'Ship lights are bright tonight.', 'Oracle says I am almost ready to evolve.', 'LF party, any level!', 'I heard the Warden dropped a card.', 'Sitting down heals you faster, by the way.'];
 
 export function addBots(world, count, { map = null, level = null } = {}) {
@@ -37,7 +36,7 @@ function cast(p, t) { const ks = Object.keys(p.c.skills).filter((k) => SKILLS[k]
 function think(w, b) {
   const p = b.p; if (p.gone || w.now < b.next) return; b.next = w.now + 0.5 + Math.random() * 0.5; const c = p.c;
   if (p.dead) { if (!b.dieAt) b.dieAt = w.now + 5; else if (w.now > b.dieAt) { b.dieAt = 0; p.rise(0.6); } return; }
-  if (c.pts > 1) for (const k of FOCUS[c.line]) p.recv({ t: 'stat', k, n: 3 }); if (c.skp > 0) { const L = skillsFor(c); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } if (c.level > 24) c.xp = 0;
+  if (c.pts > 1) p.recv({ t: 'stat', auto: 1 }); if (c.skp > 0) { const L = skillsFor(c); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } if (c.level > 24) c.xp = 0;
   if (Math.random() < 0.002) p.recv({ t: 'chat', c: Math.random() < 0.3 ? 'all' : 'say', m: LINESAY[Math.floor(Math.random() * LINESAY.length)] }); if (Math.random() < 0.004) p.recv({ t: 'emote', e: Math.floor(Math.random() * 12) });
   const foe = p.duel && duelThink(w, p); if (foe) { if (foe !== true) cast(p, foe); return; } if ((p.duelRest || 0) > w.now + 15 || p.dinv) { w.halt(p); return; }
   if (p.cup) { cupIdle(p); return; }
