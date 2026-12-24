@@ -61,6 +61,6 @@ export class Trip {
     else if (m.t === 'keep') { let c; try { c = cleanHero(m.c); } catch { return; } if (c.name === this.name) this.keepIt(c); } // only ever the hero that went out
     else if (m.t === 'no') this.end(String(m.m || 'They would not let you in.').slice(0, 200)); else if (m.t === 'bye') this.end(this.late ? '' : 'Your friend\'s world has closed for today. You are home again, with everything that you found.');
   }
-  send(m) { this.line.send(m); if (m.t === 'logout') this.late = setTimeout(() => this.end(''), 2500); }
+  send(m) { if (m.t === 'logout') this.late = setTimeout(() => this.end(''), 2500); this.line.send(m); }
   end(why) { if (this.done) return; this.done = true; clearInterval(this.beat); clearTimeout(this.late); this.line.gone = null; this.line.close(); this.over(why); }
 }
