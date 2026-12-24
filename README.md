@@ -8,6 +8,8 @@ A starship fell on a kingdom of mages. People still live in the wreck.
 
 ![A fight in the Ember Foundry](docs/foundry.png)
 
+![The Nine Forty, a night train that never arrived](docs/train.png)
+
 ## Play
 
 You need Node 22.13 or newer.
@@ -35,7 +37,7 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 
 ## What is in it
 
-**Six classes, two evolutions each** (at level 20 and 40, after a trial), 12 skills per class:
+**Eight classes, two evolutions each** (at level 20 and 40, after a trial), 12 skills per class:
 
 | Start | First evolution | Second evolution |
 | --- | --- | --- |
@@ -45,14 +47,33 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 | Shade | Phasewalker | Eclipse Reaper |
 | Acolyte | Luminary | Seraph Archon |
 | Tinker | Machinist | Titan Architect |
+| Minstrel | Resonator | Starsinger |
+| Wildcaller | Beastbinder | Astral Shepherd |
 
-- **79 monsters**, seven of them bosses, each with its own card and eight-direction animation
-- **11 areas**, from the town and starter meadow to a dungeon, a shattered orbit and a player-versus-player arena
-- Six stats, HIT and FLEE, seven elements, base and job levels, level cap 60
-- Gear with card slots, refining, storage, shops, player trading, parties with shared XP, quests, a bestiary, chat and emotes
-- Keyboard and mouse, or touch on a phone
+At level 70 a hero can be reborn and climb again, with a gift that stays.
 
-Controls: click or WASD to move, click a monster to attack, `Space` nearest target, `1`-`9` and `Q E R F G X C T Y` hotbar, `Z` pick up or talk, `V` sit, `Enter` chat. The menu lists the rest.
+**A world**
+- **180 kinds of monster**, 19 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
+- **24 areas**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream. Day and night, weather, townsfolk with somewhere to be
+- Six stats, HIT and FLEE, seven elements, base and job levels to 70 and 20, card slots, refining to +10
+
+**Stories instead of errands**
+- More than 100 **tales**: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
+- **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
+- **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
+- **The Haven Gazette**: go out with the photo mode, and your own picture is printed on the front page
+- Treasure charts, races at Cloudline Downs, and the card game Nines against people in the world or other players
+
+**Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
+
+**Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
+
+**Music**: every piece is written in code and played by [Tone.js](https://tonejs.github.io). You can play the instruments yourself, alone or in a band
+
+The game can be installed from the browser, and the solo game then works offline. Maps open in the Tiled editor, and there is a Capacitor configuration for a phone app: see [docs/APPS.md](docs/APPS.md).
+
+Controls: click or WASD to move, click a monster to attack, `Space` nearest target, `1`-`9` and `Q E R F G X C T Y` hotbar, `Z` pick up or talk, `V` sit, `Enter` chat, `F2` photo mode. In the quest log, **Show me the way** points an arrow at the next step. The menu lists the rest.
 
 ## How it is built
 
@@ -62,12 +83,12 @@ server/   HTTP, WebSocket, accounts, SQLite
 client/   the browser client: Canvas 2D world, DOM interface, no build step
 art/      Python source for every sprite, tile and icon
 test/     npm test
-tools/    load test and solo build
+tools/    load test, solo build and the Tiled bridge
 ```
 
 The server decides everything. A client only sends intentions such as "walk here" or "use this skill", so a modified client cannot give itself items, levels or speed.
 
-`npm test` checks the data, every skill of every class, evolution, trading, hostile input, accounts, persistence and ten simulated minutes with 24 adventurers. `node tools/bots.js 50 30` puts 50 real WebSocket clients on a running server for 30 seconds; start that server with `DEV=1`, which lifts the limit of 20 logins a minute per address.
+`npm test` plays every tale, carriage, happening and outlaw from start to finish, and checks the data, every skill of every class, evolution, trading, hostile input, accounts, persistence and ten simulated minutes with 24 adventurers. `node tools/bots.js 50 30` puts 50 real WebSocket clients on a running server for 30 seconds; start that server with `DEV=1`, which lifts the limit of 20 logins a minute per address.
 
 ## Art
 
@@ -76,9 +97,12 @@ Every sprite is sculpted and rendered in code with [PixelForge](https://github.c
 ```
 cd art
 pip install -r requirements.txt
-python heroes.py && python monsters.py && python props.py && python terrain.py && python icons.py
+python heroes.py && python headgear.py && python mounts.py && python folk.py && python props.py && python terrain.py && python icons.py
+for book in monsters depths bestiary yule lantern gloam farm kites rails; do python $book.py; done
 ```
 
 `python monsters.py glimmop` renders one monster.
+
+Music engine: Tone.js, MIT licence (`client/vendor/`).
 
 Fonts: Chakra Petch and Grenze Gotisch, both under the SIL Open Font License (texts in `client/assets/fonts/`).
