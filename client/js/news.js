@@ -1,0 +1,31 @@
+// What is new since you were last here: told once to a hero who has been away, and kept in the menu.
+import { MAPS } from '../shared/maps.js';
+import { QUESTS } from '../shared/quests.js';
+import { sfx } from './audio.js';
+
+const EDITION = 1, NEW = ['frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
+
+export const newsGame = {
+  // wait until nothing else is going on. Somebody who starts today has nothing to catch up with
+  newsSoon(n = 0) {
+    clearTimeout(this.newsT); const U = this.ui, S = U && U.set; if (!S || S.news === EDITION || n > 40) return; this.newsT = setTimeout(() => {
+      const m = this.me; if (!m || !this.playing) return this.newsSoon(n + 1); if (m.level < 4) return U.newsRead(); const c = document.querySelector('.bannered, .cine'); if (this.stage || this.dead || this.arriving || c || Object.keys(U.wins).length || this.foes().some((e) => Math.hypot(e.x - this.my.x, e.y - this.my.y) < 5)) return this.newsSoon(n + 1);
+      U.newsRead(); U.open('news', 'What is new'); }, 3000);
+  },
+};
+export const newsUi = ({ h, btn, store }) => ({
+  newsRead() { this.set.news = EDITION; store.set('hs.settings', this.set); },
+  w_news() {
+    const g = this.g, me = g.me, go = (f) => () => { this.close('news', true); f(); }, way = (k) => btn('Show me the way', go(() => this.showPlace(k)), 'sm'), quest = (id) => h('li', {}, h('button', { type: 'button', class: 'lnk', onclick: go(() => { sfx('good'); this.showWay(id); }) }, QUESTS[id].name), h('small', {}, ` level ${QUESTS[id].lv}`)), row = (t, m, ...b) => h('article', {}, h('h4', {}, t), h('p', {}, m), b.some(Boolean) ? h('div', { class: 'row' }, b) : null);
+    const open = (L) => L.filter((id) => QUESTS[id] && this.qstate(id)).sort((a, b) => QUESTS[b].lv - QUESTS[a].lv), T = open(NEW).slice(0, 5), F = open(COMPANY).slice(0, 3), n = Object.keys((g.ext && g.ext.fel) || {}).length;
+    return [h('div', { class: 'scroll news' },
+      T.length > 0 && h('article', {}, h('h4', {}, 'New tales for you'), h('p', {}, 'Choose one, and the arrow shows you who to talk to.'), h('ul', {}, T.map(quest))),
+      row('Fellows', `Eight people who will travel with you, fight beside you and talk to each other about it. Each of them has a tale first.${n ? ` ${n} of them ${n > 1 ? 'have' : 'has'} joined you.` : ''}`, F.length > 0 && h('ul', {}, F.map(quest))),
+      row('Every boss has a trick', 'Stand still, hide, catch the lights, take the parcel back. Read the strip under its name. If you follow the rule, the boss loses its balance, and you hit much harder.', btn('Bestiary', go(() => this.open('bestiary')), 'sm')),
+      row('Reactions', 'Put two different elements on the same monster, and something happens. There are seventeen to find.', btn('The notebook', go(() => this.open('react', 'Reactions')), 'sm')),
+      row('Odd things', 'Three in every area. They glint when you come close, and the map has a hint for each of them.', btn('The map', go(() => this.open('world')), 'sm')),
+      row(MAPS.orchard.name, `A new place for level ${MAPS.orchard.lv[0]} to ${MAPS.orchard.lv[1]}, where clouds grow on trees.${me.level > MAPS.orchard.lv[1] + 5 ? ' You are too strong for it by now, but the people there have still got tales to tell.' : ''}`, g.mapId !== 'orchard' && way('orchard')),
+      row('Sets, keys and a gamepad', 'Keep four sets of gear in your bag, and change with Alt and a number. You can move every key, and plug in a gamepad.', btn('Bag', go(() => this.open('bag')), 'sm'), btn('Keys and gamepad', go(() => this.open('controls')), 'sm'))),
+    h('div', { class: 'row' }, btn('Go and play', () => this.close('news'), 'pri'))];
+  },
+});

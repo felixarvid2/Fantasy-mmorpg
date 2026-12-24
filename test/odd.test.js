@@ -14,3 +14,4 @@ test('looking at one pays once, the third fills the page, and the last fills the
   c.x2.odd = ODD_IDS.filter((k) => k !== 'coast1'); p.recv({ t: 'dev', map: 'coast' }); w.tick(0.1); const q = [...p.z.ents.values()].find((k) => k.odd === 'coast1'); w.warpTo(p, q.x + 1, q.y); out.length = 0; p.recv({ t: 'scene', a: 'use', id: q.id }); p.flush(); assert.ok(out.find((k) => k.t === 'odd').all); assert.equal(c.x2.cnt.odd, 100);
 });
 void findPath;
+test('every tale that the news speaks of can be found', async () => { const { QUESTS } = await import('../shared/quests.js'), src = readFileSync(new URL('../client/js/news.js', import.meta.url), 'utf8'), L = [...src.matchAll(/\[((?:'\w+', )+'\w+')\]\.map/g)].flatMap((m) => m[1].match(/\w+/g)); assert.ok(L.length > 20); for (const k of L) assert.ok(QUESTS[`t_${k}`], k); });
