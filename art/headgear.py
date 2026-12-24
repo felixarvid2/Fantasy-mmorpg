@@ -355,6 +355,18 @@ def hat(m, n):
             m.sphere((0.33, 0.44, 0.07 * s), 0.022, "gold")
             for a in (-0.12, 0.0, 0.11):
                 m.capsule((a, 0.24, 0.1 * s), (a + 0.03, 0.17, 0.25 * s), 0.018, None, "dark")
+    elif n == "tinstar":                                 # a hat with a brim that you can look out from under, and a star that somebody cut from a tin
+        m.cyl((-0.01, 0.2, 0), (-0.02, 0.36, 0), 0.215, "wood", r2=0.18)
+        m.ellipsoid((-0.02, 0.38, 0.075), (0.17, 0.06, 0.085), "wood", k=0.03)
+        m.ellipsoid((-0.02, 0.38, -0.075), (0.17, 0.06, 0.085), "wood", k=0.03)
+        m.ellipsoid((0.0, 0.195, 0), (0.37, 0.026, 0.3), "wood", k=0.02)
+        for s in (-1, 1):
+            m.ellipsoid((0.0, 0.235, 0.29 * s), (0.27, 0.05, 0.045), "wood", k=0.03)
+        m.torus((-0.012, 0.235, 0), 0.212, 0.022, "dark")
+        m.sphere((0.205, 0.29, 0), 0.032, "gold")
+        for q in range(5):
+            a = math.pi / 2 + q * math.pi * 2 / 5
+            m.capsule((0.208, 0.29, 0), (0.212, 0.29 + 0.065 * math.sin(a), 0.065 * math.cos(a)), 0.02, 0.008, "gold")
     elif n == "railcap":                                 # the guard's cap: flat on top, brass on the front, peak like a small shelf
         m.cyl((-0.01, 0.2, 0), (-0.02, 0.33, 0), 0.235, "rose", r2=0.27)
         m.cyl((-0.02, 0.33, 0), (-0.03, 0.365, 0), 0.28, "rose", r2=0.25)
@@ -405,7 +417,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

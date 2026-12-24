@@ -25,7 +25,7 @@ export const guideUi = ({ h, btn, store }) => ({
   wayBtn(id) { const on = this.g.way && this.g.way.q === id; return btn(on ? 'Stop showing' : 'Show me the way', () => { this.showWay(id); this.refresh('quests'); }, `sm${on ? ' pri' : ''}`); },
   // The first steps. Nothing is stored except that somebody closed the card: where you are is read from the hero.
   step() {
-    const g = this.g, m = g.me, touch = matchMedia('(pointer: coarse)').matches; if (!m || !g.ext || (g.ext.re || 0) > 0 || g.stage) return null; if (this.stepOff == null || this.stepFor !== m.name) { this.stepFor = m.name; this.stepOff = !!store.get(`hs.steps.${m.name}`) || m.level > 7; } if (this.stepOff) return null;
+    const g = this.g, m = g.me, touch = matchMedia('(pointer: coarse)').matches; if (!m || !g.ext || (g.ext.re || 0) > 0 || g.stage) return null; if (this.stepOff == null || this.stepFor !== m.name) { this.stepFor = m.name; this.stepOff = !!store.get(`hs.steps.${m.name}`) || m.level > 7; } if (this.stepOff || m.level > 7) return null;
     const q = (id) => this.qstate(id), done = m.done.includes('s1'), cap = () => npcAt('captain', g.mapId), wild = MAPS[g.mapId].mobs;
     if (!done && q('s1') === 'avail') return { n: 1, t: 'Talk to Captain Rook', s: touch ? 'Tap the ground to walk. Follow the arrow, then tap the captain.' : 'Click the ground to walk, or use W A S D. Follow the arrow, then click the captain.', w: cap() };
     if (!done && q('s1') === 'active') return { n: 2, t: 'Stand the first watch', s: g.mapId === 'haven' ? 'Go through the town gate. The arrow knows where it is.' : 'Walk into the light.', w: whereTo('s1', 'active', m.quests.s1, g.mapId) };
