@@ -10,6 +10,7 @@ import './craft/guilds.js';
 import './craft/sets.js';
 import './tales/farsets.js';
 import './tales/oversets.js';
+import './tales/fellowsets.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
@@ -109,6 +110,7 @@ export const MAPS = {
   cabin_d: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 404, base: 'dreamf', wall: 'd', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.84, 0.76, 0.92], music: 'dream', portals: [], npcs: [] },
   crucible: { name: 'The Crucible', kind: 'arena', size: 44, seed: 5, base: 'cobble', pvp: true, ambient: [0.8, 0.76, 0.86], music: 'boss', air: 'embers', portals: [{ x: 22, y: 33, to: 'haven' }], npcs: [], mobs: {} },
 };
+for (const [map, id, name, x, y, d] of [['meadow', 'fl_bo', 'Osgood Thistlewood', 14, 51, 1], ['rustwood', 'fl_tilly', 'Ottilie Cogg', 23, 46, 1], ['mire', 'fl_amble', 'Brother Amble', 21, 33, 1], ['dunes', 'fl_vex', 'Vex Halloran', 17, 47, 1], ['underhull', 'fl_kaydee', 'KD-6', 21, 10, 1], ['frost', 'fl_ingrith', 'Ingrith Nine-Toes', 26, 33, 1], ['gloam', 'fl_morwen', 'Morwen Latch', 10, 33, 1], ['core', 'fl_solveig', 'Captain Solveig Starr', 22, 29, 1]]) MAPS[map].npcs.push({ id, name, sprite: id, x, y, d, role: 'quest', late: 1 }); // the eight who will come along (shared/fellows.js)
 Object.assign(MAPS, PLANS);
 Object.assign(MAPS, LANDS);
 for (const [k, x, y, to] of LAND_GATES) MAPS[k].portals.push({ x, y, to });
@@ -162,7 +164,7 @@ export function buildMap(id, fresh = false) {
       disc(x, y, w, (k) => { if (t != null) g[k] = t; keep[k] = 1; block[k] = 0; });
     }
   };
-  const portals = M.portals.map((p) => ({ ...p })), npcs = M.npcs.map((p) => ({ ...p }));
+  const portals = M.portals.map((p) => ({ ...p })), npcs = M.npcs.filter((p) => !p.late).map((p) => ({ ...p }));
   // landmarks: each takes a clear footprint of its own beside the roads
   const setPieces = (mg) => {
     for (const [i, [k, cnt, r = 0]] of (M.sets || []).entries()) for (let j = 0, tries = 0; j < cnt && tries < 60; tries++) {
@@ -191,7 +193,7 @@ export function buildMap(id, fresh = false) {
     for (const [ax, c0, a, b] of M.tracks || []) for (let i = a; i <= b; i++) for (let w = -1; w <= 1; w++) { const x = ax === 'x' ? i : c0 + w, y = ax === 'x' ? c0 + w : i, k = at(x, y); if (g[k] >= LIQ0 || !w || h2(x, y, S + 72) > 0.4) g[k] = tid('ballast'); if (inside(x, y, mg)) { block[k] = 0; keep[k] = 1; } if (!w) decal(ax === 'x' ? 'f_track' : 'f_track2', x, y); }
     if (M.hamlet) { const H = M.hamlet; disc(c[0], c[1], H.r, (k, x, y) => { if (Math.hypot(x - c[0], y - c[1]) < H.r - 3 || h2(x, y, S + 71) > 0.45) g[k] = tid(H.t); else if (g[k] >= LIQ0) g[k] = tid(M.base); block[k] = 0; keep[k] = 1; }); for (const [k, x, y, r = 0] of H.put) { props.push({ k, x: x + 0.5, y: y + 0.5, ...(r ? { r } : {}) }); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const q = at(x + a, y + b); if (g[q] >= LIQ0) g[q] = tid(M.base); block[q] = 1; keep[q] = 1; } } }
     setPieces(mg + 3);
-    for (const q of M.npcs) disc(q.x, q.y, 1.8, (k) => { if (g[k] >= LIQ0) g[k] = tid(M.path); block[k] = 0; keep[k] = 1; });
+    for (const q of npcs) disc(q.x, q.y, 1.8, (k) => { if (g[k] >= LIQ0) g[k] = tid(M.path); block[k] = 0; keep[k] = 1; });
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const k = at(x, y), r = h2(x, y, S + 5), liquid = g[k] >= LIQ0;
       if (liquid) continue; if (M.decals && !block[k] && r > 0.4 && r < 0.4 + (M.dec || 0.022)) decal(pick(M.decals, h2(x, y, S + 14)), x, y);
@@ -300,6 +302,7 @@ export function buildMap(id, fresh = false) {
   }
   for (const p of portals) props.push({ k: 'gate', x: p.x + 0.5, y: p.y + 0.5, portal: p.to });
   for (const [k, x, y, soft] of M.fix || []) { for (let i = props.length - 1; i >= 0; i--) { const p = props[i]; if (!p.portal && Math.abs(p.x - x) < 0.9 && Math.abs(p.y - y) < 0.9) props.splice(i, 1); } props.push({ k, x, y }); if (!soft) block[at(x | 0, y | 0)] = 1; } // things with a place of their own
+  for (const q of M.npcs) if (q.late) npcs.push({ ...q }); // the fellows came later, and find themselves a place in the country as it was
   for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
   const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)];

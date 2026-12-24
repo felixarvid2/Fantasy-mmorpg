@@ -12,11 +12,12 @@ import { GUILD_COST, spireLevel } from '../shared/systems.js';
 import { dirOf } from '../shared/world.js';
 import { HOME } from '../shared/home.js';
 import { BOSS_LINE } from './data.js';
+import { FELLOW_IDS } from '../shared/fellows.js';
 import { PAGES, PER_CARD, pageDone } from '../shared/album.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), fmt = (n) => Math.floor(n).toLocaleString('en-US'), mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const gameMixin = {
-  on_ext(m) { const n = JSON.stringify(m.tale || 0); this.ext = m; if (n !== this.taleWas) { this.taleWas = n; this.guests(); } this.ui.ext(); },
+  on_ext(m) { const n = JSON.stringify(m.tale || 0); this.ext = m; if (n !== this.taleWas) { this.taleWas = n; this.guests(); } else this.rest(); this.ui.party(); this.ui.ext(); const pb = this.ui.hud.querySelector('[data-w=pets]'); if (pb) pb.dataset.n = this.ui.felWord() ? '!' : ''; },
   on_feat(m) { const f = FEAT[m.id]; this.ui.banner(f.name, f.title ? `Achievement. New title: ${f.title}` : 'Achievement'); sfx('evolve'); },
   on_page(m) { const q = PAGES.find((v) => v.map === m.m); if (q) this.ui.banner(q.name, `Album page complete. ${describeMods(q.mods).join(', ')}, for good`); sfx('evolve'); },
   on_reborn(m) { this.dawnNews = m; this.ui.look = ''; },
@@ -67,7 +68,8 @@ export function uiMixin({ h, put, btn, figure }) {
     spireBox() { const s = this.g.spire; this.spBox.hidden = !s; if (!s) return; put(this.spBox, h('b', {}, s.f ? `Floor ${s.f}` : 'The Spire'), h('span', {}, s.s === 'fight' ? `${s.n} left` : 'Next floor in'), this.spT = h('span', { class: 'tm' }), btn('Leave', () => this.g.send({ t: 'spire', a: 'leave' }), 'sm')); },
     heroFig(e, key, size, k, base) { return figure(() => (e.co && heroSheet(e.l, e.tr, e.sx, e.h, e.dy, true)) || heroSheet(e.l, e.tr, e.sx, e.h, e.dy), key, size, k, base, e.co); },
 
-    w_pets() {
+    w_pets() { const x = this.g.ext; if (!x) return []; const n = Object.keys(x.fel || {}).length, head = tabs(this, 'petTab', [['pets', 'Pets and mounts'], ['fel', `Fellows ${n}/${FELLOW_IDS.length}`]], 'pets'); return [head, this.petTab === 'fel' ? this.w_fellows() : this.w_petbox()]; },
+    w_petbox() {
       const x = this.g.ext; if (!x) return []; const eggs = this.g.inv.filter((i) => ITEMS[i.id].kind === 'egg'), i = Math.min(this.petSel ?? Math.max(0, x.pet), x.pets.length - 1), p = x.pets[i], nm = p && h('input', { value: p.n, maxLength: 16, 'aria-label': 'Companion name' });
       const rides = x.mounts.length > 0 && [h('h4', {}, 'Mounts (U)'), h('div', { class: 'row' }, x.mounts.map((k) => h('button', { type: 'button', class: `opt ${x.ride === k ? 'on' : ''}`, onclick: () => { sfx('dash'); this.send({ t: 'mount', k }); } }, icon(`mnt:${k}`), MOUNTS[k][0], h('small', {}, this.g.my && this.g.my.mo === k ? 'Hop off' : 'Ride'))))];
       return [p ? h('div', { class: 'petbox' }, figure(() => monsterSheet(p.id), 'idle1', 130, MOBS[p.id].size === 'S' ? 2 : 1.5, 0.88), h('div', {}, h('h3', {}, p.n, x.pet === i && h('span', {}, 'With you')), h('p', { class: 'mut' }, PETS[p.id][0]), bar(p.b >= BOND_CAP ? 1 : p.x, p.b >= BOND_CAP ? 1 : bondNeed(p.b), p.b >= BOND_CAP ? `Bond ${p.b}, as close as can be` : `Bond ${p.b}: ${p.x}/${bondNeed(p.b)}`), h('p', {}, `Shares ${describeMods(petMods(p)).join(', ')}.`), h('p', { class: 'mut' }, p.b >= 5 ? 'Fetches your loot.' : 'Fetches your loot from bond 5.'), h('div', { class: 'row' }, btn(x.pet === i ? 'Send home' : 'Bring along', () => this.send({ t: 'pet', a: 'on', n: i }), 'pri'), nm, btn('Rename', () => this.send({ t: 'pet', a: 'name', n: i, name: nm.value }), 'sm'), this.freeAsk === i ? btn('Really let go?', () => { this.freeAsk = null; this.petSel = null; this.send({ t: 'pet', a: 'free', n: i }); }, 'sm bad') : btn('Let go', () => { this.freeAsk = i; this.refresh('pets'); }, 'sm ghost')))) : h('p', { class: 'mut' }, 'No companions yet. Eggs drop from some monsters, and Beastkeeper Oru in Vael sells a few. A companion shares a bonus that grows as you fight together.'),

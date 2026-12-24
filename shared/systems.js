@@ -4,6 +4,7 @@ import { dawnMods } from './dawn.js';
 import { chartDrop, hoardKill } from './charts.js';
 import { tickWanted, wantedKill, tellWanted } from './wanted.js';
 import { MOBS, MOB_IDS, ELITES } from './monsters.js';
+import { fellowMods, fellowKill } from './fellows.js';
 import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_SPEED, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
 import { MAPS, findPath, walkable } from './maps.js';
 import { RECIPES, craftXp } from './craft.js';
@@ -42,9 +43,9 @@ export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter(
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.filter((k) => !MAPS[k]?.craft).length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
 }
-export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {}, ...tellOver(p) }); }
+export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {}, fel: x.fel || {}, felOn: x.felOn || '', ...tellOver(p) }); }
 export function modsOf(p) { // companion and guild
-  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); out.push(...keepMods(p), ...albumMods(x.alb), ...dawnMods(x)); if (p.fare && p.z && p.z.stage) out.push(...p.fare); return out;
+  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); const fm = fellowMods(p); if (fm) out.push(fm); out.push(...keepMods(p), ...albumMods(x.alb), ...dawnMods(x)); if (p.fare && p.z && p.z.stage) out.push(...p.fare); return out;
 }
 
 export function unmount(p) { if (!p.mount) return; p.mount = ''; p.recompute(true); tellLook(p); }
@@ -69,6 +70,7 @@ export function onJoin(w, p) { cleanHome(p.c.x2); if (p.c.x2.want) tellWanted(p)
 export function onKill(w, m, shares, owner) {
   if (m.wanted) wantedKill(w, m, shares); else if (m.hoard) hoardKill(w, m); else for (const [p] of shares) if (!m.M.hid) chartDrop(p, m);
   for (const [p] of shares) if (!m.M.hid) {
+    fellowKill(p, m);
     const x = p.c.x2; x.kb[m.mob] = (x.kb[m.mob] || 0) + 1; count(p, 'kills'); if (x.kb[m.mob] === 1) { count(p, 'kinds', Object.keys(x.kb).length, true); p.dirty = true; } if (m.elite) count(p, 'elites'); if (m.boss) { count(p, 'bosses'); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); }
     x.con.forEach((c, i) => { if (c.on && c.mob === m.mob && c.p < c.n) { c.p++; p.send({ t: 'con', i, p: c.p }); if (c.p === c.n) p.note('Contract fulfilled. Report to the harbormaster or Captain Rook.', 'good'); } });
     const pet = x.pets[x.pet]; if (pet && pet.b < BOND_CAP) { pet.x += m.boss ? 25 : m.elite ? 6 : 1; if (pet.x >= bondNeed(pet.b)) { pet.x = 0; pet.b++; count(p, 'bond', pet.b, true); p.note(`${pet.n} trusts you more. Bond ${pet.b}.`, 'good'); p.recompute(true); p.dirty = true; p.z.near(p, { t: 'fx', k: 'love', i: p.id, b: 0, x: p.x, y: p.y }); } }

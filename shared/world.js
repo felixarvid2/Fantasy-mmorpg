@@ -10,6 +10,7 @@ import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sigh
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
 import { spend, outgrown } from './fit.js';
+import { FELLOW_OPS, fellowTick, tickFellow, fellowFell, chat as fellowSays } from './fellows.js';
 import { habitsOf, habitTick, habitHurt, habitDying, habitDead } from './habits.js';
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
@@ -164,7 +165,7 @@ export class World {
     if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.st1 ? { st1: 1, ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.glow ? { gw: e.glow } : {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.lift ? { lf: e.lift } : {}), ...(e.lit ? { lt: 1 } : {}), ...(e.label ? { lb: e.label } : {}) } : {}), ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
     if (e.k === 'm') return { ...o, m: e.mob, ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.wanted ? { wn: 1 } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
-    if (e.k === 's') return { ...o, n: `${e.owner.c.name}'s ${e.nm}`, ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id, ...(e.like || {}) };
+    if (e.k === 's') return { ...o, n: e.fel ? e.nm : `${e.owner.c.name}'s ${e.nm}`, ...(e.fel ? { fe: e.fel, ...(e.scale !== 1 ? { sc: e.scale } : {}) } : {}), ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id, ...(e.like || {}) };
     const c = e.c; return { ...o, n: c.name, l: c.line, tr: trOf(c), sx: c.sex, h: c.hair, dy: c.dye, lv: c.level, sit: e.sit ? 1 : 0, dead: e.dead ? 1 : 0, ...(e.morph ? { mf: e.morph } : {}), pt: e.party ? e.party.id : 0, hid: e.hidden ? 1 : 0, bf: Object.keys(e.buffs), ...look(e) };
   }
   // ---- movement
@@ -204,7 +205,7 @@ export class World {
     for (let i = 0; i < hits; i++) {
       const cr = !o.mag && Math.random() * 100 < (A.crit || 1) + (o.crit || 0); const blind = a.st && a.st.blind ? 30 : 0;
       if (!cr && !o.mag && !o.sure && Math.random() > hitChance(A.hit - blind, B.flee)) { list.push(0); continue; }
-      let mult = o.mult || 1; if (o.execute) mult *= 1 + o.execute * (1 - b.hp / b.hpMax) * 1.6; if (o.bonus && b.st && o.bonus[0].some((x) => b.st[x])) mult *= 1 + o.bonus[1] / 100; if (A.rage && a.k === 'p') mult *= 1 + A.rage / 100 * (1 - a.hp / a.hpMax); if (b.st && b.st.mark) mult *= 1.2; if (b.guard > this.now) mult *= 0.2;
+      let mult = o.mult || 1; if (o.execute) mult *= 1 + o.execute * (1 - b.hp / b.hpMax) * 1.6; if (o.bonus && b.st && o.bonus[0].some((x) => b.st[x])) mult *= 1 + o.bonus[1] / 100; if (A.rage && a.k === 'p') mult *= 1 + A.rage / 100 * (1 - a.hp / a.hpMax); if (b.st && b.st.mark) mult *= 1.2; if (b.guard > this.now) mult *= 0.2; if (b.fel) mult *= o.k === 'slam' ? 0.45 : 0.8;
       let d = damage(A, { ...B, el: b.k === 'm' ? (b.st.freeze ? 'frost' : b.el) : 'neutral', race: b.k === 'm' ? b.race : 'humanoid', boss: b.boss, hp: b.hp }, { mult, mag: o.mag, el, crit: cr });
       if (a.k !== 'm' && b.k === 'p') d = Math.max(1, Math.floor(d * duelScale(a, b))); // PvP damping
       list.push(d); crit = crit || cr; any = true;
@@ -241,7 +242,7 @@ export class World {
       if (b.side && src && src.k === 'm' && !b.stone && (!b.tgt || b.tgt.stone)) b.tgt = src;
       if (b.hp <= 0) { if (!b.habs.length || !habitDying(this, b)) this.killMob(b, src); } else if (b.habs.length) { habitHurt(this, b, a); }
       if (b.hp > 0 && b.boss && b.M.adds && !b.called && b.hp < b.hpMax * 0.5) { b.called = true; for (let i = 0; i < b.M.adds[1]; i++) { const [x, y] = b.z.freeSpot(b.x, b.y, 4); b.z.spawnMob(b.M.adds[0], x, y, { tgt: b.tgt, once: true }); } b.z.at(b.x, b.y, { t: 'say', i: b.id, m: 'RISE!' }); }
-    } else if (b.k === 'p') { b.sit && b.setSit(false); if (b.fxOn && b.fxOn.low && b.hp > 0 && b.hp < b.hpMax * 0.35 && b.hp + d >= b.hpMax * 0.35) trip(this, b, 'low', a && a.k !== 'p' && a.hp > 0 ? a : null); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) { if (!b.duel || !duelBlow(this, b, src)) this.killPlayer(b, src); } else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
+    } else if (b.k === 'p') { b.sit && b.setSit(false); if (b.fxOn && b.fxOn.low && b.hp > 0 && b.hp < b.hpMax * 0.35 && b.hp + d >= b.hpMax * 0.35) trip(this, b, 'low', a && a.k !== 'p' && a.hp > 0 ? a : null); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) { if (!b.duel || !duelBlow(this, b, src)) this.killPlayer(b, src); } else b.meHp(); } else if (b.k === 's' && b.hp <= 0) { if (b.fel) fellowFell(this, b); b.z.remove(b, 1); }
   }
   afflict(b, k, sec, a) {
     if (b.dead || b.hp <= 0 || (b.k === 's' && !b.walk)) return; if (b.boss) { if (Math.random() > 0.3) return; sec *= 0.5; }
@@ -300,7 +301,7 @@ export class World {
     if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy) this.portal(p, now); }
     if (p.next && !p.castNow && now >= p.next.at) { const n = p.next; p.next = null; if (now < n.end) this.begin(p, n.k, n.o, now); }
     if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt) this.autoAttack(p, now);
-    tickPlayer2(this, p, now, slow); if (slow) { tickProcs(this, p, now); overTick(this, p, now); }
+    tickPlayer2(this, p, now, slow); if (p.c.x2.felOn) tickFellow(p, now); if (slow) { tickProcs(this, p, now); overTick(this, p, now); }
     if ((p.regen += dt) >= 2) {
       p.regen = 0; const k = p.sit ? 3.2 : now - p.lastHit < 5 ? 0.5 : 1;
       if (p.hp < p.hpMax || p.sp < p.D.spMax) { p.hp = Math.min(p.hpMax, p.hp + p.D.hpRegen * k * 2); p.sp = Math.min(p.D.spMax, p.sp + p.D.spRegen * k); p.meHp(); }
@@ -430,7 +431,7 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
     for (const e of s.aoe ? this.targets(s, best.x, best.y, s.aoe) : [best]) { this.strike(s, e, { mult: s.mult * power, mag: s.best ?? this.magic(p, S), sure: true, status: S.status ? [S.status[0], lv(S.status[1], 1), S.status[2]] : null, k: s.aoe ? s.sk : 0, el: S.el }); if (S.guards && e.k === 'm' && !e.M.still && e.hp > 0 && (e.tgt === p || Math.random() < 0.5)) { e.tgt = s; e.back = false; } }
   }
   tickSummon(s, now, dt) {
-    if (s.until <= now || s.owner.gone || s.owner.z !== s.z) { s.z.remove(s, 1); return; } if (s.walk) { this.tickSpirit(s, now, dt); return; } if (now < s.next) return;
+    if (s.until <= now || s.owner.gone || s.owner.z !== s.z) { s.z.remove(s, 1); return; } if (s.fel) { fellowTick(this, s, now, dt); return; } if (s.walk) { this.tickSpirit(s, now, dt); return; } if (now < s.next) return;
     let best = s.owner.tgt && this.hostile(s, s.owner.tgt) && dist(s, s.owner.tgt) < 8 ? s.owner.tgt : null, bd = 8; if (!best) for (const m of s.z.mobs) { const d = dist(s, m); if (d < bd && (m.tgt || d < 6) && sight(s.z.m, s.x, s.y, m.x, m.y)) { bd = d; best = m; } }
     if (!best) { s.next = now + 0.3; return; } s.next = now + (s.mega ? 1.4 : 0.7); this.face(s, best); s.z.near(s, { t: 'atk', a: s.id, b: best.id, ms: 400, rg: 1 });
     for (const e of s.aoe ? this.targets(s, best.x, best.y, s.aoe) : [best]) this.strike(s, e, { mult: s.mult * (1 + s.owner.D.sump / 100), sure: true, k: s.mega ? 'megaturret' : 0, el: s.mega ? 'fire' : undefined });
@@ -512,7 +513,7 @@ export class Player {
     while (c.level < BASE_CAP && c.xp >= needBase(c.level)) { c.xp -= needBase(c.level); c.level++; c.pts += statPointsAt(c.level); up = true; } if (c.level >= BASE_CAP) { c.xp = 0; const n = xp > 0 ? starXp(c.x2, xp) : 0, st = c.x2.star; if (n) { count(this, 'stars', n); count(this, 'starRank', st.r, true); rank(this.w, 'star', this, st.r); this.note(`Star rank ${st.r}. ${n > 1 ? `${n} points` : 'One point'} for the star map.`, 'good'); this.send({ t: 'star', r: st.r }); this.z.near(this, { t: 'fx', k: 'refine_ok', i: this.id, b: 0, x: this.x, y: this.y }); if (st.r % 10 === 0) { this.w.all({ t: 'sys', c: 'evo', m: `${c.name} has reached star rank ${st.r}.` }, this); this.dirty = true; } } }
     while (c.job < JOB_CAP && c.jxp >= needJob(c.tier, c.job)) { c.jxp -= needJob(c.tier, c.job); c.job++; c.skp++; jup = true; } if (c.job >= JOB_CAP) c.jxp = 0;
     this.send({ t: 'xp', a: xp, j: jx, ...(c.level >= BASE_CAP && c.x2.star ? { sr: [c.x2.star.r, Math.round(c.x2.star.xp)] } : {}) }); if (up) count(this, 'levels'); if (up) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; } if (up || jup) { this.z.near(this, { t: 'lvup', i: this.id, b: up ? c.level : 0, j: jup ? c.job : 0 }); this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
-    if (up) { count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
+    if (up) { if (this.fel) { this.fel.quiet = 0; fellowSays(this, 'level', 1, 20); } count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
     if ((up || jup) && c.tier < TIERS && c.level >= EVOLVE_BASE[c.tier] && c.job >= JOB_CAP && (c.level === EVOLVE_BASE[c.tier] || c.job === JOB_CAP)) this.note(`You are ready for your next form. ${c.line === 'novice' ? 'Jo Sundry has got a job for you, on the Eleventh Road.' : 'Your guild has got a trial for you.'} Take the gate in Haven to the Hall of Ten Doors.`, 'good'); if ((up || jup) && c.line === 'novice' && c.tier === 1 && c.level >= CALL.lv && c.job >= CALL.job && (c.level === CALL.lv || c.job === CALL.job)) this.note('Ten doors have opened. Take the gate in Haven to the Hall of Ten Doors: every guild has got a trial for you, and you may choose which.', 'good'); if (REBIRTH && up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
   }
   // ---- quests
@@ -571,7 +572,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...DERBY_OPS, ...OVER_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

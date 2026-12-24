@@ -2,6 +2,14 @@
 export const EMOTES = ['!', '?', '♥', '♪', '…', '😄', '😢', '😡', '👍', '🙏', '💤', '✨'];
 import { TALK as MASTER_TALK } from '../shared/craft/guilds.js';
 export const NPC_TALK = {
+  fl_bo: 'Oh! Hello. I am Osgood. I am holding this door. Would you mind standing behind me? It is only that I feel much braver when I am in front of somebody.',
+  fl_tilly: 'Ottilie Cogg. Inventor. Do not step on the wire. THAT wire. Yes. Now do not step OFF it.',
+  fl_amble: 'Good day to you. No, do not get up. Were you getting up? You looked as if you were about to do something. I should let it pass.',
+  fl_vex: 'You have not seen me. If you had seen me, I should have been taller. Did you want something, or are you only admiring the hat?',
+  fl_kaydee: 'WELCOME, VALUED CUSTOMER. I AM KD-6. I SELL REFRESHMENTS. I AM ALSO WILLING TO SIMPLY STAND HERE WITH YOU.',
+  fl_ingrith: 'Shh. Do not turn round. Is there an owl behind me? There is an owl behind me.',
+  fl_morwen: 'Oh! You are ALIVE! How nice. You would not believe how seldom that happens. I am Morwen. Do you happen to have a lamp?',
+  fl_solveig: 'Before you ask: yes, that Solveig Starr. No, I was not. No, it was not. And no, you may not hold it.',
   ...MASTER_TALK,
   odda: 'Yes, it is lit. It is always lit. My sister in town will tell you that it was never on, but she was in bed by eight. What do you want? I am in the middle of a chapter.',
   editor: 'The Haven Gazette, est. eleven years ago, circulation: some. I have got words. I have got TOO MANY words. What I have not got is a picture. Do you own a camera? Everybody seems to own a camera. It is under Menu.',

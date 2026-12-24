@@ -1,0 +1,11 @@
+// Where the eight fellows are found: one small place for each of them.
+import { isle, room, strip } from '../craft/sets.js';
+const RUST = ['wall_r', 'wall_r2', 'wall_r3'], STONE = ['wall_g', 'wall_g', 'wall_g2', 'wall_g3'], LINER = ['wall_l', 'wall_l1', 'wall_l2'], hash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5; return v - Math.floor(v); };
+strip('w_bridge', 'The Bridge at Thistle Ford', 18, 5, 'meadow', 'boards', { deco: 'bush_a flower_r flower_c fern grass_a', p: 0.55, ambient: [1.04, 1, 0.9], air: 'petals', more: [['tree_b', -16, -5], ['tree_a', 16, -5], ['sign', -12, -3]], f: (x, y) => (Math.abs(x) > 11 ? (Math.abs(y) < 2 ? ',' : '.') : Math.abs(y) < 2 ? ',' : ' ') });
+room('w_shop', 'Cogg and Nobody', 17, 13, 'boards', 'grate', RUST, { deco: 'gears barrel crate ex_shelf fu_tank rack', p: 0.55, ambient: [0.98, 0.78, 0.66], air: 'motes', more: [['workbench', 0, -5], ['forge', 6, -5]] });
+strip('w_road', 'The Long Way Round', 28, 4, 'bog', 'path', { deco: 'reed fern shroom_b dead bush_b lamp', p: 0.5, ambient: [0.9, 0.86, 0.8], air: 'fireflies', f: (x, y) => (Math.abs(y) < 2 ? ',' : '.') });
+room('w_gallery', 'The Vael Gallery, After Hours', 21, 17, 'marble', 'carpet', STONE, { deco: 'pillar fu_plinth hu_frame vg_plinth', p: 0.42, ambient: [0.56, 0.58, 0.86], air: 'motes', more: [['statue', -4, 0], ['fu_plinth', 4, 1], ['statue', 0, 3]] });
+room('w_deck', 'The Third Deck', 19, 13, 'chrome', 'grate', LINER, { deco: 'mo_col ex_seat dumpster planter_v', p: 0.4, ambient: [0.5, 0.56, 0.84], air: 'motes', more: [['vend_b', -5, -5], ['vend_c', 5, -5]] });
+isle('w_white', 'Where the Owl Was', 15, 13, 'snow', 'ice', { deco: 'yl_pine yl_pine2 rock_i cry_c dead', p: 0.4, ambient: [0.84, 0.92, 1.12], air: 'snow', f: (x, y, i, j) => (hash(i >> 1, j >> 1) < 0.3 ? ',' : '.') });
+isle('w_crypt', 'Under the House of Latch', 13, 11, 'oldcobble', 'gravesoil', { sea: 'void', dim: true, deco: 'tomb gl_candle gl_cross2 pillar_b tomb', p: 0.42, ambient: [0.34, 0.4, 0.58], air: 'motes' });
+isle('w_patch', 'One Cabbage', 13, 11, 'voidf', 'dirt', { sea: 'void', deco: 'rock_v cry_v fence obelisk_v', p: 0.34, ambient: [0.78, 0.68, 1], air: 'motes', f: (x, y) => (x * x + y * y < 0.28 ? ',' : '.') });

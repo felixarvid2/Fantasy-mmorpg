@@ -32,7 +32,7 @@ export function convert(p) { const D = p.D; for (const E of p.fxConv || []) { co
 function scale(m, k) { if (k === 1) return m; const o = {}; for (const q in m) o[q] = typeof m[q] === 'number' ? r2(m[q] * k) : typeof m[q] === 'object' && !Array.isArray(m[q]) ? scale(m[q], k) : m[q]; return o; }
 
 const foes = (w, p, r = 5) => { let n = 0; for (const m of p.z.mobs) if (!m.dead && dist(m, p) < r && w.hostile(p, m)) n++; return n; };
-const pets = (p) => { let n = 0; for (const s of p.z.sums) if (s.owner === p) n++; return n; };
+const pets = (p) => { let n = 0; for (const s of p.z.sums) if (s.owner === p && !s.fel) n++; return n; };
 const COUNT = {
   still: (w, p) => +(!p.path && w.now - (p.movedAt || 0) > 1.5), moving: (w, p) => +!!p.path, low: (w, p) => +(p.hp < p.hpMax * 0.4), high: (w, p) => +(p.hp > p.hpMax * 0.9), alone: (w, p) => +(w.allies(p).length < 2), party: (w, p) => +(w.allies(p).length > 1),
   night: (w, p) => +(p.z.def.dark || sky(w.now).night > 0.5), day: (w, p) => +!(p.z.def.dark || sky(w.now).night > 0.5), rain: (w, p) => +!!weatherAt(p.z.map, w.now), crowd: (w, p) => +(foes(w, p) > 2), duel: (w, p) => +(foes(w, p, 7) === 1), boss: (w, p) => +!!(p.tgt && p.tgt.boss), pets: (w, p) => +(pets(p) > 0), nopets: (w, p) => +(pets(p) < 1), shield: (w, p) => +((p.wall || 0) > 0), dry: (w, p) => +(p.sp < p.D.spMax * 0.3), full: (w, p) => +(p.sp > p.D.spMax * 0.8), calm: (w, p) => +(w.now - p.lastHit > 6), ill: (w, p) => +(Object.keys(p.st).length > 0), sit: (w, p) => +!!p.sit,
