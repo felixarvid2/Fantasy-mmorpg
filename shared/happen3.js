@@ -1,4 +1,5 @@
 // Happenings for the towns: nothing dangerous, everybody can join, and somebody is usually shouting.
+import { SONGS } from './score.js';
 export const streets = ({ R, pick, D, walkable }) => {
   const maps = ['haven', 'vael'];
   return {
@@ -24,6 +25,22 @@ export const streets = ({ R, pick, D, walkable }) => {
           pick(L).say(pick(['Is it moving? I think it is moving.', 'I have been here since Tuesday.', 'My mother queued here. And HER mother.', 'I heard that it is soup.', 'I heard that it is the last one.', 'Somebody hold my place. No, not you.', 'If it is shoes, I am leaving. ...Is it shoes?']), 3); yield S.sec(1.6);
         }
         S.ring('q'); S.goal(); if (good < 3) return false; S.flash('#fff0b0', 600); S.sfx('light'); const k = Math.floor(Math.random() * 3); yield* S.talk(L[0], ['It is the FRONT! It is... it is a man selling places in a queue. I will take two.', 'It is a very small cake. There is one each. It is the best cake I have ever had.', 'It is a window. You look in, and somebody says "well done". ...Well done, everybody.'][k], 5.4); for (const p of S.crowd()) { p.heal(p.hpMax); S.fx('rise', p.x, p.y, { c: 'gold', n: 22 }); } S.gift = k ? ['tonic', 1] : ['clover', 1]; return true;
+      },
+    },
+    // a real band, playing a real tune, and a man who shouts where to put your feet
+    band: {
+      name: 'A Dance in the Street', maps, calm: 1, call: 'A band is setting up in %. Somebody is moving the benches.', won: 'The street is still humming. Nobody can find their other shoe.', lost: 'The band has packed up. It was a very quiet dance.',
+      *run(S) {
+        const c = S.npc('oldhand', 'Old Hem, who Calls the Steps', S.x - 1.4, S.y - 1.2, { d: 2 }), B = [['squeeze', 'kid2', 'Nan Bellows', 'accordion', 'lead', 0.2, -1.8], ['fiddle', 'tailor', 'Fiddler Ives', 'violin', 'lead2', 1.8, -0.4], ['thump', 'robot', 'THUD-2', 'drums', 'drum', 1.6, -2]].map(([, s, n, k, r, x, y]) => ({ e: S.npc(s, n, S.x + x, S.y + y, { d: 2, scale: s === 'kid2' ? 0.8 : 1 }), k, r }));
+        yield* S.talk(c, 'Evening, all! We have a fiddle, a squeeze-box, and something that hits things! What shall it be?', 5); const T = [['cafe', 'Slow'], ['town', 'Jolly'], ['race', 'FAST']], v = yield* S.vote(c, 'How do you want it?', T.map((t) => t[1]), 9), [id, how] = T[v < 0 ? 1 : v], G = SONGS[id], beat = 60 / G.bpm, step = beat * (v === 2 ? 8 : v === 0 ? 4 : 6), at = S.w.now + 0.4, key = Math.floor(at * 10), play = () => { const el = Math.round((S.w.now - at) * 1000); for (const q of B) S.send({ t: 'gig', i: q.e.id, id, o: null, k: q.k, r: q.r, el, key: `s${key}` }); };
+        play(); let pt = 0; const L = S.loop((dt, now) => { if (now > pt) { pt = now + 3; play(); } }), C = ['gold', 'cyan', 'rose', 'green'].map((k) => (k === 'rose' ? 'violet' : k)), P = [[0, -4.2], [4.2, 0], [0, 4.2], [-4.2, 0]].map(([x, y]) => S.spot([S.x + x, S.y + y])), SAY = [['Everybody to the top!', 'Up, up, up you go!'], ['To the right! Your OTHER right!', 'Over there, and mind the dog!'], ['Down to the bottom!', 'And back to your mother!'], ['To the left! Keep up, Gerald!', 'Swing round to the left!']]; let hit = 0, was = -1; const N = 9; yield S.sec(1.2);
+        for (let i = 0; i < N; i++) {
+          const both = i > 3 && i % 3 === 1, k = pick([0, 1, 2, 3].filter((q) => q !== was)); was = k; const mid = both ? [S.x + 0.2, S.y + 1.4] : null, Q = mid && walkable(S.z.m, ...mid) ? mid : P[k]; c.say(Q === mid ? pick(['Into the middle! Squash up!', 'All in! ALL in! Breathe out!']) : pick(SAY[k]), step * 0.9); S.ring('st', ...Q, 1.7, C[k], { m: 'here!' }); S.goal('Dance where he tells you', { x: Q[0], y: Q[1], time: step, n: hit, of: N, q: 1 });
+          const w = S.sec(step); w.auto = () => { for (const p of S.crowd()) S.w.warpTo(p, ...Q); }; yield w; const In = S.crowd().filter((p) => Math.hypot(p.x - Q[0], p.y - Q[1]) < 1.9); for (const p of In) { S.add(p, 1); S.fx('burst', p.x, p.y, { c: C[k] === 'violet' ? 'rose' : C[k], n: 14, z: 28 }); } if (In.length) hit++;
+          if (In.length > 2) c.say('THERE we are! That is what I call a street!', 2);
+        }
+        S.ring('st'); S.goal(); S.unloop(L); for (const q of B) S.send({ t: 'gig', i: q.e.id, off: 1, ok: hit > 4 ? 1 : 0 }); if (hit < 5) { yield* S.talk(c, 'Well. The band enjoyed it. Did you enjoy it, THUD-2?', 3); return false; }
+        for (const p of S.crowd()) S.fx('rise', p.x, p.y, { c: 'gold', n: 24 }); yield* S.talk(c, how === 'FAST' ? 'I have not... seen feet do that... since the war. Sit down. Everybody sit DOWN.' : 'That was a proper dance, that was. Somebody has lost a shoe. It is a nice shoe.', 4.4); S.gift = [pick(['clover', 'tonic']), 2]; return true;
       },
     },
     // walk the line, and see what it is
