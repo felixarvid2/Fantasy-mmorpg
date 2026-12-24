@@ -7,7 +7,7 @@ export function unlock() {
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; setVolume(); if (theme) cue(); setInterval(schedule, 80);
 }
 export function setVolume(s, m) { if (s != null) vol.sfx = s; if (m != null) vol.music = m; if (ac) { sfxBus.gain.value = vol.sfx * 0.5; musBus.gain.setTargetAtTime(vol.music, ac.currentTime, 0.1); if (vol.music > 0 && !deck) cue(); else if (vol.music <= 0 && deck) { deck.stop(0.3); deck = null; } } }
-export const volume = vol;
+export const volume = vol; let voices = true; export const setVoices = (on) => { voices = on; };
 function tone(f0, f1, dur, type = 'square', g = 0.2, at = 0, bus = sfxBus) { const t = ac.currentTime + at, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(a); a.connect(bus); o.start(t); o.stop(t + dur + 0.02); }
 function hiss(f0, f1, dur, g = 0.2, at = 0, q = 1, type = 'bandpass') { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(b); b.connect(a); a.connect(sfxBus); s.start(t, Math.random() * 0.5, dur + 0.05); }
 const seq = (n, d, type, g, step = 0.07) => n.forEach((m, i) => tone(mtof(m), mtof(m), d, type, g, i * step));
@@ -27,6 +27,13 @@ const S = {
   click: () => tone(900, 700, 0.04, 'square', 0.05), open: () => seq([72, 79], 0.07, 'triangle', 0.09, 0.03), close: () => seq([79, 72], 0.07, 'triangle', 0.08, 0.03), equip: () => { tone(500, 900, 0.07, 'square', 0.07); hiss(2500, 4000, 0.09, 0.14, 0.03); }, good: () => seq([72, 76, 79, 84, 88], 0.2, 'square', 0.07, 0.06), bad: () => seq([60, 56, 51], 0.22, 'sawtooth', 0.09, 0.1), chat: () => tone(1050, 1050, 0.05, 'sine', 0.09), portal: () => { hiss(300, 3000, 0.6, 0.2, 0, 2); tone(200, 900, 0.6, 'sine', 0.12); },
 };
 const lastAt = {};
+// A voice without words: a throat (one oscillator) and a mouth (two filters that follow the vowels of the text).
+const VOWEL = { a: [760, 1200], e: [480, 1850], i: [310, 2250], o: [470, 860], u: [340, 720], y: [320, 1700] }, THROAT = { r: 'square', b: 'sawtooth', o: 'sawtooth', O: 'triangle', k: 'triangle' };
+export function mumble(v, bit, ask) {
+  if (!ac || ac.state !== 'running' || vol.sfx <= 0) return; if (!voices) { if (bit.length) sfx('blip', 0.06); return; } const t = ac.currentTime; if (t - (lastAt.mumble || -9) < 0.055) return; const c = (/[aeiouy]/i.exec(bit) || [''])[0].toLowerCase(); if (!c && !/[a-z]/i.test(bit)) return; lastAt.mumble = t;
+  const [f1, f2] = VOWEL[c] || [430, 1300], d = v.k === 'o' || v.k === 'b' ? 0.1 : 0.075, f = v.f * (ask ? 1.18 : 1) * (v.k === 'r' ? [1, 1.12, 0.94][Math.floor(t * 9) % 3] : 0.94 + Math.random() * 0.14), o = ac.createOscillator(), g = ac.createGain(); o.type = THROAT[v.k] || 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (ask ? 1.12 : 0.93), t + d); if (v.k === 'o' || v.k === 'O') { const l = ac.createOscillator(), a = ac.createGain(); l.frequency.value = 17; a.gain.value = f * 0.035; l.connect(a); a.connect(o.frequency); l.start(t); l.stop(t + d + 0.03); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v.k === 'b' ? 0.16 : 0.11, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + d); for (const [q, k] of [[f1 * v.w, 1], [f2 * v.w, 0.55]]) { const b = ac.createBiquadFilter(), a = ac.createGain(); b.type = 'bandpass'; b.frequency.value = q; b.Q.value = 4; a.gain.value = k * 2.2; o.connect(b); b.connect(a); a.connect(g); } g.connect(sfxBus); o.start(t); o.stop(t + d + 0.03);
+}
 export function sfx(n, gap = 0.04) { if (!ac || ac.state !== 'running' || vol.sfx <= 0 || !(S[n] || CHEER[n])) return; const t = ac.currentTime; if (t - (lastAt[n] || -9) < gap) return; lastAt[n] = t; if (CHEER[n]) cheer(CHEER[n]); else S[n](); }
 const CHEER = { level: 'level', evolve: 'evolve', die: 'fail', rare: 'find' };
 

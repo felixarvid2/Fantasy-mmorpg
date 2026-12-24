@@ -1,6 +1,7 @@
 // The Long Watch on the player's side: oil, light and the next wave at a glance, and a workbench for every plinth.
+import { bust } from './faces.js';
 import { TOWERS, NIGHT_MAX, priceUp, worth, LIGHT } from '../shared/tales/watch.js';
-import { npcSheet, A, canvas } from './assets.js';
+import { A, canvas } from './assets.js';
 import { sfx } from './audio.js';
 const pct = (v) => `${Math.round(v * 100)}%`, pic = (k, h) => { const f = A.props[k], c = canvas(96, 92), g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (f) g.drawImage(A.propImg, f[0], f[1], f[2], f[3], (96 - f[2]) / 2 | 0, 90 - f[3], f[2], f[3]); c.className = 'vgpic'; c.setAttribute('aria-hidden', 'true'); void h; return c; };
 export const facts = (k, l) => { const T = TOWERS[k], o = [`Reach ${T.r[l]}`]; if (k === 'gram') o.push(`Others ${pct(T.boost[l])} faster`); else { if (k !== 'horn') o.push(`Harm ${Math.round(T.dmg[l] * 100)}`); o.push(`Every ${T.every[l]} s`); } if (T.area) o.push(`Spreads ${T.area[l]}`); if (T.chain) o.push(`Jumps to ${T.chain[l]}`); if (T.slow) o.push(`Slows for ${T.slow[l]} s`); return o; };
@@ -22,7 +23,7 @@ export const watchUi = ({ h, put, btn, figure }) => ({
   watchAt(n, o) { if (n.role !== 'watch') return; const x = this.g.ext && this.g.ext.vg, lv = this.g.me.level; o('Take the long watch', lv < 20 ? 'From level 20' : x && x.n ? `${x.n} night${x.n > 1 ? 's' : ''} kept` : 'Ten waves, one lamp. Bring friends', () => { if (lv < 20) return this.toast('"Level 20. I have only got the one mop, and it is not for you."', 'warn'); this.close('npc', true); this.send({ t: 'board' }); this.vgNight = Math.min(NIGHT_MAX, x ? x.best : 0); this.open('watch', 'The Long Watch'); }); },
   w_watch() {
     const x = (this.g.ext && this.g.ext.vg) || { n: 0, best: 0 }, max = Math.min(NIGHT_MAX, x.best), l = Math.min(this.vgNight || 0, max), b = this.g.board; return [
-      h('div', { class: 'talk' }, figure(() => npcSheet('lightkeeper'), 'idle1', 110, 1.6, 0.95), h('p', {}, NIGHTS[l])),
+      h('div', { class: 'talk' }, bust('lightkeeper', NIGHTS[l]), h('p', {}, NIGHTS[l])),
       h('div', { class: 'late' }, Array.from({ length: NIGHT_MAX + 1 }, (_, i) => h('button', { type: 'button', class: i === l ? 'on' : '', disabled: i > max, 'aria-label': `Night ${i + 1}`, onclick: () => { sfx('click'); this.vgNight = i; this.refresh('watch'); } }, String(i + 1)))),
       h('p', { class: 'mut' }, l ? `Everything out of the sea has ${l * 5}% more health. Wages are higher, and there may be Star Alloy.` : 'Build contraptions beside the roads, and keep twenty points of light alive through ten waves. You fight as well. Takes about ten minutes.'),
       h('p', { class: 'mut' }, this.g.party ? 'Party members standing close by come along, and everybody can build.' : 'You can go alone. Party members standing close by would come along, and everybody can build.'),

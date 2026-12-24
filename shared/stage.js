@@ -136,7 +136,8 @@ export class Stage {
   // ---- things to wait for. Every one carries `auto`, which is how the tests play the whole repertoire
   waitFor(q) { return q; }
   sec(s) { const until = this.w.now + s; return { until, late: true }; }
-  line(who, m, o) {
+  line(who, m, o) { // a line may begin with the face it is said with: [sad] I see.
+    const f = /^\[(calm|glad|sad|cross|shock)\] /.exec(m); if (f) { m = m.slice(f[0].length); o = { ...o, mo: f[1] }; }
     const k = ++this.tag, a = typeof who === 'object' && who, say = { t: 'sc', a: 'line', k, m, n: a ? a.name || (a.c && a.c.name) : who || '', ...(a ? { i: a.id } : {}), ...(a && a.face1 ? { pp: a.s } : a && a.sprite ? { s: a.sprite } : a && (a.mob || a.M) ? { b: a.mob } : a && a.like ? { lk: a.like } : a && a.k === 'p' ? (a.morph ? { b: a.morph } : { me: 1 }) : {}), ...o };
     return { kind: 'line', msg: say, k, o: o && o.o, begin: () => this.send(say) };
   }

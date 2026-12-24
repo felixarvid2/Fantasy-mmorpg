@@ -287,6 +287,10 @@ def body(m, J, L):
     regalia.pads(m, J, kind)
 
 
+OPEN = ("goggles", "circlet", "band", "halo", "halocrown", "pactband", "eidolon", "opendoor", "quillcrown", "library", "cowlick", "herocap", "wonder", "cometband", "veilband", "sunburst", "trihalo", "voidcrown", "prismcrown", "spheres", "moontiara",
+        "peacock", "catalyst", "visor", "headset", "antlers", "scholar", "opera", "paperhat")
+
+
 def head(m, J, L, sex):
     H, Rh = J["H"], J["Rh"]
     m.capsule(J["T"](0, 0.29, 0), H(-0.01, -0.2, 0), 0.05, None, "skin")
@@ -294,9 +298,10 @@ def head(m, J, L, sex):
     m.ellipsoid(H(0.05, -0.09, 0), (0.17, 0.12, 0.17), "skin", k=0.05, R=Rh)
     mask = L.get("mask")
     for z in (-1, 1):
+        m.ellipsoid(H(0.0, -0.03, 0.222 * z), (0.034, 0.045, 0.02), "skin", R=Rh)
+    for z in (-1, 1) if not L.get("bust") else ():            # portraits.py paints a face of its own
         m.ellipsoid(H(0.196, -0.035, 0.088 * z), (0.032, 0.056 if sex == "f" else 0.05, 0.034), "eye", R=Rh @ rot(yaw=-0.42 * z))
         m.sphere(H(0.227, -0.012, 0.078 * z), 0.016, "white")
-        m.ellipsoid(H(0.0, -0.03, 0.222 * z), (0.034, 0.045, 0.02), "skin", R=Rh)
         if sex == "f":
             m.ellipsoid(H(0.186, -0.095, 0.115 * z), (0.02, 0.012, 0.024), "blush", R=Rh)
     if mask:
@@ -304,11 +309,12 @@ def head(m, J, L, sex):
     # hair
     hat = L.get("hat")
     if hat not in ("fullhelm",):
-        m.ellipsoid(H(-0.035, 0.045, 0), (0.232, 0.232, 0.243), "hair", R=Rh)
+        low = 0.075 if L.get("bust") and hat and hat not in OPEN else 0      # from close by one can see whether the hair fits under the hat
+        m.ellipsoid(H(-0.035, 0.045 - low * 0.4, 0), (0.232 - low * 0.12, 0.232 - low * 0.12, 0.243 - low * 0.1), "hair", R=Rh)
         # carve the face back out: skin forehead sits in front of the cap, bangs hang over it
         if sex == "m":
             for z, y, x, l in ((-0.14, 0.13, 0.15, 0.09), (-0.05, 0.155, 0.185, 0.1), (0.05, 0.155, 0.185, 0.08), (0.14, 0.13, 0.15, 0.1)):
-                m.capsule(H(x - 0.05, y + 0.03, z * 0.9), H(x + 0.035, y - l, z * 1.15), 0.06, 0.018, "hair", k=0.02)
+                m.capsule(H(x - 0.05 + low * 0.7, y + 0.03 - low * 1.5, z * 0.9), H(x + 0.035, y - l + low * 0.12, z * 1.15), 0.06 - low * 0.2, 0.018, "hair", k=0.02)
             if not hat or hat in ("goggles", "circlet", "band", "halo", "pactband", "eidolon", "opendoor", "quillcrown", "library", "cowlick", "herocap", "wonder", "cometband", "veilband", "sunburst", "trihalo", "voidcrown", "prismcrown", "spheres", "moontiara", "peacock", "catalyst"):
                 for a, r_, y in ((2.2, 0.17, 0.2), (3.1, 0.2, 0.17), (4.0, 0.17, 0.2), (1.2, 0.12, 0.24), (5.0, 0.12, 0.24), (2.6, 0.12, 0.26), (3.7, 0.12, 0.26), (0.2, 0.09, 0.26)):
                     d = V(math.cos(a), 0.55, math.sin(a))
@@ -319,7 +325,7 @@ def head(m, J, L, sex):
             m.capsule(H(-0.17, 0.0, 0), H(-0.16, -0.17, 0), 0.12, 0.05, "hair", k=0.03)
         else:
             for z, l in ((-0.13, 0.11), (-0.045, 0.085), (0.045, 0.085), (0.13, 0.11)):
-                m.capsule(H(0.13, 0.17, z * 0.8), H(0.2 - abs(z) * 0.3, 0.14 - l, z * 1.2), 0.062, 0.03, "hair", k=0.02)
+                m.capsule(H(0.13 + low * 0.5, 0.17 - low * 1.5, z * 0.8), H(0.2 - abs(z) * 0.3, 0.14 - l + low * 0.12, z * 1.2), 0.062 - low * 0.2, 0.03, "hair", k=0.02)
             for z in (-1, 1):                              # side locks and long tails
                 m.capsule(H(0.075, 0.05, 0.215 * z), H(0.07, -0.21, 0.205 * z), 0.045, 0.022, "hair")
             sw = J["p"]["sway"]

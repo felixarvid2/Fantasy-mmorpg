@@ -1092,13 +1092,29 @@ def pal_species(d):
         "glow": dict(hue=glow, n=4, light=(0.55, 0.96), chroma=0.17, shift_dark=10, shift_light=0)})
 
 
+# Skin, from pale to very dark. The first one is what the palette of every body starts from.
+TONES = [dict(hue=50, light=(0.52, 0.93), chroma=0.075), dict(hue=52, light=(0.47, 0.87), chroma=0.088), dict(hue=54, light=(0.4, 0.78), chroma=0.095), dict(hue=50, light=(0.32, 0.67), chroma=0.09), dict(hue=46, light=(0.24, 0.55), chroma=0.075)]
+PALE = {"ghostlady", "ghostlord", "gravekeeper", "robot", "operator", "oracle", "sleeper", "kzero", "hollow", "vesper", "vesper2", "qc_ilse"}
+tone_ramp = lambda t: Palette.generated({"x": dict(TONES[t], n=6, shift_dark=30)}).ramps["x"]  # noqa: E731
+
+
+def npc(name):
+    """Somebody who lives here. Whose skin has got which colour is settled by the name, so that it never changes."""
+    L = NPCS[name]
+    if "tone" in L or "skinhue" in L or name in PALE:
+        return L
+    return {**L, "tone": [0, 3, 1, 0, 2, 4, 1, 2, 0, 3, 1][sum(ord(c) * (i + 1) for i, c in enumerate(name)) % 11]}
+
+
 def pal_look(L):
-    if "hair" not in L and "skinhue" not in L:
+    if "hair" not in L and "skinhue" not in L and "tone" not in L:
         return palette(L)
     pal = palette(L)
     if "hair" in L:
         h, l, c = L["hair"]
         pal.ramps["hair"] = Palette.generated({"x": dict(hue=h, n=6, light=l, chroma=c, shift_dark=20)}).ramps["x"]
+    if L.get("tone"):
+        pal.ramps["skin"] = tone_ramp(L["tone"])
     if "skinhue" in L:
         pal.ramps["skin"] = Palette.generated({"x": dict(hue=L["skinhue"], n=6, light=(0.36, 0.78), chroma=0.09, shift_dark=20)}).ramps["x"]
     pal._rebuild()
@@ -1125,7 +1141,7 @@ def frame_job(job):
     if kind == "sp":
         cell, foot = cached_cell(name)
         return job, sprite(make_model(name, St(anim, i, ANIMS[anim])), MATS2, pal_species(SPECIES[name]), cell, foot, yaw=yaw, ss=3)
-    L = HUMANOID[name] if kind == "hu" else NPCS[name]
+    L = HUMANOID[name] if kind == "hu" else npc(name)
     a, n, idx = HA[anim]
     return job, sprite(build(L, L.get("sex", "m"), pose_for(L["style"], a, list(idx)[i], n)), chibi.MATS, pal_look(L), (124, 124), 34, yaw=yaw, ss=3)
 
@@ -1147,7 +1163,7 @@ def main(only=None):
             fr = acc.setdefault(n, {})
             fr[f"{a}{d}{i}"] = im
             if len(fr) == need[n]:
-                pal = pal_species(SPECIES[n]) if kind == "sp" else pal_look(HUMANOID[n] if kind == "hu" else NPCS[n])
+                pal = pal_species(SPECIES[n]) if kind == "sp" else pal_look(HUMANOID[n] if kind == "hu" else npc(n))
                 (w, h), foot = cached_cell(n) if kind == "sp" else ((124, 124), 34)
                 folder = "npcs" if kind == "npc" else "monsters"
                 rects = pack_atlas(fr, pal, OUT / folder / f"{n}.png", w // 2, h - foot)
@@ -1164,7 +1180,7 @@ def preview(out, specs):
         jobs.append((kind, n, a, int(i), int(d), ys[int(d)]))
     ims = []
     for j, im in parallel(frame_job, jobs):
-        pal = pal_species(SPECIES[j[1]]) if j[0] == "sp" else pal_look(HUMANOID[j[1]] if j[0] == "hu" else NPCS[j[1]])
+        pal = pal_species(SPECIES[j[1]]) if j[0] == "sp" else pal_look(HUMANOID[j[1]] if j[0] == "hu" else npc(j[1]))
         ims.append(to_rgba(im, pal))
     x = y = sh = 0
     out_im = Image.new("RGBA", (744, 4000), (88, 116, 84, 255))

@@ -1,8 +1,8 @@
 // The chart on paper: the real ground around the cross, redrawn in brown ink by somebody who was in a hurry.
+import { bust } from './faces.js';
 import { MAPS, buildMap, hash, LIQ0 } from '../shared/maps.js';
 import { HANDS, GHOSTS } from '../shared/charts.js';
 import { ITEMS } from '../shared/items.js';
-import { npcSheet } from './assets.js';
 import { sfx } from './audio.js';
 
 const cache = new Map(), INK = '#4a2c1c', RED = '#b3202f';
@@ -35,7 +35,7 @@ export const chartUi = ({ h, btn, figure }) => ({
   w_chart() {
     const C = this.g.chart, D = this.dug, send = (o) => this.g.send({ t: 'chart', ...o });
     if (D && D.got) return [h('p', { class: 'chartsay' }, D.m), h('ul', { class: 'loot' }, D.got.map(([id, n]) => h('li', {}, id === 'credits' ? `${n.toLocaleString('en')} credits` : `${ITEMS[id].name}${n > 1 ? ` × ${n}` : ''}`))), h('div', { class: 'row' }, btn('Lovely', () => { this.dug = null; this.close('chart'); }, 'pri'))];
-    if (D && D.ghost != null) { const G = GHOSTS[D.ghost], c = (n) => () => { this.dug = null; send({ a: 'ghost', c: n }); }; return [h('div', { class: 'ghostly' }, figure(() => npcSheet(G[0]), 'idle1', 120, 1.6, 0.92), h('div', {}, h('b', {}, G[1]), h('p', {}, G[2]))), h('div', { class: 'choices' }, btn('Take all of it', c(0)), btn('Take half, and put the rest back', c(1)), btn('"What would you have done with it?"', c(2))), h('p', { class: 'mut' }, 'They do not mind either way. They have got time.')]; }
+    if (D && D.ghost != null) { const G = GHOSTS[D.ghost], c = (n) => () => { this.dug = null; send({ a: 'ghost', c: n }); }; return [h('div', { class: 'ghostly' }, bust(G[0], G[2]), h('div', {}, h('b', {}, G[1]), h('p', {}, G[2]))), h('div', { class: 'choices' }, btn('Take all of it', c(0)), btn('Take half, and put the rest back', c(1)), btn('"What would you have done with it?"', c(2))), h('p', { class: 'mut' }, 'They do not mind either way. They have got time.')]; }
     if (!C) return [h('p', { class: 'mut' }, 'You are not following a chart. Monsters carry them sometimes, champions more often, and Old Angler Wim sells what the tide brings in.')];
     const c = document.createElement('canvas'), a = chartArt(C); c.width = a.width; c.height = a.height; c.className = 'chartpic'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `A hand-drawn map of a place in ${MAPS[C.map].name}, with a red cross on it`); c.getContext('2d').drawImage(a, 0, 0); const here = this.g.r.m && this.g.mapId === C.map;
     return [D && D.m ? h('p', { class: 'chartsay' }, D.m) : null, c, h('p', { class: 'hand' }, `"${HANDS[C.t][1][C.q % HANDS[C.t][1].length]}"`), h('p', { class: 'mut' }, `${HANDS[C.t][0]}. ${here ? 'It is somewhere around here. Match the trees and the water, and stand on the cross.' : `It says ${MAPS[C.map].name} on the back.`}${C.of > C.s ? ' It feels as if this is only the first part of something.' : ''}`),

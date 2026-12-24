@@ -1,8 +1,9 @@
 // The Post: a letterbox, a reading lamp and a pen.
+import { bust } from './faces.js';
 import { LETTERS } from '../shared/letters.js';
 import { POSTAGE, LONGEST } from '../shared/post.js';
 import { ITEMS } from '../shared/items.js';
-import { npcSheet, monsterSheet } from './assets.js';
+import { monsterSheet } from './assets.js';
 import { sfx } from './audio.js';
 
 const fmt = (n) => Number(n).toLocaleString('en-US'), full = (l) => !l.tk && !!(l.k || l.cr || l.it);
@@ -27,7 +28,7 @@ export const postUi = ({ h, btn, figure }) => ({
   writeTo(to) { const P = (this.pen = this.pen || { to: '', m: '', cr: 0, it: null }); if (to) P.to = to; this.writing = true; if (this.wins.post) this.refresh('post'); else this.open('post', 'The Post'); },
   readLetter(l) {
     const D = l.k && LETTERS[l.k], g = D && D[5], it = D ? (g[0] === 'coin' ? null : { id: g[0], n: g[1] }) : l.it, cr = D ? g[2] || 0 : l.cr || 0, back = () => { this.letter = null; this.refresh('post'); };
-    return [h('div', { class: 'scroll lscroll' }, h('article', { class: 'letter' }, D && h('div', { class: 'stamp', 'aria-hidden': 'true' }, D[3] === 'vantar' ? figure(() => monsterSheet('starknight'), (s) => (s.meta.frames.idle1 ? 'idle1' : Object.keys(s.meta.frames)[0]), 72, 1, 0.95) : figure(() => npcSheet(D[3]), 'idle1', 72, 1.2, 0.95)), (D ? D[4] : l.m).split('\n').map((q) => h('p', {}, q)), h('p', { class: 'sig' }, who(l)))),
+    return [h('div', { class: 'scroll lscroll' }, h('article', { class: 'letter' }, D && h('div', { class: 'stamp', 'aria-hidden': 'true' }, D[3] === 'vantar' ? figure(() => monsterSheet('starknight'), (s) => (s.meta.frames.idle1 ? 'idle1' : Object.keys(s.meta.frames)[0]), 72, 1, 0.95) : bust(D[3], D[4])), (D ? D[4] : l.m).split('\n').map((q) => h('p', {}, q)), h('p', { class: 'sig' }, who(l)))),
       full(l) && h('div', { class: 'inside' }, h('span', { class: 'mut' }, 'In the envelope:'), it && this.cell({ ...it }, { f: () => {} }), it && h('b', {}, ITEMS[it.id].name), cr > 0 && h('b', {}, `${fmt(cr)} credits`), btn('Take it', () => { sfx('coin'); this.send({ t: 'post', a: 'take', i: l.i }); }, 'pri')),
       h('div', { class: 'row' }, btn('All letters', back), !D && btn('Write back', () => this.writeTo(l.f)), !full(l) && btn('Throw away', () => { this.send({ t: 'post', a: 'burn', i: l.i }); back(); }, 'ghost'))];
   },

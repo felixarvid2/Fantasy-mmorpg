@@ -52,6 +52,9 @@ const hatSheet = () => sheet('hats', () => Promise.all([image('heroes/hats.png')
 export function drawHat(g, s, key, hat, x, y, k = 1) { // costume headgear, placed on the head of whichever frame is showing
   const H = hat && s.meta.head && s.meta.head[key], S = H && hatSheet(), f = S && !key.startsWith('dead') && S.meta.frames[`${hat}${H[2]}`]; if (f) g.drawImage(S.img, f[0], f[1], f[2], f[3], x + (H[0] + f[4]) * k, y + (H[1] + f[5]) * k, f[2] * k, f[3] * k);
 }
+// portraits: a big picture for every three dozen people, and an index that says who is where
+export const faceArt = async (name) => { const I = await json('faces/index.json'), f = I[name]; return f ? [await image(`faces/${f[0]}.png`), f[1], f[2]] : null; };
+export const heroRamps = (form, sx) => json(`heroes/${form}_${sx}.json`);
 // A small canvas with one frame of a sheet, for portraits and previews.
 export function drawFrame(g, s, key, x, y, k = 1) { const f = s.meta.frames[key]; if (f) g.drawImage(s.img, f[0], f[1], f[2], f[3], x + f[4] * k, y + f[5] * k, f[2] * k, f[3] * k); }
 
