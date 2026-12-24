@@ -7,9 +7,10 @@ import { mobXp } from './formulas.js';
 import { count } from './systems.js';
 import { ASKED } from './riddles.js';
 import { more } from './happen2.js';
+import { streets } from './happen3.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), R = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], mix = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
-export const NEAR = 21;
+export const NEAR = 21, TOWNS = ['haven', 'vael'];
 
 export class Happening {
   constructor(w, z, id, x, y) {
@@ -155,16 +156,16 @@ export const HAPPENINGS = {
     },
   },
 };
-Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }));
+Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }));
 export const HAP_IDS = Object.keys(HAPPENINGS);
 
 // ---- the clock: one at a time, somewhere where there are people
 export function openHappening(w, z, id, x, y) { if (z.happen) z.happen.end(false, ''); return new Happening(w, z, id, x, y); }
 export function tickHappen(w, now) {
-  if (now < (w.nextHap ?? (w.nextHap = 170))) return; const Z = Object.values(w.zones).filter((z) => z.players.size && !z.inst && z.def.lv && !z.happen && !z.keep && !(w.rift && w.rift.z === z)); w.nextHap = now + 60; if (!Z.length || Object.values(w.zones).some((z) => z.happen)) return; const z = pick(Z), l = HAP_IDS.filter((k) => (!HAPPENINGS[k].maps || HAPPENINGS[k].maps.includes(z.map)) && k !== w.lastHap), id = pick(l), at = place(z); if (!at) return; w.lastHap = id; w.nextHap = now + 330 + Math.random() * 180; openHappening(w, z, id, ...at);
+  if (now < (w.nextHap ?? (w.nextHap = 170))) return; const Z = Object.values(w.zones).filter((z) => z.players.size && !z.inst && (z.def.lv || TOWNS.includes(z.map)) && !z.happen && !z.keep && !(w.rift && w.rift.z === z)); w.nextHap = now + 60; if (!Z.length || Object.values(w.zones).some((z) => z.happen)) return; const z = pick(Z), l = HAP_IDS.filter((k) => (z.def.lv ? !HAPPENINGS[k].maps || HAPPENINGS[k].maps.includes(z.map) : HAPPENINGS[k].maps && HAPPENINGS[k].maps.includes(z.map)) && k !== w.lastHap), id = pick(l), at = place(z); if (!at) return; w.lastHap = id; w.nextHap = now + 330 + Math.random() * 180; openHappening(w, z, id, ...at);
 }
 // an open bit of ground, not too far from somebody
 export function place(z) {
-  const P = [...z.players], m = z.m; let best = null, bs = 0; for (let i = 0; i < 70; i++) { const p = pick(P), a = R(0, 6.28), d = R(9, 20), x = Math.floor(p.x + Math.cos(a) * d) + 0.5, y = Math.floor(p.y + Math.sin(a) * d) + 0.5; if (x < 9 || y < 9 || x > m.n - 9 || y > m.n - 9 || !walkable(m, x, y)) continue; let free = 0; for (let b = -5; b <= 5; b++) for (let c = -5; c <= 5; c++) if (walkable(m, x + c, y + b)) free++; if ((m.portals || []).some((g) => Math.hypot(g.x - x, g.y - y) < 7)) free -= 60; if (free > bs) { bs = free; best = [x, y]; } if (free > 112) break; } return bs > 60 ? best : null;
+  const P = [...z.players], m = z.m; let best = null, bs = 0; for (let i = 0; i < 70; i++) { const p = pick(P), a = R(0, 6.28), d = R(9, 20), x = Math.floor(p.x + Math.cos(a) * d) + 0.5, y = Math.floor(p.y + Math.sin(a) * d) + 0.5; if (x < 9 || y < 9 || x > m.n - 9 || y > m.n - 9 || !walkable(m, x, y)) continue; let free = 0; for (let b = -5; b <= 5; b++) for (let c = -5; c <= 5; c++) if (walkable(m, x + c, y + b)) free++; if ((m.portals || []).some((g) => Math.hypot(g.x - x, g.y - y) < 7)) free -= 60; if (!z.def.lv && m.npcs.some((g) => Math.hypot(g.x - x, g.y - y) < 4)) free -= 40; if (free > bs) { bs = free; best = [x, y]; } if (free > 112) break; } return bs > (z.def.lv ? 60 : 48) ? best : null;
 }
 void MAPS;

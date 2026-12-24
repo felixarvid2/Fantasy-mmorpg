@@ -174,6 +174,12 @@ const M = {
   // Starfall Keep
   heartstone: ['The Heartstone', 40, 'golem', 'neutral', 'L', { hid: 1, boss: 1, still: 1, hp: 34, def: 1.4, atk: 0, spd: 0, xp: 2 }, ['armor', { hpp: 1 }]],
   keepguard: ['Keep Guard', 40, 'humanoid', 'neutral', 'M', { hid: 1, ag: 1, as: 1, hp: 2, def: 2, atk: 1.1, xp: 1.2 }, ['armor', { def: 1 }]],
+  // the farmyard: only ever seen in scripted scenes
+  goose: ['Goose', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.3 }, ['boots', { movep: 1 }]],
+  hatgoose: ['Goose in a Hat', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.5 }, ['head', { luk: 1 }]],
+  hen: ['Hen', 12, 'beast', 'neutral', 'S', { hid: 1, ag: 1, spd: 1.2 }, ['cloak', { flee: 1 }]],
+  cow: ['Cow', 12, 'beast', 'neutral', 'L', { hid: 1, spd: 0.7 }, ['armor', { hpp: 1 }]],
+  cat: ['Cat', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.4 }, ['weapon', { crit: 1 }]],
   // The Hollow Dream
   lullsheep: ['Lullsheep', 61, 'spirit', 'light', 'M', { hp: 1.2, st: ['slow', 0.4, 3] }, ['cloak', { hpregen: 0.4, spregen: 20 }]],
   papercrane: ['Paper Crane', 62, 'spirit', 'neutral', 'M', { fly: 1, ag: 1, as: 1, spd: 1.5, hp: 0.9, atk: 1.15 }, ['boots', { agi: 8, flee: 8 }]],
