@@ -17,6 +17,7 @@ import './tales/panesets.js';
 import './tales/island.js';
 import './cheesefield.js';
 import './vault/rooms.js';
+import './vault/playroom.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';

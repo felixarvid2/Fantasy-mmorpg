@@ -61,7 +61,7 @@ export class Renderer {
   }
   resize() {
     const dpr = Math.min(4, window.devicePixelRatio || 1), w = this.cv.clientWidth || innerWidth, h = this.cv.clientHeight || innerHeight; this.dpr = dpr;
-    this.z = Math.max(1, Math.round((Math.min(w, h) * dpr) / 400) + this.zoomAdj); this.z = Math.max(1, Math.min(this.z, Math.ceil((Math.max(w, h) * dpr) / 330)));
+    this.z = Math.max(1, Math.round((Math.min(w, h) * dpr) / 400) + this.zoomAdj + (this.fitAdj || 0)); this.z = Math.max(1, Math.min(this.z, Math.ceil((Math.max(w, h) * dpr) / 330)));
     this.W = Math.ceil((w * dpr) / this.z); this.H = Math.ceil((h * dpr) / this.z); this.cv.width = this.W; this.cv.height = this.H; this.over.width = Math.round(w * dpr); this.over.height = Math.round(h * dpr); this.g.imageSmoothingEnabled = false;
     this.light.width = Math.ceil(this.W / 4); this.light.height = Math.ceil(this.H / 4); this.shc.width = this.W; this.shc.height = this.H; this.blo.width = Math.ceil(this.W / 4); this.blo.height = Math.ceil(this.H / 4); this.k = this.z / dpr; // css px per scene px
     this.cv.style.width = `${(this.W * this.z) / dpr}px`; this.cv.style.height = `${(this.H * this.z) / dpr}px`; this.cssW = w; this.cssH = h;

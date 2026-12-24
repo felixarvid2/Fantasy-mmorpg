@@ -32,7 +32,7 @@ import { tickGlide } from './glide.js';
 import { REBIRTH, DAWNS, dawnXp, reborn } from './dawn.js';
 import { NINE_OPS, tickNines } from './nines.js';
 import { DERBY_OPS, setupDerby, tickDerby, leaveDerby } from './derby.js';
-import { VAULT_OPS, heartsOf } from './vault/dig.js';
+import { VAULT_OPS, heartsOf } from './vault/dig.js'; import { DUO_OPS, duoWalk } from './vault/sunday.js';
 import { STAGE_OPS, Stage, taleSpots, lockedOut } from './stage.js';
 import { starMods, starBoons, starXp } from './stars.js';
 import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue, OVER_OPS } from './over.js';
@@ -178,7 +178,7 @@ export class World {
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
     if (e.k === 'm') return { ...o, m: e.mob, ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.wanted ? { wn: 1 } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
     if (e.k === 's') return { ...o, n: e.fel ? e.nm : `${e.owner.c.name}'s ${e.nm}`, ...(e.fel ? { fe: e.fel, ...(e.scale !== 1 ? { sc: e.scale } : {}) } : {}), ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id, ...(e.like || {}) };
-    const c = e.c; return { ...o, n: c.name, l: c.line, tr: trOf(c), sx: c.sex, h: c.hair, dy: c.dye, lv: c.level, sit: e.sit ? 1 : 0, dead: e.dead ? 1 : 0, ...(e.morph ? { mf: e.morph } : {}), pt: e.party ? e.party.id : 0, hid: e.hidden ? 1 : 0, bf: Object.keys(e.buffs), ...look(e) };
+    const c = e.c; return { ...o, n: c.name, l: c.line, tr: trOf(c), sx: c.sex, h: c.hair, dy: c.dye, lv: c.level, sit: e.sit ? 1 : 0, dead: e.dead ? 1 : 0, ...(e.mini ? { sc: 0.66 } : {}), ...(e.morph ? { mf: e.morph } : {}), pt: e.party ? e.party.id : 0, hid: e.hidden ? 1 : 0, bf: Object.keys(e.buffs), ...look(e) };
   }
   // ---- movement
   speedOf(e) { let s = e.k === 'p' ? e.D.speed * (e.carry ? 0.72 : 1) * (e.boost || 1) : e.speed || 0; if (e.st && e.st.slow) s *= 0.55; if (e.k === 'm' && e.tgt) s *= 1.45; return s; }
@@ -589,8 +589,8 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...STAGE_OPS, ...VAULT_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
-  move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
   skill(p, m, now) { if (has(SKILLS, m.k)) p.w.begin(p, m.k, m, now); },
