@@ -252,3 +252,4 @@ body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .rad
 @media (max-width: 640px) { .dubox { bottom: auto; top: 182px; left: 8px; transform: none; font-size: 13px; } }
 .dubox .btn { color: #241f3a; } .dueling .target .row, .dueling .target .btn { display: none; }
 @media (max-width: 640px) { .chat:not(:focus-within) .log, .chat:not(:focus-within) .log * { pointer-events: none; } }
+.track > div:not(.steps) { background: #1b1838b8; border-radius: 5px; padding: 5px 9px 6px; text-shadow: 0 1px 1px #000a; } .track { gap: 4px; } .clock { background: #1b1838a6; border-radius: 4px; padding: 0 5px; }
