@@ -601,3 +601,19 @@ plan('set_whale', { name: 'Care of the Whale', base: 'skygrass', patch: 'boards'
   '               s............b..   ',
   '                 ............     ',
 ] });
+plan('set_letters', { name: 'The Dead Letter Office', base: 'boards', patch: 'mosaic', walls: H('b'), dim: true, spawn: [19, 22], ambient: [0.8, 0.7, 0.82], air: 'motes', key: { b: ['fu_books', 'boards'], r: ['ex_shelf', 'boards'], k: ['ex_case0', 'boards'], K: ['ex_case1', 'boards'], l: ['fu_lamp', 'boards'], f: ['fu_fire', 'boards'], y: ['yl_gift', 'boards'], s: ['ex_table', 'mosaic'] }, plan: [
+  '####################',
+  '#.b.b.b.l.b.b.b..f..',
+  '#...................',
+  '#..................k',
+  '#....,,,,,,,,,......',
+  '#k...,,,,,,,,,....K.',
+  '#....,,,,s,,,,......',
+  '#....,,,,,,,,,.....l',
+  '#y...,,,,,,,,,......',
+  '#....,,,,,,,,,....k.',
+  '#..................y',
+  '#l..................',
+  '#..K...........k....',
+  '#...................',
+] });
