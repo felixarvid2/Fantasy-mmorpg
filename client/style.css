@@ -210,3 +210,12 @@ body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .rad
 .late button.on { background: linear-gradient(#b8324a, #8a1c38); color: #fff6dc; border-color: #ffd878; }
 .late button:disabled { opacity: .38; cursor: default; }
 @media (max-width: 560px) { .late { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* photo mode */
+.shooting > :not(.ph) { display: none !important; }
+.ph { position: fixed; inset: 0; } .ph-pad { position: absolute; inset: 0; pointer-events: auto; cursor: grab; touch-action: none; } .ph-pad:active { cursor: grabbing; }
+.ph-bar { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(620px, calc(100vw - 20px)); padding: 10px 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; pointer-events: auto; display: grid; gap: 9px; }
+.ph-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .ph-tabs button { font: 600 14px "Chakra Petch", sans-serif; padding: 7px 4px; border: 0; border-radius: 5px; background: var(--shade); color: var(--ink); cursor: pointer; } .ph-tabs .on { background: var(--ink); color: var(--paper); }
+.ph-body { display: grid; gap: 8px; min-height: 84px; align-content: start; } .ph-row { display: grid; grid-template-columns: 68px 1fr; gap: 8px; align-items: center; } .ph-row > span { color: var(--mut); font-weight: 600; } .ph-row > div { display: flex; flex-wrap: wrap; gap: 5px; } .ph-row.end { display: flex; flex-wrap: wrap; justify-content: flex-end; } .ph-row input { flex: 1; min-width: 0; }
+.ph-chip { font: 500 13px "Chakra Petch", sans-serif; padding: 6px 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); cursor: pointer; } .ph-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.ph-flash { position: absolute; inset: 0; background: #fff; animation: phflash .45s ease-out forwards; } @keyframes phflash { to { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .ph-flash { display: none; } }
