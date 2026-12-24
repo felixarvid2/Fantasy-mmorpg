@@ -33,8 +33,8 @@ TRAITS = {k: v.split() for k, v in dict(
     raider="scar", dunechief="scar", pyromancer="lips", wrecker="freckles", sexton="old", skycorsair="scar", inspector="tash").items()}
 
 
-ROBOTS = {"robot", "operator", "railguard", "fl_kaydee", "clockguard", "kzero"}
-KIDS = {"kid", "kid2", "kid3", "toymaker", "fk_student", "fl_tilly", "coalimp", "wo_wick"}
+ROBOTS = {"robot", "tw_hobson", "operator", "railguard", "fl_kaydee", "clockguard", "kzero"}
+KIDS = {"kid", "kid2", "kid3", "toymaker", "fk_student", "fl_tilly", "coalimp", "wo_wick", "tw_pim", "tw_mira", "tw_otti"}
 FELLOW_TONE = {"fl_vex": 2, "fl_solveig": 3, "fl_amble": 1}
 
 
@@ -399,6 +399,7 @@ if __name__ == "__main__":
     import frontier  # noqa: F401
     import morrow  # noqa: F401
     import overmorrow  # noqa: F401
+    import tenants  # noqa: F401  kin, and everybody in the house with twelve windows
     if sys.argv[1:2] == ["beasts"]:
         out, names = sys.argv[2], sys.argv[3:]
         import frontier, morrow, overmorrow  # noqa: E401, F401

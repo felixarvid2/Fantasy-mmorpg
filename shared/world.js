@@ -34,6 +34,7 @@ import { STAGE_OPS, Stage, taleSpots, lockedOut } from './stage.js';
 import { starMods, starBoons, starXp } from './stars.js';
 import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue, OVER_OPS } from './over.js';
 import { UNIQUE_IDS } from './uniques.js';
+import { wantsOil } from './panes.js';
 import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
@@ -284,6 +285,7 @@ export class World {
     for (const [id, ch, lo, hi] of dropsOf(m.M)) if (Math.random() < ch * this.dropRate * luck) drop(ITEMS[id].kind === 'gear' ? this.roll(id) : { id, n: lo + Math.floor(Math.random() * (hi - lo + 1)) });
     const pool = gearDropPool(m.M), rate = gearDropRate(m.M), rolls = z.inst ? (m.boss ? 1 : 0) : m.boss ? rate : m.elite ? 1 + (m.elite === 'gold') : Math.random() < rate * this.dropRate * luck ? 1 : 0;
     if (m.elite && Math.random() < 0.35) drop({ id: 'riftshard', n: 1 });
+    if (owner && !z.inst && wantsOil(owner.c) && Math.random() < (m.elite ? 0.1 : 0.012)) drop({ id: 'lampoil', n: 1 });
     for (let i = 0; i < rolls; i++) drop(this.roll(pool[Math.floor(Math.random() * pool.length)]));
   }
   roll(id, up = 0.12) { return { id, u: uid(), r: ITEMS[id].slot !== 'costume' && Math.random() < up ? 1 + Math.floor(Math.random() * 3) : 0, c: [] }; }

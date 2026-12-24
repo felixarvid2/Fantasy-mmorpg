@@ -69,12 +69,14 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 ![Every form: the Wakeling on top, then the ten classes with their two roads](docs/forms.png)
 
 **A world**
-- **255 kinds of monster**, 32 of them bosses that draw every attack on the ground first. Each boss has a trick of its own, with a rule: stand still, hide, catch the lights, take the parcel back. See through it, and it loses its balance. Each has its own card, habits of its own in a fight, and eight-direction animation
+- **256 kinds of monster**, 32 of them bosses that draw every attack on the ground first. Each boss has a trick of its own, with a rule: stand still, hide, catch the lights, take the parcel back. See through it, and it loses its balance. Each has its own card, habits of its own in a fight, and eight-direction animation
 - **35 areas and eleven guild halls**: two cities, fields, an orchard where weather grows on trees, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 227 **tales** with 413 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 240 **tales** with 439 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
+- **The house with twelve windows**, on the square in Haven. The lamplighter lights one of them each evening, you climb up, and behind every window there is somebody with a small story and a small game of its own. Then there is the door
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
@@ -137,7 +139,7 @@ Every sprite is sculpted and rendered in code with [PixelForge](https://github.c
 cd art
 pip install -r requirements.txt
 python heroes.py && python headgear.py && python mounts.py && python folk.py && python props.py && python terrain.py && python icons.py
-for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk fellows weather; do python $book.py; done
+for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk fellows weather sleuths kin tenants; do python $book.py; done
 node ../tools/unique-art.js && python icons.py
 ```
 

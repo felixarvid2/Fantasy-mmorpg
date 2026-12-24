@@ -6,6 +6,7 @@ import { trOf } from './classes.js';
 import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
+import { paneOpen, panePaid } from './panes.js';
 import { QUESTS } from './quests.js';
 import { tallies, count, rank } from './systems.js';
 import { meetFellow } from './fellows.js';
@@ -109,7 +110,7 @@ export class Stage {
   follow(a, gap = 1.8) { a.speed = Math.max(a.speed, 4.6); return this.loop((dt, now) => { if (!a.left && !a.stay && !this.z.hold && D2(a, this.hero) > gap + 0.8) this.w.chase(a, this.hero, now, gap); }); }
   // ---- staging
   cut(on) { this.z.hold = !!on; for (const p of this.z.players) { p.lock = !!on; if (on) { p.tgt = null; p.intent = null; p.castNow = null; this.w.halt(p); } } this.send({ t: 'sc', a: 'cut', on: on ? 1 : 0 }); if (!on) this.cam(); }
-  cam(x, y, ms = 900) { if (x == null) this.send({ t: 'sc', a: 'cam' }); else if (typeof x === 'object') this.send({ t: 'sc', a: 'cam', i: x.id, x: r2(x.x), y: r2(x.y), ms: y || 900 }); else this.send({ t: 'sc', a: 'cam', x, y, ms }); }
+  cam(x, y, ms = 900) { if (x == null) { const W = this.wide; this.send(W ? { t: 'sc', a: 'cam', x: W[0], y: W[1], r: W[2], ms: 900 } : { t: 'sc', a: 'cam' }); } else if (typeof x === 'object') this.send({ t: 'sc', a: 'cam', i: x.id, x: r2(x.x), y: r2(x.y), ms: y || 900 }); else this.send({ t: 'sc', a: 'cam', x, y, ms }); }
   goal(m, o = {}) { const e = o.on; this.goalMsg = m ? { t: 'sc', a: 'goal', m, ...(e ? { i: e.id, x: r2(e.x), y: r2(e.y) } : {}), ...(o.x != null ? { x: o.x, y: o.y } : {}), ...(o.n != null ? { n: o.n, of: o.of } : {}), ...(o.time ? { ms: o.time * 1000 } : {}), ...(o.bar != null ? { bar: o.bar } : {}), ...(o.q ? { q: 1 } : {}), ...(o.keep ? { keep: 1 } : {}) } : { t: 'sc', a: 'goal' }; this.send(this.goalMsg); }
   sky(o) { this.send({ t: 'sc', a: 'sky', ...o }); }
   music(k) { this.send({ t: 'sc', a: 'mus', k: tuneFor(this.id, k) }); }
@@ -171,14 +172,14 @@ export class Stage {
   }
 }
 function reward(p, S, E, lead) {
-  const x = p.c.x2, T = S.T, was = (x.tale[S.id] = x.tale[S.id] || {}), fresh = !was[E[0]], first = !Object.keys(was).length; was[E[0]] = (was[E[0]] || 0) + 1; if (!T.job && !T.story) tallies(p);
-  if (first) p.finishTale(S.id, E); else if (fresh && !T.job) { p.gain(T.xp * 0.4 * p.w.xpRate, T.xp * 0.3 * p.w.xpRate); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.finishTale(S.id, null); } else p.finishTale(S.id, null);
+  const x = p.c.x2, T = S.T, was = (x.tale[S.id] = x.tale[S.id] || {}), fresh = !was[E[0]], first = !Object.keys(was).length; was[E[0]] = (was[E[0]] || 0) + 1; if (!T.job && !T.story && !T.pane) tallies(p);
+  if (T.pane) { if (first) panePaid(p, S.id, count); } else if (first) p.finishTale(S.id, E); else if (fresh && !T.job) { p.gain(T.xp * 0.4 * p.w.xpRate, T.xp * 0.3 * p.w.xpRate); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.finishTale(S.id, null); } else p.finishTale(S.id, null);
   if (T.fellow && lead) meetFellow(p, T.fellow, E[0]);
   if (fresh && E[3]) for (const [it, n] of E[3]) if (p.give({ id: it, n })) p.send({ t: 'got', it, n }); p.bag(); return fresh;
 }
 
 // ---- how a tale begins
-export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (T.train && p.c.level >= T.lv) || (!T.job && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
+export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (T.pane && paneOpen(p, id)) || (T.train && p.c.level >= T.lv) || (!T.job && !T.pane && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
 export function beginTale(p, id, opt = 0) {
   const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); const sp = T.spot, here = sp && sp[0] === p.z.map && Math.hypot(sp[1] + 0.5 - p.x, sp[2] + 0.5 - p.y) < 3; if (!here && w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
   const folk = [p]; if (p.party && p.party.lead === p && !T.alone) for (const q of p.party.m) if (q !== p && q.z === p.z && !q.dead && !q.trade && !q.shop && D2(p, q) < 14) folk.push(q); const S = new Stage(w, p, id); S.opt = opt; S.open(folk); return S;

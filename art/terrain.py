@@ -487,7 +487,58 @@ TEX = {
     "shipdeck": lambda: plates(235, 81, (0.62, 0.98), 0.02, 1.0, glow=(120, 214, 255)), "runner": lambda: runner(82),
     "partygrass": lambda: sprinkle(grass(140, 83, (0.42, 0.74), 0.13, dots=(255, 236, 150)), 84, 150, (10, 75, 200, 310)), "gingham": lambda: gingham(85), "nightglass": lambda: nightglass(86), "glassrime": lambda: nightglass(87, 0.5), "hushf": lambda: hushfloor(88), "chalkf": lambda: hushfloor(89, 1.0),
     "dewgrass": lambda: grass(146, 90, (0.4, 0.76), 0.125, dots=(168, 208, 255), dry=118), "rainsoil": lambda: sprinkle(soil(40, 91, (0.24, 0.52), 0.05, 40, 0.3), 92, 110, (215, 230, 245), 1),
+    "crayboard": lambda: crayon_(93, "board", 74, 52), "crayrug": lambda: crayon_(94, "rug", 8, 40), "craytile": lambda: crayon_(95, "tile", 225, 200), "craynight": lambda: crayon_(96, "night", 268, 92), "drawing": lambda: crayon_(97, "bare", 230, 230),
 }
+
+
+def crayon_(seed, kind, hue, hue2):
+    """A floor that somebody seven and a half years old has coloured in. The paper shines through, and the lines are not quite straight."""
+    paper, a, b = ramp(90, 5, (0.86, 0.97), 0.025), ramp(hue, 7, (0.6, 0.86), 0.13 if kind != "night" else 0.1), ramp(hue2, 6, (0.5, 0.86), 0.15)
+    img = paint(0.45 + 0.5 * tnoise(56, 40, seed, 1), paper)
+    wob = 0.075 * (tnoise(9, 9, seed + 1, 2) - 0.5)
+    u, v = (U + wob) % 4, (Vv + 0.075 * (tnoise(9, 9, seed + 2, 2) - 0.5)) % 4
+    fu, fv, iu, iv = u % 1, v % 1, np.floor(u).astype(int), np.floor(v).astype(int)
+    wax = tnoise(72, 52, seed + 3, 1)
+    # strokes back and forth, all in one direction, and pressed harder in some places than in others
+    stroke = 0.5 + 0.5 * np.sin((XX / W * 26 + YY / H * 22) * 2 * math.pi + tnoise(8, 6, seed + 4, 2) * 5)
+    ink = stroke * 0.62 + wax * 0.3 + tnoise(5, 5, seed + 5, 2) * 0.32
+    tone = 0.3 + 0.45 * tnoise(5, 5, seed + 6, 2) + 0.22 * stroke
+    line = np.zeros(U.shape, bool)
+    if kind == "board":
+        q = (v % 0.5)
+        r = np.floor(v / 0.5).astype(int)
+        off = np.random.default_rng(seed).uniform(0.2, 1.8, 8)[r % 8]
+        w = (u + off) % 2
+        fill = (q > 0.07) & (q < 0.45) & (w > 0.06) & (ink > 0.37)
+        img[fill] = paint(tone + np.random.default_rng(seed + 9).uniform(-0.16, 0.14, 8)[r % 8], a)[fill]
+        line = (q < 0.035) | (w < 0.03)
+    elif kind == "tile":
+        fill = ((iu + iv) % 2 == 0) & (np.minimum(fu, fv) > 0.07) & (np.maximum(fu, fv) < 0.94) & (ink > 0.38)
+        img[fill] = paint(tone, a)[fill]
+        line = (np.minimum(fu, fv) < 0.03)
+    elif kind == "rug":
+        fill = ink > 0.35
+        img[fill] = paint(tone, a)[fill]
+        z = np.abs((fv + 0.16 * np.abs((u * 2 % 1) * 2 - 1)) % 1 - 0.5)       # a zigzag, all the way across
+        zz = (z < 0.055) & (iv % 2 == 0) & (wax > 0.22)
+        img[zz] = paint(tone, b)[zz]
+        d = np.hypot(((u * 1.0) % 1) - 0.5, fv - 0.5)
+        dot = (d < 0.15) & (iv % 2 == 1) & (wax > 0.16)
+        img[dot] = paper[3]
+        ring = (np.abs(d - 0.17) < 0.022) & (iv % 2 == 1)
+        img[ring] = b[1]
+    elif kind == "night":
+        fill = ink > 0.36
+        img[fill] = paint(tone, a)[fill]
+        ang = np.arctan2(fv - 0.5, fu - 0.5)
+        d = np.hypot(fu - 0.5, fv - 0.5)
+        star = (d < 0.13 + 0.1 * np.cos(ang * 5 + iu * 2.1 + iv)) & ((iu * 3 + iv) % 4 == 1) & (wax > 0.14)
+        img[star] = paint(0.5 + 0.4 * wax, ramp(92, 5, (0.8, 0.95), 0.13))[star]
+    else:
+        line = (fv % 0.5 < 0.022) & (wax > 0.2)
+    if line.any():
+        img[line & (wax > 0.15)] = (b[1] if kind != "bare" else ramp(230, 5, (0.76, 0.9), 0.06)[2])
+    return img
 
 
 def carpet(seed):

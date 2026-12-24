@@ -211,6 +211,7 @@ const M = {
   dreamjester: ['Dream Jester', 67, 'humanoid', 'void', 'M', { ag: 1, as: 1, spd: 1.3, atk: 1.4, hp: 1.2 }, ['weapon', { crit: 12, luk: 6 }]],
   nightmare: ['Nightmare', 68, 'beast', 'void', 'L', { ag: 1, as: 1, spd: 1.6, atk: 1.4, hp: 1.5, xp: 1.4 }, ['boots', { movep: 10, str: 5 }]],
   dreamgolem: ['Sandcastle Titan', 69, 'golem', 'light', 'L', { hp: 2.5, def: 3, spd: 0.6, atk: 1.4, xp: 1.9 }, ['armor', { def: 28, hpp: 5 }]],
+  bedlam: ['Unmade Bed', 68, 'golem', 'neutral', 'L', { hp: 2.1, def: 1.4, spd: 0.8, atk: 1.35, xp: 1.6, st: ['sleep', 0.15, 2.5] }, ['cloak', { hpp: 6, hpregen: 0.4 }]],
   mirrorknight: ['Mirror Knight', 70, 'undead', 'light', 'M', { ag: 1, as: 1, hp: 1.8, def: 2.2, atk: 1.45, xp: 1.7 }, ['weapon', { atkp: 6, reflect: 6 }]],
   oneiros: ['Oneiros, the Sleeping Sky', 73, 'spirit', 'light', 'L', { boss: 1, fly: 1, mg: 1, hp: 46, atk: 1.8, def: 2.8, spd: 0.9, rg: 5, xp: 62, slam: { every: 4.5, r: 5, mult: 2.1, el: 'light' }, adds: ['papercrane', 5] }, ['accessory', { atkp: 9, matkp: 9, spp: 12 }]],
   // The Weather Orchard

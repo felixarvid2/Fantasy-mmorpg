@@ -68,6 +68,7 @@ mat('banner', 'Torn Banner', 0, 'Taken in battle at Starfall Keep. The Warmaster
 mat('seal', 'Harbor Seal', 0, 'Vael pays its contractors in these.', 'badge:cyan');
 mat('sigil', 'Spire Sigil', 0, 'Proof of a climb. The Spirekeeper trades for them.', 'badge:violet');
 mat('glass', 'Starglass', 0, 'Four hundred years of minutes that nobody used, gone hard. If you hold it up to your ear, somebody is just about to say something.', 'shard:cyan');
+mat('lampoil', 'Flask of Lamp Oil', 0, 'Enough for one window. Wilhelmina, in Haven, knows which one.', 'potion:gold');
 mat('riftshard', 'Rift Shard', 0, 'The edge of somewhere else. Artificers can use it.', 'shard:violet');
 export const FISH = ['fs_minnow', 'fs_koi', 'fs_eel', 'fs_moon'];
 // node sprite -> [what it gives, trade, trade level needed, xp]
@@ -207,7 +208,7 @@ export const COSTUMES = {
   whale: ['Very Small Sky Whale', 0, { hp: 80, flee: 3 }, 'boss'],
   goldbug: ['Gold Bug', 0, { dropp: 2 }, 'chart'], dawn: ['First Light', 0, { xpp: 5 }, 'rebirth'], jockey: ['Racing Silks Cap', 0, { movep: 2 }, 'derby'],
   laurel: ['Laurels of the First Hundred', 0, { luk: 2 }, 'feat'], plushie: ['Plush Passenger', 0, { hp: 100 }, 'feat'], cat2: ['Hollow Cat Ears', 0, { agi: 2 }, 'feat'],
-  deer: ['The Assistant\'s Hat', 0, { hit: 3, dropp: 1 }, 'case'], moonmoth: ['Moonlit Feelers', 0, { sp: 60, mdef: 3 }, 'case'],
+  deer: ['The Assistant\'s Hat', 0, { hit: 3, dropp: 1 }, 'case'], moonmoth: ['Moonlit Feelers', 0, { sp: 60, mdef: 3 }, 'case'], twelve: ['A House of One\'s Own', 0, { hpp: 1, spregen: 4 }, 'house'],
 };
 for (const [k, [name, price, mods, from]] of Object.entries(COSTUMES)) add(`cos_${k}`, { name, kind: 'gear', slot: 'costume', look: k, tier: 0, lvl: 1, price: price || 8000, mods, cards: 0, unique: true, from, icon: `hat:${k}`, desc: 'A costume. It shows over whatever you wear.' });
 export const BOSS_COSTUME = { nineforty: 'cos_loco', tidemaw: 'cos_fin', lumora: 'cos_moth', orrery: 'cos_cogs', rootfather: 'cos_antler', oneiros: 'cos_moon', nhalzur: 'cos_cat2', dreamjester: 'cos_jester', lullsheep: 'cos_ram', basso: 'cos_mask', manekitron: 'cos_neko', pumpkinregent: 'cos_pumpkin', grimbuck: 'cos_pudding', windrose: 'cos_whale' };
