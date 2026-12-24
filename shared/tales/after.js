@@ -44,6 +44,12 @@ export const GUESTS = [
   ['waltz', ['card'], 'gloam', 51.5, 53.5, 'ghostlord', 'Not in the Doorway', ['I practised, you know. In the doorway. Very small steps.', 'One, two, three. One, two... do not talk to me, I shall lose count.'], { gh: 1 }],
   ['blank', ['ask'], 'haven', 21.5, 22.5, null, 'The Sphinx, on Holiday', ['I have had TEA. Did you know about tea? Why did nobody ever say?', 'I asked the fountain what walks on four legs in the morning. It is a fountain. It was very restful.', 'I am not guarding anything. I am only sitting. You may go past. ...You may go past AGAIN, if you like.'], { prop: 'cn_sphinx' }],
   ['tugofwar', ['swing', 'slack'], 'dream', 17.5, 45.5, null, 'A Bit of the Moon', ['(It is quite small, down here. It is humming.)', 'Same time tomorrow?', 'I kept your knot.'], { prop: 'cn_moon2', sc: 0.6 }],
+  // the four quiet places
+  ['wrongnote', ['right'], 'choir', 17.5, 17.5, null, 'Brother Anselm\'s Horn', ['(It is warm. Somebody has polished it.)', '(You put your ear to it. Far away, somebody is practising. He is a bar early.)'], { prop: 'vg_horn0' }],
+  ['moth', ['sneeze'], 'dome', 23.5, 33.5, null, 'A Daisy', ['(It is one of about four hundred.)', '(A small plate has been put beside it. It says: "Please sneeze.")'], { prop: 'flower_c' }],
+  ['moth', ['hold'], 'dome', 23.5, 33.5, null, 'The Last Daisy', ['(There is a chair beside the glass. The chair is warm.)', '(It turns its face to you. It may be the light.)'], { prop: 'flower_c' }],
+  ['certainly', ['first'], 'derby', 19.5, 20.5, null, 'Certainly Not', ['(He is wearing what is left of a wreath. He turns his back on you, very slowly, so that you will see it.)', '(You tell him that he is a dreadful horse. He looks extremely pleased.)'], { b: 'nightmare' }],
+  ['certainly', ['flower'], 'derby', 19.5, 20.5, null, 'Certainly Not', ['(He has got a flower behind one ear. Nobody has dared to mention it.)', '(He sits down. After a while you sit down as well.)'], { b: 'nightmare' }],
 ];
 export const GOSSIP = {
   forecaster: [['frogs', 'morning', 'THERE WAS A MORNING. I SAID SO. DID YOU SEE IT? IT WAS EXACTLY WHERE I SAID.'], ['frogs', 'honest', 'THE INSPECTOR BRINGS ME A FROG EVERY DAY. I HAVE CALLED ALL OF THEM EVIDENCE.']],
@@ -78,6 +84,10 @@ export const GOSSIP = {
   sleeper: [['tugofwar', 'swing', 'Push. ...Zzz. ...Push. It says thank you. It says: higher.'], ['tugofwar', 'slack', 'It brought it back. Folded. There was a shell in it, for you. I put it somewhere safe. I put it in a dream. Which one was it...'], ['other', 'go', 'I met you yesterday. The other one. Better manners. Says hello.'], ['other', 'one', 'You used to walk as if somebody was behind you. You have stopped.']],
   barkeep: [['queue', 'front', 'They are still talking about it. Somebody got to the front, and gave it AWAY. Two people have fainted.'], ['queue', 'party', 'I sold more soup in one night than in the whole of last year. If you ever want to tell anybody else the truth about anything, do it in here.']],
   nomad: [['manners', 'title', 'Do not say anything nice to me. I have got a weak heart, and I know what you can do.'], ['manners', 'meant', 'She came by. She said, "Good morning." I waited for the rest of it. There was no rest of it. It was only a good morning.']],
+  cantor: [['wrongnote', 'rest', 'I sleep right through the night now. It is so quiet that I can hear the fish think.'], ['wrongnote', 'right', 'They have begun on the second movement. There was never meant to BE a second movement.']],
+  keeper: [['moth', 'sneeze', 'There are daisies in the gutters. There are daisies in my BOOTS. I have not been so happy since I was nine.'], ['moth', 'hold', 'I read to it in the evenings. It likes the ones in which nobody sneezes.']],
+  kestrel_orbit: [['shade', 'fall', 'I STILL TUNE IN, EVERY EVENING. THERE IS ONLY A SOFT NOISE. IT SOUNDS LIKE RAIN. I GIVE IT FULL MARKS.'], ['shade', 'push', 'TONIGHT\'S REPORT: FOG, WITH ELEPHANTS. IT WAS NOT CORRECT. IT WAS VERY GOOD.']],
+  groom: [['certainly', 'first', 'I tell him every morning that he will never win again. We have got nine cups now.'], ['certainly', 'flower', 'We have changed his training. In the mornings we lie in the grass. He is getting really good at it.']],
   kestrel_foundry: [['points', 'siding', 'PLATFORM FOUR HAS BEEN RETURNED TO THE TIMETABLE. ONE TRAIN A YEAR. IT IS NEVER LATE.'], ['points', 'through', 'AN UNSCHEDULED TRAIN PASSED ME AT 02:14. EVERY WINDOW WAS LIT. I WAVED. I DO NOT KNOW WHY I HAVE WAVED.']],
 };
 export const gossipFor = (id, tale = {}) => (GOSSIP[id] || []).filter(([t, e]) => tale[t] && tale[t][e]).map((g) => g[2]);

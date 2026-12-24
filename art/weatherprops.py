@@ -281,7 +281,28 @@ def autumnleaf():
     return m
 
 
+def solarsail():
+    """A sail that has come off a satellite: twelve blue cells in a gold frame, standing on one corner in the dust."""
+    m = KModel()
+    u, w = V(1, 0, -1) / math.sqrt(2), V(0.16, 0.98, 0.16)
+    o, n = V(0, 0.42, 0), V(0.68, -0.22, 0.68)
+    at = lambda a, b: o + u * a + w * b
+    for i in range(4):
+        for j in range(3):
+            a, b = -0.45 + 0.3 * i, -0.24 + 0.24 * j
+            for q in (-0.07, 0.0, 0.07):
+                m.capsule(at(a - 0.1, b + q), at(a + 0.1, b + q), 0.042, 0.042, "navy" if (i + j) % 3 else "cyan", k=0.02)
+    for b in (-0.38, 0.38):
+        m.capsule(at(-0.64, b), at(0.64, b), 0.035, 0.035, "gold")
+    for a in (-0.64, 0.0, 0.64):
+        m.capsule(at(a, -0.38), at(a, 0.38), 0.03, 0.03, "gold")
+    m.capsule(at(0.64, 0.0), at(0.86, -0.06), 0.03, 0.02, "metal")
+    m.sphere(at(0.88, -0.07), 0.05, "metal")
+    return m
+
+
 WEATHER = {
+    "wo_sail": (solarsail, 130, 110, 34),
     "wo_leaf": (autumnleaf, 80, 90, 24),
     "wo_cloud": (cloudtree, 150, 170, 34), "wo_cloud2": (L(cloudtree, 5, 0.8, 0.58), 130, 140, 34), "wo_sun": (suntree, 140, 160, 34), "wo_sun2": (L(suntree, 8, 0.7), 140, 150, 34), "wo_storm": (stormtree, 150, 180, 34), "wo_snow": (snowtree, 140, 150, 34),
     "wo_bow": (rainbow, 240, 170, 50), "wo_works": (weatherworks, 200, 250, 62), "wo_sock": (windsock, 150, 150, 22), "wo_crate": (boltcrate, 90, 90, 28), "wo_crate2": (L(boltcrate, "sun"), 90, 90, 28), "wo_crate3": (L(boltcrate, "cloud"), 90, 90, 28),

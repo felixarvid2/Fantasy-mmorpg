@@ -304,7 +304,7 @@ export class World {
     if (changed) p.recompute(true);
     if (p.dig) tickDig(this, p, now);
     if ((p.glide || p.z.m.pads) && tickGlide(this, p, now)) return;
-    if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy) this.portal(p, now); }
+    if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy && !p.tgt && !p.intent) this.portal(p, now); /* whoever is after a monster is not travelling */ }
     if (p.next && !p.castNow && now >= p.next.at) { const n = p.next; p.next = null; if (now < n.end) this.begin(p, n.k, n.o, now); }
     if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt) this.autoAttack(p, now);
     tickPlayer2(this, p, now, slow); if (p.c.x2.felOn) tickFellow(p, now); if (slow) { tickProcs(this, p, now); overTick(this, p, now); }
