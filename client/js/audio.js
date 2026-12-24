@@ -35,7 +35,7 @@ export const playing = () => (deck ? deck.id : null);
 export function play(name, force) { if (theme === name && !force) return; theme = name; if (ac) cue(); }
 // the songbook: what has been heard so far, and the one song that somebody would like to hear all day
 const kept = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
-const heard = new Set(kept('hs.heard', [])); let pin = kept('hs.pin', null), around = 'field'; export const songbook = () => ({ heard, pin }), pinned = (k) => { pin = k && k !== pin ? k : null; put('hs.pin', pin); play(pin || around); };
+const heard = new Set(['town', 'field', 'title', ...kept('hs.heard', [])]); let pin = kept('hs.pin', null), around = 'field'; export const songbook = () => ({ heard, pin }), pinned = (k) => { pin = k && k !== pin ? k : null; put('hs.pin', pin); play(pin || around); };
 export function dusk(on) { if (on === dark) return; dark = on; if (ac && theme === around && !pin) cue(); }
 export function cheer(k) { if (!ac || ac.state !== 'running' || vol.sfx <= 0 || !FANFARE[k]) return; if (!room) { room = hall(ac); room.connect(musBus); } fan ||= (() => { const g = ac.createGain(); g.connect(ac.destination); return g; })(); fan.gain.value = vol.sfx * 0.8; musBus.gain.setTargetAtTime(vol.music * 0.35, ac.currentTime, 0.12); musBus.gain.setTargetAtTime(vol.music, ac.currentTime + 2.2, 0.8); flourish(ac, fan, room, deck && deck.id, k).catch(() => {}); }
 let fan = null, stageBus = null, quiet = false;

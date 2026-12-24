@@ -11,7 +11,7 @@ import { weatherAt } from './sky.js';
 import { mobXp } from './formulas.js';
 import { keepMods, tickKeep } from './realm.js';
 import { press, albumMods } from './album.js';
-import { tickGig } from './busk.js';
+import { tickGig, useCount } from './busk.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -31,6 +31,7 @@ export function count(p, k, n = 1, set = false) {
   const x = p.c.x2; x.cnt[k] = set ? Math.max(x.cnt[k] || 0, n) : (x.cnt[k] || 0) + n; const v = x.cnt[k];
   for (const f of FEATS) if (f.c === k && v >= f.n && !x.ach.includes(f.id)) { x.ach.push(f.id); for (const [id, q] of f.reward) p.give(ITEMS[id].kind === 'gear' ? p.w.roll(id, 0) : { id, n: q }); p.send({ t: 'feat', id: f.id }); p.bag(); if (f.title) p.w.all({ t: 'sys', c: 'evo', m: `${p.c.name} earned the title "${f.title}".` }, p); p.dirty = true; }
 }
+useCount(count);
 export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter((k) => t[k]); count(p, 'tales', ids.length, true); count(p, 'endings', ids.reduce((n, k) => n + TALES[k].ends.filter((e) => t[k][e[0]]).length, 0), true); count(p, 'wholeTales', ids.filter((k) => TALES[k].ends.every((e) => t[k][e[0]])).length, true); }
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
@@ -73,7 +74,7 @@ export function makeElite(e) {
 }
 export function tickPlayer2(w, p, now, slow) {
   if (p.work) work(w, p, now);
-  if (!slow) return; if (p.dirty) sendExt(p); tickGig(w, p, now, count);
+  if (!slow) return; if (p.dirty) sendExt(p); tickGig(w, p, now);
   const x = p.c.x2, pet = x.pets[x.pet]; if (pet && pet.b >= 5 && !p.dead) { let b = null, bd = 6; for (const d of p.z.drops) if (d.owner === p.c.name) { const q = dist(p, d); if (q < bd) { bd = q; b = d; } } if (b && p.c.inv.length < 118) { p.z.near(p, { t: 'fetch', i: p.id, d: b.id }); p.pickup(b); } }
 }
 export function tickWorld(w, now) { // once a second
