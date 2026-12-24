@@ -109,11 +109,13 @@ class Zone {
 }
 
 export class World {
-  constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360, season = '', known = null, onCommit = null } = {}) { setSeason(season); this.season = season;
+  constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360, season = '', known = null, onCommit = null, unhurried = false } = {}) { setSeason(season); this.season = season;
     Object.assign(this, { xpRate, dropRate, dev, onSave, onMeta, known, onCommit, bossRespawn, meta: { guilds: {}, board: {}, ...meta }, spires: new Map(), rift: null, nextRift: 240 });
     this.now = 0; this.players = new Map(); this.zones = {}; this.parties = new Map(); this.scan = 0; this.slow = 0;
-    for (const id of MAP_IDS) this.zones[id] = new Zone(this, id); setupKeep(this); setupDerby(this); sweepPost(this);
+    for (const id of MAP_IDS) if (!unhurried) this.zones[id] = new Zone(this, id); else Object.defineProperty(this.zones, id, { configurable: true, enumerable: false, get: () => { const value = new Zone(this, id); Object.defineProperty(this.zones, id, { value, configurable: true, enumerable: true, writable: true }); return value; } }); // an area can be made the first time that somebody asks for it; until then nobody comes across it in a list
+    setupKeep(this); setupDerby(this); sweepPost(this);
   }
+  makeOne() { const id = MAP_IDS.find((k) => !Object.prototype.propertyIsEnumerable.call(this.zones, k)); return !!id && !!this.zones[id]; } // one more area of a world that was made without hurry; false when there are none left
   nextId() { return EID++; }
   commit(p) { p.snapshot(); if (this.onCommit) this.onCommit(p.c, this.meta); else { this.onSave(p.c); this.onMeta(this.meta); } } // things that changed hands: the bag and the letterbox are kept in one go
 

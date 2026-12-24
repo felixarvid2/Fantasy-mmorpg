@@ -3,18 +3,23 @@ import { formId } from '../shared/classes.js';
 const base = new URL('../assets/', import.meta.url);
 const cache = new Map();
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch((e) => { cache.delete(k); throw e; })); return cache.get(k); };
-const get = async (p) => (await fetch(new URL(p, base))).json(), packed = document.documentElement.dataset.sheets; // static builds merge the sprite indexes into one file
-const json = (p) => once(`j:${p}`, async () => (packed && !p.startsWith('world/') ? (await once('sheets', () => get(packed)))[p] : get(p)));
-const blob = async (p) => (await fetch(new URL(p, base))).blob();
-const image = (p) => once(`i:${p}`, async () => { const at = packed && /^(heroes|bare|npcs|monsters)/.test(p) && (await once('sheets', () => get(packed))).pics[p]; return at ? createImageBitmap(await once(`b:${at[0]}`, () => blob(at[0])), 0, at[1], at[2], at[3]) : createImageBitmap(await blob(p)); }); // they also put several pictures in one file
+const packed = document.documentElement.dataset.packed; // static builds put several pictures in one file, with the index of their frames in the file itself
+const get = async (p) => (await fetch(new URL(p, base))).json(), blob = async (p) => (await fetch(new URL(p, base))).blob();
+const pics = () => once('pics', () => get('pics.json')), shelf = (p) => once(`b:${p}`, () => blob(p));
+const inside = (p) => once(`x:${p}`, async () => { // the chunk that tools/stack.js puts right behind the header
+  const b = await shelf(p), n = new DataView(await b.slice(33, 37).arrayBuffer()).getUint32(0), d = b.slice(41, 41 + n), L = typeof DecompressionStream === 'function' ? await new Response(d.stream().pipeThrough(new DecompressionStream('deflate'))).json() : (await once('plain', () => get('plain.json')))[p]; // older browsers get the same thing as one big file
+  L.forEach((m) => { if (!m.f) return; m.frames = {}; m.f[0].split(' ').forEach((k, i) => { m.frames[k] = m.f[1].slice(i * 6, i * 6 + 6); }); }); return L;
+});
+const json = (p) => once(`j:${p}`, async () => { const at = packed && (await pics())[p.replace(/json$/, 'png')]; return at ? (await inside(at[0]))[at[4]] : get(p); });
+const image = (p) => once(`i:${p}`, async () => { const at = packed && (await pics())[p]; return at ? createImageBitmap(await shelf(at[0]), 0, at[1], at[2], at[3]) : createImageBitmap(await blob(p)); });
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const assetUrl = (p) => new URL(p, base).href;
 
 export const A = { props: null, propImg: null, ter: null, terPix: [], liq: null, icons: null, iconImg: null };
 export async function loadWorld(progress = () => {}) {
   let n = 0; const tick = (p) => p.then((v) => { progress(++n / 9); return v; });
-  const [props, propImg, ter, terImg, liq, icons, iconImg, fxm, fxImg] = await Promise.all([tick(json('world/props.json')), tick(image('world/props.png')), tick(json('world/terrain.json')), tick(image('world/terrain.png')), tick(image('world/liquid.png')), tick(json('world/icons.json')), tick(image('world/icons.png')), tick(json('world/fx.json')), tick(image('world/fx.png'))]);
-  Object.assign(A, { props, propImg, ter, liq, icons, iconImg }); Promise.all([json('world/fauna.json'), image('world/fauna.png')]).then(([a, b]) => { A.fauna = a; A.faunaImg = b; }).catch(() => {}); // decoration: never worth waiting for
+  const [props, propImg, ter, terImg, liq, icons, iconImg, fxm, fxImg] = await Promise.all([tick(json('world/props.json')), tick(image('world/props.webp')), tick(json('world/terrain.json')), tick(image('world/terrain.webp')), tick(image('world/liquid.webp')), tick(json('world/icons.json')), tick(image('world/icons.webp')), tick(json('world/fx.json')), tick(image('world/fx.png'))]);
+  Object.assign(A, { props, propImg, ter, liq, icons, iconImg }); Promise.all([json('world/fauna.json'), image('world/fauna.webp')]).then(([a, b]) => { A.fauna = a; A.faunaImg = b; }).catch(() => {}); // decoration: never worth waiting for
   const c = canvas(terImg.width, terImg.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(terImg, 0, 0);
   const fc = canvas(fxImg.width, fxImg.height), fg = fc.getContext('2d', { willReadFrequently: true }); fg.drawImage(fxImg, 0, 0); const fd = fg.getImageData(0, 0, fc.width, fc.height), lv = new Uint8Array(fc.width * fc.height); for (let i = 0; i < lv.length; i++) lv[i] = fd.data[i * 4 + 3] < 128 ? 0 : fd.data[i * 4] > 220 ? 1 : fd.data[i * 4] > 155 ? 2 : fd.data[i * 4] > 90 ? 3 : 4; A.fx = { ...fxm, lv, w: fc.width, h: fc.height, tint: new Map() };
   A.terPix = ter.tex.map((_, i) => new Uint32Array(g.getImageData(0, i * ter.h, ter.w, ter.h).data.buffer));
@@ -61,5 +66,5 @@ export function drawFrame(g, s, key, x, y, k = 1) { const f = s.meta.frames[key]
 const iconCache = new Map();
 export function icon(key, cls = '') {
   const e = document.createElement('span'); e.className = `ic ${cls}`; const p = A.icons && A.icons.i[key];
-  if (p) { if (!iconCache.has('u')) iconCache.set('u', assetUrl('world/icons.png')); e.style.backgroundSize = `${A.icons.w * 40}px auto`; e.style.backgroundImage = `url("${iconCache.get('u')}")`; e.style.backgroundPosition = `${-p[0] * 40}px ${-p[1] * 40}px`; } return e;
+  if (p) { if (!iconCache.has('u')) iconCache.set('u', assetUrl('world/icons.webp')); e.style.backgroundSize = `${A.icons.w * 40}px auto`; e.style.backgroundImage = `url("${iconCache.get('u')}")`; e.style.backgroundPosition = `${-p[0] * 40}px ${-p[1] * 40}px`; } return e;
 }

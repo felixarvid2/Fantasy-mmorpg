@@ -19,20 +19,20 @@ export function read(buf) {
 }
 const chunk = (k, d) => { const b = Buffer.alloc(12 + d.length); b.writeUInt32BE(d.length, 0); b.write(k, 4, 'latin1'); d.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, 8 + d.length)) >>> 0, 8 + d.length); return b; };
 
-export function stack(files) { // -> { png, at: [[y, w, h], ...] }
+export function stack(files, note = null) { // -> { png, at: [[y, w, h], ...] }; `note` is JSON that goes into a chunk of its own right behind the header (byte 33), where client/js/assets.js finds it
   const L = files.map(read), w = L[0].w, h = L.reduce((n, i) => n + i.h, 0), ids = new Map(), raw = Buffer.alloc((w + 1) * h), at = []; let y = 0;
   for (const i of L) {
     if (i.w !== w) throw new Error('widths differ'); const map = []; at.push([y, i.w, i.h]);
     for (let r = 0; r < i.h; r++, y++) for (let x = 0; x < w; x++) { const v = i.out[r * w + x]; if (map[v] === undefined) { const c = i.colour(v), key = c & 255 ? c : 0; if (!ids.has(key)) ids.set(key, ids.size); map[v] = ids.get(key); } raw[y * (w + 1) + 1 + x] = map[v]; }
   }
-  return { at, png: write(w, h, raw, ids) };
+  return { at, png: write(w, h, raw, ids, note) };
 }
 
 // raw: one filter byte and w colour numbers for every row; ids: colour (rrggbbaa) -> number
-function write(w, h, raw, ids) {
+function write(w, h, raw, ids, note = null) {
   if (ids.size > 256) throw new Error('too many colours'); const pal = Buffer.alloc(ids.size * 3), alpha = Buffer.alloc(ids.size); for (const [c, i] of ids) { pal[i * 3] = c >>> 24; pal[i * 3 + 1] = (c >>> 16) & 255; pal[i * 3 + 2] = (c >>> 8) & 255; alpha[i] = c & 255; }
   const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 3;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('PLTE', pal), chunk('tRNS', alpha), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), ...(note ? [chunk('hsIx', deflateSync(Buffer.from(JSON.stringify(note)), { level: 9 }))] : []), chunk('PLTE', pal), chunk('tRNS', alpha), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
 // A few frames of one sheet side by side, all of them standing on the same spot. For pages that want a moving picture without loading the whole sheet.

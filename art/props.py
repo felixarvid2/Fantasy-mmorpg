@@ -2,6 +2,7 @@
 import sys
 
 from kit import *
+from webp import twin
 
 TAU = 2 * math.pi
 RAMP = dict(
@@ -600,6 +601,7 @@ def main(only=None, out=None):
     (OUT / "world").mkdir(parents=True, exist_ok=True)
     sheet.save(OUT / "world" / "props.png", optimize=True)
     write_json(OUT / "world" / "props.json", meta)
+    twin("props")
     print("props", len(meta), sheet.size)
 
 

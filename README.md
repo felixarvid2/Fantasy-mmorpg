@@ -41,7 +41,7 @@ Everyone who opens that address shares the same world. Accounts and heroes are s
 
 There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that forwards WebSockets in front of a public server: passwords travel over the same connection as the game.
 
-`npm run solo` builds `dist/`, a static single-player preview where the same simulation runs in the page with simulated adventurers. It cannot connect players to each other.
+`npm run solo` builds `dist/`, a static single-player preview where the same simulation runs in the page with simulated adventurers. It cannot connect players to each other. All modules become one file (`tools/pack.js`), and pictures share files that carry their own frame index, so the menu needs about two dozen files and 5 MB. The big sheets of the world are served as lossless WebP; after changing one of those PNGs by hand, run `python3 art/webp.py`.
 
 ## What is in it
 

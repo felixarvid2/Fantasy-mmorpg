@@ -2,6 +2,7 @@
 import kit
 from headgear import RAMP as HR, MATS as HM
 from kit import *
+from webp import twin
 
 TAU = 2 * math.pi
 # kind: (sculpt, coat, wing, belly) with ramps as (hue, (light range), chroma)
@@ -223,4 +224,5 @@ if __name__ == "__main__":
         sheet.paste(im, tuple(out[n][key][:2]))
     sheet.save(OUT / "world" / "fauna.png", optimize=True)
     write_json(OUT / "world" / "fauna.json", out)
+    twin("fauna")
     print("fauna", len(items), sheet.size)

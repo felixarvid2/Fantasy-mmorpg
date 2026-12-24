@@ -16,10 +16,12 @@ export class Online {
 export class Solo {
   constructor(on) { this.on = on; this.solo = true; this.ping = 0; this.mem = store.get('hs.chars') || []; this.boot(); }
   async boot() {
+    this.list(); await new Promise((r) => setTimeout(r, 60)); // the menu first
     const [{ World, newChar }, { addBots }] = await Promise.all([import('../shared/world.js'), import('../shared/bots.js')]); this.newChar = newChar;
-    this.world = new World({ season: seasonOf(), bossRespawn: 180, meta: store.get('hs.world'), onMeta: (m) => store.set('hs.world', m), known: (n) => (this.mem.find((c) => c.name.toLowerCase() === n.toLowerCase()) || {}).name || '', onSave: (c) => { if (this.mem.includes(c)) store.set('hs.chars', this.mem); } }); const bots = addBots(this.world, 12); let last = performance.now();
+    this.world = new World({ unhurried: true, season: seasonOf(), bossRespawn: 180, meta: store.get('hs.world'), onMeta: (m) => store.set('hs.world', m), known: (n) => (this.mem.find((c) => c.name.toLowerCase() === n.toLowerCase()) || {}).name || '', onSave: (c) => { if (this.mem.includes(c)) store.set('hs.chars', this.mem); } }); let bots = () => {}, last = performance.now();
     setInterval(() => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; try { bots(); this.world.tick(dt); } catch (e) { console.error('tick failed', e); } for (const p of this.world.players.values()) p.flush(); }, 100);
-    addEventListener('pagehide', () => this.world.saveAll()); this.list();
+    addEventListener('pagehide', () => this.world.saveAll()); if (this.eager) this.send(this.eager);
+    const pause = () => new Promise((r) => setTimeout(r, 350)); await pause(); bots = addBots(this.world, 12); do await pause(); while (this.world.makeOne()); // the rest of the world, one area at a time
   }
   // a hero as text, out and in. Resolves to the text, or to the name of whoever has arrived
   async carry(name) { this.world?.saveAll(); const c = this.mem.find((q) => q.name === name); return (await import('../shared/carry.js')).packHero(c); }
@@ -31,6 +33,6 @@ export class Solo {
   send(m) {
     m = JSON.parse(JSON.stringify(m)); if (this.player && m.t !== 'logout') return this.player.recv(m);
     if (m.t === 'create') { try { if (this.mem.some((c) => c.name.toLowerCase() === m.name.toLowerCase())) throw new Error('That name is taken.'); this.mem.push(this.newChar(m)); store.set('hs.chars', this.mem); this.list(); } catch (e) { this.on({ t: 'err', m: e.message }); } }
-    if (m.t === 'remove') { this.mem = this.mem.filter((c) => c.name !== m.name); store.set('hs.chars', this.mem); this.list(); } if (m.t === 'enter') { const c = this.mem.find((q) => q.name === m.name); if (c) { this.on({ t: 'enter' }); this.player = this.world.join(c, (b) => this.on({ t: 'b', m: b })); } } if (m.t === 'logout') { if (this.player) { this.world.leave(this.player); this.player = null; } this.list(); }
+    if (m.t === 'remove') { this.mem = this.mem.filter((c) => c.name !== m.name); store.set('hs.chars', this.mem); this.list(); } if (m.t === 'enter' && !this.world) { this.eager = m; return; } if (m.t === 'enter') { const c = this.mem.find((q) => q.name === m.name); if (c) { this.on({ t: 'enter' }); this.player = this.world.join(c, (b) => this.on({ t: 'b', m: b })); } } if (m.t === 'logout') { if (this.player) { this.world.leave(this.player); this.player = null; } this.list(); }
   }
 }

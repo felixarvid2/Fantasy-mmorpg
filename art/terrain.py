@@ -6,6 +6,7 @@ blends terrains per pixel, so there are no hard diamond edges."""
 import sys
 
 from kit import *
+from webp import twin
 from pixelforge import Doc
 from scipy import ndimage
 
@@ -711,6 +712,7 @@ def main():
             liq[i * H:(i + 1) * H, f * W:(f + 1) * W] = clouds(s, f / F) if n == "clouds" else liquid(h, s, l, c, f / F)
     Image.fromarray(liq).quantize(224, dither=Image.Dither.NONE).save(OUT / "world" / "liquid.png", optimize=True)
     write_json(OUT / "world" / "terrain.json", dict(w=W, h=H, tex=names, liquid=list(LIQ), frames=F))
+    twin("terrain", "liquid")
     print("terrain", len(names), "liquid", len(LIQ))
 
 

@@ -3,4 +3,4 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parentPort } from 'node:worker_threads';
 import { stack } from './stack.js';
 const at = (p) => new URL(`../dist/assets/${p}`, import.meta.url);
-parentPort.on('message', ({ to, names }) => { const S = stack(names.map((n) => readFileSync(at(n)))); for (const n of names) rmSync(at(n)); writeFileSync(at(to), S.png); parentPort.postMessage({ to, names, at: S.at }); });
+parentPort.on('message', ({ to, names, note }) => { const S = stack(names.map((n) => readFileSync(at(n))), note); for (const n of names) rmSync(at(n)); writeFileSync(at(to), S.png); parentPort.postMessage({ to, names, at: S.at }); });

@@ -14,14 +14,14 @@ import { addBots } from '../shared/bots.js';
 import { openDb } from './db.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const TICK = 100, SLOTS = 4;
 const brief = (c) => ({ name: c.name, line: c.line, tier: c.tier, tr: trOf(c), sex: c.sex, hair: c.hair, dye: c.dye, level: c.level, job: c.job, map: c.map });
 
 // everything that belongs to the game, for the copy that an installed client keeps
 let files = null, filesAt = 0;
 async function listing() {
-  if (files && Date.now() - filesAt < 60000) return files; const out = {}; for (const [dir, pre] of [['client', ''], ['shared', 'shared/']]) for (const f of await readdir(join(ROOT, dir), { recursive: true })) if (MIME[extname(f)] && f !== 'sw.js') { const s = await stat(join(ROOT, dir, f)); if (s.isFile()) out[pre + f.split(sep).join('/')] = `${s.size.toString(36)}-${Math.floor(s.mtimeMs).toString(36)}`; } filesAt = Date.now(); return (files = out);
+  if (files && Date.now() - filesAt < 60000) return files; const out = {}; for (const [dir, pre] of [['client', ''], ['shared', 'shared/']]) for (const f of await readdir(join(ROOT, dir), { recursive: true })) if (MIME[extname(f)] && f !== 'sw.js') { const s = await stat(join(ROOT, dir, f)); if (s.isFile()) out[pre + f.split(sep).join('/')] = `${s.size.toString(36)}-${Math.floor(s.mtimeMs).toString(36)}`; } filesAt = Date.now(); for (const f in out) if (f.endsWith('.webp')) delete out[f.replace(/webp$/, 'png')]; /* the same picture, for the tools */ return (files = out);
 }
 async function serve(req, res) {
   const head = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'SAMEORIGIN' };

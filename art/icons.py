@@ -8,6 +8,7 @@ import headgear
 import instruments
 import mounts
 from kit import *
+from webp import twin
 
 kit.PITCH = 14.0
 SIZE, S = 40, 18.0
@@ -859,4 +860,5 @@ elif __name__ == "__main__":
     im.putpalette(lut(PAL).tobytes())
     im.save(OUT / "world" / "icons.png", transparency=0, optimize=True)
     write_json(OUT / "world" / "icons.json", {"size": SIZE, "w": W, "h": math.ceil(len(keys) / W), "i": idx})
+    twin("icons")
     print("icons", len(keys), im.size)

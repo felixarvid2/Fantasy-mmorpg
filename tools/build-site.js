@@ -10,11 +10,11 @@ import { AREA_TEXT, CLASS_TEXT } from '../site/text.js';
 import { GUIDES } from '../site/guides.js';
 
 const root = new URL('..', import.meta.url), at = (p) => new URL(p, root), read = (p) => readFileSync(at(p)), REPO = 'https://github.com/felixarvid2/Fantasy-mmorpg', URL_ = process.env.SITE_URL || 'https://felixarvid2.github.io/Fantasy-mmorpg/';
-if (!process.argv.includes('--keep') || !existsSync(at('dist/index.html'))) { const r = spawnSync(process.execPath, [fileURLToPath(at('tools/build-solo.js'))], { stdio: 'inherit' }); if (r.status) process.exit(r.status || 1); }
+if (!process.argv.includes('--keep') || !existsSync(at('dist/index.html')) || !existsSync(at('_mods'))) { const r = spawnSync(process.execPath, [fileURLToPath(at('tools/build-solo.js'))], { stdio: 'inherit' }); if (r.status) process.exit(r.status || 1); }
 
-// The client's own modules know how to describe a skill. They expect a page around them, so they get a very small one. In dist/ they lie next to shared/, as they do in the browser.
+// The client's own modules know how to describe a skill. They expect a page around them, so they get a very small one. In _mods/ they lie next to shared/, as they do in the browser.
 globalThis.document ??= { documentElement: { dataset: {} } };
-const game = (p) => import(at(`dist/${p}`));
+const game = (p) => import(at(`_mods/${p}`));
 const [C, S, I, M, F, X, Q, R, CR, RL, AL, HO, PO, RE, CU, W, AR, FO, CD, TA, UQ, PR, OV, ST, CF] = await Promise.all(['shared/classes.js', 'shared/skills.js', 'shared/items.js', 'shared/maps.js', 'shared/formulas.js', 'shared/monsters.js', 'shared/quests.js', 'shared/systems.js', 'shared/craft.js', 'shared/relics.js', 'shared/album.js', 'shared/home.js', 'shared/post.js', 'shared/realm.js', 'shared/cup.js', 'shared/world.js', 'shared/arrivals.js', 'js/forms.js', 'js/data.js', 'shared/tales/index.js', 'shared/uniques.js', 'shared/procs.js', 'shared/over.js', 'shared/stars.js', 'shared/cheesefield.js'].map(game));
 const { LINES, LINE_IDS, ALL_LINES, EVOLVE_BASE, formId, formLore, formName, formsOf, roadForms, trOf } = C, { SKILLS, STATUS, lv, roadSkills } = S, { ITEMS, describeMods } = I, { MAPS } = M, { MOBS } = X;
 const grab = (file, re) => { const m = re.exec(read(file).toString()); if (!m) throw new Error(`${file} no longer says ${re}`); return +m[1]; };
@@ -31,7 +31,7 @@ const weak = (e) => F.ELEMENTS.filter((a) => F.elementMult(a, e) > 1);
 rmSync(at('_site'), { recursive: true, force: true }); mkdirSync(at('_site'));
 cpSync(at('dist'), at('_site/play'), { recursive: true }); cpSync(at('site/img'), at('_site/img'), { recursive: true });
 for (const f of ['style.css', 'app.js']) cpSync(at(`site/${f}`), at(`_site/${f}`));
-cpSync(at('client/assets/fonts'), at('_site/fonts'), { recursive: true }); cpSync(at('client/assets/world/icons.png'), at('_site/img/icons.png')); cpSync(at('client/assets/world/atlas.png'), at('_site/img/atlas.png')); cpSync(at('client/favicon.svg'), at('_site/favicon.svg')); put('.nojekyll', '');
+cpSync(at('client/assets/fonts'), at('_site/fonts'), { recursive: true }); cpSync(at('client/assets/world/icons.webp'), at('_site/img/icons.webp')); cpSync(at('client/assets/world/atlas.png'), at('_site/img/atlas.png')); cpSync(at('client/favicon.svg'), at('_site/favicon.svg')); put('.nojekyll', '');
 
 // ---- moving pictures: four frames of standing still for every form and monster, and the whole sheet of every form for the viewer
 const strips = {};
