@@ -10,6 +10,7 @@ import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, ma
 import { gearMods, trigger } from './relics.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
+import { NINE_OPS, tickNines } from './nines.js';
 import { STAGE_OPS, taleSpots, lockedOut } from './stage.js';
 import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
@@ -124,7 +125,7 @@ export class World {
       for (const d of [...z.drops]) if (d.until < now) z.remove(d);
       if (scan) for (const p of z.players) this.view(p);
     }
-    if (slow) { tickWorld(this, now); tickHappen(this, now); for (const p of this.players.values()) taleSpots(p, now); }
+    if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); for (const p of this.players.values()) taleSpots(p, now); }
     if (slow) for (const pt of this.parties.values()) this.partySync(pt);
   }
   view(p) {
@@ -501,7 +502,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

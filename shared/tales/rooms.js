@@ -552,3 +552,19 @@ plan('set_town', { name: 'A Crumb on the Map', base: 'meadow', patch: 'path', se
   '     ....,,,.....     ',
   '       ..,,,...       ',
 ] });
+plan('set_ferry', { name: 'The Night Ferry', base: 'boards', patch: 'mosaic', sea: 'sea', spawn: [16, 19], ambient: [0.5, 0.52, 0.84], key: { b: ['barrel', 'boards'], c: ['crate', 'boards'], l: ['lamp_a', 'boards'], m: ['cablepole', 'boards'] }, plan: [
+  '     ...     ',
+  '   .......   ',
+  '  l.......l  ',
+  ' ........... ',
+  ' ........... ',
+  ' ...,,,,,... ',
+  ' ...,,,,,... ',
+  ' ...,,,,,... ',
+  ' ...,,,,,... ',
+  ' ........... ',
+  ' b.........c ',
+  '  .........  ',
+  '  l.......l  ',
+  '    .....    ',
+] });
