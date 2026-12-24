@@ -11,6 +11,7 @@ import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sigh
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
 import { spend, outgrown } from './fit.js';
+import { useSets } from './sets.js';
 import { FELLOW_OPS, fellowTick, tickFellow, fellowFell, chat as fellowSays } from './fellows.js';
 import { habitsOf, habitTick, habitHurt, habitDying, habitDead } from './habits.js';
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
@@ -638,4 +639,5 @@ const OPS = {
   drop(p, m) { const it = m.u ? p.gear(m.u) : null; if (it) p.c.inv.splice(p.c.inv.indexOf(it), 1); else if (has(ITEMS, m.i)) p.take(m.i, int(m.n || 1, 1, 9999)); p.bag(); },
   dev(p, m) { if (!p.w.dev) return; const c = p.c; if (m.hap) { const [x, y] = p.z.freeSpot(p.x, p.y, 4); openHappening(p.w, p.z, m.hap, x, y); return; } if (m.lv) { c.level = int(m.lv, 1, BASE_CAP); c.pts += 200; } if (m.line && ALL_LINES.includes(m.line)) { c.line = m.line; delete c.br; c.skills = {}; c.equip = { weapon: { id: `w_${LINES[m.line].weapon}_1`, u: uid(), r: 0, c: [] } }; } if (m.br != null) c.br = int(m.br, 0, 1); if (m.tier) { c.tier = int(m.tier, 1, TIERS); tellLook(p); } if (m.job) { c.job = int(m.job, 1, JOB_CAP); c.skp += 60; } if (m.cr) c.cr += int(m.cr, 0, 1e9); if (m.give && has(ITEMS, m.give)) p.give(ITEMS[m.give].kind === 'gear' ? { id: m.give, u: uid(), r: int(m.r || 0, 0, 10), c: [] } : { id: m.give, n: int(m.n || 1, 1, 999) }); p.recompute(); if (m.heal) { p.hp = p.hpMax; p.sp = p.D.spMax; } if (m.map) { if (m.nw) c.visited = c.visited.filter((k) => k !== m.map); else if (has(MAPS, m.map) && !c.visited.includes(m.map)) c.visited.push(m.map); p.enter(m.map, num(m.x), num(m.y)); } if (m.raid) openRaid(p.w); if (m.rift) openRift(p.w, p.z, p.x + 3, p.y); if (m.spire) c.x2.spire = int(m.spire, 0, 999); if (m.star) { c.x2.star = { r: int(m.star, 0, 140), xp: 0, n: [] }; } if (m.uq) { c.x2.ov.cab = Object.fromEntries(UNIQUE_IDS.slice(0, int(m.uq, 0, 250)).map((k, i) => [k, i % 6])); } if (m.big) summonOverdue(p.w, m.big, p.z, 8); if (m.play) play(p, m.play, m.o); if (m.elite) { const [x, y] = p.z.freeSpot(p.x, p.y, 4), e = p.z.spawnMob(m.elite, x, y); makeElite(e); } p.dirty = true; p.me(); p.bag(); },
 };
+Object.assign(OPS, useSets(OPS));
 useOver({ count, makeElite, rank, Stage, sendExt });

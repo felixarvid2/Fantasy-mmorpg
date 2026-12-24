@@ -27,6 +27,7 @@ import { photoGame } from './photo.js';
 import { gameMixin } from './more.js';
 import { overGame } from './over.js';
 import { reactGame } from './reactions.js';
+import { setGame } from './sets.js';
 import { fellowGame } from './fellows.js';
 import { homeGame } from './home.js';
 import { stageGame, stageMap } from './stage.js';
@@ -165,6 +166,7 @@ export class Game {
     if (s.aim === 'enemy') { let e = t && this.foes().includes(t) ? t : null; if (!e && this.hover) { const q = this.ents.get(this.hover); if (q && q.k === 'm') e = q; } e = e || this.foes()[0]; if (!e) return this.ui.toast('No enemy nearby.', 'info'); this.target = e.i; this.ui.target(); this.send({ t: 'skill', k: h, id: e.i }); } else if (s.aim === 'ground') { if (!clicked && this.mouse && !this.touch) { const [x, y] = this.r.toWorld(...this.mouse); this.send({ t: 'skill', k: h, x, y }); } else if (this.touch && t && t.k === 'm' && !s.blink) this.send({ t: 'skill', k: h, x: t.x, y: t.y }); else { this.aim = this.aim === h ? null : h; if (this.aim) this.ui.toast('Pick a spot on the ground.', 'info'); this.ui.slots(); } } else if (s.aim === 'ally') this.send({ t: 'skill', k: h, id: t && t.k === 'p' ? t.i : this.id }); else if (s.aim === 'corpse') { const c = [...this.ents.values()].filter((e) => e.k === 'p' && e.dead).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (c) this.send({ t: 'skill', k: h, id: c.i }); else this.ui.toast('No fallen ally nearby.', 'info'); } else this.send({ t: 'skill', k: h });
   }
   key(e) {
+    if (this.playing && e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-4]$/.test(e.code)) { e.preventDefault(); if (!e.repeat) this.ui.wearSet(+e.code[5] - 1); return; }
     if (!this.playing || e.ctrlKey || e.metaKey || e.altKey) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''); if (e.code === 'Enter' && !typing) { e.preventDefault(); if (this.stageKey(e)) return; return this.ui.focusChat(); } if (typing || this.stageKey(e)) return; const c = e.code; if (c === 'Space' && this.derby && this.derby.ph === 'race') { e.preventDefault(); if (!e.repeat) this.cheer6(); return; }
     if (this.placing && (c === 'KeyR' || c === 'Escape')) { e.preventDefault(); if (c === 'KeyR') this.turn(); else { this.placing = null; this.ui.homeBar(); } return; }
     const n = c.startsWith('Digit') ? +c[5] - 1 : -1; if (n >= 0 && n < 9) { e.preventDefault(); if (!e.repeat) this.pressSlot(n + (e.shiftKey ? 9 : 0), c); return; } const row2 = ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyX', 'KeyC', 'KeyT', 'KeyY'].indexOf(c); if (row2 >= 0) { if (!e.repeat) this.pressSlot(9 + row2, c); return; }
@@ -172,5 +174,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, fellowGame, reactGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame);
+Object.assign(Game.prototype, gameMixin, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame);
 export { D as dist, A };

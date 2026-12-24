@@ -5,6 +5,7 @@ import { SKILLS, lv } from './skills.js';
 import { ITEMS, SLOTS, canWear } from './items.js';
 import { gearMods } from './relics.js';
 import { setMods } from './procs.js';
+import { inSets } from './sets.js';
 
 const add = (g, m) => { for (const k in m || {}) if (typeof m[k] === 'number') g[k] = (g[k] || 0) + m[k]; };
 // the hero as they would stand in this outfit: { hit: damage dealt, stand: punishment taken }, both only good for comparing
@@ -39,5 +40,5 @@ export function spend(c) { // -> { str: 3, vit: 1, ... } for every point in hand
   for (;;) { const k = L.map((q, i) => [q, v[q] / w[i]]).filter(([q]) => v[q] < STAT_CAP).sort((a, b) => a[1] - b[1]).map((q) => q[0]).concat(STATS.filter((q) => !L.includes(q))).find((q) => v[q] < STAT_CAP); if (!k) break; const cost = statCost(v[k]); if (cost > pts) break; pts -= cost; v[k]++; out[k] = (out[k] || 0) + 1; }
   return out;
 }
-// Gear that nobody will miss: ordinary, never refined, no card in it, and worse than what is worn already.
-export const outgrown = (c, inv, equip = c.equip) => inv.filter((it) => { const I = it.u && ITEMS[it.id]; if (!I || I.kind !== 'gear' || I.slot === 'costume' || I.unique || I.uq || I.bound || I.proc || it.r || (it.c || []).length) return false; if (I.lvl > c.level + 2 && (!I.lines || I.lines.includes(c.line))) return false; if (I.lines && !I.lines.includes(c.line) && c.line !== 'novice') return true; const r = compare(c, it, equip); return r && r.gain < 0.004; });
+// Gear that nobody will miss: ordinary, never refined, no card in it, worse than what is worn already, and in none of the hero's sets.
+export const outgrown = (c, inv, equip = c.equip, kept = inSets(c.x2 || {})) => inv.filter((it) => { const I = it.u && ITEMS[it.id]; if (kept[it.u] || !I || I.kind !== 'gear' || I.slot === 'costume' || I.unique || I.uq || I.bound || I.proc || it.r || (it.c || []).length) return false; if (I.lvl > c.level + 2 && (!I.lines || I.lines.includes(c.line))) return false; if (I.lines && !I.lines.includes(c.line) && c.line !== 'novice') return true; const r = compare(c, it, equip); return r && r.gain < 0.004; });
