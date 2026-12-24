@@ -8,6 +8,7 @@ import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, ca
 import { QUESTS, lacking, tierFits } from './quests.js';
 import { joinQuest } from './craft/index.js';
 import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
+import { signTick, signOff } from './signs.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
 import { spend, outgrown } from './fit.js';
@@ -237,7 +238,7 @@ export class World {
     if (b.low && (b.ward || b.hp - d < b.low)) { d = b.ward ? 0 : Math.max(0, b.hp - b.low); b.z.near(b, { t: 'hp', i: b.id, hp: Math.ceil(b.hp - d) }); } // the big one of a scene, between rounds
     if (b.wall > 0 && d > 0) { const q = Math.min(b.wall, d); b.wall -= q; d -= q; b.z.near(b, { t: 'wal', i: b.id, a: Math.round(q), n: Math.round(b.wall) }); }
     if (b.k === 'p' && b.D.nott && d >= b.hp && !b.duel && this.now >= (b.nottAt || 0)) { b.nottAt = this.now + 150; d = 0; b.hp = Math.max(b.hp, b.hpMax * b.D.nott / 100); b.grace = this.now + 2; b.z.near(b, { t: 'fx', k: 'nottoday', i: b.id, b: b.id, x: +b.x.toFixed(2), y: +b.y.toFixed(2), d: b.d }); b.note('Not today.', 'good'); }
-    if (b.soft) d = Math.round(d * 1.6); b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
+    if (b.soft) d = Math.round(d * 1.6); else if (b.sig && !show) d = Math.ceil(d * 0.45); b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
     if (show) b.z.near(b, { t: 'dmg', a: 0, b: b.id, d: [d], c: 0, el: 'neutral', k: 'dot', hp: Math.max(0, Math.ceil(b.hp)) });
     if (b.st && b.st.freeze && !show && Math.random() < 0.35) this.cure(b, 'freeze');
     if (b.k === 'm') {
@@ -260,6 +261,7 @@ export class World {
     for (const k in e.st) { const s = e.st[k]; if (s.until <= now) { this.cure(e, k); continue; } if (s.dot && s.next <= now) { s.next += 1; if (e.k === 'p' && e.hp <= s.dot) continue; this.hurt(s.src && !s.src.gone ? s.src : null, e, s.dot, true); if (e.hp <= 0) return; } }
   }
   killMob(m, killer) {
+    if (m.boss) signOff(m);
     if (m.stone) return breakStone(this, m, killer); const z = m.z; m.dead = true; if (m.habs.length) habitDead(this, m); const kept = guardBack(this, m); z.remove(m, 1);
     if (!m.once && !kept) z.respawn.push({ id: m.mob, t: this.now + (m.boss ? this.bossRespawn : 9 + Math.random() * 9), ...(m.boss ? { x: m.hx, y: m.hy } : {}) });
     const total = [...m.dmgBy.values()].reduce((a, b) => a + b, 0) || 1, xp = mobXp(m.level) * m.M.xp * this.xpRate * (m.xpk || (m.once ? 0.6 : 1)), shares = new Map();
@@ -443,8 +445,8 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
   // ---- monsters
   tickMob(m, dt, now, slow, scan) {
     this.tickStatus(m, now); if (m.hp <= 0 || m.dead) return; const M = m.M, z = m.z;
-    if (m.path && !this.stuck(m)) this.step(m, dt); if (this.stunned(m) || m.wind || m.nap || M.still) return;
-    if (m.back) { if (dist(m, { x: m.hx, y: m.hy }) < 2.5 || !m.path) { m.back = false; m.dmgBy.clear(); m.called = m.raged = false; m.shelled = m.cross = m.ran = 0; if (m.hp < m.hpMax) { m.hp = m.hpMax; z.near(m, { t: 'hp', i: m.id, hp: m.hp }); } } return; }
+    if (m.path && !this.stuck(m)) this.step(m, dt); if (m.boss && signTick(this, m, dt, now)) return; if (this.stunned(m) || m.wind || m.nap || M.still) return;
+    if (m.back) { if (dist(m, { x: m.hx, y: m.hy }) < 2.5 || !m.path) { m.back = false; m.dmgBy.clear(); m.called = m.raged = false; m.sgn = 0; m.shelled = m.cross = m.ran = 0; if (m.hp < m.hpMax) { m.hp = m.hpMax; z.near(m, { t: 'hp', i: m.id, hp: m.hp }); } } return; }
     const t = m.tgt;
     if (t) {
       if (m.raid) { if (t.gone || t.dead || t.z !== z || t.hidden || (t.k !== 'm' && dist(m, t) > 11)) { m.tgt = null; return; } } else if (t.gone || t.dead || t.z !== z || t.hidden || Math.hypot(m.x - m.hx, m.y - m.hy) > (m.boss ? 16 : 22) || dist(m, t) > 18) { m.tgt = null; m.back = true; this.walk(m, findPath(z.m, m.x, m.y, m.hx, m.hy, 900)); return; }

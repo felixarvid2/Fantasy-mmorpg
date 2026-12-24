@@ -1,6 +1,7 @@
 // Client state: applies server messages, animates entities, turns input into messages.
 import { logical } from './keys.js';
 import { padGame } from './pad.js';
+import { signGame } from './signs.js';
 import { Renderer } from './render.js';
 import { sfx, play, area, dusk, heat, ambience, weather, thunder } from './audio.js';
 import { A } from './assets.js';
@@ -69,7 +70,7 @@ export class Game {
   on_st(m) { const e = this.ents.get(m.i); if (!e) return; e.st = (e.st || []).filter((k) => k !== m.k); if (m.on) { e.st.push(m.k); if (['stun', 'freeze', 'sleep'].includes(m.k)) e.path = null; } if (m.i === this.id) this.ui.buffs(); }
   on_cast(m) { const e = this.ents.get(m.i); if (!e) return; const s = SKILLS[m.k]; e.cast = { t: this.r.t, d: m.ms / 1000, n: s.name }; if (m.b && m.b !== m.i) { const b = this.ents.get(m.b); if (b) e.d = dirOf(b.x - e.x, b.y - e.y); } else if (m.x) e.d = dirOf(m.x - e.x, m.y - e.y); this.anim(e, 'cast', m.ms / 1000); if (s.aim === 'ground') this.r.fx.ring(m.x, m.y, m.r || 1.5, s.el || 'cyan', m.ms / 1000); this.r.fx.rise(e.x, e.y, 0.8, s.el || 'cyan', 14); e.rune = this.r.fx.anim('rune', e.x, e.y, s.el || 'cyan', Math.max(0.35, m.ms / 1000), { floor: true, r: 1.35, loop: 0.9 }); if (s.aim === 'ground') this.r.fx.rune(m.x, m.y, m.r || 1.5, s.el || 'cyan', Math.max(0.4, m.ms / 1000)); if (this.near(e)) sfx('cast'); }
   on_castx(m) { const e = this.ents.get(m.i); if (e) { e.cast = null; if (e.rune) e.rune.t = e.rune.life; this.anim(e, 'idle'); } }
-  on_fx(m) {
+  on_fx(m) { if (m.k === 'sign') { this.signFx(m); return; }
     const a = this.ents.get(m.i), b = this.ents.get(m.b), s = SKILLS[m.k]; if (a && s && !m.trig) { a.cast = null; if (m.d != null) a.d = m.d; this.anim(a, s.type === 'hit' || s.type === 'dash' ? 'attack' : 'cast', 0.42); if (a.i !== this.id && !a.fe) a.say = { m: `${s.name}!`, t: this.r.t + 1.1 }; }
     this.r.fx.skill(m, a, b); if (m.cb && a) this.r.num(a, 'Combo!', '#ffd76a'); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', stone: 'boom', horn: 'boss', quake: 'terra', bomb: 'shot', uq_bolt: 'shot', uq_burst: 'fire', uq_nova: 'boom', uq_chain: 'volt', uq_fall: 'fire', uq_pool: 'terra', uq_shield: 'buff', uq_pull: 'void', uq_reap: 'crit' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? s.line === 'summoner' ? 'paper' : 'equip' : said(s) || s.el || 'swing') : 'hit'));
   }
@@ -176,5 +177,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, padGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame);
+Object.assign(Game.prototype, gameMixin, padGame, signGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame);
 export { D as dist, A };

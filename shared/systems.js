@@ -5,7 +5,7 @@ import { chartDrop, hoardKill } from './charts.js';
 import { tickWanted, wantedKill, tellWanted } from './wanted.js';
 import { MOBS, MOB_IDS, ELITES } from './monsters.js';
 import { fellowMods, fellowKill, useFellowCount, mood } from './fellows.js';
-import { useReactCount } from './react.js';
+import { useReactCount } from './react.js'; import { useSignCount } from './signs.js';
 import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_SPEED, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
 import { MAPS, findPath, walkable } from './maps.js';
 import { RECIPES, craftXp } from './craft.js';
@@ -39,12 +39,12 @@ export function count(p, k, n = 1, set = false) {
   const x = p.c.x2; x.cnt[k] = set ? Math.max(x.cnt[k] || 0, n) : (x.cnt[k] || 0) + n; if (!set) onCount(p, k, n); const v = x.cnt[k];
   for (const f of FEATS) if (f.c === k && v >= f.n && !x.ach.includes(f.id)) { x.ach.push(f.id); for (const [id, q] of f.reward) p.give(ITEMS[id].kind === 'gear' ? p.w.roll(id, 0) : { id, n: q }); p.send({ t: 'feat', id: f.id }); p.bag(); if (f.title) p.w.all({ t: 'sys', c: 'evo', m: `${p.c.name} earned the title "${f.title}".` }, p); p.dirty = true; }
 }
-useCount(count); useNineCount(count); useReactCount(count); useFellowCount(count); useMaps(MAPS);
+useCount(count); useNineCount(count); useReactCount(count); useSignCount(count); useFellowCount(count); useMaps(MAPS);
 export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter((k) => t[k]); count(p, 'tales', ids.length, true); count(p, 'endings', ids.reduce((n, k) => n + TALES[k].ends.filter((e) => t[k][e[0]]).length, 0), true); count(p, 'wholeTales', ids.filter((k) => TALES[k].ends.every((e) => t[k][e[0]])).length, true); }
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.filter((k) => !MAPS[k]?.craft).length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
 }
-export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {}, fel: x.fel || {}, rx: x.rx || {}, felOn: x.felOn || '', sets: x.sets || [], ...tellOver(p) }); }
+export function sendExt(p) { p.dirty = false; const x = p.c.x2; x.con.forEach((c, i) => { if (!c.on && MOBS[c.mob] && p.c.level - MOBS[c.mob].level > 12 && p.c.level < 90) x.con[i] = makeContract(p.c.level); }); p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {}, fel: x.fel || {}, rx: x.rx || {}, felOn: x.felOn || '', sets: x.sets || [], ...tellOver(p) }); }
 export function modsOf(p) { // companion and guild
   const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); const fm = fellowMods(p); if (fm) out.push(fm); out.push(...keepMods(p), ...albumMods(x.alb), ...dawnMods(x)); if (p.fare && p.z && p.z.stage) out.push(...p.fare); return out;
 }

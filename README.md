@@ -69,7 +69,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 ![Every form: the Wakeling on top, then the ten classes with their two roads](docs/forms.png)
 
 **A world**
-- **255 kinds of monster**, 32 of them bosses that draw every attack on the ground first. Each has its own card, habits of its own in a fight, and eight-direction animation
+- **255 kinds of monster**, 32 of them bosses that draw every attack on the ground first. Each boss has a trick of its own, with a rule: stand still, hide, catch the lights, take the parcel back. See through it, and it loses its balance. Each has its own card, habits of its own in a fight, and eight-direction animation
 - **35 areas and eleven guild halls**: two cities, fields, an orchard where weather grows on trees, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
