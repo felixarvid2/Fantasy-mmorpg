@@ -28,8 +28,9 @@ import { UNSPENT } from './unspent.js';
 import { OVERMORROW } from './overmorrow.js';
 import { OVERODD } from './overodd.js';
 import { COMPANY } from './fellows.js';
+import { CORNERS } from './corners.js';
 import { CRAFT } from '../craft/index.js';
 const STORY = { ...CHAPTERS, ...KEEPSAKES, ...IRONS, ...FINALES, ...DAWN, ...SHAPES, ...SECOND, ...MORROW, ...OVERMORROW, ...CRAFT };
-export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY };
+export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY, ...CORNERS };
 export const STORY_IDS = Object.keys(STORY); // chapters of the ordinary quests; name, npc and pay come from shared/quests.js
 export const TALE_IDS = Object.keys(TALES).filter((id) => !STORY[id] && !TALES[id].job).sort((a, b) => TALES[a].lv - TALES[b].lv);

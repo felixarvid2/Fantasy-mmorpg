@@ -95,7 +95,7 @@ export class Stage {
     if (name || still) m.M = { ...m.M, ...(name ? { name } : {}), ...(still ? { still: true } : {}) }; if (tgt !== false && tgt) { m.tgt = tgt === true ? this.hero : tgt; } if (m.raid == null) m.raid = 1; m.say = (t, sec = 0) => { this.near(m, { t: 'sc', a: 'bub', i: m.id, m: t, s: sec || 2 + t.length * 0.05 }); return m; }; return m;
   }
   wave(list, o = {}) { return list.map(([mob, x, y, q]) => { const m = this.foe(mob, x, y, { tgt: true, ...o, ...q }); this.fx('poof', x, y); return m; }); }
-  prop(s, x, y, o = {}) { const e = this.z.add({ id: this.w.nextId(), k: 'g', st1: 1, s, x, y, ...o }); if (o.solid) this.block(x, y, 1, o.solid === true ? 0 : o.solid); return e; }
+  prop(s, x, y, o = {}) { const e = this.z.add({ id: this.w.nextId(), k: 'g', st1: 1, s, x, y, ...o }); if (o.name) { e.face1 = 1; e.label ??= o.name; for (const k of ['say', 'emote', 'look']) e[k] = Actor.prototype[k]; e.S = this; } if (o.solid) this.block(x, y, 1, o.solid === true ? 0 : o.solid); return e; }
   block(x, y, v = 1, r = 0) { const m = this.z.m; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const k = ((y | 0) + b) * m.n + (x | 0) + a; m.block[k] = v || this.base[k] ? 1 : 0; if (!v) m.block[k] = 0; } }
   redo(e, o) { Object.assign(e, o); for (const p of this.z.players) p.known.delete(e.id); } // a prop that changed its looks
   drop(e) { if (!e || !this.z.ents.has(e.id)) return; if (e.solid) this.block(e.x, e.y, 0); this.z.remove(e, 0); this.actors.delete(e); }
@@ -136,7 +136,7 @@ export class Stage {
   waitFor(q) { return q; }
   sec(s) { const until = this.w.now + s; return { until, late: true }; }
   line(who, m, o) {
-    const k = ++this.tag, a = typeof who === 'object' && who, say = { t: 'sc', a: 'line', k, m, n: a ? a.name || (a.c && a.c.name) : who || '', ...(a ? { i: a.id } : {}), ...(a && a.sprite ? { s: a.sprite } : a && (a.mob || a.M) ? { b: a.mob } : a && a.like ? { lk: a.like } : a && a.k === 'p' ? (a.morph ? { b: a.morph } : { me: 1 }) : {}), ...o };
+    const k = ++this.tag, a = typeof who === 'object' && who, say = { t: 'sc', a: 'line', k, m, n: a ? a.name || (a.c && a.c.name) : who || '', ...(a ? { i: a.id } : {}), ...(a && a.face1 ? { pp: a.s } : a && a.sprite ? { s: a.sprite } : a && (a.mob || a.M) ? { b: a.mob } : a && a.like ? { lk: a.like } : a && a.k === 'p' ? (a.morph ? { b: a.morph } : { me: 1 }) : {}), ...o };
     return { kind: 'line', msg: say, k, o: o && o.o, begin: () => this.send(say) };
   }
   say(who, m) { const q = this.line(who, m); q.until = this.w.now + 90; q.late = true; q.auto = () => this.pull(true); return q; }

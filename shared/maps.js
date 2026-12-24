@@ -11,6 +11,7 @@ import './craft/sets.js';
 import './tales/farsets.js';
 import './tales/oversets.js';
 import './tales/fellowsets.js';
+import './tales/cornersets.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
