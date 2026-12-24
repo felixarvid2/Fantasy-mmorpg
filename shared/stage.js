@@ -4,6 +4,7 @@ import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
 import { QUESTS } from './quests.js';
+import { tallies } from './systems.js';
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => +v.toFixed(2);
 const dirOf = (dx, dy) => { const sx = dx - dy, sy = (dx + dy) / 2; return (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8; };
@@ -151,7 +152,7 @@ export class Stage {
   }
 }
 function reward(p, S, E, lead) {
-  const x = p.c.x2, T = S.T, was = (x.tale[S.id] = x.tale[S.id] || {}), fresh = !was[E[0]], first = !Object.keys(was).length; was[E[0]] = (was[E[0]] || 0) + 1; p.bumpTale && p.bumpTale();
+  const x = p.c.x2, T = S.T, was = (x.tale[S.id] = x.tale[S.id] || {}), fresh = !was[E[0]], first = !Object.keys(was).length; was[E[0]] = (was[E[0]] || 0) + 1; if (!T.job && !T.story) tallies(p);
   if (first) p.finishTale(S.id, E); else if (fresh && !T.job) { p.gain(T.xp * 0.4 * p.w.xpRate, T.xp * 0.3 * p.w.xpRate); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.finishTale(S.id, null); } else p.finishTale(S.id, null);
   if (fresh && E[3]) for (const [it, n] of E[3]) if (p.give({ id: it, n })) p.send({ t: 'got', it, n }); p.bag(); return fresh;
 }

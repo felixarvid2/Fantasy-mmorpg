@@ -6,7 +6,7 @@ import { MAPS, findPath, walkable } from './maps.js';
 import { RECIPES, craftXp } from './craft.js';
 import { FEATS, FEAT } from './feats.js';
 import { makeContract, QUESTS } from './quests.js';
-import { STORY_IDS } from './tales/index.js';
+import { STORY_IDS, TALES, TALE_IDS } from './tales/index.js';
 import { weatherAt } from './sky.js';
 import { mobXp } from './formulas.js';
 import { keepMods, tickKeep } from './realm.js';
@@ -30,8 +30,9 @@ export function count(p, k, n = 1, set = false) {
   const x = p.c.x2; x.cnt[k] = set ? Math.max(x.cnt[k] || 0, n) : (x.cnt[k] || 0) + n; const v = x.cnt[k];
   for (const f of FEATS) if (f.c === k && v >= f.n && !x.ach.includes(f.id)) { x.ach.push(f.id); for (const [id, q] of f.reward) p.give(ITEMS[id].kind === 'gear' ? p.w.roll(id, 0) : { id, n: q }); p.send({ t: 'feat', id: f.id }); p.bag(); if (f.title) p.w.all({ t: 'sys', c: 'evo', m: `${p.c.name} earned the title "${f.title}".` }, p); p.dirty = true; }
 }
+export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter((k) => t[k]); count(p, 'tales', ids.length, true); count(p, 'endings', ids.reduce((n, k) => n + TALES[k].ends.filter((e) => t[k][e[0]]).length, 0), true); count(p, 'wholeTales', ids.filter((k) => TALES[k].ends.every((e) => t[k][e[0]])).length, true); }
 export function census(p) { // counters that follow from the rest of the save
-  const c = p.c, x = c.x2; count(p, 'maps', c.visited.length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true);
+  const c = p.c, x = c.x2; count(p, 'maps', c.visited.length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
 }
 export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale }); }
 export function modsOf(p) { // companion and guild

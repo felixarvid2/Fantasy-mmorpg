@@ -189,6 +189,7 @@ export const PETS = {
   glowmoth: ['Glowmoth', { spregen: 3 }, 0], cogbeetle: ['Cogbeetle', { hit: 1.6 }, 0], tomeling: ['Biting Tome', { matkp: 0.55 }, 0], clockowl: ['Clockwork Owl', { castp: 0.7 }, 0], sparkwisp: ['Spark Wisp', { crit: 0.7 }, 0], glacierhare: ['Glacier Hare', { agi: 0.8 }, 0],
   magmop: ['Magmop', { atkp: 0.55 }, 0], starwing: ['Starwing', { dropp: 1.2 }, 0], dartfrog: ['Dart Frog', { luk: 1.2 }, 0], lullsheep: ['Lullsheep', { xpp: 0.8 }, 0], plushling: ['Plushling', { hpp: 0.7, vit: 0.4 }, 0], papercrane: ['Paper Crane', { atkp: 0.4, matkp: 0.4 }, 0],
   brineprancer: ['Brine Prancer', { sp: 12, spp: 0.4 }, 0], glitchcat: ['Glitchcat', { crit: 0.5, luk: 0.6 }, 0], spambot: ['Spambot', { dropp: 1, xpp: 0.3 }, 0], snowling: ['Snowling', { mdef: 2, spp: 0.4 }, 0], giftmimic: ['Unwrapped', { dropp: 1.2, luk: 0.4 }, 0], pumpling: ['Pumpling', { hpp: 0.4, luk: 0.8 }, 0], lampghost: ['Lamplight Ghost', { matkp: 0.35, spp: 0.5 }, 0],
+  goose: ['Goose', { atkp: 0.45, hpp: 0.3 }, 0], hen: ['Hen', { hpregen: 0.08, luk: 0.6 }, 0], cat: ['Cat', { flee: 1, crit: 0.4 }, 0],
 };
 // Mounts are learned from an item and ridden outside of combat.
 export const MOUNTS = { leaf: ['Great Leaf', 24000, 10, 'tailor'], board: ['Hoverboard', 60000, 20, 'vael'], rug: ['Harbor Carpet', 0, 20, 'seal'], manta: ['Tame Skimray', 0, 15, 'boss'], tome: ['Overdue Folio', 0, 30, 'boss'], cloud: ['Pocket Cloud', 0, 30, 'spire'], comet: ['Comet Shard', 0, 40, 'craft'], sleigh: ['Express Sleigh', 48000, 30, 'toymaker'] };
@@ -197,6 +198,7 @@ for (const [k, [name, price, lvl]] of Object.entries(MOUNTS)) add(`mnt_${k}`, { 
 export const BOND_CAP = 10;
 export const bondNeed = (b) => 40 + b * b * 25; // shared kills to the next bond level
 for (const [k, [name, , price]] of Object.entries(PETS)) add(`egg_${k}`, { name: `${name} Egg`, kind: 'egg', pet: k, price: price || 4000, icon: `egg:${MOBS[k].el}`, desc: `Hatches a ${name} companion.` });
+Object.assign(ITEMS.egg_cat, { name: 'Box With a Cat in It', desc: 'It was not in there when you put the box down. Opens into a Cat companion.' });
 export const petMods = (p) => { const m = {}; for (const [k, v] of Object.entries(PETS[p.id][1])) m[k] = +(v * (2 + p.b)).toFixed(2); return m; };
 
 // ---- cards
