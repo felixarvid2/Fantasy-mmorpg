@@ -144,8 +144,8 @@ export const COMPANY = {
     } },
 
   // ---- nine places, and eight of them know whom they are for
-  supper: {
-    name: 'Nobody Is Coming to Supper', npc: 'steward', lv: 62, after: ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage'].map((k) => `t_${k}`), ...set('w_supper'), hour: 0.86, music: 'haven', xp: 420000, cr: 34000, items: [['f_moon', 4]],
+  ninthplace: {
+    name: 'Nobody Is Coming to Supper', npc: 'steward', lv: 62, after: ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage'].map((k) => `t_${k}`), ...set('w_ninth'), hour: 0.86, music: 'haven', xp: 420000, cr: 34000, items: [['f_moon', 4]],
     text: 'Eight people have been sitting against the wall behind the armoury for weeks, and every one of them says that they are with YOU. One of them is a vending machine. They have borrowed my table, all of my plates, and the good lamp. I was told not to tell you what it is for, and I am a woman of my word. It is a supper. It is for you. Act surprised. And find out for me who the ninth place is for: I asked them, and they all said "nobody".', goal: 'Go to supper with everybody', done: 'I heard all of it through the wall. I have never been so sorry not to be at a thing in my life. Keep the lamp.',
     ends: [['tenth', 'Room for Nobody', 'You went and found another chair. It wobbles. Nobody minds.', [['starcore', 2], ['tonic', 3]]], ['ninth', 'Somebody', 'You wrapped up a plate for Nobody, and saw him to the door. And then you sat down in the ninth chair, which had been yours all along.', [['starcore', 2], ['elixir', 2]]]],
     *run(S) {

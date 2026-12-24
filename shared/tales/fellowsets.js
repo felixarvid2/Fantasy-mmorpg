@@ -9,4 +9,4 @@ room('w_deck', 'The Third Deck', 19, 13, 'chrome', 'grate', LINER, { deco: 'mo_c
 isle('w_white', 'Where the Owl Was', 15, 13, 'snow', 'ice', { deco: 'yl_pine yl_pine2 rock_i cry_c dead', p: 0.4, ambient: [0.84, 0.92, 1.12], air: 'snow', f: (x, y, i, j) => (hash(i >> 1, j >> 1) < 0.3 ? ',' : '.') });
 isle('w_crypt', 'Under the House of Latch', 13, 11, 'oldcobble', 'gravesoil', { sea: 'void', dim: true, deco: 'tomb gl_candle gl_cross2 pillar_b tomb', p: 0.42, ambient: [0.34, 0.4, 0.58], air: 'motes' });
 isle('w_patch', 'One Cabbage', 13, 11, 'voidf', 'dirt', { sea: 'void', deco: 'rock_v cry_v fence obelisk_v', p: 0.34, ambient: [0.78, 0.68, 1], air: 'motes', f: (x, y) => (x * x + y * y < 0.28 ? ',' : '.') });
-room('w_supper', 'The Old Armoury', 23, 17, 'boards', 'carpet', STONE, { deco: 'barrel rack fu_books fu_plant ex_shelf', p: 0.5, ambient: [0.98, 0.8, 0.66], air: 'motes', more: [['fu_fire', -8, -7], ['fu_kitchen', 8, -7]] });
+room('w_ninth', 'The Old Armoury', 23, 17, 'boards', 'carpet', STONE, { deco: 'barrel rack fu_books fu_plant ex_shelf', p: 0.5, ambient: [0.98, 0.8, 0.66], air: 'motes', more: [['fu_fire', -8, -7], ['fu_kitchen', 8, -7]] });

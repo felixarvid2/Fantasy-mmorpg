@@ -12,3 +12,8 @@ test('a scene that trips goes back to its last quiet moment, then lets go, and n
   } finally { T.run = was; console.error = err; }
 });
 test('whatever fights in a tale can also talk', () => { const w = new World({ dev: true }), p = w.join(newChar({ name: 'Listener', line: 'vanguard', sex: 'f', hair: 0, dye: 0 }), () => {}); p.recv({ t: 'dev', lv: 10 }); if (p.z.stage) p.recv({ t: 'scene', a: 'quit' }); p.c.quests.t_ajar = [0]; p.recv({ t: 'scene', a: 'start', id: 'ajar' }); const S = p.z.stage, m = S.foe('thornling', p.x + 1, p.y); assert.equal(m.say('Hello.'), m); });
+test('no two tales, rooms or people share an id', async () => {
+  const fs = await import('node:fs'), D = new URL('../shared/tales/', import.meta.url), src = fs.readFileSync(new URL('index.js', D), 'utf8'), seen = {}; let n = 0;
+  for (const m of src.matchAll(/import \{ ([^}]+) \} from '(\.[^']+)'/g)) { const M = await import(new URL(m[2], D)); for (const k of m[1].split(',').map((q) => q.trim().split(' as ')[0])) for (const id of Object.keys(M[k])) { assert.ok(!seen[id], `the tale ${id} is in both ${seen[id]} and ${k}`); seen[id] = k; n++; } } assert.equal(n, Object.keys(TALES).length);
+  const rooms = {}; for (const dir of ['../shared/tales/', '../shared/craft/']) for (const f of fs.readdirSync(new URL(dir, import.meta.url))) for (const m of fs.readFileSync(new URL(dir + f, import.meta.url), 'utf8').matchAll(/^(?:room|isle|strip)\('([a-z0-9_]+)'/gm)) { assert.ok(!rooms[m[1]], `the room ${m[1]} is made in both ${rooms[m[1]]} and ${f}`); rooms[m[1]] = f; } assert.ok(Object.keys(rooms).length > 20);
+});

@@ -62,7 +62,7 @@ export const book = (c) => (c.x2.fel = c.x2.fel || {}); // id -> { b: bond, x: t
 export const traitOf = (id, m) => { const T = FELLOWS[id].traits, t = own(T, m.e) ? T[m.e] : Object.values(T)[0], k = m.b >= CLOSE ? 2 : m.b >= 5 ? 1.5 : 1; return { name: t[0], text: t[2], mods: Object.fromEntries(Object.entries(t[1]).map(([q, v]) => [q, typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([r, n]) => [r, Math.round(n * k)])) : Math.round(v * k)])) }; };
 export const actsOf = (id, b) => FELLOWS[id].acts.filter((a) => a[0] <= b);
 // what whoever is with you gives you; and, once you have all had supper together, a fifth of what the others would have given
-export const SUPPER = 0.2, supped = (c) => !!(c.x2.tale && c.x2.tale.supper && Object.keys(c.x2.tale.supper).length);
+export const SUPPER = 0.2, supped = (c) => !!(c.x2.tale && c.x2.tale.ninthplace && Object.keys(c.x2.tale.ninthplace).length);
 export function fellowMods(p) {
   const id = p.c.x2.felOn, B = book(p.c), out = {}, add = (M, k) => { for (const q in M) if (typeof M[q] === 'object') { out[q] = out[q] || {}; for (const r in M[q]) out[q][r] = Math.round(((out[q][r] || 0) + M[q][r] * k) * 10) / 10; } else out[q] = Math.round(((out[q] || 0) + M[q] * k) * 10) / 10; };
   if (id && B[id] && own(FELLOWS, id)) add(traitOf(id, B[id]).mods, 1); if (supped(p.c)) for (const q of FELLOW_IDS) if (q !== id && B[q]) add(traitOf(q, B[q]).mods, SUPPER); return Object.keys(out).length ? out : null;
