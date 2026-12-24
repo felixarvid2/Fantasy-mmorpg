@@ -36,6 +36,7 @@ export function openDb(file) {
     chars: (account) => q.list.all(account).map((r) => JSON.parse(r.data)),
     char: (account, name) => { const r = q.one.get(account, name); return r ? JSON.parse(r.data) : null; },
     nameTaken: (name) => !!q.taken.get(name),
+    nameOf: (name) => db.prepare('SELECT name FROM chars WHERE name=?').get(name)?.name || '',
     addChar: (account, c) => { q.add.run(account, c.name, JSON.stringify(c), Date.now()); },
     saveChar: (c) => { q.save.run(JSON.stringify(c), Date.now(), c.name); },
     meta: () => { const r = db.prepare('SELECT data FROM meta WHERE k=?').get('world'); return r ? JSON.parse(r.data) : null; },

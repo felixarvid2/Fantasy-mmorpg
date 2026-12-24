@@ -7,6 +7,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { World, newChar } from '../shared/world.js';
+import { dropPost } from '../shared/post.js';
 import { seasonOf } from '../shared/maps.js';
 import { addBots } from '../shared/bots.js';
 import { openDb } from './db.js';
@@ -41,7 +42,7 @@ async function serve(req, res) {
 
 export function start({ port = 8080, host, dbFile = join(ROOT, 'data', 'world.db'), dev = false, xpRate = 1, dropRate = 1, maxPlayers = 500, trustProxy = false, quiet = false, bots = 0 } = {}) {
   const db = openDb(dbFile), dirty = new Map(), tokens = new Map(), tries = new Map();
-  const world = new World({ season: process.env.SEASON ?? seasonOf(), dev, xpRate, dropRate, onSave: (c) => dirty.set(c.name, c), meta: db.meta(), onMeta: (m) => { try { db.saveMeta(m); } catch (e) { console.error('meta save failed', e); } } });
+  const world = new World({ season: process.env.SEASON ?? seasonOf(), dev, xpRate, dropRate, onSave: (c) => dirty.set(c.name, c), known: (n) => db.nameOf(n), onCommit: (c, m) => { dirty.set(c.name, c); try { db.tx(() => { db.saveChar(c); db.saveMeta(m); }); dirty.delete(c.name); } catch (e) { world.metaDirty = true; console.error('letter not saved yet', e); } }, meta: db.meta(), onMeta: (m) => { try { db.saveMeta(m); } catch (e) { console.error('meta save failed', e); } } });
   const think = bots ? addBots(world, bots) : () => {};
   const flush = () => { if (!dirty.size) return; const l = [...dirty.values()]; dirty.clear(); try { db.tx(() => l.forEach(db.saveChar)); } catch (e) { l.forEach((c) => dirty.has(c.name) || dirty.set(c.name, c)); console.error('save failed', e); } };
   const http = createServer(serve), wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 8192, perMessageDeflate: { threshold: 1024, concurrencyLimit: 4 } });
@@ -57,7 +58,7 @@ export function start({ port = 8080, host, dbFile = join(ROOT, 'data', 'world.db
       async login(m) { if (limited(ip)) return err('Too many attempts. Wait a minute.'); const u = String(m.u || '').slice(0, 40); auth(await db.login(u, String(m.p || '').slice(0, 200)), u); },
       async resume(m) { const s = tokens.get(String(m.token || '')); if (!s || Date.now() - s.t > 7 * 864e5) return send({ t: 'expired' }); tokens.delete(m.token); auth(s.id, s.name); },
       create(m) { if (!account) return; if (db.chars(account).length >= SLOTS) return err('All character slots are used.'); let c; try { c = newChar({ name: String(m.name || ''), line: String(m.line || ''), sex: m.sex, hair: m.hair, dye: m.dye }); } catch (e) { return err(e.message); } if (db.nameTaken(c.name)) return err('That name is taken.'); db.addChar(account, c); list(); },
-      remove(m) { if (!account) return; const name = String(m.name || ''); if (world.players.has(name.toLowerCase())) return err('That character is online.'); flush(); db.delChar(account, name); list(); },
+      remove(m) { if (!account) return; const name = String(m.name || ''); if (world.players.has(name.toLowerCase())) return err('That character is online.'); flush(); const was = db.char(account, name); db.delChar(account, name); if (was) dropPost(world, name); list(); },
       enter(m) {
         if (!account || player) return; if (world.players.size >= maxPlayers) return err('The world is full. Try again soon.'); const name = String(m.name || ''), on = world.players.get(name.toLowerCase());
         if (on) { if (!db.char(account, name)) return; world.leave(on); on.kick?.(); } flush(); const c = db.char(account, name); if (!c) return err('No such character.');

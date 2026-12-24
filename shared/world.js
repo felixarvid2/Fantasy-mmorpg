@@ -11,6 +11,7 @@ import { gearMods, trigger } from './relics.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
 import { WATCH_OPS } from './tales/watch.js';
+import { POST_OPS, postJoin, tickPost, sweepPost } from './post.js';
 import { PRESS_OPS } from './press.js';
 import { WANTED_OPS } from './wanted.js';
 import { CHART_OPS, readChart, tickDig, tellChart } from './charts.js';
@@ -89,19 +90,21 @@ class Zone {
 }
 
 export class World {
-  constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360, season = '' } = {}) { setSeason(season); this.season = season;
-    Object.assign(this, { xpRate, dropRate, dev, onSave, onMeta, bossRespawn, meta: { guilds: {}, board: {}, ...meta }, spires: new Map(), rift: null, nextRift: 240 });
+  constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360, season = '', known = null, onCommit = null } = {}) { setSeason(season); this.season = season;
+    Object.assign(this, { xpRate, dropRate, dev, onSave, onMeta, known, onCommit, bossRespawn, meta: { guilds: {}, board: {}, ...meta }, spires: new Map(), rift: null, nextRift: 240 });
     this.now = 0; this.players = new Map(); this.zones = {}; this.parties = new Map(); this.scan = 0; this.slow = 0;
-    for (const id of MAP_IDS) this.zones[id] = new Zone(this, id); setupKeep(this); setupDerby(this);
+    for (const id of MAP_IDS) this.zones[id] = new Zone(this, id); setupKeep(this); setupDerby(this); sweepPost(this);
   }
   nextId() { return EID++; }
+  commit(p) { p.snapshot(); if (this.onCommit) this.onCommit(p.c, this.meta); else { this.onSave(p.c); this.onMeta(this.meta); } } // things that changed hands: the bag and the letterbox are kept in one go
+
   addInstance(id, map, bare) { return (this.zones[id] = new Zone(this, id, map, bare)); }
   dropInstance(z) { delete this.zones[z.id]; }
   join(c, send) {
     const old = this.players.get(c.name.toLowerCase()); if (old) this.leave(old);
     const p = new Player(this, c, send);
     this.players.set(c.name.toLowerCase(), p);
-    onJoin(this, p); p.recompute(); p.enter(c.map, c.x, c.y); if (p.guild) sendGuild(this, p);
+    onJoin(this, p); p.recompute(); p.enter(c.map, c.x, c.y); if (p.guild) sendGuild(this, p); postJoin(p);
     this.all({ t: 'sys', m: `${c.name} enters the world.` }, p);
     return p;
   }
@@ -132,7 +135,7 @@ export class World {
       for (const d of [...z.drops]) if (d.until < now) z.remove(d);
       if (scan) for (const p of z.players) this.view(p);
     }
-    tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); for (const p of this.players.values()) taleSpots(p, now); }
+    tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickPost(this, now); for (const p of this.players.values()) taleSpots(p, now); }
     if (slow) for (const pt of this.parties.values()) this.partySync(pt);
   }
   view(p) {
@@ -511,7 +514,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...DERBY_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DERBY_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
