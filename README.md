@@ -60,7 +60,7 @@ At level 70 a hero can be reborn and climb again, with a gift that stays.
 - Six stats, HIT and FLEE, seven elements, base and job levels to 70 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 137 **tales** with 263 endings: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 138 **tales** with 266 endings: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
