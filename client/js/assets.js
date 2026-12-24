@@ -1,4 +1,5 @@
 // Sprite sheets. Hero sheets are recoloured at load time by swapping exact palette colours.
+import { formId } from '../shared/classes.js';
 const base = new URL('../assets/', import.meta.url);
 const cache = new Map();
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch((e) => { cache.delete(k); throw e; })); return cache.get(k); };
@@ -34,7 +35,7 @@ export const monsterSheet = (id) => sheet(`m:${id}`, () => Promise.all([image(`m
 export const npcSheet = (id) => sheet(`n:${id}`, () => Promise.all([image(`npcs/${id}.png`), json(`npcs/${id}.json`)]));
 // `bare` picks the second set, drawn without class headgear, for characters wearing a costume.
 export const heroSheet = (l, t, sx, hair, dye, bare) => sheet(`h:${l}${t}${sx}${hair}.${dye}${bare ? 'b' : ''}`, async () => {
-  const dir = bare ? 'bare' : 'heroes', [img, meta] = await Promise.all([image(`${dir}/${l}${t}_${sx}.png`), json(`${dir}/${l}${t}_${sx}.json`)]);
+  const dir = bare ? 'bare' : 'heroes', [img, meta] = await Promise.all([image(`${dir}/${formId(l, t)}_${sx}.png`), json(`${dir}/${formId(l, t)}_${sx}.json`)]);
   const swap = new Map(), rgb = (h) => parseInt(h.slice(1), 16), put = (from, to) => from.forEach((c, i) => to && to[i] && c !== to[i] && swap.set(rgb(c), rgb(to[i])));
   put(meta.ramps.hair, meta.hair[hair]); if (dye) put(meta.ramps.c1, meta.dye[dye]);
   if (!swap.size) return [img, meta];

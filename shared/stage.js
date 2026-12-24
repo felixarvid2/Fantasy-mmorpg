@@ -1,6 +1,7 @@
 // The director. A tale is a small play: a generator that yields what it is waiting for, run in its own copy of a map.
 // `yield S.say(captain, 'Quiet.')` holds until the line is read, `yield S.slay(wolves)` until they are down, and so on.
 import { opening, tuneFor } from './tales/tunes.js';
+import { trOf } from './classes.js';
 import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
@@ -32,7 +33,7 @@ class Actor {
 export class Stage {
   constructor(w, hero, id, quest) {
     this.opt = 0;
-    this.w = w; this.id = id; this.T = TALES[id]; this.quest = quest; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(75, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
+    this.w = w; this.id = id; this.T = TALES[id]; this.quest = quest; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(80, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
     this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); this.z.stage = this; const base = this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
   }
   // ---- opening and closing
@@ -84,7 +85,7 @@ export class Stage {
   cast(o) { const a = new Actor(this, { id: this.w.nextId(), ...o }); this.actors.add(a); this.z.add(a); return a; }
   npc(sprite, name, x, y, o = {}) { return this.cast({ sprite, name, x, y, ...o }); }
   beast(mob, x, y, o = {}) { return this.cast({ mob, name: MOBS[mob].name, x, y, ...o }); }
-  double(x, y, o = {}) { const c = this.hero.c; return this.cast({ like: { l: c.line, tr: c.tier, sx: c.sex, h: c.hair, dy: c.dye }, name: c.name, x, y, ...o }); }
+  double(x, y, o = {}) { const c = this.hero.c; return this.cast({ like: { l: c.line, tr: trOf(c), sx: c.sex, h: c.hair, dy: c.dye }, name: c.name, x, y, ...o }); }
   foe(mob, x, y, o = {}) {
     const { hp = 0.7, atk = 1, lvl = this.lv, name, tgt, still, ...rest } = o, m = this.z.spawnMob(mob, x, y, { lvl, once: true, xpk: 0.15, ...rest }); m.hp = m.hpMax = Math.max(1, Math.floor(m.hpMax * hp * (1 - this.easy * 0.5))); m.atk *= atk * (1 - this.easy); m.matk *= atk * (1 - this.easy);
     if (name || still) m.M = { ...m.M, ...(name ? { name } : {}), ...(still ? { still: true } : {}) }; if (tgt !== false && tgt) { m.tgt = tgt === true ? this.hero : tgt; } if (m.raid == null) m.raid = 1; return m;

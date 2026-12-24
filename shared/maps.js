@@ -5,6 +5,7 @@ import { EDITS } from './edits.js';
 import './tales/rooms.js';
 import './downs.js';
 import './tales/way.js';
+import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
 export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof'];

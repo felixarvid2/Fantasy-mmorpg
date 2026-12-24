@@ -16,10 +16,11 @@ import { KEEPSAKES } from './keepsakes.js';
 import { FINALES } from './finales.js';
 import { JOBS } from './jobs.js';
 import { DAWN } from './dawn.js';
+import { SHAPES } from './shapes.js';
 import { EXPRESS } from './express.js';
 import { VIGIL } from './watch.js';
 import { PAPER } from './paper.js';
-const STORY = { ...CHAPTERS, ...KEEPSAKES, ...FINALES, ...DAWN };
+const STORY = { ...CHAPTERS, ...KEEPSAKES, ...FINALES, ...DAWN, ...SHAPES };
 export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER };
 export const STORY_IDS = Object.keys(STORY); // chapters of the ordinary quests; name, npc and pay come from shared/quests.js
 export const TALE_IDS = Object.keys(TALES).filter((id) => !STORY[id] && !TALES[id].job).sort((a, b) => TALES[a].lv - TALES[b].lv);

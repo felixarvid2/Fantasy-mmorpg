@@ -39,28 +39,32 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 
 ## What is in it
 
-**Eight classes, two evolutions each** (at level 20 and 40, after a trial), 12 skills per class:
+**Everybody starts as a Wakeling**, who uses any weapon and knows four small skills. At base level 8 and job level 8 the Oracle opens a hall with eight doors, and behind each stands you, if you had chosen that class. Take one, or take none and stay on the Wakeling's own path.
 
-| Start | First evolution | Second evolution |
+**Every class divides into two roads** at level 20, and each road has four evolutions, at levels 20, 40, 55 and 70. The choice is for good. Each step is a trial, a new look and four new skills: 20 on each road, first form included.
+
+| Class | First road | Second road |
 | --- | --- | --- |
-| Vanguard | Runeguard | Aegis Paragon |
-| Arcanist | Voidweaver | Singularity Sage |
-| Strider | Railhunter | Starpiercer |
-| Shade | Phasewalker | Eclipse Reaper |
-| Acolyte | Luminary | Seraph Archon |
-| Tinker | Machinist | Titan Architect |
-| Minstrel | Resonator | Starsinger |
-| Wildcaller | Beastbinder | Astral Shepherd |
+| **Vanguard** | Runeguard → Aegis Paragon → Bastion Marshal → Worldwall | Cometblade → Stormcleaver → Sunderlord → Worldbreaker |
+| **Arcanist** | Voidweaver → Singularity Sage → Nebula Magister → Voidcrown | Emberwright → Tempest Magus → Prism Savant → Elderstorm |
+| **Strider** | Railhunter → Starpiercer → Orbit Marksman → Horizon's Eye | Falconer → Galewarden → Stormtalon → Skysovereign |
+| **Shade** | Phasewalker → Eclipse Reaper → Nightfall Harvester → Final Midnight | Grifter → Mirage Thief → Phantom Rogue → Nobody |
+| **Acolyte** | Luminary → Seraph Archon → Dawnspeaker → Living Halo | Sunfist → Starfist Abbot → Comet Saint → Fist of Morning |
+| **Tinker** | Machinist → Titan Architect → Colossus Engineer → Walking Fortress | Fluxbrewer → Homunculist → Elixir Magnate → Grand Catalyst |
+| **Minstrel** | Resonator → Starsinger → Nova Virtuoso → Voice of the Spheres | Veildancer → Moonstepper → Tempest Masquer → Endless Encore |
+| **Wildcaller** | Beastbinder → Astral Shepherd → Warden of the Herd → Constellation Keeper | Gravecaller → Wraithwarden → Soul Lantern → The Ferrier |
 
-At level 70 a hero can be reborn and climb again, with a gift that stays.
+The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero → Small Wonder. After the first of them they may also learn the first four skills of all eight classes.
+
+![Every form: the Wakeling on top, then the eight classes with their two roads](docs/forms.png)
 
 **A world**
 - **180 kinds of monster**, 19 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
 - **24 areas**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream. Day and night, weather, townsfolk with somewhere to be
-- Six stats, HIT and FLEE, seven elements, base and job levels to 70 and 20, card slots, refining to +10
+- Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 138 **tales** with 266 endings: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 141 **tales** with 270 endings: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map

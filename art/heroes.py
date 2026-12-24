@@ -1,4 +1,7 @@
-"""The 24 playable looks: eight classes, three forms each, two body types."""
+"""The 77 playable looks, two body types each: the Wakeling and its four evolutions, and eight classes with one first form and two roads of four evolutions.
+
+`vanguard4` is the fourth form on the first road, `vanguard4b` the fourth form on the second.
+"""
 import sys
 
 import kit
@@ -67,6 +70,130 @@ LOOKS = {
     "caller3": W(style="staff", outfit="robe", c1=(230, (0.24, 0.66), 0.12), c2=(175, (0.45, 0.93), 0.1), glow=175, hat="astralhorns", sleeve="c1", pads="mantle", weapon="astralcrook",
                  off="wisps", back="longcape", cape="c2", bare=True, core=True, hem_w=0.22, metal=80, mlight=(0.4, 0.96)),
 }
+LOOKS.update({
+    # ---- Wakeling: everybody starts here, and some stay
+    "novice1": W(style="slash", outfit="tunic", c1=(230, (0.4, 0.88), 0.06), c2=(60, (0.35, 0.75), 0.07), glow=190, hat="cowlick", weapon="stick", off="potlid", back="bedroll",
+                 strap="leather", trim="white", fhair="bob"),
+    "novice2": W(style="slash", outfit="tunic", c1=(150, (0.32, 0.76), 0.09), c2=(55, (0.32, 0.7), 0.08), glow=85, hat="flatcap", weapon="broom", off="potlid", back="pack", extra=("toolbelt",),
+                 strap="leather", bootcuff="leather", trim="c2", fhair="tail"),
+    "novice3": W(style="slash", outfit="coat", c1=(195, (0.3, 0.74), 0.1), c2=(40, (0.36, 0.78), 0.13), glow=85, hat="saucepan", weapon="ladle", off="potlid", back="everything", extra=("toolbelt",),
+                 pads="small", strap="leather", bootcuff="metal", arm="c2", trim="c2", fhair="twin"),
+    "novice4": W(style="slash", outfit="tunic", c1=(25, (0.34, 0.76), 0.18), c2=(255, (0.3, 0.68), 0.13), glow=85, hat="herocap", weapon="herosword", off="goldlid", back="herocape", cape="c1",
+                 pads="small", arm="c2", top="c2", skirt="c2", boot="c1", glove="c1", trim="gold", core=True, fhair="long"),
+    "novice5": W(style="slash", outfit="coat", c1=(90, (0.52, 0.99), 0.05), c2=(235, (0.36, 0.8), 0.12), glow=85, hat="wonder", weapon="wonderstick", off="goldlid", back="tinywings", extra=("stars",),
+                 pads="plate", arm="c2", trim="gold", metal=85, mlight=(0.45, 0.99), core=True, boot="c2", fhair="long"),
+    # ---- Vanguard: the wall
+    "vanguard4": W(style="slash", outfit="plate", c1=(240, (0.24, 0.66), 0.17), c2=(262, (0.2, 0.5), 0.08), glow=195, metal=250, mlight=(0.42, 0.99), hat="castlehelm", pads="wall", weapon="starblade", off="gate",
+                   tabard="c1", back="banners", boot="metal", glove="metal", trim="gold", core=True),
+    "vanguard5": W(style="slash", outfit="plate", c1=(228, (0.3, 0.82), 0.15), c2=(255, (0.24, 0.58), 0.09), glow=195, metal=88, mlight=(0.5, 0.995), hat="worldhelm", pads="wall", weapon="sunblade",
+                   off="worldshield", tabard="c1", back="hexwall", boot="metal", glove="metal", trim="gold", core=True),
+    # ---- Vanguard: the storm
+    "vanguard2b": W(style="hammer", outfit="coat", c1=(28, (0.3, 0.72), 0.17), c2=(262, (0.22, 0.52), 0.05), glow=60, hat="cometband", pads="small", weapon="greatsword", back="scarf", trim="gold",
+                    boot="metal", glove="metal", arm="c2", strap="leather", fhair="tail"),
+    "vanguard3b": W(style="hammer", outfit="plate", c1=(268, (0.22, 0.6), 0.15), c2=(90, (0.4, 0.88), 0.14), glow=98, hat="stormhelm", pads="spike", weapon="boltsword", back="ragged", trim="c2",
+                    boot="metal", glove="metal", core=True, fhair="long"),
+    "vanguard4b": W(style="hammer", outfit="plate", c1=(18, (0.25, 0.66), 0.19), c2=(280, (0.16, 0.42), 0.03), glow=40, metal=285, mlight=(0.2, 0.78), hat="warhorns", pads="spike", weapon="slab",
+                    back="ragged", tabard="c1", trim="gold", boot="metal", glove="metal", core=True),
+    "vanguard5b": W(style="hammer", outfit="plate", c1=(300, (0.14, 0.44), 0.03), c2=(25, (0.3, 0.68), 0.19), glow=52, metal=290, mlight=(0.16, 0.7), hat="brokencrown", pads="spike", weapon="worldsplitter",
+                    back="shards", tabard="c2", trim="c2", boot="metal", glove="metal", core=True, fhair="long"),
+    # ---- Arcanist: the dark between
+    "arcanist4": W(style="staff", outfit="robe", c1=(278, (0.18, 0.54), 0.15), c2=(345, (0.36, 0.8), 0.17), glow=330, hat="nebulahat", sleeve="c1", hem_w=0.22, pads="mantle", weapon="nebulastaff", off="orbs",
+                   back="starcape", cape="c1", bare=True, core=True, fhair="long"),
+    "arcanist5": W(style="staff", outfit="robe", c1=(292, (0.12, 0.4), 0.07), c2=(300, (0.55, 0.98), 0.05), glow=315, hat="voidcrown", sleeve="c2", hem_w=0.23, pads="mantle", weapon="blackstar", off="orbs",
+                   back="riftwings", bare=True, core=True, metal=300, mlight=(0.2, 0.8), fhair="long"),
+    # ---- Arcanist: the elements
+    "arcanist2b": W(style="staff", outfit="robe", c1=(32, (0.3, 0.72), 0.18), c2=(60, (0.4, 0.86), 0.14), glow=55, hat="emberhood", sleeve="c1", weapon="emberstaff", bare=True, core=True, belt="c2", fhair="twin"),
+    "arcanist3b": W(style="staff", outfit="robe", c1=(222, (0.26, 0.68), 0.12), c2=(95, (0.45, 0.92), 0.13), glow=98, hat="stormhat", sleeve="c1", pads="mantle", mantle="c1", weapon="tempeststaff", back="cape",
+                    bare=True, core=True, fhair="long"),
+    "arcanist4b": W(style="staff", outfit="robe", c1=(250, (0.5, 0.98), 0.04), c2=(340, (0.42, 0.86), 0.17), glow=200, hat="prismcrown", sleeve="c1", hem_w=0.22, pads="mantle", weapon="prismstaff", off="prisms",
+                    back="longcape", cape="c2", bare=True, core=True, fhair="long"),
+    "arcanist5b": W(style="staff", outfit="robe", c1=(200, (0.22, 0.62), 0.12), c2=(75, (0.44, 0.92), 0.15), glow=205, hat="elderhat", sleeve="c1", hem_w=0.23, pads="mantle", weapon="elderstaff", off="prisms",
+                    back="elementwheel", bare=True, core=True, fhair="long"),
+    # ---- Strider: the long shot
+    "strider4": W(style="bow", outfit="coat", c1=(180, (0.45, 0.96), 0.06), c2=(250, (0.24, 0.58), 0.08), glow=170, hat="scope", weapon="orbitbow", back="satellite", trim="c2", pads="plate", skirt="c1", arm="c2",
+                  core=True, fhair="tail", boot="metal"),
+    "strider5": W(style="bow", outfit="coat", c1=(160, (0.24, 0.62), 0.12), c2=(90, (0.48, 0.96), 0.08), glow=155, metal=88, mlight=(0.45, 0.98), hat="eyehelm", weapon="horizonbow", back="solarwings", trim="gold",
+                  pads="plate", arm="c2", core=True, fhair="long", boot="metal", glove="metal"),
+    # ---- Strider: the sky hunt
+    "strider2b": W(style="bow", outfit="tunic", c1=(245, (0.3, 0.7), 0.1), c2=(55, (0.32, 0.72), 0.09), glow=85, hat="falconcap", weapon="bow", back="quiver", extra=("falcon",), trim="c2", strap="leather",
+                   bootcuff="leather", glove="leather", fhair="tail"),
+    "strider3b": W(style="bow", outfit="coat", c1=(215, (0.36, 0.84), 0.1), c2=(250, (0.24, 0.56), 0.1), glow=190, hat="galehood", weapon="galebow", back="feathercape", cape="c1", extra=("falcon",), trim="white",
+                   strap="leather", pads="small", arm="c2", core=True, bootcuff="metal"),
+    "strider4b": W(style="bow", outfit="coat", c1=(270, (0.2, 0.56), 0.13), c2=(88, (0.42, 0.92), 0.15), glow=95, hat="beakhelm", weapon="talonbow", back="featherwings", extra=("falcon",), trim="c2", pads="talon",
+                   core=True, boot="metal", fhair="long"),
+    "strider5b": W(style="bow", outfit="coat", c1=(230, (0.4, 0.92), 0.12), c2=(260, (0.24, 0.6), 0.13), glow=85, metal=88, mlight=(0.5, 0.99), hat="skycrown", weapon="skybow", back="grandwings", extra=("falcon",),
+                   trim="gold", pads="talon", core=True, boot="metal", glove="metal", fhair="long"),
+    # ---- Shade: the blade
+    "shade4": W(style="dual", outfit="coat", c1=(285, (0.12, 0.38), 0.05), c2=(355, (0.28, 0.62), 0.17), glow=10, hat="moonhood", mask="c2", weapon="harvest", back="ragged", cape="c1", trim="c2", pads="grand",
+                metal=300, mlight=(0.18, 0.72), core=True),
+    "shade5": W(style="dual", outfit="coat", c1=(275, (0.1, 0.36), 0.07), c2=(85, (0.4, 0.9), 0.12), glow=280, hat="midnight", mask="metal", weapon="clockhands", back="riftwings", trim="gold", pads="grand", tabard="c1",
+                metal=285, mlight=(0.22, 0.86), core=True, boot="metal"),
+    # ---- Shade: the trick
+    "shade2b": W(style="dual", outfit="coat", c1=(320, (0.24, 0.58), 0.1), c2=(85, (0.4, 0.86), 0.14), glow=145, hat="gambler", weapon="daggers", trim="c2", strap="leather", arm="white", extra=("cards",), fhair="long",
+                 bootcuff="gold"),
+    "shade3b": W(style="dual", outfit="coat", c1=(185, (0.22, 0.58), 0.1), c2=(350, (0.38, 0.82), 0.18), glow=350, hat="opera", weapon="stilettos", back="cape", cape="c2", trim="c2", arm="c2", extra=("cards",),
+                 fhair="tail", bootcuff="gold"),
+    "shade4b": W(style="dual", outfit="coat", c1=(280, (0.14, 0.42), 0.04), c2=(250, (0.55, 0.98), 0.02), glow=205, hat="phantom", weapon="stilettos", back="longcape", cape="c1", trim="c2", pads="small", core=True,
+                 extra=("cards",), glove="white", fhair="long", bootcuff="metal"),
+    "shade5b": W(style="dual", outfit="coat", c1=(265, (0.4, 0.84), 0.03), c2=(300, (0.2, 0.52), 0.1), glow=300, hat="noface", weapon="mirrors", back="ragged", cape="c1", trim="c2", extra=("masks",), core=True,
+                 metal=290, mlight=(0.4, 0.98), boot="metal"),
+    # ---- Acolyte: the light
+    "acolyte4": W(style="staff", outfit="robe", c1=(70, (0.52, 0.99), 0.06), c2=(35, (0.36, 0.76), 0.17), glow=80, hat="sunmitre", sleeve="c1", pads="plate", metal=85, mlight=(0.5, 0.99), weapon="dawnstaff", off="relic",
+                  back="grandwings", bare=True, core=True, hem_w=0.22, fhair="long"),
+    "acolyte5": W(style="staff", outfit="robe", c1=(95, (0.6, 0.998), 0.02), c2=(85, (0.46, 0.94), 0.13), glow=92, hat="trihalo", sleeve="c1", pads="plate", metal=85, mlight=(0.5, 0.99), weapon="halostaff", off="relic",
+                  back="sixwings", bare=True, core=True, hem_w=0.24, fhair="long"),
+    # ---- Acolyte: the fist
+    "acolyte2b": W(style="dual", outfit="tunic", c1=(55, (0.36, 0.84), 0.17), c2=(35, (0.28, 0.64), 0.13), glow=85, hat="band", weapon="sunfists", extra=("beads",), arm="skin", trim="c2", belt="c2", fhair="tail",
+                   bootcuff="gold"),
+    "acolyte3b": W(style="dual", outfit="coat", c1=(20, (0.28, 0.68), 0.17), c2=(75, (0.44, 0.92), 0.12), glow=85, hat="strawhat", weapon="starfists", extra=("beads",), arm="skin", trim="gold", belt="c2", back="scarf",
+                   fhair="long", bootcuff="gold"),
+    "acolyte4b": W(style="dual", outfit="coat", c1=(85, (0.55, 0.99), 0.03), c2=(22, (0.32, 0.72), 0.19), glow=65, hat="sunburst", weapon="cometfists", extra=("beads",), back="twinscarf", trim="c2", belt="c2", pads="small",
+                   metal=85, mlight=(0.45, 0.98), core=True, fhair="tail", boot="metal"),
+    "acolyte5b": W(style="dual", outfit="coat", c1=(40, (0.34, 0.8), 0.18), c2=(90, (0.55, 0.99), 0.06), glow=78, hat="sunmane", weapon="morningfists", extra=("beads",), back="sunhands", trim="gold", belt="gold", pads="plate",
+                   metal=82, mlight=(0.45, 0.99), core=True, fhair="long", boot="metal"),
+    # ---- Tinker: the machine
+    "tinker4": W(style="hammer", outfit="exo", c1=(70, (0.36, 0.86), 0.16), c2=(250, (0.2, 0.5), 0.05), glow=200, hat="cranehelm", weapon="rockethammer", off="gauntlet", back="cannons", pads="exo", boot="metal",
+                 glove="metal", arm="c2", top="c2", core=True, fhair="twin"),
+    "tinker5": W(style="hammer", outfit="exo", c1=(22, (0.28, 0.68), 0.17), c2=(265, (0.2, 0.5), 0.05), glow=62, metal=80, mlight=(0.36, 0.95), hat="keep", weapon="worldhammer", off="gauntlet", back="fortress", pads="wall",
+                 boot="metal", glove="metal", arm="c2", top="c2", core=True, fhair="long"),
+    # ---- Tinker: the flask
+    "tinker2b": W(style="hammer", outfit="tunic", c1=(130, (0.32, 0.76), 0.13), c2=(330, (0.36, 0.8), 0.16), glow=140, hat="brewcap", weapon="flaskmace", back="flasks", strap="leather", arm="white", trim="c1", glove="leather",
+                  fhair="twin", bootcuff="leather"),
+    "tinker3b": W(style="hammer", outfit="coat", c1=(155, (0.2, 0.54), 0.08), c2=(100, (0.4, 0.86), 0.12), glow=135, hat="beakmask", weapon="flaskmace", back="tank", trim="gold", pads="small", glove="leather", fhair="twin",
+                  boot="leather", core=True),
+    "tinker4b": W(style="hammer", outfit="coat", c1=(310, (0.24, 0.62), 0.14), c2=(85, (0.44, 0.92), 0.13), glow=165, hat="stillhat", weapon="canestill", back="flasks", trim="gold", pads="plate", arm="c2", metal=80,
+                  mlight=(0.42, 0.97), core=True, fhair="tail", boot="metal"),
+    "tinker5b": W(style="hammer", outfit="coat", c1=(165, (0.42, 0.94), 0.12), c2=(300, (0.3, 0.72), 0.16), glow=150, hat="catalyst", weapon="catalysthammer", back="alembic", trim="gold", pads="plate", arm="white", metal=85,
+                  mlight=(0.48, 0.99), core=True, fhair="long", boot="metal"),
+    # ---- Minstrel: the song
+    "minstrel4": W(style="lute", outfit="coat", c1=(330, (0.34, 0.8), 0.2), c2=(270, (0.18, 0.5), 0.1), glow=200, hat="novacrest", weapon="novaguitar", back="speakers", trim="gold", pads="spike", metal=290, mlight=(0.25, 0.92),
+                   core=True, fhair="twin", boot="metal"),
+    "minstrel5": W(style="lute", outfit="robe", c1=(285, (0.24, 0.66), 0.15), c2=(345, (0.46, 0.94), 0.1), glow=88, hat="spheres", weapon="sphereharp", back="organ", trim="gold", pads="plate", metal=85, mlight=(0.48, 0.99),
+                   core=True, fhair="long", hem_w=0.22),
+    # ---- Minstrel: the dance
+    "minstrel2b": W(style="dual", outfit="gown", c1=(355, (0.42, 0.9), 0.15), c2=(190, (0.4, 0.84), 0.11), glow=350, hat="veilband", weapon="fans", back="ribbons", trim="gold", arm="skin", bare=True, belt="gold", fhair="long",
+                    panel="c2", hem_w=0.19),
+    "minstrel3b": W(style="dual", outfit="gown", c1=(265, (0.36, 0.86), 0.12), c2=(230, (0.55, 0.98), 0.05), glow=220, hat="moontiara", weapon="moonfans", back="ribbons", trim="white", arm="white", bare=True, belt="gold",
+                    fhair="tail", panel="c2", hem_w=0.2, core=True),
+    "minstrel4b": W(style="dual", outfit="coat", c1=(8, (0.32, 0.74), 0.2), c2=(175, (0.34, 0.78), 0.12), glow=95, hat="harlequin", weapon="chakrams", back="ribbons", trim="gold", arm="c2", glove="white", belt="gold",
+                    fhair="twin", core=True, pads="small"),
+    "minstrel5b": W(style="dual", outfit="gown", c1=(185, (0.32, 0.8), 0.13), c2=(320, (0.34, 0.76), 0.2), glow=90, hat="peacock", weapon="starfans", back="tail", trim="gold", arm="c2", bare=True, belt="gold", fhair="long",
+                    panel="gold", hem_w=0.21, core=True, pads="talon"),
+    # ---- Wildcaller: the pack
+    "caller4": W(style="staff", outfit="robe", c1=(70, (0.24, 0.62), 0.09), c2=(150, (0.28, 0.66), 0.12), glow=150, hat="elkcrown", sleeve="c2", weapon="herdcrook", off="wisps", back="furmantle", cape="c1", bare=True, core=True,
+                 fhair="twin", hem_w=0.22, strap="leather"),
+    "caller5": W(style="staff", outfit="robe", c1=(262, (0.18, 0.56), 0.14), c2=(200, (0.55, 0.97), 0.08), glow=200, hat="constellation", sleeve="c1", pads="mantle", weapon="starcrook", off="wisps", back="starcape", cape="c1",
+                 bare=True, core=True, fhair="long", hem_w=0.23, extra=("stars",)),
+    # ---- Wildcaller: the lantern
+    "caller2b": W(style="staff", outfit="robe", c1=(190, (0.18, 0.48), 0.05), c2=(130, (0.32, 0.7), 0.1), glow=145, hat="skullhood", sleeve="c1", weapon="gravelantern", off="wisp", back="ragged", cape="c1", bare=True, trim="c2",
+                  fhair="long"),
+    "caller3b": W(style="staff", outfit="robe", c1=(285, (0.2, 0.52), 0.09), c2=(175, (0.4, 0.86), 0.1), glow=180, hat="bonecrown", sleeve="c1", pads="mantle", mantle="white", weapon="gravelantern", back="ragged", cape="c1",
+                  bare=True, core=True, extra=("wraiths",), fhair="long"),
+    "caller4b": W(style="staff", outfit="robe", c1=(25, (0.24, 0.6), 0.14), c2=(280, (0.18, 0.48), 0.06), glow=72, hat="paperlantern", sleeve="c2", pads="mantle", weapon="soulcage", back="lanterns", bare=True, core=True,
+                  fhair="twin", hem_w=0.21),
+    "caller5b": W(style="staff", outfit="robe", c1=(210, (0.16, 0.48), 0.07), c2=(170, (0.36, 0.82), 0.1), glow=172, hat="ferry", sleeve="c1", pads="mantle", weapon="oar", off="wisps", back="longcape", cape="c1", bare=True,
+                  core=True, extra=("wraiths",), fhair="long", hem_w=0.23),
+})
 ANIMS = {"idle": 4, "walk": 8, "attack": 6, "cast": 2, "hurt": 1, "sit": 1, "dead": 1}
 CELL, FOOT = (124, 124), 34
 HAIR = {"Chestnut": (50, (0.27, 0.7), 0.1), "Gold": (85, (0.42, 0.93), 0.13), "Raven": (280, (0.16, 0.5), 0.03), "Crimson": (22, (0.27, 0.68), 0.18),

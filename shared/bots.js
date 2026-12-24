@@ -1,7 +1,7 @@
 // Simple adventurers that play through the same messages as a client. Used to populate quiet worlds and for soak tests.
 import { newChar } from './world.js';
-import { LINE_IDS, HAIR_COLORS, DYE_COLORS } from './classes.js';
-import { SKILLS, LINE_SKILLS } from './skills.js';
+import { LINE_IDS, CALL, EVOLVE_BASE, TIERS, HAIR_COLORS, DYE_COLORS } from './classes.js';
+import { SKILLS, skillsFor } from './skills.js';
 import { ITEMS, COSTUMES, PETS, canWear } from './items.js';
 import { ext } from './systems.js';
 import { MOBS } from './monsters.js';
@@ -10,15 +10,15 @@ import { duelThink } from './duel.js';
 import { cupIdle } from './cup.js';
 
 const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
-const FOCUS = { vanguard: ['str', 'vit', 'agi'], arcanist: ['int', 'dex'], strider: ['dex', 'agi'], shade: ['str', 'agi', 'luk'], acolyte: ['int', 'vit', 'dex'], tinker: ['str', 'vit', 'dex'], minstrel: ['dex', 'agi', 'int'], caller: ['int', 'dex', 'vit'] };
+const FOCUS = { vanguard: ['str', 'vit', 'agi'], arcanist: ['int', 'dex'], strider: ['dex', 'agi'], shade: ['str', 'agi', 'luk'], acolyte: ['int', 'vit', 'dex'], tinker: ['str', 'vit', 'dex'], minstrel: ['dex', 'agi', 'int'], caller: ['int', 'dex', 'vit'], novice: ['str', 'vit', 'agi'] };
 const LINESAY = ['Anyone up for Elder Bramble later?', 'These slimes have antennas. Why do they have antennas.', 'Refined my weapon to +5. I am never touching it again.', 'Watch out near the pond.', 'Ship lights are bright tonight.', 'Oracle says I am almost ready to evolve.', 'LF party, any level!', 'I heard the Warden dropped a card.', 'Sitting down heals you faster, by the way.'];
 
 export function addBots(world, count, { map = null, level = null } = {}) {
   const bots = [];
   for (let i = 0; i < count; i++) {
-    const line = LINE_IDS[i % LINE_IDS.length], home = map || ['meadow', 'meadow', 'haven', 'rustwood'][i % 4], lv = level || (home === 'rustwood' ? 12 + (i % 6) : 3 + ((i * 3) % 7));
+    const home = map || ['meadow', 'meadow', 'haven', 'rustwood'][i % 4], lv = level || (home === 'rustwood' ? 12 + (i % 6) : i % 8 === 6 ? [74, 28, 57, 43][(i >> 3) % 4] : 4 + ((i * 3) % 8)), line = lv < CALL.lv ? 'novice' : LINE_IDS[(i + (i >> 3)) % LINE_IDS.length]; // the town has somebody to look up to
     const c = newChar({ name: `${NAMES[i % NAMES.length]}${i >= NAMES.length ? i : ''}_bot`, line, sex: i % 2 ? 'f' : 'm', hair: (i * 5) % HAIR_COLORS.length, dye: (i * 3) % DYE_COLORS.length });
-    c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); c.skp = c.job; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
+    c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); while (c.tier < TIERS && lv >= EVOLVE_BASE[c.tier]) c.tier++; if (c.tier > 1) c.br = (i >> 3) % 2; c.skp = c.job + (c.tier - 1) * 20; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
     for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= lv) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `bot${i}${it.slot}`, r: 0, c: [] }; }
     if (i % 3 !== 1) { const k = Object.keys(COSTUMES)[(i * 7 + 2) % 28]; c.equip.costume = { id: `cos_${k}`, u: `b${i}`, r: 0 }; } if (i % 2) { const k = Object.keys(PETS)[(i * 5) % 18]; Object.assign(ext(c), { pets: [{ id: k, n: PETS[k][0], b: 2, x: 0 }], pet: 0 }); }
     const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.bot = true; p.homeMap = home; p.pedlar = home === 'haven' && i % 8 === 2; p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' || home === 'vael', pedlar: home === 'haven' && i % 8 === 2 });
@@ -37,7 +37,7 @@ function cast(p, t) { const ks = Object.keys(p.c.skills).filter((k) => SKILLS[k]
 function think(w, b) {
   const p = b.p; if (p.gone || w.now < b.next) return; b.next = w.now + 0.5 + Math.random() * 0.5; const c = p.c;
   if (p.dead) { if (!b.dieAt) b.dieAt = w.now + 5; else if (w.now > b.dieAt) { b.dieAt = 0; p.rise(0.6); } return; }
-  if (c.pts > 1) for (const k of FOCUS[c.line]) p.recv({ t: 'stat', k, n: 3 }); if (c.skp > 0) { const L = LINE_SKILLS[c.line].slice(0, 4 * c.tier); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } if (c.level > 24) c.xp = 0;
+  if (c.pts > 1) for (const k of FOCUS[c.line]) p.recv({ t: 'stat', k, n: 3 }); if (c.skp > 0) { const L = skillsFor(c); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } if (c.level > 24) c.xp = 0;
   if (Math.random() < 0.002) p.recv({ t: 'chat', c: Math.random() < 0.3 ? 'all' : 'say', m: LINESAY[Math.floor(Math.random() * LINESAY.length)] }); if (Math.random() < 0.004) p.recv({ t: 'emote', e: Math.floor(Math.random() * 12) });
   const foe = p.duel && duelThink(w, p); if (foe) { if (foe !== true) cast(p, foe); return; } if ((p.duelRest || 0) > w.now + 15 || p.dinv) { w.halt(p); return; }
   if (p.cup) { cupIdle(p); return; }

@@ -1,0 +1,6 @@
+// Two places that are not anywhere: the round hall with eight doors, and the spot where the road divides.
+import { plan } from '../plans.js';
+const round = (n, r, f) => Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => { const d = Math.hypot(i - (n - 1) / 2, j - (n - 1) / 2); return d > r ? ' ' : f(i - (n - 1) / 2, j - (n - 1) / 2, d); }).join(''));
+plan('set_doors', { name: 'The Hall of Eight Doors', base: 'marble', patch: 'mosaic', sea: 'clouds', spawn: [23, 26], ambient: [0.92, 0.84, 1.06], air: 'motes', plan: round(27, 10.6, (x, y, d) => (d < 3.4 || (d > 5.8 && d < 7.4) ? ',' : '.')) });
+// two roads side by side, a gap between them, and one place where they meet
+plan('set_fork', { name: 'Where the Road Divides', base: 'crystalf', patch: 'voidtile', sea: 'clouds', spawn: [13, 16], dim: true, ambient: [0.86, 0.78, 1.02], air: 'motes', plan: Array.from({ length: 13 }, (_, j) => Array.from({ length: 44 }, (_, i) => { const a = Math.hypot(i - 4, j - 6) < 4.6, b = Math.hypot(i - 37, j - 6) < 6.4, up = j >= 1 && j <= 4, dn = j >= 8 && j <= 11; return a || b ? (Math.hypot(i - 37, j - 6) < 2.6 ? ',' : '.') : i > 4 && i < 36 && (up || dn) ? ((i - 5) % 8 === 7 ? ',' : '.') : ' '; }).join('')) });

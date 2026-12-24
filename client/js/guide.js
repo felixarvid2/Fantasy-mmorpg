@@ -3,8 +3,8 @@ import { MAPS } from '../shared/maps.js';
 import { route, whereTo, npcAt } from '../shared/way.js';
 import { formName } from '../shared/classes.js';
 import { sfx } from './audio.js';
+import { suits } from './forms.js';
 
-const SUITS = { vanguard: 'Strength and Vitality', arcanist: 'Intellect and Dexterity', strider: 'Dexterity and Agility', shade: 'Agility and Strength', acolyte: 'Intellect and Vitality', tinker: 'Dexterity and Strength', minstrel: 'Dexterity and Agility', caller: 'Intellect and Dexterity' };
 
 export const guideGame = {
   setWay(w) { this.way = w; this.wayLast = ''; if (this.ui) { this.ui.quests(); } },
@@ -31,9 +31,9 @@ export const guideUi = ({ h, btn, store }) => ({
     if (!done && q('s1') === 'active') return { n: 2, t: 'Stand the first watch', s: g.mapId === 'haven' ? 'Go through the town gate. The arrow knows where it is.' : 'Walk into the light.', w: whereTo('s1', 'active', m.quests.s1, g.mapId) };
     if (!done) return { n: 3, t: 'Tell the captain about it', s: 'He is back in Haven. He pays.', w: cap() };
     if (m.skp > 0 && !Object.keys(m.skills).length) return { n: 4, t: 'Learn your first skill', s: 'Open Skills and choose one. It jumps onto your bar by itself.', o: 'skills' };
-    if (m.pts >= 6) return { n: 5, t: 'Grow a little', s: `Open Hero and spend your points. ${SUITS[m.line]} suit a ${formName(m.line, 1)}.`, o: 'char' };
+    if (m.pts >= 6) return { n: 5, t: 'Grow a little', s: m.line === 'novice' ? 'Open Hero and spend your points. Nothing is wasted: they all come back when you choose a class.' : `Open Hero and spend your points. ${suits(m.line, m.br)} suit a ${formName(m.line, m.tr)}.`, o: 'char' };
     if (m.level < 4) return { n: 6, t: 'Reach level 4', s: wild ? (touch ? 'Tap a monster to fight it. Tap the chair to sit and recover.' : 'Click a monster to fight it. Press V to sit and recover, Z to pick things up.') : 'The meadow is full of slimes. They started it.', w: wild ? null : { to: 'meadow', n: 'Hollow Meadow' } };
-    return { n: 7, t: 'You know enough', s: 'Yellow marks are people with stories. In Quests, “Show me the way” points to any of them. At level 20 the Oracle can change what you are.', last: 1 };
+    return { n: 7, t: 'You know enough', s: 'Yellow marks are people with stories. In Quests, “Show me the way” points to any of them. At level 8 the Oracle has eight doors to show you, and behind each one there is a class.', last: 1 };
   },
   stepRow() {
     const W = this.g.way; if (W && W.q) { const st = this.qstate(W.q), w = st && whereTo(W.q, st, this.g.me.quests[W.q], this.g.mapId); if (!w) this.g.way = null; else if (st !== W.st) this.g.way = { ...w, q: W.q, st }; } // the quest moved on: so does the arrow

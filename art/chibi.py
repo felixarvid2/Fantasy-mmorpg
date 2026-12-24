@@ -9,6 +9,8 @@ import math
 from kit import *
 from pixelforge.rig import ik, walk_feet
 
+import regalia
+
 Y = V(0, 1, 0)
 THIGH = SHIN = 0.175
 UPPER = FORE = 0.155
@@ -251,6 +253,7 @@ def body(m, J, L):
             m.sphere(sh + R @ V(0.1, 0.06, 0.08 * z), 0.03, "glow")
     if kind == "mantle":
         m.torus(T(0, 0.31, 0), 0.085, 0.03, L.get("mantle", "c2"), k=0.02, axis=R @ Y)
+    regalia.pads(m, J, kind)
 
 
 def head(m, J, L, sex):
@@ -275,7 +278,7 @@ def head(m, J, L, sex):
         if sex == "m":
             for z, y, x, l in ((-0.14, 0.13, 0.15, 0.09), (-0.05, 0.155, 0.185, 0.1), (0.05, 0.155, 0.185, 0.08), (0.14, 0.13, 0.15, 0.1)):
                 m.capsule(H(x - 0.05, y + 0.03, z * 0.9), H(x + 0.035, y - l, z * 1.15), 0.06, 0.018, "hair", k=0.02)
-            if not hat or hat in ("goggles", "circlet", "band", "halo"):
+            if not hat or hat in ("goggles", "circlet", "band", "halo", "cowlick", "herocap", "wonder", "cometband", "veilband", "sunburst", "trihalo", "voidcrown", "prismcrown", "spheres", "moontiara", "peacock", "catalyst"):
                 for a, r_, y in ((2.2, 0.17, 0.2), (3.1, 0.2, 0.17), (4.0, 0.17, 0.2), (1.2, 0.12, 0.24), (5.0, 0.12, 0.24), (2.6, 0.12, 0.26), (3.7, 0.12, 0.26), (0.2, 0.09, 0.26)):
                     d = V(math.cos(a), 0.55, math.sin(a))
                     b = V(math.cos(a) * r_ * 0.8 - 0.03, y - 0.02, math.sin(a) * r_)
@@ -512,6 +515,8 @@ def hats(m, J, L, hat):
         m.ellipsoid(H(-0.01, 0.02, 0), (0.262, 0.262, 0.262), "metal", R=Rh)
         m.ellipsoid(H(0.06, 0.0, 0), (0.215, 0.15, 0.215), "visor", R=Rh)
         m.torus(H(-0.01, -0.2, 0), 0.16, 0.035, "c1", axis=Rh @ Y)
+    elif hat:
+        regalia.hat(m, J, L, hat)
 
 
 def back(m, J, L):
@@ -591,6 +596,10 @@ def back(m, J, L):
             m.sphere(b, 0.052, "c1")
             m.box(c, (0.07, 0.045, 0.045), "c1", R=R, r=0.02)
             m.sphere(c + R @ V(0.075, 0, 0), 0.028, "glow")
+    elif kind:
+        regalia.back(m, J, L, kind)
+    for e in L.get("extra", ()):
+        regalia.extra(m, J, L, e)
 
 
 def arms_items(m, J, L):
@@ -826,6 +835,8 @@ def arms_items(m, J, L):
         m.box(hl - fa * 0.03, (0.105, 0.08, 0.08), "c1", R=basis(fa), r=0.03)
         m.sphere(hl + fa * 0.075, 0.036, "glow")
         m.torus(hl - fa * 0.12, 0.066, 0.018, "metal", axis=fa)
+    regalia.weapon(m, J, L, w)
+    regalia.off(m, J, L, o)
 
 
 def build(L, sex, pose):

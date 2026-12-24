@@ -686,6 +686,11 @@ TINTS = "chart:amber potion:fire potion:cyan potion:gold rock:amber rock:lime2 r
 RELIC = dict(sword=("gold", "white"), staff=("dark", "violet"), bow=("white", "amber"), dagger=("dark", "violet"), mace=("gold", "amber"), hammer=("gold", "lime"), lute=("violet", "amber"), bell=("white", "lime"))
 
 
+if __name__ == "__main__":  # sigils draws with the glyphs above, so it can only come in once they exist
+    import sigils
+    SKILL.update({k: (lambda m, r=r: sigils.draw(m, r)) for k, r in sigils.NEW.items()})
+
+
 def names():
     out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)] + [f"relic:{g}" for g in RELIC]
     return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES] + [f"ins:{n}" for n in instruments.NAMES]))
@@ -740,7 +745,7 @@ def one(name):
 
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "see":  # python3 icons.py see out.png name...
-    got = dict(one(n) for n in names() if n.split(":")[0] in sys.argv[3:])
+    got = dict(one(n) for n in names() if n.split(":")[0] in sys.argv[3:] or n in sys.argv[3:])
     im = Image.fromarray(np.concatenate([np.concatenate([v, np.zeros((SIZE, 2), np.uint8)], 1) for v in got.values()], 1), "P")
     im.putpalette(lut(PAL).tobytes())
     im.convert("RGB").resize((im.width * 3, im.height * 3), 0).save(sys.argv[2])

@@ -9,13 +9,14 @@ import { WebSocketServer } from 'ws';
 import { World, newChar } from '../shared/world.js';
 import { dropPost } from '../shared/post.js';
 import { seasonOf } from '../shared/maps.js';
+import { trOf } from '../shared/classes.js';
 import { addBots } from '../shared/bots.js';
 import { openDb } from './db.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const TICK = 100, SLOTS = 4;
-const brief = (c) => ({ name: c.name, line: c.line, tier: c.tier, sex: c.sex, hair: c.hair, dye: c.dye, level: c.level, job: c.job, map: c.map });
+const brief = (c) => ({ name: c.name, line: c.line, tier: c.tier, tr: trOf(c), sex: c.sex, hair: c.hair, dye: c.dye, level: c.level, job: c.job, map: c.map });
 
 // everything that belongs to the game, for the copy that an installed client keeps
 let files = null, filesAt = 0;
@@ -57,7 +58,7 @@ export function start({ port = 8080, host, dbFile = join(ROOT, 'data', 'world.db
       async register(m) { const u = String(m.u || ''), p = String(m.p || ''); if (!/^[\p{L}\p{N}_-]{3,20}$/u.test(u)) return err('Account names are 3-20 letters or digits.'); if (p.length < 8 || p.length > 200) return err('Passwords need at least 8 characters.'); if (limited(ip)) return err('Too many attempts. Wait a minute.'); auth(await db.register(u, p), u); },
       async login(m) { if (limited(ip)) return err('Too many attempts. Wait a minute.'); const u = String(m.u || '').slice(0, 40); auth(await db.login(u, String(m.p || '').slice(0, 200)), u); },
       async resume(m) { const s = tokens.get(String(m.token || '')); if (!s || Date.now() - s.t > 7 * 864e5) return send({ t: 'expired' }); tokens.delete(m.token); auth(s.id, s.name); },
-      create(m) { if (!account) return; if (db.chars(account).length >= SLOTS) return err('All character slots are used.'); let c; try { c = newChar({ name: String(m.name || ''), line: String(m.line || ''), sex: m.sex, hair: m.hair, dye: m.dye }); } catch (e) { return err(e.message); } if (db.nameTaken(c.name)) return err('That name is taken.'); db.addChar(account, c); list(); },
+      create(m) { if (!account) return; if (db.chars(account).length >= SLOTS) return err('All character slots are used.'); let c; try { c = newChar({ name: String(m.name || ''), line: dev && m.line ? String(m.line) : 'novice', sex: m.sex, hair: m.hair, dye: m.dye }); } catch (e) { return err(e.message); } if (db.nameTaken(c.name)) return err('That name is taken.'); db.addChar(account, c); list(); },
       remove(m) { if (!account) return; const name = String(m.name || ''); if (world.players.has(name.toLowerCase())) return err('That character is online.'); flush(); const was = db.char(account, name); db.delChar(account, name); if (was) dropPost(world, name); list(); },
       enter(m) {
         if (!account || player) return; if (world.players.size >= maxPlayers) return err('The world is full. Try again soon.'); const name = String(m.name || ''), on = world.players.get(name.toLowerCase());

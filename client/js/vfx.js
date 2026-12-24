@@ -2,6 +2,7 @@
 import { SKILLS } from '../shared/skills.js';
 import { A, drawFx } from './assets.js';
 import { EL_COLOR } from '../shared/formulas.js';
+import { cook, simmer, words, PIC, drawBit } from './spells.js';
 
 export const iso = (x, y) => [(x - y) * 32, (x + y) * 16];
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
@@ -11,6 +12,7 @@ const FIELD = { blackhole: 'vortex', eclipse: 'vortex', voidrift: 'vortex' };
 
 export class Vfx {
   constructor() { this.p = []; this.e = []; this.fields = new Map(); this.shake = 0; }
+  ramp(c) { return ramp(c); }
   clear() { this.p = []; this.e = []; this.fields.clear(); this.shake = 0; }
   // ---- emitters. Positions are world tiles, z is height in pixels.
   part(x, y, z, o) { if (this.p.length < 1400) this.p.push({ x, y, z, vx: 0, vy: 0, vz: 0, g: 0, t: 0, life: 0.6, s: 2, c: RAMP.neutral, drag: 0, ...o }); }
@@ -31,13 +33,16 @@ export class Vfx {
 
   // ---- events from the server
   basic(a, b, ranged, el, line) {
+    if (b && a.k === 'p' && a.tr > 10 && line === 'acolyte') { cook(this, 'punch:gold', { x: b.x, y: b.y }, a, b, a, 'gold', 0); return; } if (b && ranged && line === 'novice') { this.shot(a, b, 'gold', { pic: 'stone', arc: 14, speed: 17 }); return; }
     if (!b) return; if (ranged) { if (line === 'minstrel') { this.shot(a, b, 'blood', { note: true, s: 4, speed: 17 }); return; } const mag = line === 'arcanist' || line === 'acolyte' || line === 'caller'; this.shot(a, b, line === 'arcanist' ? 'void' : line === 'acolyte' ? 'light' : line === 'caller' ? 'heal' : a.k === 'm' ? el || 'neutral' : a.k === 's' ? 'volt' : 'cyan', { arrow: line === 'strider', s: mag ? 5 : 3, speed: 20 }); } else this.slash((a.x + b.x) / 2, (a.y + b.y) / 2, Math.atan2(...iso(b.x - a.x, b.y - a.y).reverse()), a.k === 'm' ? 'blood' : a.k === 's' ? 'cyan' : line === 'shade' ? 'blood' : line === 'tinker' ? 'gold' : 'cyan', { r: a.k === 'm' ? 16 : 24 });
   }
   impact(b, el, crit) { this.burst(b.x, b.y, 22, el === 'neutral' ? (crit ? 'gold' : 'neutral') : el, crit ? 14 : 6, crit ? 2.6 : 1.6); this.anim('impact', b.x, b.y, crit ? 'gold' : el === 'neutral' ? 'neutral' : el, crit ? 0.3 : 0.2, { z: 22, s: crit ? 1.15 : 0.6 }); }
   skill(m, a, b) {
     const s = SKILLS[m.k], x = m.x, y = m.y, P = a || { x, y }, el = s ? s.el || { arcanist: 'void', acolyte: 'light', shade: 'blood', tinker: 'gold', strider: 'heal', vanguard: 'cyan', minstrel: 'blood', caller: 'heal' }[s.line] : 'neutral', r = m.r || 1.4;
     const ang = Math.atan2(...iso(x - P.x, y - P.y).reverse());
+    if (s && s.v && s.type !== 'field') { cook(this, s.v, m, a, b, P, el, ang); return; } if (s && s.v) { this.rune(x, y, r, el, 0.9); this.ring(x, y, r, el); return; }
     switch (m.k) {
+      case 'nottoday': this.beam(x, y, 'gold', { w: 30, life: 1 }); this.rune(x, y, 2, 'light', 1.4); this.rise(x, y, 1, 'gold', 40); for (let i = 0; i < 3; i++) this.ring(x, y, 1.6 + i, 'light', 0.8, { delay: i * 0.12 }); this.jolt(5); break;
       case 'bash': case 'wallop': this.slash(x, y, ang, el, { r: 34, life: 0.28 }); this.ring(x, y, 1.1, el); this.burst(x, y, 14, el, 14); this.jolt(3); break;
       case 'provoke': this.anim('impact', P.x, P.y, 'blood', 0.35, { z: 44, s: 1 }); for (let i = 0; i < 3; i++) this.ring(P.x, P.y, 4, 'blood', 0.6, { delay: i * 0.12 }); break;
       case 'sweep': this.add('spin', { x: P.x, y: P.y, r: 2.4, c: RAMP.cyan, life: 0.35 }); this.ring(P.x, P.y, 2.4, 'cyan', 0.35); break;
@@ -119,6 +124,7 @@ export class Vfx {
   }
   fieldTick(f, dt) {
     const at = (r = f.r) => { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; return [f.x + Math.cos(a) * d, f.y + Math.sin(a) * d]; }, go = (rate) => Math.random() < dt * rate;
+    const v = SKILLS[f.k] && SKILLS[f.k].v; if (v) { simmer(this, v, f, dt, at, go); return; }
     switch (f.k) {
       case 'thunder': case 'magfield': if (go(f.k === 'thunder' ? 7 : 3)) this.bolt(...at(), 'volt'); break; case 'meteor': if (go(4)) { const [x, y] = at(); this.add('fall', { x, y, c: RAMP.fire, life: 0.45, big: true, light: 60, b: { x, y }, end: (q) => this.boom(q.x, q.y, 1.5, 'fire') }); } break;
       case 'blackhole': if (go(40)) this.suck(f.x, f.y, f.r, 'void', 2); break; case 'orbital': case 'judgement': if (go(6)) this.beam(...at(), 'light', { w: f.k === 'orbital' ? 12 : 18, life: 0.35 }); break;
@@ -132,7 +138,7 @@ export class Vfx {
   }
   drawFloor(g, cx, cy) { // on the ground, under every sprite
     for (const f of this.fields.values()) { const [sx, sy] = iso(f.x, f.y), X = Math.round(sx - cx), Y = Math.round(sy - cy), W = f.r * 45.25, c = RAMP[SKILLS[f.k]?.el] || RAMP.light, a = Math.min(1, f.t * 4, (f.life - f.t) * 3);
-      const dark = f.k === 'blackhole' || f.k === 'eclipse', L = FIELD[f.k] || 'rune', n = L === 'vortex' ? 112 : 104; const soft = f.fw && !dark ? 0.45 : 1; g.globalAlpha = 0.3 * a * soft; g.fillStyle = dark ? '#1a0a30' : c[1]; ell(g, X, Y, W, W / 2); g.fill(); g.globalAlpha = 0.85 * a * soft; if (f.k !== 'snare') drawFx(g, L, Math.floor(f.t * (L === 'vortex' ? 14 : 7)) % 8, c, X, Y, W / n); else { g.strokeStyle = c[1]; g.lineWidth = 2; ell(g, X, Y, W, W / 2); g.stroke(); }
+      const v = SKILLS[f.k]?.v, pit = v && words(v).some((q) => q.w === 'suck' || q.w === 'vortex'), dark = f.k === 'blackhole' || f.k === 'eclipse' || pit, L = FIELD[f.k] || (dark ? 'vortex' : 'rune'), n = L === 'vortex' ? 112 : 104; const soft = f.fw && !dark ? 0.45 : 1; g.globalAlpha = 0.3 * a * soft; g.fillStyle = dark ? '#1a0a30' : c[1]; ell(g, X, Y, W, W / 2); g.fill(); g.globalAlpha = 0.85 * a * soft; if (f.k !== 'snare') drawFx(g, L, Math.floor(f.t * (L === 'vortex' ? 14 : 7)) % 8, c, X, Y, W / n); else { g.strokeStyle = c[1]; g.lineWidth = 2; ell(g, X, Y, W, W / 2); g.stroke(); }
       if (f.k === 'blackhole') { g.globalAlpha = a; g.fillStyle = '#07030f'; ell(g, X, Y - 16, 22 + Math.sin(f.t * 9) * 2, 20); g.fill(); g.lineWidth = 2; g.strokeStyle = c[1]; ell(g, X, Y - 16, 34, 11); g.stroke(); } if (f.k === 'snare') { g.fillStyle = c[1]; g.fillRect(X - 2, Y - 3, 4, 4); } }
     for (const e of this.e) if (e.k === 'anim' && e.floor && !(e.delay > 0) && A.fx) { const [sx, sy] = iso(e.x, e.y), f = e.t / e.life, n = A.fx.n[e.n], W = (e.r * 45.25) / (e.n === 'vortex' ? 112 : 104), k = W * (0.6 + 0.4 * Math.min(1, f * 5)); g.globalAlpha = Math.min(1, f * 8, (1 - f) * 4) * 0.9; drawFx(g, e.n, Math.floor((e.t / (e.loop || e.life)) * n) % n, e.c, Math.round(sx - cx), Math.round(sy - cy), k); }
     for (const e of this.e) if (e.floor && e.k === 'tele' && !(e.delay > 0)) { const [sx, sy] = iso(e.x, e.y), X = Math.round(sx - cx), Y = Math.round(sy - cy), W = e.r * 45.25, f = e.t / e.life;
@@ -151,7 +157,9 @@ export class Vfx {
       else if (e.k === 'bolt') { g.globalAlpha = f < 0.5 ? 1 : 2 - f * 2; for (const [w, col] of [[5, c[2]], [2, c[0]]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); let px = X + Math.sin(e.seed) * 30, py = Y - 230; g.moveTo(px, py); for (let i = 1; i <= 9; i++) { const q = i / 9; g.lineTo(X + Math.sin(e.seed) * 30 * (1 - q) + (i < 9 ? Math.sin(e.seed * 7 + i * 5 + Math.floor(e.t * 24)) * 13 : 0), Y - 230 * (1 - q)); } g.stroke(); } }
       else if (e.k === 'beam') { const q = f < 0.15 ? f / 0.15 : f > 0.55 ? (1 - f) / 0.45 : 1, w = (e.w / 15) * (0.25 + 0.75 * q), i = Math.floor(e.t * 22) % 8; g.globalAlpha = Math.min(1, q * 1.6); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.35; g.fillStyle = c[2]; ell(g, X, Y, w * 34, w * 17); g.fill(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, q * 1.6); drawFx(g, 'pillar', i, c, X, Y, w, 1.5); }
       else if (e.k === 'spike') { const up = f < 0.2 ? f / 0.2 : f > 0.75 ? (1 - f) / 0.25 : 1, k = e.h / 36; e.v ??= Math.floor(Math.random() * 6); g.save(); g.beginPath(); g.rect(X - 60, Y - 160, 120, 164); g.clip(); drawFx(g, 'crystal', e.v, c, X, Y + 2 + Math.round((1 - up) * 50 * k), e.lean > 0 ? k : -k, k); g.restore(); }
-      else if (e.k === 'shot') { const Z = Y - Math.round(e.h ?? e.z), [bx, by] = iso(e.b.x - e.a.x, e.b.y - e.a.y), a = Math.atan2(by, bx); if (e.note) this.glyph(g, X, Z, e.s, c); else if (e.hound) { const w = bx < 0 ? -1 : 1, up = Math.sin(e.t * 22) * 3; g.globalAlpha = 0.85 * Math.min(1, (1 - f) * 5, f * 6); for (const [k, col] of [[2, c[2]], [0, c[1]]]) { g.fillStyle = col; ell(g, X, Z - 8 + up, 13 + k, 6 + k); g.fill(); ell(g, X + 13 * w, Z - 14 + up, 6 + k, 5 + k); g.fill(); g.fillRect(X + 12 * w - 2, Z - 23 + up - k, 3, 6); g.fillRect(X - 11 - k, Z - 5 + up, 3 + k, 8 - up); g.fillRect(X + 8, Z - 5 + up, 3 + k, 8 + up); g.fillRect(X - (w > 0 ? 22 : -14), Z - 14 + up, 9, 3); } g.fillStyle = c[0]; g.fillRect(X + 15 * w, Z - 16 + up, 2, 2); g.globalAlpha = 1; } else if (e.arrow) { for (const [w, col, L] of [[3, c[2], 16], [1, c[0], 18]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(X, Z); g.lineTo(X - Math.cos(a) * L, Z - Math.sin(a) * L); g.stroke(); } } else if (!e.bomb && e.s >= 5) { drawFx(g, 'orb', Math.floor(e.t * 18) % 6, c, X, Z, e.s / 8.5); } else { g.fillStyle = e.bomb ? '#2a2a3c' : c[2]; ell(g, X, Z, e.s + 2, e.s + 2); g.fill(); g.fillStyle = e.bomb ? '#ffb347' : c[1]; ell(g, X - 1, Z - 1, e.s * 0.7, e.s * 0.7); g.fill(); g.fillStyle = c[0]; g.fillRect(X - 1, Z - 2, 2, 2); } }
+      else if (e.k === 'shot') { const Z = Y - Math.round(e.h ?? e.z), [bx, by] = iso(e.b.x - e.a.x, e.b.y - e.a.y), a = Math.atan2(by, bx); if (e.note) this.glyph(g, X, Z, e.s, c); else if (e.pic) PIC[e.pic](g, X, Z, a, c, e.t, bx < 0 ? -1 : 1); else if (e.hound) { const w = bx < 0 ? -1 : 1, up = Math.sin(e.t * 22) * 3; g.globalAlpha = 0.85 * Math.min(1, (1 - f) * 5, f * 6); for (const [k, col] of [[2, c[2]], [0, c[1]]]) { g.fillStyle = col; ell(g, X, Z - 8 + up, 13 + k, 6 + k); g.fill(); ell(g, X + 13 * w, Z - 14 + up, 6 + k, 5 + k); g.fill(); g.fillRect(X + 12 * w - 2, Z - 23 + up - k, 3, 6); g.fillRect(X - 11 - k, Z - 5 + up, 3 + k, 8 - up); g.fillRect(X + 8, Z - 5 + up, 3 + k, 8 + up); g.fillRect(X - (w > 0 ? 22 : -14), Z - 14 + up, 9, 3); } g.fillStyle = c[0]; g.fillRect(X + 15 * w, Z - 16 + up, 2, 2); g.globalAlpha = 1; } else if (e.arrow) { for (const [w, col, L] of [[3, c[2], 16], [1, c[0], 18]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(X, Z); g.lineTo(X - Math.cos(a) * L, Z - Math.sin(a) * L); g.stroke(); } } else if (!e.bomb && e.s >= 5) { drawFx(g, 'orb', Math.floor(e.t * 18) % 6, c, X, Z, e.s / 8.5); } else { g.fillStyle = e.bomb ? '#2a2a3c' : c[2]; ell(g, X, Z, e.s + 2, e.s + 2); g.fill(); g.fillStyle = e.bomb ? '#ffb347' : c[1]; ell(g, X - 1, Z - 1, e.s * 0.7, e.s * 0.7); g.fill(); g.fillStyle = c[0]; g.fillRect(X - 1, Z - 2, 2, 2); } }
+      else if (e.k === 'bit') drawBit(g, e, X, Y, f);
+      else if (e.k === 'lock') { const r = e.r * 45 * (1.9 - 0.9 * Math.min(1, f * 3)); g.globalAlpha = Math.min(1, (1 - f) * 3); g.strokeStyle = c[1]; g.lineWidth = 2; ell(g, X, Y - 18, r, r * 0.6); g.stroke(); ell(g, X, Y - 18, r * 0.45, r * 0.27); g.stroke(); for (const [u, v] of [[1, 0], [-1, 0], [0, 0.6], [0, -0.6]]) { g.fillStyle = c[0]; g.fillRect(Math.round(X + u * r - (u ? 6 : 1)), Math.round(Y - 18 + v * r - (v ? 5 : 1)), u ? 12 : 2, v ? 10 : 2); } }
       else if (e.k === 'note') { g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); this.glyph(g, X + Math.sin(e.t * e.w) * 5, Y - 14 - f * e.h, e.s, c); }
       else if (e.k === 'rail') { const [ax, ay] = iso(e.a.x, e.a.y), [bx, by] = iso(e.b.x, e.b.y); g.globalAlpha = 1 - f; for (const [w, col] of [[7 * (1 - f), c[2]], [2, c[0]]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(ax - cx, ay - cy - 26); g.lineTo(bx - cx, by - cy - 26); g.stroke(); } }
       else if (e.k === 'fall') { const h = (1 - f) * 190, dx = e.big ? (1 - f) * -90 : (1 - f) * -20; if (e.big) { for (let i = 5; i >= 0; i--) { g.fillStyle = c[Math.min(3, i >> 1)]; ell(g, X + dx - i * 5, Y - h - i * 10, 10 - i, 10 - i); g.fill(); } g.fillStyle = '#5a3030'; ell(g, X + dx, Y - h, 7, 7); g.fill(); } else { g.strokeStyle = c[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(X + dx, Y - h); g.lineTo(X + dx - 2, Y - h - 16); g.stroke(); } }

@@ -1,11 +1,13 @@
 // Duels: two heroes, one flag and a ring of grass. Nobody dies, nobody loses anything, and everything is put back afterwards.
 import { damage, hitChance } from './formulas.js';
 import { count, sendExt } from './systems.js';
-const MIND = 0.4, EDGE = { vanguard: 1.2, arcanist: 1.6, strider: 1, shade: 0.92, acolyte: 0.82, tinker: 0.55, minstrel: 1.75, caller: 1.08 }; // set from a few hundred fights between computer-run heroes
+const MIND = 0.4, EDGE = { vanguard: [0.78, 0.7], arcanist: [1.7, 1.7], strider: [1.52, 0.95], shade: [1.28, 0.64], acolyte: [2.1, 1], tinker: [1.02, 0.61], minstrel: [1.18, 1], caller: [1.12, 1.16], novice: [1, 1] }; // by road; set from a few hundred fights between computer-run heroes
 export const RING = 9, LONG = 150, COUNT = 4, EVEN = 3; // reach of the ring, seconds, the count, levels apart before it is evened out
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), one = (l) => l[Math.floor(Math.random() * l.length)];
 const YES = ['Right. Mind the flowers.', 'I have been waiting ALL DAY.', 'Oh! Yes! Let me put my sandwich down.', 'Fine. But if I cry, you did not see it.', 'You are on. No biting.'], WON = ['Ha! ...I mean, good fight.', 'I WON? I won!', 'Again? No? Good.', 'That was the wrong end of my weapon, even.'], LOST = ['Ow. Fair.', 'I slipped. We all saw it.', 'You are good at this.', 'I would like my sandwich back now.', 'One more! ...No. Actually, no.'], CROWD = ['Ooooh!', 'My money was on the other one.', 'I saw that!', 'Is it over?', 'Lovely footwork.'];
 export const duelists = (a, b) => !!(a.duel && a.duel === b.duel && a.duel.on && a !== b);
+const FIRST = { vanguard: 1.2, arcanist: 1.6, strider: 1, shade: 0.92, acolyte: 0.82, tinker: 0.55, minstrel: 1.75, caller: 1.08, novice: 1 }; // before the roads divide, and whenever the levels are evened out
+const edge = (p) => (p.c.tier > 1 && !p.duel.even ? EDGE[p.c.line][p.c.br || 0] : FIRST[p.c.line]);
 export const duelScale = (a, b) => { const p = a.k === 's' ? a.owner : a; return duelists(p, b) ? p.duel.f.get(p) * (a.k === 's' ? 0.45 : 1) : 0.45; }; // blows between players are softer than those that monsters get
 const free = (p) => !(p.gone || p.dead || p.duel || p.trade || p.shop || p.cup || p.lock || p.glide || p.gig || (p.nines && !p.nines.over) || p.z.inst || p.z.stage || p.z.keep || p.z.def.pvp || p.z.map === 'derby') && p.w.now - p.lastHit > 4;
 const seen = (D, m) => { for (const p of D.z.players) if (Math.hypot(p.x - D.x, p.y - D.y) < 24 || p === D.a || p === D.b) p.send(m); };
@@ -15,10 +17,10 @@ export function startDuel(w, a, b, done, long = LONG) { // done: for whoever kee
   const D = { a, b, z: a.z, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: w.now + COUNT, on: false, done, long, share: new Map(), f: new Map(), was: new Map(), out: new Map(), even: Math.abs(a.c.level - b.c.level) > EVEN };
   for (const [p, q] of [[a, b], [b, a]]) {
     p.duel = D; w.halt(p); p.tgt = null; p.intent = null; p.endTrade(); if (p.mount) p.recv({ t: 'mount' }); if (p.sit) p.setSit(false); D.was.set(p, [p.hp, p.sp]); for (const k in p.st) w.cure(p, k);
-    const T = { ...q.D, el: 'neutral', race: 'humanoid', hp: q.hpMax }, hand = damage(p.D, T, { rnd: () => 0.5 }) * p.D.aps * hitChance(p.D.hit, q.D.flee), mind = damage(p.D, T, { mag: true, mult: 1.8, rnd: () => 0.5 }) * MIND; D.f.set(p, EDGE[p.c.line] * q.hpMax / (17 * Math.max(1, hand, mind))); // blows or spells, whichever this hero lives by
+    const T = { ...q.D, el: 'neutral', race: 'humanoid', hp: q.hpMax }, hand = damage(p.D, T, { rnd: () => 0.5 }) * p.D.aps * hitChance(p.D.hit, q.D.flee), mind = damage(p.D, T, { mag: true, mult: 1.8, rnd: () => 0.5 }) * MIND; D.f.set(p, edge(p) * q.hpMax / (17 * Math.max(1, hand, mind))); // blows or spells, whichever this hero lives by
     p.hp = p.hpMax; p.sp = p.D.spMax; p.meHp(); p.me();
   }
-  if (!D.even) { const k = Math.min(D.f.get(a) / EDGE[a.c.line], D.f.get(b) / EDGE[b.c.line]); for (const p of [a, b]) D.f.set(p, k * EDGE[p.c.line]); } // close in level: whoever is stronger stays stronger, and only the pace is set
+  if (!D.even) { const k = Math.min(D.f.get(a) / edge(a), D.f.get(b) / edge(b)); for (const p of [a, b]) D.f.set(p, k * edge(p)); } // close in level: whoever is stronger stays stronger, and only the pace is set
   D.flag = D.z.add({ id: w.nextId(), k: 'g', st1: 1, s: 'banner', x: D.x, y: D.y }); (w.duels = w.duels || new Set()).add(D); seen(D, { t: 'duel', s: 'count', a: a.id, b: b.id, an: a.c.name, bn: b.c.name, x: D.x, y: D.y, r: RING, n: COUNT, even: D.even ? 1 : 0 }); return D;
 }
 export function endDuel(w, D, won, why) {

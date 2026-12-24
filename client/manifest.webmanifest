@@ -1,7 +1,7 @@
 {
   "name": "Hollowstar Online",
   "short_name": "Hollowstar",
-  "description": "An isometric science-fantasy role-playing game: eight classes, two evolutions, stories that play out around you.",
+  "description": "An isometric science-fantasy role-playing game: eight classes, two roads of four evolutions, stories that play out around you.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

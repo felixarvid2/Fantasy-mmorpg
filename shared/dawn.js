@@ -1,6 +1,7 @@
 // Rebirth. At the very top there is nowhere left to go but round: level one again, any class, and one lasting gift from the life before.
 import { LINES } from './classes.js';
 import { ITEMS } from './items.js';
+export const REBIRTH = false; // switched off for now: the Oracle does not offer it. Heroes who have already begun again keep what they were given
 export const DAWNS = 5;
 export const GIFTS = {
   hide: ['A thicker skin', { hpp: 8, defp: 4 }, 'It has been hit by everything, and it kept a list.'], hand: ['A surer hand', { atkp: 5, matkp: 5 }, 'It knows where to aim before you do.'], feet: ['Quicker feet', { movep: 3, aspdp: 4, flee: 8 }, 'They remember every red circle.'], luck: ['Better luck', { dropp: 12, crit: 3 }, 'You have had the bad sort already.'], mind: ['A longer memory', { xpp: 12, spp: 10 }, 'Every lesson only has to be learned one and a half times.'],

@@ -8,6 +8,7 @@ import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_S
 import { MAPS, findPath, walkable } from './maps.js';
 import { RECIPES, craftXp } from './craft.js';
 import { FEATS, FEAT } from './feats.js';
+import { trOf } from './classes.js';
 import { makeContract, QUESTS } from './quests.js';
 import { STORY_IDS, TALES, TALE_IDS } from './tales/index.js';
 import { weatherAt } from './sky.js';
@@ -150,7 +151,7 @@ function spire(w, s, now) {
   const near = PLAIN.filter((k) => Math.abs(MOBS[k].level - L) < 7), pool = near.length ? near : PLAIN.filter((k) => MOBS[k].level > 58), n = (f % 5 ? 5 : 2) + Math.min(5, Math.floor(f / 6)) + (team - 1) * 2, a = pick(pool), b = pick(pool); for (let i = 0; i < n; i++) { const m = put(i % 3 ? a : b); if (f > 8 && i === 0 && f % 3 === 0) makeElite(m); }
   Z.at(20, 20, { t: 'fx', k: 'rift', i: 0, b: 0, x: 20, y: 20, r: 6 }); tellSpire(w, s);
 }
-export function rank(w, k, p, v) { const l = (w.meta.board[k] = (w.meta.board[k] || []).filter((q) => q.n !== p.c.name)); l.push({ n: p.c.name, v, l: p.c.line, tr: p.c.tier }); l.sort((a, b) => b.v - a.v); l.length = Math.min(20, l.length); w.metaDirty = true; }
+export function rank(w, k, p, v) { const l = (w.meta.board[k] = (w.meta.board[k] || []).filter((q) => q.n !== p.c.name)); l.push({ n: p.c.name, v, l: p.c.line, tr: trOf(p.c) }); l.sort((a, b) => b.v - a.v); l.length = Math.min(20, l.length); w.metaDirty = true; }
 
 // ---- guilds
 export const guildOnline = (w, g) => g.m.map((q) => w.players.get(q.n.toLowerCase())).filter(Boolean);

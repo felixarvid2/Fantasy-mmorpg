@@ -261,12 +261,12 @@ export const TOKEN_SHOP = {
   seal: { tonic: ['seal', 3], clover: ['seal', 3], staralloy: ['seal', 3], aetherore: ['seal', 2], egg_petalwing: ['seal', 30], egg_cogbeetle: ['seal', 30], egg_starwing: ['seal', 60], cos_plushie: ['seal', 50], mnt_rug: ['seal', 45], starcore: ['seal', 1], runeshard: ['seal', 1] },
 };
 export const sellPrice = (it) => Math.max(1, Math.floor(it.price * (it.kind === 'gear' ? 0.25 : it.kind === 'mat' ? 1 : 0.4)));
-export const canWear = (it, c) => it.kind === 'gear' && c.level >= it.lvl && (!it.lines || it.lines.includes(c.line));
+export const canWear = (it, c) => it.kind === 'gear' && c.level >= it.lvl && (!it.lines || it.lines.includes(c.line) || (c.line === 'novice' && !it.unique)); // somebody without a calling tries everything on
 
 export const MOD_NAME = {
   str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK', atk: 'ATK', matk: 'MATK', def: 'DEF', mdef: 'MDEF', hp: 'Max HP', sp: 'Max SP', hpp: 'Max HP %', spp: 'Max SP %', atkp: 'ATK %', matkp: 'MATK %',
   hit: 'HIT', flee: 'FLEE', crit: 'Critical %', critdmg: 'Critical damage %', aspdp: 'Attack speed %', movep: 'Move speed %', castp: 'Cast time -%', dmgred: 'Damage taken -%', xpp: 'Experience %', dropp: 'Drop chance %', reflect: 'Reflect %', lifesteal: 'Life steal %',
-  hpregen: 'HP regen %', spregen: 'SP regen %', healp: 'Healing %', sump: 'Spirit power %', range: 'Range', defp: 'DEF %',
+  hpregen: 'HP regen %', spregen: 'SP regen %', healp: 'Healing %', sump: 'Spirit power %', range: 'Range', defp: 'DEF %', cdp: 'Skill cooldowns -%', spc: 'SP costs -%', rage: 'Damage when badly hurt %', dbl: 'Chance to strike twice %', wall: 'Barrier, share of max HP %', nott: 'Gets up again with HP %',
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export function describeMods(mods) {

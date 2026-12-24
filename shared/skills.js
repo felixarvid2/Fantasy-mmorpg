@@ -1,4 +1,5 @@
-// 96 skills: 12 per class line, 4 per tier. Values are [at level 1, per extra level].
+import { MORE } from './skills2.js';
+// Per class line: 4 skills for the first form, and 4 for every later form on either road; the ones that came later are in skills2.js. Values are [at level 1, per extra level].
 // type: passive | hit | field | heal | buff | dash | summon | taunt | res | cleanse
 // aim:  enemy | self | ally | ground | none
 const P = (mods, desc, max = 5) => ({ type: 'passive', mods, desc, max });
@@ -123,12 +124,18 @@ const T = {
 
 export const SKILLS = {};
 export const LINE_SKILLS = {};
-for (const [line, rows] of Object.entries(T)) {
-  LINE_SKILLS[line] = rows.map(([id, name, def], i) => {
-    SKILLS[id] = { id, name, line, tier: Math.floor(i / 4) + 1, req: {}, dmg: 'phys', aim: 'none', ...def };
-    return id;
-  });
-}
+const COST = [[8, 1], [20, 2], [34, 3], [46, 4], [60, 5]]; // SP by form, for rows that do not say
+const THRIFT = { arcanist: [1, 1], acolyte: [1, 0.6], caller: [1, 1], minstrel: [0.65, 0.65], novice: [0.55] }, cost = (line, br, t) => COST[t - 1].map((n) => Math.round(n * (THRIFT[line] || [0.5, 0.5])[br] * 10) / 10); // those who fight with their hands have a far smaller pool
+const add = (line, rows, tier, br) => rows.forEach(([id, name, def], i) => {
+  if (SKILLS[id]) throw new Error(`Two skills are called ${id}.`);
+  SKILLS[id] = { id, name, line, tier: tier + Math.floor(i / 4), br, req: {}, dmg: 'phys', aim: 'none', ...(def.type === 'passive' || def.sp ? {} : { sp: cost(line, br, tier + Math.floor(i / 4)) }), ...def }; (LINE_SKILLS[line] = LINE_SKILLS[line] || []).push(id);
+});
+for (const [line, rows] of Object.entries(T)) { add(line, rows, 1, 0); add(line, MORE[line][0], 4, 0); add(line, MORE[line][1], 2, 1); }
+add('novice', MORE.novice, 1, 0);
+// first forms are shared by both roads; from the second form on, a skill belongs to one of them. Whoever stayed without a calling may also borrow every first-form skill, once they have evolved
+export const canLearn = (s, c) => (s.line === c.line ? s.tier <= c.tier && (s.tier === 1 || s.br === (c.br || 0)) : c.line === 'novice' && c.tier > 1 && s.tier === 1);
+export const roadSkills = (line, tier, br = 0) => LINE_SKILLS[line].filter((k) => SKILLS[k].tier === tier && (tier === 1 || SKILLS[k].br === br));
+export const skillsFor = (c) => Object.keys(SKILLS).filter((k) => canLearn(SKILLS[k], c));
 export const lv = (pair, level) => (Array.isArray(pair) ? pair[0] + pair[1] * (level - 1) : pair);
 export const skillSp = (s, l) => Math.max(1, Math.round(lv(s.sp || 0, l)));
 export const skillCd = (s, l) => Math.max(0.3, (s.cd || 0) + (s.cdl || 0) * (l - 1));
@@ -138,5 +145,5 @@ export const STATUS = {
   stun: { name: 'Stunned', bad: true, stop: true }, freeze: { name: 'Frozen', bad: true, stop: true, el: 'frost' },
   sleep: { name: 'Asleep', bad: true, stop: true },
   root: { name: 'Rooted', bad: true, root: true }, slow: { name: 'Slowed', bad: true }, burn: { name: 'Burning', bad: true, dot: 0.012 },
-  poison: { name: 'Poisoned', bad: true, dot: 0.01 }, silence: { name: 'Silenced', bad: true, mute: true }, blind: { name: 'Blinded', bad: true },
+  poison: { name: 'Poisoned', bad: true, dot: 0.01 }, bleed: { name: 'Bleeding', bad: true, dot: 0.012 }, mark: { name: 'Marked', bad: true }, silence: { name: 'Silenced', bad: true, mute: true }, blind: { name: 'Blinded', bad: true },
 };
