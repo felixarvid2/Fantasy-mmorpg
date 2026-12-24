@@ -68,6 +68,42 @@ def hat(m, J, L, h):
         path(m, [H(-0.05, 0.24, 0.02), H(-0.12, 0.35, 0.07)], [0.04, 0.008], "hair")
         m.box(H(0.1, 0.17, 0.2), (0.03, 0.012, 0.05), "white", R=Rh @ rot(yaw=0.5), r=0.006)
         m.box(H(0.1, 0.17, 0.2), (0.012, 0.03, 0.05), "white", R=Rh @ rot(yaw=0.5), r=0.006)
+    elif h in ("deerstalker", "deerstalkerm", "mothcrown"):          # two holes have been cut in it, for the antennae
+        if h != "mothcrown":
+            m.ellipsoid(H(-0.03, 0.12, 0), (0.258, 0.17, 0.262), "c1", R=Rh)
+            for x in (-1, 1):
+                m.ellipsoid(H(-0.03 + 0.2 * x, 0.1, 0), (0.12, 0.02, 0.15), "c1", R=Rh @ rot(pitch=-0.24 * x))
+            m.torus(H(-0.03, 0.11, 0), 0.256, 0.014, "c2", axis=up)
+            for z in (-1, 1):
+                m.ellipsoid(H(-0.03, 0.2, 0.17 * z), (0.1, 0.08, 0.05), "c1", k=0.02, R=Rh)
+            m.sphere(H(-0.03, 0.3, 0), 0.034, "c2")
+        if h != "deerstalker":
+            mat = "c2" if h == "deerstalkerm" else "white"
+            for z in (-1, 1):
+                a, b, c = H(0.08, 0.2, 0.09 * z), H(0.13, 0.4, 0.17 * z + 0.02 * sw), H(0.02, 0.56, 0.27 * z + 0.03 * sw)
+                path(m, [a, b, c], [0.016, 0.014, 0.008], mat)
+                for q in range(6):
+                    f = (q + 1) / 6
+                    p = a + (b - a) * f * 1.6 if f < 0.62 else b + (c - b) * (f - 0.5) * 2
+                    m.capsule(p, p + rt * 0.085 * z * (1.15 - f * 0.5) + up * 0.035, 0.012, 0.004, mat)
+                    m.capsule(p, p - rt * 0.05 * z + up * 0.05, 0.011, 0.004, mat)
+                if h == "mothcrown":
+                    m.sphere(c, 0.032, "glow")
+    elif h in ("bowler", "tophat", "souwester", "tallcook"):
+        if h == "souwester":
+            m.ellipsoid(H(-0.03, 0.12, 0), (0.262, 0.2, 0.265), "c1", R=Rh)
+            m.ellipsoid(H(-0.12, 0.08, 0), (0.33, 0.03, 0.31), "c1", k=0.03, R=Rh @ rot(pitch=0.3))
+        elif h == "tallcook":
+            m.cyl(H(-0.03, 0.1, 0), H(-0.04, 0.3, 0), 0.236, "white", r2=0.25)
+            for q in range(6):
+                t = q * math.tau / 6
+                m.sphere(H(-0.04 + 0.13 * math.cos(t), 0.37, 0.13 * math.sin(t)), 0.13, "white", k=0.04)
+        else:
+            t = 0.46 if h == "tophat" else 0.24
+            m.ellipsoid(H(-0.02, 0.12, 0), (0.33, 0.028, 0.33), "c1", R=Rh @ rot(pitch=0.05))
+            m.cyl(H(-0.02, 0.12, 0), H(-0.04, t, 0), 0.222, "c1", r2=0.232 if h == "tophat" else 0.2)
+            m.ellipsoid(H(-0.04, t, 0), (0.226, 0.02 if h == "tophat" else 0.12, 0.226), "c1", R=Rh)
+            m.cyl(H(-0.02, 0.135, 0), H(-0.026, 0.195, 0), 0.232, "c2", r2=0.232)
     elif h == "flatcap":
         m.ellipsoid(H(-0.04, 0.15, 0), (0.262, 0.115, 0.27), "c1", R=Rh)
         m.ellipsoid(H(0.17, 0.115, 0), (0.12, 0.022, 0.17), "c2", R=Rh @ rot(pitch=-0.14))
@@ -994,6 +1030,22 @@ def back(m, J, L, b):
         m.capsule(T(-0.18, 0.3, 0), T(-0.24, 0.5, 0), 0.016, None, "metal")
         m.ellipsoid(T(-0.24, 0.54, 0), (0.03, 0.1, 0.1), "white", R=R @ rot(pitch=0.5))
         m.sphere(T(-0.19, 0.57, 0), 0.026, "glow")
+    elif b in ("paperwings", "moonwings"):                            # the first pair is made of paper and wire
+        real, flap = b == "moonwings", 0.1 * sw
+        for z in (-1, 1):
+            root = T(-0.14, 0.27, 0.05 * z)
+            for q, (a, l_, w) in enumerate(((0.75, 0.62, 0.17), (0.1, 0.5, 0.19), (-0.75, 0.42, 0.15)) if real else ((-0.5, 0.42, 0.13), (-1.0, 0.46, 0.13))):
+                d = ax(-0.5, math.sin(a + flap), math.cos(a) * z)
+                d = unit(d)
+                c = root + d * l_ * 0.56
+                m.ellipsoid(c, (l_ * 0.52, 0.016, w), "white" if real and q != 1 else "c2" if q else "white", R=basis(d, ax(1, 0, 0.2 * z)), k=0.02)
+                m.ellipsoid(c + ax(0.016, 0, 0) + d * 0.05, (0.075 if real else 0.05, 0.016, 0.07 if real else 0.045), "glow" if real else "c1", R=basis(d, ax(1, 0, 0.2 * z)))
+                m.ellipsoid(c + ax(0.03, 0, 0) + d * 0.05, (0.034, 0.014, 0.032), "c1" if real else "c2", R=basis(d, ax(1, 0, 0.2 * z)))
+                if not real:
+                    m.capsule(root, root + d * l_ * 1.05, 0.009, None, "metal")
+        for q in range(9):                                                                               # a collar of fur
+            t = q * math.tau / 9
+            m.sphere(T(0.02 + 0.13 * math.cos(t), 0.33 + 0.012 * (q % 2), 0.15 * math.sin(t)), 0.062, "white", k=0.03)
     elif b == "solarwings":
         for z in (-1, 1):
             root = T(-0.12, 0.28, 0.06 * z)

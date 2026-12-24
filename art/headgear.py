@@ -431,9 +431,30 @@ def hat(m, n):
             m.capsule((0.0, 0.22, 0.1 * s), (0.12, 0.18, 0.12 * s), 0.044, None, "pink")
         m.ellipsoid((0.105, 0.31, 0), (0.035, 0.032, 0.045), "white")
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
+    elif n == "deer":                                                        # the assistant's hat. The holes have been darned
+        m.ellipsoid((-0.03, 0.12, 0), (0.262, 0.172, 0.266), "wood")
+        for x in (-1, 1):
+            m.ellipsoid((-0.03 + 0.2 * x, 0.1, 0), (0.155, 0.026, 0.175), "straw", R=rot(pitch=-0.3 * x))
+        m.torus((-0.03, 0.13, 0), 0.26, 0.018, "dark", axis=(0, 1, 0))
+        for z in (-1, 1):
+            m.ellipsoid((-0.03, 0.2, 0.17 * z), (0.1, 0.08, 0.05), "wood", k=0.02)
+            m.sphere((0.03, 0.262, 0.11 * z), 0.03, "straw")
+        m.sphere((-0.03, 0.3, 0), 0.036, "rose")
+    elif n == "moonmoth":                                                    # combs for listening to the moon with
+        for z in (-1, 1):
+            a, b, c = np.array([0.06, 0.2, 0.08 * z]), np.array([0.11, 0.38, 0.16 * z]), np.array([0.0, 0.52, 0.27 * z])
+            curve(m, [a, b, c], 0.018, 0.009, "white")
+            for q in range(6):
+                f = (q + 1) / 6
+                p = a + (b - a) * f * 1.6 if f < 0.62 else b + (c - b) * (f - 0.5) * 2
+                m.capsule(p, p + np.array([0, 0.04, 0.17 * z * (1.15 - f * 0.55)]), 0.021, 0.011, "white")
+                m.capsule(p, p + np.array([0, 0.09, -0.07 * z]), 0.018, 0.01, "white")
+            m.sphere(c, 0.036, "cyan")
+        m.ellipsoid((-0.05, 0.2, 0), (0.17, 0.075, 0.18), "white", k=0.03)
+        m.sphere((0.13, 0.215, 0), 0.034, "cyan")
 
 
-NAMES = "beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

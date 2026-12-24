@@ -29,6 +29,7 @@ TRAITS = {k: v.split() for k, v in dict(
     ov_groom="tash", ov_judge="old specs", qc_boiler="tash", qc_king="beard", qc_clerk="specs", editor="specs", fk_student="specs", fk_baker="freckles", fk_nurse="lips", cantor="lips", ll_nan="old", candler="lips", gm_tinker="freckles",
     wo_grower="freckles", wo_pedlar="tash", vd_explorer="freckles", thief="freckles", ranger="freckles", gm_vanguard="scar old", gm_gunner="scar", rm_elem="lips", rm_lantern="lips old", harbormaster="lips", fk_dandy="lips", gm_summoner="specs tash",
     fl_amble="beard", fl_solveig="scar", fl_ingrith="freckles scar", qg_nell="lips freckles", qg_black="scar", cb_apiarist="specs old", sl_salter="freckles", qc_plumb="tash", qc_storm="beard", qc_ferry="old", lo_magician="tash lips",
+    ca_basil="freckles", ca_gran="old specs", ca_saw="tash scar", ca_pell="tash", ca_nils="beard", ca_agaric="old lips", ca_spore="specs beard", ca_silas="tash", ca_isidor="beard", ca_osk="freckles", ca_runa="freckles", ca_zahra="lips", ca_clerk="specs", ca_klang1="freckles", ca_stella="lips",
     raider="scar", dunechief="scar", pyromancer="lips", wrecker="freckles", sexton="old", skycorsair="scar", inspector="tash").items()}
 
 
@@ -393,7 +394,7 @@ def main(only=None):
 
 
 if __name__ == "__main__":
-    import lastfolk  # noqa: F401  registers everybody
+    import sleuths  # noqa: F401  registers everybody
     import weather  # noqa: F401
     import frontier  # noqa: F401
     import morrow  # noqa: F401

@@ -1,0 +1,9 @@
+// The casebook: nine pages, and everything on them exists.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs';
+import { TALES } from '../shared/tales/index.js'; import { ITEMS } from '../shared/items.js'; import { MAPS } from '../shared/maps.js';
+const src = readFileSync(new URL('../client/js/casebook.js', import.meta.url), 'utf8'), CASES = new Function(`return ${/export const CASES = (\{[\s\S]*?\n\});/.exec(src)[1]}`)(), at = (f) => new URL(`../client/assets/${f}`, import.meta.url), props = JSON.parse(readFileSync(at('world/props.json'), 'utf8'));
+test('every page of the casebook has a tale, faces and things', () => {
+  const ids = Object.keys(CASES); assert.equal(ids.length, 9); let lv = 0;
+  for (const [i, k] of ids.entries()) { const T = TALES[k], [who, what, says, back] = CASES[k]; assert.ok(T, k); assert.ok(T.lv > lv, `${k} comes later than the one before`); lv = T.lv; assert.equal(T.after || '', i ? `t_${ids[i - 1]}` : ''); for (const s of who) assert.ok(existsSync(at(`npcs/ca_${s}.png`)), s); for (const p of what) assert.ok(props[`ca_${p}`], p); assert.ok(says); assert.ok(back || k === 'company'); assert.ok(Object.values(MAPS).some((m) => (m.npcs || []).some((n) => n.id === T.npc)), `${T.npc} lives somewhere`); }
+});
+test('the last case leaves something to wear, whichever way it ends', () => { const hats = JSON.parse(readFileSync(at('heroes/hats.json'), 'utf8')).frames, icons = JSON.parse(readFileSync(at('world/icons.json'), 'utf8')).i, got = TALES.company.ends.map((e) => e[3].find(([id]) => ITEMS[id].slot === 'costume')?.[0]); assert.equal(new Set(got).size, 2); for (const id of got) { const k = ITEMS[id].look; assert.ok(hats[`${k}0`] || Object.keys(hats).some((f) => f.startsWith(k)), k); assert.ok(icons[`hat:${k}`], k); } });
