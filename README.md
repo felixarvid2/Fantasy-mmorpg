@@ -10,6 +10,8 @@ A starship fell on a kingdom of mages. People still live in the wreck.
 
 ![The Nine Forty, a night train that never arrived](docs/train.png)
 
+![The Long Watch: keep the lamp lit until morning](docs/watch.png)
+
 ## Play
 
 You need Node 22.13 or newer.
@@ -63,11 +65,16 @@ At level 70 a hero can be reborn and climb again, with a gift that stays.
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
 - **The Haven Gazette**: go out with the photo mode, and your own picture is printed on the front page
+- **The Long Watch**, a tower-defence night at the lighthouse for one to six people, with five kinds of machine and ten higher tides
+- **The Post**: people whom you have helped write to you afterwards, and you can write to other players, awake or asleep, with something in the envelope
+- **Duels**: ask any hero, also the computer-run ones. Nobody dies, everything is put back, and a level 8 can fight a level 60
 - Treasure charts, races at Cloudline Downs, and the card game Nines against people in the world or other players
 
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
+
+**Comfort**: the game turns its own graphics down on a slow device, and there is a setting for less shaking and flashing.
 
 **Music**: every piece is written in code and played by [Tone.js](https://tonejs.github.io). You can play the instruments yourself, alone or in a band
 

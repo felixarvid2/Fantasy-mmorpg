@@ -11,6 +11,7 @@ import { gearMods, trigger } from './relics.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
 import { WATCH_OPS } from './tales/watch.js';
+import { DUEL_OPS, duelists, duelScale, duelBlow, duelOff, endDuel, tickDuels } from './duel.js';
 import { POST_OPS, postJoin, tickPost, sweepPost } from './post.js';
 import { PRESS_OPS } from './press.js';
 import { WANTED_OPS } from './wanted.js';
@@ -109,7 +110,7 @@ export class World {
     return p;
   }
   leave(p) {
-    if (p.gone) return; closeShop(p); if (p.z.map === 'derby') leaveDerby(this, p); p.gone = true;
+    if (p.gone) return; closeShop(p); duelOff(p, 'left'); if (p.z.map === 'derby') leaveDerby(this, p); p.gone = true;
     p.endTrade(); p.snapshot(); this.onSave(p.c);
     if (p.party) this.partyLeave(p);
     for (const s of [...p.z.sums]) if (s.owner === p) p.z.remove(s);
@@ -135,7 +136,7 @@ export class World {
       for (const d of [...z.drops]) if (d.until < now) z.remove(d);
       if (scan) for (const p of z.players) this.view(p);
     }
-    tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickPost(this, now); for (const p of this.players.values()) taleSpots(p, now); }
+    tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickPost(this, now); tickDuels(this, now); for (const p of this.players.values()) taleSpots(p, now); }
     if (slow) for (const pt of this.parties.values()) this.partySync(pt);
   }
   view(p) {
@@ -178,6 +179,7 @@ export class World {
     const pa = a.k === 's' ? a.owner : a, pb = b.k === 's' ? b.owner : b; if (a.z.keep || a.side) { const v = keepHostile(a, b); if (v != null) return v; }
     if (pa.k === 'p' && b.k === 'm') return true;
     if (a.k === 'm') return b.k === 'p' || b.k === 's';
+    if (pa.k === 'p' && pb.k === 'p' && pa.duel) return duelists(pa, pb) && !b.hidden;
     if (pa.k === 'p' && pb.k === 'p') return a.z.def.pvp && pa !== pb && !(pa.party && pa.party === pb.party) && !b.hidden;
     return false;
   }
@@ -192,7 +194,7 @@ export class World {
       if (!cr && !o.mag && !o.sure && Math.random() > hitChance(A.hit - blind, B.flee)) { list.push(0); continue; }
       let mult = o.mult || 1; if (o.execute) mult *= 1 + o.execute * (1 - b.hp / b.hpMax) * 1.6;
       let d = damage(A, { ...B, el: b.k === 'm' ? (b.st.freeze ? 'frost' : b.el) : 'neutral', race: b.k === 'm' ? b.race : 'humanoid', boss: b.boss, hp: b.hp }, { mult, mag: o.mag, el, crit: cr });
-      if (a.k !== 'm' && b.k === 'p') d = Math.max(1, Math.floor(d * 0.45)); // PvP damping
+      if (a.k !== 'm' && b.k === 'p') d = Math.max(1, Math.floor(d * duelScale(a, b))); // PvP damping
       list.push(d); crit = crit || cr; any = true;
     }
     const sum = list.reduce((q, v) => q + v, 0);
@@ -223,7 +225,7 @@ export class World {
       if (b.side && src && src.k === 'm' && !b.stone && (!b.tgt || b.tgt.stone)) b.tgt = src;
       if (b.hp <= 0) this.killMob(b, src);
       else if (b.boss && b.M.adds && !b.called && b.hp < b.hpMax * 0.5) { b.called = true; for (let i = 0; i < b.M.adds[1]; i++) { const [x, y] = b.z.freeSpot(b.x, b.y, 4); b.z.spawnMob(b.M.adds[0], x, y, { tgt: b.tgt, once: true }); } b.z.at(b.x, b.y, { t: 'say', i: b.id, m: 'RISE!' }); }
-    } else if (b.k === 'p') { b.sit && b.setSit(false); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) this.killPlayer(b, src); else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
+    } else if (b.k === 'p') { b.sit && b.setSit(false); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) { if (!b.duel || !duelBlow(this, b, src)) this.killPlayer(b, src); } else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
   }
   afflict(b, k, sec, a) {
     if (b.dead || b.hp <= 0 || (b.k === 's' && !b.walk)) return; if (b.boss) { if (Math.random() > 0.3) return; sec *= 0.5; }
@@ -263,7 +265,7 @@ export class World {
   }
   roll(id, up = 0.12) { return { id, u: uid(), r: ITEMS[id].slot !== 'costume' && Math.random() < up ? 1 + Math.floor(Math.random() * 3) : 0, c: [] }; }
   killPlayer(p, by) {
-    unmount(p);
+    unmount(p); if (p.duel) endDuel(this, p.duel, null, 'time');
     endWork(p); count(p, 'deaths'); if (by && by.k === 'p') count(by, 'pvp');
     p.dead = true; p.hp = 0; p.path = null; p.carry = ''; p.tgt = null; p.intent = null; p.castNow = null; p.endTrade(); for (const k in p.st) this.cure(p, k); p.buffs = {}; p.recompute();
     p.hp = 0; let lost = 0; if (p.c.level >= 10 && !p.z.def.pvp && !p.z.inst) { lost = Math.min(p.c.xp, Math.floor(needBase(p.c.level) * 0.01)); p.c.xp -= lost; }
@@ -454,7 +456,7 @@ export class Player {
   bag() { this.send({ t: 'inv', inv: this.c.inv, eq: this.c.equip, cr: this.c.cr }); }
   enter(map, x, y) {
     let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || (z.def.pvp && !z.keep))) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
-    if (this.z && this.z.map === 'derby') leaveDerby(this.w, this); if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
+    duelOff(this, 'left'); if (this.z && this.z.map === 'derby') leaveDerby(this.w, this); if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
     Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); const fresh = !z.inst && !this.c.visited.includes(map); if (fresh) { this.c.visited.push(map); if (this.arrivals !== false) this.grace = this.w.now + 20; }
     this.glide = null; this.padOff = null; this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
     for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
@@ -514,7 +516,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DERBY_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...DERBY_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
@@ -523,7 +525,7 @@ const OPS = {
   emote(p, m, now) { p.lastEm = [int(m.e, 0, 11), now]; p.z.near(p, { t: 'em', i: p.id, e: int(m.e, 0, 11) }); },
   pick(p, m) { const d = p.z.ents.get(m.id); if (!d || d.k !== 'd') return; if (dist(p, d) < 2.2) p.pickup(d); else { p.tgt = null; p.intent = null; p.w.walk(p, findPath(p.z.m, p.x, p.y, d.x, d.y)); } },
   use(p, m, now) {
-    const it = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!it || it.kind !== 'use' || p.count(it.id) < 1 || now < (p.useAt || 0)) return; if (p.c.level < it.lvl) return p.note(`Needs level ${it.lvl}.`, 'warn'); const e = it.effect; p.useAt = now + 0.45; if (e.chart) return readChart(p.w, p);
+    const it = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!it || it.kind !== 'use' || p.count(it.id) < 1 || now < (p.useAt || 0)) return; if (p.c.level < it.lvl) return p.note(`Needs level ${it.lvl}.`, 'warn'); const e = it.effect; p.useAt = now + 0.45; if (p.duel) return p.note('Not in a duel. That would be cheating.', 'warn'); if (e.chart) return readChart(p.w, p);
     if (e.home && p.z.def.pvp && !p.z.keep) return p.note('Not in here.', 'warn'); p.take(it.id, 1); if (e.hp) p.heal(e.hp + (p.hpMax * (e.hpp || 0)) / 100); if (e.sp) { p.sp = Math.min(p.D.spMax, p.sp + e.sp + (p.D.spMax * (e.spp || 0)) / 100); p.meHp(); }
     if (e.cleanse) for (const k in p.st) p.w.cure(p, k); if (e.buff) p.buff(e.buff, e.dur, e.mods); if (e.blink) { const [x, y] = p.z.randomSpot(0); p.tgt = null; p.intent = null; p.w.warpTo(p, x, y); } if (e.home) { const s = p.c.save; p.enter(s.map, s.x, s.y); } p.z.near(p, { t: 'used', i: p.id, it: it.id }); p.bag();
   },

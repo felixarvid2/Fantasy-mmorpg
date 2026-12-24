@@ -21,6 +21,7 @@ import { wantedGame } from './wanted.js';
 import { watchGame } from './watch.js';
 import { pressGame } from './press.js';
 import { postGame } from './post.js';
+import { duelGame } from './duel.js';
 import { photoGame } from './photo.js';
 import { gameMixin } from './more.js';
 import { homeGame } from './home.js';
@@ -135,6 +136,7 @@ export class Game {
     if (this.holding && this.mouse && now - this.lastMove > 220) { const [x, y] = this.r.toWorld(...this.mouse); if (Math.hypot(x - this.my.x, y - this.my.y) > 0.8) this.moveTo(x, y); }
   }
   isFoe(e) { // may I hit this one? The server has the last word
+    if (this.duel && this.duel.on && [this.duel.a, this.duel.b].includes(this.id) && (e.i === this.duel.a || e.i === this.duel.b)) return e.i !== this.id;
     const gd = this.my && this.my.gd, pvp = MAPS[this.mapId].pvp; if (e.k === 'm') return !(e.fr && gd && e.fr === gd); if (e.k !== 'p' || e.dead || !pvp || (e.pt && this.party && e.pt === this.party.id)) return false; return pvp !== 'guild' || !!(gd && e.gd && gd !== e.gd);
   }
   foes() { return [...this.ents.values()].filter((e) => !e.gone && !e.dead && e.i !== this.id && this.isFoe(e) && D(e, this.my) < 13).sort((a, b) => D(a, this.my) - D(b, this.my)); }
@@ -153,5 +155,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame);
+Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame);
 export { D as dist, A };
