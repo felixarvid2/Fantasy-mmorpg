@@ -174,6 +174,8 @@ ${table(['Mount', 'Level', 'Where from'], mounts)}`,
 <p>From level 30. Guard Philippa in ${area('vael')} lets you on to a night train that has been running for eighty years without arriving. Five carriages, different every time. After each one you choose a ticket that changes how you fight for the rest of the journey. One to six people.</p>
 <h2>The Endless Spire</h2>
 <p>From level 20, from Spirekeeper Aurelie in Vael. Clear each floor before the bell rings: two minutes, or a little over three on every fifth floor, where a boss is waiting. You start again from the last group of five that you finished. You are paid in ${d.ITEMS.sigil.name}s, which buy accessories, costumes and a cloud to ride.</p>
+<h2>The Cheese War</h2>
+<p>From level ${d.WAR.lv}. Old Magda in Haven takes names for the oldest war there is: Upper Nettle against Lower Nettle, five against five. Stand close to the cheese, and it rolls towards the other village; the more of you there are, the faster it goes. Whoever gets it to the other gate wins, or whoever has pushed it further when ${d.WAR.time / 60} minutes are up. Levels are evened out, falling costs you a few seconds and nothing else, and villagers fill the empty places, so you can go there on your own. You are paid in cheese rinds, which buy hats.</p>
 <h2>Duels and the Little Cup</h2>
 <p>Click a hero and ask for a duel. Nobody dies, everything is put back afterwards, and if you are more than three levels apart the fight is evened out. The Little Cup is a knockout for eight in the square in Haven. Ask Warmaster Sigrun. Computer-run heroes fill the empty places. From level ${d.CUP_LV}.</p>
 <p>If you would rather fight without asking, go to ${area('crucible')}.</p>

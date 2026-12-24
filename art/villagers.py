@@ -21,6 +21,10 @@ NEW = {
     "vl_tansy": one((130, (0.38, 0.82), 0.15), (28, (0.46, 0.9), 0.18), RUST, hat="strawhat", outfit="gown", fhair="twin", back="tinywings"),
     "vl_oren": one((60, (0.24, 0.58), 0.08), (20, (0.36, 0.76), 0.15), GREY, sex="m", hat="scholar", outfit="robe", back="bookwheel"),
     "vl_brisk": one((230, (0.28, 0.68), 0.13), (22, (0.42, 0.88), 0.18), TEAL, hat="cap", outfit="coat", fhair="tail", back="scarf"),
+    # and the three who run the Cheese War. Neither reeve has spoken to the other since the ladder
+    "cw_magda": one((20, (0.32, 0.74), 0.13), (86, (0.6, 0.98), 0.12), SNOW, hat="bowler", outfit="gown", fhair="bun", back="speakers"),
+    "cw_reeve0": one((245, (0.3, 0.72), 0.13), (90, (0.62, 0.98), 0.08), GREY, sex="m", hat="tallcook", outfit="coat", back="scarf"),
+    "cw_reeve1": one((25, (0.32, 0.72), 0.15), (90, (0.62, 0.98), 0.08), GREY, sex="m", hat="tallcook", outfit="coat", back="scarf"),
 }
 M.NPCS.update(NEW)
 

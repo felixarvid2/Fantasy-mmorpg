@@ -462,6 +462,45 @@ def hat(m, n):
         m.sphere((0.185, 0.2, 0), 0.042, "gold")
         for q in range(3):
             m.ellipsoid((-0.02 - 0.06 * q, 0.43 + 0.012 * q, 0.13 - 0.07 * q), (0.045, 0.03, 0.045), "moss")
+    elif n in ("nettle0", "nettle1"):                                        # a kerchief in the colour of one's village. It has been mended by both
+        c = "navy" if n == "nettle0" else "rose"
+        m.ellipsoid((-0.045, 0.075, 0), (0.262, 0.222, 0.27), c, k=0.02)
+        m.torus((-0.04, 0.09, 0), 0.245, 0.028, "white")
+        for s in (-1, 1):
+            m.ellipsoid((-0.3, 0.06, 0.07 * s), (0.09, 0.05, 0.06), c, k=0.02)
+            m.capsule((-0.3, 0.05, 0.02 * s), (-0.38, -0.12, 0.1 * s), 0.035, 0.05, c)
+        for a, b in ((0.1, 0.12), (0.02, -0.15), (-0.12, 0.05), (0.13, -0.05), (-0.1, -0.14), (-0.04, 0.17)):
+            m.sphere((a - 0.03, 0.075 + 0.222 * math.sqrt(max(0, 1 - (a / 0.262) ** 2 - (b / 0.27) ** 2)), b), 0.026, "white")
+    elif n == "curd":                                                        # the same cheese, only smaller. It is worn the way one wears a crown
+        m.cyl((-0.02, 0.17, 0), (-0.03, 0.34, 0), 0.24, "gold", r2=0.235)
+        m.cyl((-0.03, 0.335, 0), (-0.031, 0.352, 0), 0.215, "straw")
+        for a, y, r in ((0.2, 0.25, 0.042), (1.0, 0.28, 0.03), (1.8, 0.23, 0.036), (2.7, 0.27, 0.045), (3.6, 0.24, 0.032), (4.4, 0.28, 0.04), (5.4, 0.24, 0.036)):
+            m.sphere((-0.025 + math.cos(a) * 0.228, y, math.sin(a) * 0.228), r, "wood")
+        for a, b, r in ((0.06, 0.07, 0.035), (-0.1, -0.06, 0.045), (0.05, -0.1, 0.028), (-0.1, 0.1, 0.026)):
+            m.ellipsoid((a - 0.03, 0.352, b), (r, 0.012, r), "wood")
+        m.box((0.05, 0.4, 0.02), (0.016, 0.05, 0.05), "rose")
+        m.capsule((0.05, 0.35, 0.07), (0.05, 0.46, 0.07), 0.012, None, "white")
+    elif n == "pail":                                                        # it was full a moment ago
+        m.cyl((-0.02, 0.12, 0), (-0.05, 0.42, 0), 0.265, "steel", r2=0.2)
+        for y, r in ((0.14, 0.266), (0.28, 0.236), (0.41, 0.206)):
+            m.torus((-0.022 - (y - 0.12) * 0.1, y, 0), r, 0.016, "white")
+        m.cyl((-0.05, 0.42, 0), (-0.051, 0.43, 0), 0.18, "steel")
+        curve(m, [(-0.02, 0.16, 0.27), (0.22, 0.06, 0.24), (0.3, 0.02, 0.0), (0.22, 0.06, -0.24), (-0.02, 0.16, -0.27)], 0.014, 0.014, "steel")
+        m.sphere((0.17, 0.3, 0.08), 0.045, "white"); m.capsule((0.2, 0.26, 0.08), (0.245, 0.14, 0.08), 0.03, 0.04, "white")
+    elif n == "broody":                                                      # it came with the hat. There was never any hat
+        m.torus((-0.03, 0.19, 0), 0.2, 0.045, "straw")
+        for i in range(12):
+            a = i / 12 * 6.283
+            m.capsule((-0.03 + math.cos(a) * 0.2, 0.19, math.sin(a) * 0.2), (-0.03 + math.cos(a + 0.6) * 0.25, 0.225 - 0.05 * (i % 2), math.sin(a + 0.6) * 0.25), 0.016, 0.008, "straw")
+        m.ellipsoid((-0.05, 0.31, 0), (0.2, 0.125, 0.14), "white", k=0.03)
+        m.ellipsoid((-0.25, 0.37, 0), (0.08, 0.04, 0.07), "white", k=0.04)
+        for s in (-1, 1):
+            m.ellipsoid((-0.07, 0.33, 0.125 * s), (0.14, 0.075, 0.035), "white")
+        curve(m, [(0.08, 0.34, 0), (0.14, 0.45, 0), (0.12, 0.56, 0), (0.15, 0.6, 0)], 0.055, 0.05, "white")
+        m.sphere((0.15, 0.6, 0), 0.068, "white")
+        m.capsule((0.2, 0.595, 0), (0.28, 0.575, 0), 0.034, 0.018, "gold")
+        for s in (-1, 1):
+            m.sphere((0.185, 0.625, 0.045 * s), 0.016, "navy")
     elif n == "moonmoth":                                                    # combs for listening to the moon with
         for z in (-1, 1):
             a, b, c = np.array([0.06, 0.2, 0.08 * z]), np.array([0.11, 0.38, 0.16 * z]), np.array([0.0, 0.52, 0.27 * z])
@@ -476,7 +515,7 @@ def hat(m, n):
         m.sphere((0.13, 0.215, 0), 0.034, "cyan")
 
 
-NAMES = "mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "nettle0 nettle1 curd pail broody mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

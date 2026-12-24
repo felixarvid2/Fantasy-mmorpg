@@ -74,7 +74,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 260 **tales** with 479 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 261 **tales** with 481 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The house with twelve windows**, on the square in Haven. The lamplighter lights one of them each evening, you climb up, and behind every window there is somebody with a small story and a small game of its own. Then there is the door
 - **An island that is not on the map**, because nobody lives there. Give it a name, build twelve houses where you like, and see who moves in: a baker who cannot sleep, a watchman who is afraid of the dark, a ghost who asks if you have eaten. They like it better in the right place and next to the right neighbour, they quarrel, they leave you breakfast, and the mayor is a goat
@@ -86,6 +86,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - **The Long Watch**, a tower-defence night at the lighthouse for one to six people, with five kinds of machine and ten higher tides
 - **The Post**: people whom you have helped write to you afterwards, and you can write to other players, awake or asleep, with something in the envelope
 - **Duels**: ask any hero, also the computer-run ones. Nobody dies, everything is put back, and a level 8 can fight a level 60
+- **The Cheese War**: five against five, one road, and a cheese as tall as a house door. Whoever stands round it rolls it towards the other village. Levels are evened out, nobody loses anything, computer-run villagers fill the empty places, and now and then everybody has to stop for tea. Sign up with Old Magda in Haven
 - **The Little Cup**: a knockout for eight in the square in Haven. Ask Warmaster Sigrun; computer-run heroes fill the empty places
 - Treasure charts, races at Cloudline Downs, and the card game Nines against people in the world or other players
 

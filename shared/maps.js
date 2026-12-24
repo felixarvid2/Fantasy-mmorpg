@@ -15,6 +15,7 @@ import './tales/cornersets.js';
 import './tales/casesets.js';
 import './tales/panesets.js';
 import './tales/island.js';
+import './cheesefield.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
@@ -30,6 +31,7 @@ export const MAPS = {
     fix: [['vi_office', 44.5, 43.5]],
     npcs: [
       { id: 'vl_penny', name: 'Clementine Halfpenny, Registrar', sprite: 'vl_penny', x: 43, y: 45, d: 1, role: 'registrar', late: 1 },
+      { id: 'magda', name: 'Old Magda, Commentator', sprite: 'cw_magda', x: 31, y: 41, d: 1, late: 1 },
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
       { id: 'oracle', name: 'Oracle Unit Seren', sprite: 'oracle', x: 26, y: 24, d: 2, role: 'evolve' },

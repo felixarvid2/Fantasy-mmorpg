@@ -12,6 +12,8 @@ export const duelScale = (a, b) => { const p = a.k === 's' ? a.owner : a; return
 const free = (p) => !(p.gone || p.dead || p.duel || p.trade || p.shop || p.cup || p.lock || p.glide || p.gig || (p.nines && !p.nines.over) || p.z.inst || p.z.stage || p.z.keep || p.z.def.pvp || p.z.map === 'derby') && p.w.now - p.lastHit > 4;
 const seen = (D, m) => { for (const p of D.z.players) if (Math.hypot(p.x - D.x, p.y - D.y) < 24 || p === D.a || p === D.b) p.send(m); };
 const talk = (p, l) => p.z.near(p, { t: 'say', i: p.id, m: one(l) });
+// how much softer a blow from p to q has to be, for a fight between the two to take about that many seconds
+export function pace(p, q, sec) { const T = { ...q.D, el: 'neutral', race: 'humanoid', hp: q.hpMax }, hand = damage(p.D, T, { rnd: () => 0.5 }) * p.D.aps * hitChance(p.D.hit, q.D.flee), mind = damage(p.D, T, { mag: true, mult: 1.8, rnd: () => 0.5 }) * MIND; return FIRST[p.c.line] * q.hpMax / (sec * Math.max(1, hand, mind)); }
 export function startDuel(w, a, b, done, long = LONG) { // done: for whoever keeps the score
 
   const D = { a, b, z: a.z, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: w.now + COUNT, on: false, done, long, share: new Map(), f: new Map(), was: new Map(), out: new Map(), even: Math.abs(a.c.level - b.c.level) > EVEN };

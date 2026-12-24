@@ -7,6 +7,7 @@ import { TALES, TALE_IDS, STORY_IDS } from './tales/index.js';
 import { CRAFT } from './craft/index.js';
 // goals: { kill: mob, n } | { zone: map, n } (any monster there) | { item, n } (handed in) | { visit: map }
 // what still has to be done before a quest is offered: one id, or several
+export const unmet = (q, cnt) => !!q.need && ((cnt && cnt[q.need[0]]) || 0) < q.need[1]; // something one has to have done a number of times first
 export const lacking = (q, done) => (q.after ? [q.after].flat().filter((a) => !done.includes(a)) : []);
 export const QUESTS = {
   // ---- the story of the Hollowstar
@@ -81,7 +82,7 @@ export const QUESTS = {
   // ---- one weapon per class line, for third forms
   ...RELIC_QUESTS,
   // every scripted tale is offered as a quest of its own
-  ...Object.fromEntries(TALE_IDS.map((id) => [id, TALES[id]]).map(([id, T]) => [`t_${id}`, { npc: T.npc, name: T.name, lv: T.lv, ...(T.after ? { after: T.after } : {}), ...(T.line ? { line: T.line } : {}), text: T.text, goals: [{ scene: id, text: T.goal }], xp: T.xp, cr: T.cr || 0, items: T.items || [], done: T.done || '' }])),
+  ...Object.fromEntries(TALE_IDS.map((id) => [id, TALES[id]]).map(([id, T]) => [`t_${id}`, { npc: T.npc, name: T.name, lv: T.lv, ...(T.after ? { after: T.after } : {}), ...(T.need ? { need: T.need } : {}), ...(T.line ? { line: T.line } : {}), text: T.text, goals: [{ scene: id, text: T.goal }], xp: T.xp, cr: T.cr || 0, items: T.items || [], done: T.done || '' }])),
   // ---- becoming somebody: every class and every form has a quest of its own
   ...Object.fromEntries(Object.entries(CRAFT).map(([id, T]) => [id, T.quest])),
   // ---- what the Oracle remembers. Once these were the trials; now they are for whoever would like to look back

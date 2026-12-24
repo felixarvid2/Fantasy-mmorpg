@@ -8,6 +8,7 @@ import { MOBS } from './monsters.js';
 import { statPointsAt } from './formulas.js';
 import { duelThink } from './duel.js';
 import { cupIdle } from './cup.js';
+import { warThink } from './cheese.js';
 
 const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
 const LINESAY = ['Anyone up for Elder Bramble later?', 'These slimes have antennas. Why do they have antennas.', 'Refined my weapon to +5. I am never touching it again.', 'Watch out near the pond.', 'Ship lights are bright tonight.', 'Oracle says I am almost ready to evolve.', 'LF party, any level!', 'I heard the Warden dropped a card.', 'Sitting down heals you faster, by the way.'];
@@ -34,6 +35,13 @@ function stock(w, b) {
 }
 export { SPOTS as STALL_SPOTS };
 function cast(p, t) { const ks = Object.keys(p.c.skills).filter((k) => SKILLS[k].type !== 'passive' && !['dash', 'taunt', 'res', 'cleanse'].includes(SKILLS[k].type)); if (ks.length && Math.random() < 0.5) { const k = ks[Math.floor(Math.random() * ks.length)], at = SKILLS[k].aim === 'ally' ? p : t; if (SKILLS[k].type !== 'heal' || p.hp < p.hpMax * 0.7) p.recv({ t: 'skill', k, id: at.id, x: at.x, y: at.y }); } }
+// somebody who is needed for one evening only: grown up, dressed, taught, and gone again afterwards. `z.crew` thinks for them
+export function recruit(w, { name, line, level, z, at, hat }) {
+  const c = newChar({ name: 'Villager', line, sex: Math.random() < 0.5 ? 'f' : 'm', hair: Math.floor(Math.random() * HAIR_COLORS.length), dye: Math.floor(Math.random() * DYE_COLORS.length) }); c.name = name; c.level = level; for (let l = 2; l <= level; l++) c.pts += statPointsAt(l); c.job = Math.min(20, level); while (c.tier < TIERS && level >= EVOLVE_BASE[c.tier]) c.tier++; if (c.tier > 1) c.br = Math.random() < 0.5 ? 0 : 1; c.skp = c.job + (c.tier - 1) * 20;
+  for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= level) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `r${name}${it.slot}`, r: 0, c: [] }; } if (hat) c.equip.costume = { id: hat, u: `rh${name}`, r: 0 };
+  const p = w.join(c, () => {}, true); p.bot = p.guest = true; p.recv({ t: 'stat', auto: 1 }); for (let i = 0; i < 260 && c.skp > 0; i++) { const L = skillsFor(c); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } p.enter(z, ...at); p.hp = p.hpMax; p.sp = p.D.spMax; (z.crew = z.crew || []).push({ p, next: 0 }); return p;
+}
+export const runCrew = (w, z) => { for (const b of z.crew) if (!b.p.gone && b.p.z === z && w.now >= b.next) warThink(w, b, b.p, cast); };
 function think(w, b) {
   const p = b.p; if (p.gone || w.now < b.next) return; b.next = w.now + 0.5 + Math.random() * 0.5; const c = p.c;
   if (p.dead) { if (!b.dieAt) b.dieAt = w.now + 5; else if (w.now > b.dieAt) { b.dieAt = 0; p.rise(0.6); } return; }

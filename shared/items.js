@@ -65,6 +65,7 @@ mat('clockwork', 'Brass Clockwork', 180, 'Still keeping perfect time for nobody.
 mat('dreamsilk', 'Dream Silk', 420, 'Woven while everyone was asleep.', 'silk:violet');
 // tokens
 mat('banner', 'Torn Banner', 0, 'Taken in battle at Starfall Keep. The Warmaster trades for them.', 'badge:rose');
+mat('rind', 'Cheese Rind', 0, 'Legal tender in both Nettles. It keeps for ever, and it proves it.', 'cheese:amber');
 mat('seal', 'Harbor Seal', 0, 'Vael pays its contractors in these.', 'badge:cyan');
 mat('sigil', 'Spire Sigil', 0, 'Proof of a climb. The Spirekeeper trades for them.', 'badge:violet');
 mat('glass', 'Starglass', 0, 'Four hundred years of minutes that nobody used, gone hard. If you hold it up to your ear, somebody is just about to say something.', 'shard:cyan');
@@ -209,7 +210,7 @@ export const COSTUMES = {
   whale: ['Very Small Sky Whale', 0, { hp: 80, flee: 3 }, 'boss'],
   goldbug: ['Gold Bug', 0, { dropp: 2 }, 'chart'], dawn: ['First Light', 0, { xpp: 5 }, 'rebirth'], jockey: ['Racing Silks Cap', 0, { movep: 2 }, 'derby'],
   laurel: ['Laurels of the First Hundred', 0, { luk: 2 }, 'feat'], plushie: ['Plush Passenger', 0, { hp: 100 }, 'feat'], cat2: ['Hollow Cat Ears', 0, { agi: 2 }, 'feat'],
-  deer: ['The Assistant\'s Hat', 0, { hit: 3, dropp: 1 }, 'case'], moonmoth: ['Moonlit Feelers', 0, { sp: 60, mdef: 3 }, 'case'], twelve: ['A House of One\'s Own', 0, { hpp: 1, spregen: 4 }, 'house'], mayor: ['A Mayor\'s Hat', 0, { xpp: 1, dropp: 1 }, 'island'],
+  deer: ['The Assistant\'s Hat', 0, { hit: 3, dropp: 1 }, 'case'], moonmoth: ['Moonlit Feelers', 0, { sp: 60, mdef: 3 }, 'case'], twelve: ['A House of One\'s Own', 0, { hpp: 1, spregen: 4 }, 'house'], mayor: ['A Mayor\'s Hat', 0, { xpp: 1, dropp: 1 }, 'island'], nettle0: ['Upper Nettle Kerchief', 0, { hpregen: 0.1 }, 'war'], nettle1: ['Lower Nettle Kerchief', 0, { hpregen: 0.1 }, 'war'], curd: ['The Cheese, Smaller', 0, { hpp: 1, def: 3 }, 'war'], pail: ['Milk Pail', 0, { def: 4, mdef: 2 }, 'war'], broody: ['A Goose Who Lives Here Now', 0, { movep: 2, hit: 4 }, 'war'],
 };
 for (const [k, [name, price, mods, from]] of Object.entries(COSTUMES)) add(`cos_${k}`, { name, kind: 'gear', slot: 'costume', look: k, tier: 0, lvl: 1, price: price || 8000, mods, cards: 0, unique: true, from, icon: `hat:${k}`, desc: 'A costume. It shows over whatever you wear.' });
 export const BOSS_COSTUME = { nineforty: 'cos_loco', tidemaw: 'cos_fin', lumora: 'cos_moth', orrery: 'cos_cogs', rootfather: 'cos_antler', oneiros: 'cos_moon', nhalzur: 'cos_cat2', dreamjester: 'cos_jester', lullsheep: 'cos_ram', basso: 'cos_mask', manekitron: 'cos_neko', pumpkinregent: 'cos_pumpkin', grimbuck: 'cos_pudding', windrose: 'cos_whale' };
@@ -297,6 +298,7 @@ export const TOKEN_SHOP = {
   glass: { elixir: ['glass', 3], tonic: ['glass', 2], clover: ['glass', 4], staralloy: ['glass', 3], runeshard: ['glass', 2], starcore: ['glass', 4], dreamsilk: ['glass', 8], pearl: ['glass', 6], riftshard: ['glass', 4], cos_starhat: ['glass', 120] },
   banner: { cos_crownk: ['banner', 30], egg_spambot: ['banner', 40], elixir: ['banner', 4], staralloy: ['banner', 2], aetherore: ['banner', 1], tonic: ['banner', 2], riftshard: ['banner', 3] },
   spire: { r_spire1: ['sigil', 40], r_spire2: ['sigil', 160], r_spire3: ['sigil', 420], cos_devil: ['sigil', 60], cos_halo: ['sigil', 60], cos_crown: ['sigil', 45], cos_starhat: ['sigil', 120], cos_visor: ['sigil', 120], egg_papercrane: ['sigil', 150], mnt_cloud: ['sigil', 140], elixir: ['sigil', 6], staralloy: ['sigil', 3], aetherore: ['sigil', 2] },
+  rind: { cos_nettle0: ['rind', 15], cos_nettle1: ['rind', 15], cos_pail: ['rind', 40], cos_curd: ['rind', 80], cos_broody: ['rind', 140], tonic: ['rind', 4], elixir: ['rind', 6], staralloy: ['rind', 4], aetherore: ['rind', 3], runeshard: ['rind', 2], starcore: ['rind', 5], dreamsilk: ['rind', 10] },
   seal: { tonic: ['seal', 3], clover: ['seal', 3], staralloy: ['seal', 3], aetherore: ['seal', 2], egg_petalwing: ['seal', 30], egg_cogbeetle: ['seal', 30], egg_starwing: ['seal', 60], cos_plushie: ['seal', 50], mnt_rug: ['seal', 45], starcore: ['seal', 1], runeshard: ['seal', 1] },
 };
 export const sellPrice = (it) => Math.max(1, Math.floor(it.price * (it.kind === 'gear' ? 0.25 : it.kind === 'mat' ? 1 : 0.4)));

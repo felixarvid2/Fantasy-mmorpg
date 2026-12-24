@@ -341,6 +341,17 @@ def g_scale(m, c):
         m.ellipsoid((0.1 - y * 0.3, y, z), (0.12, 0.42, 0.34), c)
 
 
+def cheese(m, c):
+    n = 14
+    for i in range(n):                                                    # a wedge, lying on its side
+        t = i / (n - 1)
+        m.box((0, -0.45 + 0.52 * (1 - t), 0.66 - 1.3 * t), (0.34 * (1 - 0.35 * t), 0.52 * (1 - t) + 0.05, 0.06), "straw", r=0.02)
+        m.box((0, -0.5 + 1.04 * (1 - t) + 0.08, 0.66 - 1.3 * t), (0.36 * (1 - 0.35 * t), 0.06, 0.07), "amber", r=0.02)
+    m.box((0, 0.05, 0.74), (0.36, 0.58, 0.07), "amber", r=0.03)
+    for y, z, r in ((0.12, 0.38, 0.15), (-0.3, 0.12, 0.11), (-0.22, 0.52, 0.09), (0.02, 0.02, 0.07), (-0.36, -0.22, 0.07)):
+        m.cyl((0.2, y, z), (0.37 * (1 - 0.18 * (0.66 - z)), y, z), r, "wood")
+
+
 def g_ingot(m, c):
     for y, z, s in ((-0.35, -0.35, 1), (-0.35, 0.38, 1), (0.15, 0.02, 1)):
         m.box((0, y, z), (0.55, 0.2, 0.32), "gold" if c == "amber" else "steel", R=rot(yaw=0.5), r=0.06)
@@ -690,8 +701,8 @@ SKILL = dict(
     astralform=lambda m: (m.ellipsoid((0, -0.25, 0), (0.3, 0.42, 0.36), "cyan"), star(m, 0.2, "amber", (0.35, -0.15, 0), 4), [(m.capsule((0, 0.1, 0.18 * z), (0, 0.55, 0.46 * z), 0.07, None, "gold"), m.capsule((0, 0.5, 0.43 * z), (0, 0.9, 0.34 * z), 0.06, 0.02, "gold"), m.capsule((0, 0.45, 0.42 * z), (0, 0.68, 0.76 * z), 0.06, 0.02, "gold")) for z in (-1, 1)]),
 )
 GEAR = dict(lute=g_lute, bell=g_bell, sword=g_sword, staff=g_staff, bow=g_bow, dagger=g_dagger, mace=g_mace, hammer=g_hammer, plate=g_plate, leather=g_leather, robe=g_robe, helm=g_helm, boots=g_boots, cloak=g_cloak, shield=g_shield, book=g_book, bracer=g_bracer, gear=g_gear, ring=g_ring)
-STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, chart=g_chart, card=g_card, herb=g_herb, fish=fish, dish=dish, egg=egg, cog=cog, silk=silk, plank=plank)
-TINTS = "chart:amber plank:amber potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet badge:rose shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
+STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, chart=g_chart, card=g_card, herb=g_herb, fish=fish, dish=dish, egg=egg, cog=cog, silk=silk, plank=plank, cheese=cheese)
+TINTS = "cheese:amber chart:amber plank:amber potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet badge:rose shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
 
 
 RELIC = dict(sword=("gold", "white"), staff=("dark", "violet"), bow=("white", "amber"), dagger=("dark", "violet"), mace=("gold", "amber"), hammer=("gold", "lime"), lute=("violet", "amber"), bell=("white", "lime"), gun=("gold", "dark"), tome=("dark", "gold"))

@@ -92,7 +92,7 @@ export const FELLOW_OPS = {
 };
 
 // ---- out in the world
-const welcome = (p) => !p.dead && !p.gone && !p.z.stage && !p.z.hold && !p.z.def.pvp && !p.duel && !p.cup && !p.z.calmOnly;
+const welcome = (p) => !p.dead && !p.gone && !p.z.stage && !p.z.hold && !p.z.def.pvp && !p.duel && !p.cup && !p.z.war && !p.z.calmOnly;
 export function away(p) { const s = p.fel; p.fel = null; if (s && !s.gone && s.z.ents.has(s.id)) s.z.remove(s, 0); }
 export const speak = (s, m, sec) => s.z.near(s, { t: 'say', i: s.id, m, s: sec || 2.4 + m.length * 0.05 });
 export function chat(p, k, chance = 1, hush = 16) { const s = p.fel; if (!s || s.gone || p.w.now < (s.quiet || 0) || Math.random() > chance) return; const L = FELLOWS[s.fel].lines[k]; if (!L) return; let m = pick(L); if (m === s.said && L.length > 1) m = pick(L); s.said = m; s.quiet = p.w.now + hush; speak(s, m); }
