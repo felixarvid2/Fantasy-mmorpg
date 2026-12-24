@@ -153,7 +153,7 @@ export class Game {
   reel(any) { const w = this.my && this.my.work; if (!w || w.k !== 'fish' || !(any || (w.bite && this.r.t - w.bite < 1.5))) return false; this.send({ t: 'reel' }); return true; }
   attackNearest() { const f = this.foes(); const e = this.ents.get(this.target); if (e && f.includes(e)) this.attack(e); else if (f[0]) this.attack(f[0]); else if (this.usable()) this.useIt(this.usable()); else this.ui.toast('No enemy nearby.', 'info'); }
   loot() { const u = this.usable(); if (u) return this.useIt(u); const d = [...this.ents.values()].filter((e) => e.k === 'd' && D(e, this.my) < 12).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (d) { this.want = d.i; this.wantT = 0; this.send({ t: 'pick', id: d.i }); } else { const n = [...this.ents.values()].filter((e) => (e.k === 'n' || (e.k === 'g' && e.nd)) && D(e, this.my) < 7).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (n && n.k === 'g') this.send({ t: 'gather', id: n.i }); else if (n) { this.want = n.i; this.send({ t: 'npc', id: n.npc }); } } }
-  press(i, code) { this.held = [i, code, performance.now() + 420]; this.slot(i); }
+  pressSlot(i, code) { this.held = [i, code, performance.now() + 420]; this.slot(i); }
   // a key that is held down uses the skill again as soon as it is ready
   again(now) {
     const H = this.held; if (!H || now < H[2]) return; H[2] = now + 140; const h = this.me && this.me.hot[H[0]], s = h && SKILLS[h]; if (!s || (this.cds[h] && this.cds[h].end > now)) return;
@@ -166,7 +166,7 @@ export class Game {
   key(e) {
     if (!this.playing || e.ctrlKey || e.metaKey || e.altKey) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''); if (e.code === 'Enter' && !typing) { e.preventDefault(); if (this.stageKey(e)) return; return this.ui.focusChat(); } if (typing || this.stageKey(e)) return; const c = e.code; if (c === 'Space' && this.derby && this.derby.ph === 'race') { e.preventDefault(); if (!e.repeat) this.cheer6(); return; }
     if (this.placing && (c === 'KeyR' || c === 'Escape')) { e.preventDefault(); if (c === 'KeyR') this.turn(); else { this.placing = null; this.ui.homeBar(); } return; }
-    const n = c.startsWith('Digit') ? +c[5] - 1 : -1; if (n >= 0 && n < 9) { e.preventDefault(); if (!e.repeat) this.press(n + (e.shiftKey ? 9 : 0), c); return; } const row2 = ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyX', 'KeyC', 'KeyT', 'KeyY'].indexOf(c); if (row2 >= 0) { if (!e.repeat) this.press(9 + row2, c); return; }
+    const n = c.startsWith('Digit') ? +c[5] - 1 : -1; if (n >= 0 && n < 9) { e.preventDefault(); if (!e.repeat) this.pressSlot(n + (e.shiftKey ? 9 : 0), c); return; } const row2 = ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyX', 'KeyC', 'KeyT', 'KeyY'].indexOf(c); if (row2 >= 0) { if (!e.repeat) this.pressSlot(9 + row2, c); return; }
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) { e.preventDefault(); this.keys.add(c); return; } if (e.repeat) return;
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
