@@ -5,7 +5,8 @@ const cache = new Map();
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch((e) => { cache.delete(k); throw e; })); return cache.get(k); };
 const get = async (p) => (await fetch(new URL(p, base))).json(), packed = document.documentElement.dataset.sheets; // static builds merge the sprite indexes into one file
 const json = (p) => once(`j:${p}`, async () => (packed && !p.startsWith('world/') ? (await once('sheets', () => get(packed)))[p] : get(p)));
-const image = (p) => once(`i:${p}`, async () => createImageBitmap(await (await fetch(new URL(p, base))).blob()));
+const blob = async (p) => (await fetch(new URL(p, base))).blob();
+const image = (p) => once(`i:${p}`, async () => { const at = packed && /^(heroes|bare)/.test(p) && (await once('sheets', () => get(packed))).pics[p]; return at ? createImageBitmap(await once(`b:${at[0]}`, () => blob(at[0])), 0, at[1], at[2], at[3]) : createImageBitmap(await blob(p)); }); // they also put the pictures of one form in one file
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const assetUrl = (p) => new URL(p, base).href;
 
