@@ -1,5 +1,6 @@
 // Everything around the fighting: companions, trades and crafting, champions, rifts, the Endless Spire,
 // contracts, guilds, achievements. world.js calls the hooks; OPS2 holds the client messages.
+import { dawnMods } from './dawn.js';
 import { chartDrop, hoardKill } from './charts.js';
 import { MOBS, MOB_IDS, ELITES } from './monsters.js';
 import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_SPEED, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
@@ -25,7 +26,7 @@ export const GUILD_COST = 20000, GUILD_MAX = 40, guildNeed = (l) => 400 * l * l;
 export function ext(c) {
   const x = (c.x2 = c.x2 || {}); if (x.v2 !== 3) { x.v2 = 3; for (const k of [...STORY_IDS, ...Object.keys(QUESTS).filter((q) => q.startsWith('b_'))]) if (c.quests && c.quests[k]) c.quests[k] = QUESTS[k].goals.map(() => 0); } x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.mounts = x.mounts || []; x.ride = x.ride || ''; x.spire = x.spire || 0; x.alb = x.alb || {}; x.tale = x.tale || {}; return x;
 }
-export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', rl: wp ? wp.el : '', sh: p.shop ? p.shop.title : '' }; };
+export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', rl: wp ? wp.el : '', sh: p.shop ? p.shop.title : '', re: x.re || 0 }; };
 export const tellLook = (p) => { if (p.z) p.z.near(p, { t: 'look', i: p.id, ...look(p) }); };
 
 // ---- counters and achievements
@@ -38,9 +39,9 @@ export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter(
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
 }
-export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale }); }
+export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, re: x.re || 0, em: x.em || {} }); }
 export function modsOf(p) { // companion and guild
-  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); out.push(...keepMods(p), ...albumMods(x.alb)); return out;
+  const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); out.push(...keepMods(p), ...albumMods(x.alb), ...dawnMods(x)); return out;
 }
 
 export function unmount(p) { if (!p.mount) return; p.mount = ''; p.recompute(true); tellLook(p); }

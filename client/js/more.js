@@ -19,6 +19,7 @@ export const gameMixin = {
   on_ext(m) { const n = JSON.stringify(m.tale || 0); this.ext = m; if (n !== this.taleWas) { this.taleWas = n; this.guests(); } this.ui.ext(); },
   on_feat(m) { const f = FEAT[m.id]; this.ui.banner(f.name, f.title ? `Achievement. New title: ${f.title}` : 'Achievement'); sfx('evolve'); },
   on_page(m) { const q = PAGES.find((v) => v.map === m.m); if (q) this.ui.banner(q.name, `Album page complete. ${describeMods(q.mods).join(', ')}, for good`); sfx('evolve'); },
+  on_reborn(m) { this.dawnNews = m; this.ui.look = ''; },
   on_look(m) { const e = this.ents.get(m.i); if (!e) return; const { t, i, ...o } = m; Object.assign(e, o); if (m.i === this.id) { this.ui.look = ''; if (this.me) this.ui.me(this.me); } },
   on_con(m) { const c = this.ext && this.ext.con[m.i]; if (c) { c.p = m.p; this.ui.quests(); } },
   on_work(m) { const e = this.ents.get(m.i); if (!e) return; if (!m.k) { e.work = null; if (!e.dead && e.anim === 'attack') this.anim(e, 'idle'); return; } e.path = null; e.d = m.d; e.work = { k: m.k, x: m.x, y: m.y, t: this.r.t, ms: m.ms }; if (m.i === this.id) sfx(m.k === 'fish' ? 'dash' : 'swing'); },

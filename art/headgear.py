@@ -327,6 +327,14 @@ def hat(m, n):
         for s in (-1, 1):
             m.ellipsoid((-0.01, 0.51, 0.09 * s), (0.045, 0.018, 0.09), "moss", R=rot(roll=0.35 * s))
         m.sphere((0.0, 0.53, 0), 0.042, "rose")
+    elif n == "dawn":                                    # a small sun, coming up behind the head
+        m.ellipsoid((-0.2, 0.24, 0), (0.035, 0.24, 0.24), "gold")
+        m.ellipsoid((-0.17, 0.24, 0), (0.035, 0.18, 0.18), "amber")
+        for q in range(9):
+            a = math.pi * (q / 8) * 1.24 - 0.12 * math.pi
+            r = 0.44 if q % 2 == 0 else 0.36
+            m.capsule((-0.2, 0.24 + 0.27 * math.sin(a), 0.27 * math.cos(a)), (-0.22, 0.24 + r * math.sin(a), r * math.cos(a)), 0.036, 0.008, "gold" if q % 2 == 0 else "fire")
+        m.torus((0, 0.13, 0), 0.225, 0.02, "gold", axis=(0.12, 1, 0))
     elif n == "jockey":                                  # racing silks: quarters, a button and a long peak
         for q in range(4):
             a = q * math.pi / 2 + math.pi / 4
@@ -372,7 +380,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

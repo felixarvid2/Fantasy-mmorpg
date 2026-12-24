@@ -202,3 +202,4 @@ body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .rad
 @media (max-width: 760px) { .w-derby { width: 100%; } .dstrip { top: 150px; padding: 5px 8px; } .dres b { font-size: 11px; text-align: center; max-width: 100px; } .drow { grid-template-columns: 22px 46px 1fr auto; } .drow small { font-size: 11px; } }
 .dstrip .btn:not(.pri) { color: #1b1838; } .dstrip .btn.pri { background: #ffd66b; color: #1b1838; }
 .drow { grid-template-columns: 26px 56px minmax(0, 1fr) auto; } .drow .who, .drow .who * { white-space: normal; } @media (pointer: coarse) { .cheer kbd { display: none; } } @media (max-width: 760px) { .drow { grid-template-columns: 22px 46px minmax(0, 1fr) auto; } }
+.dawnrow { border-left: 4px solid #e8a92c; background: #fff4d4; padding: 6px 10px; font-weight: 500; } .dawnrow b { color: #b97a06; letter-spacing: 1px; }

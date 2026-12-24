@@ -12,6 +12,7 @@ import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
 import { CHART_OPS, readChart, tickDig, tellChart } from './charts.js';
 import { tickGlide } from './glide.js';
+import { DAWNS, dawnXp, reborn } from './dawn.js';
 import { NINE_OPS, tickNines } from './nines.js';
 import { DERBY_OPS, setupDerby, tickDerby, leaveDerby } from './derby.js';
 import { STAGE_OPS, taleSpots, lockedOut } from './stage.js';
@@ -458,12 +459,12 @@ export class Player {
   setSit(on) { if (this.dead || this.sit === on) return; this.sit = on; if (on) { this.w.halt(this); this.tgt = null; this.intent = null; } this.z.near(this, { t: 'sit', i: this.id, on: on ? 1 : 0, d: this.d }); }
   rise(pct) { this.dead = false; this.hp = Math.max(1, Math.floor(this.hpMax * pct)); this.sp = Math.max(this.sp, this.D.spMax * 0.2); this.grace = this.w.now + 4; this.z.near(this, { t: 'rise', i: this.id, hp: Math.ceil(this.hp) }); this.me(); }
   gain(xp, jx) {
-    const c = this.c; xp = Math.round(xp); jx = Math.round(jx); let up = false, jup = false; if (c.level < BASE_CAP) c.xp += xp; if (c.job < JOB_CAP) c.jxp += jx;
+    const c = this.c; if (c.level < BASE_CAP) { xp *= dawnXp(c.x2); jx *= dawnXp(c.x2); } xp = Math.round(xp); jx = Math.round(jx); let up = false, jup = false; if (c.level < BASE_CAP) c.xp += xp; if (c.job < JOB_CAP) c.jxp += jx;
     while (c.level < BASE_CAP && c.xp >= needBase(c.level)) { c.xp -= needBase(c.level); c.level++; c.pts += statPointsAt(c.level); up = true; } if (c.level >= BASE_CAP) c.xp = 0;
     while (c.job < JOB_CAP && c.jxp >= needJob(c.tier, c.job)) { c.jxp -= needJob(c.tier, c.job); c.job++; c.skp++; jup = true; } if (c.job >= JOB_CAP) c.jxp = 0;
     this.send({ t: 'xp', a: xp, j: jx }); if (up) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; } if (up || jup) { this.z.near(this, { t: 'lvup', i: this.id, b: up ? c.level : 0, j: jup ? c.job : 0 }); this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
     if (up) { count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
-    if (up && c.level === EVOLVE_BASE[c.tier] && c.tier < 3) this.note(`You can evolve. Speak with Oracle Unit Seren in Haven.`, 'good'); this.me();
+    if (up && c.level === EVOLVE_BASE[c.tier] && c.tier < 3) this.note(`You can evolve. Speak with Oracle Unit Seren in Haven.`, 'good'); if (up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
   }
   // ---- quests
   questKill(mob, map) { for (const id in this.c.quests) { const q = QUESTS[id], p = this.c.quests[id]; if (!q) continue; q.goals.forEach((g, i) => { if ((g.kill === mob || g.zone === map) && p[i] < g.n) { p[i]++; this.send({ t: 'qp', q: id, i, n: p[i] }); } }); } }
@@ -472,7 +473,7 @@ export class Player {
   quest(a, id) {
     const q = has(QUESTS, id) ? QUESTS[id] : null, c = this.c; if (!q) return;
     if (a === 'drop') { delete c.quests[id]; return this.me(); } if (!this.nearNpc((n) => n.id === q.npc)) return;
-    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || (q.tier && (q.tier !== c.tier || c.job < q.job)) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit) ? 1 : 0)); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
+    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.rebirth && (c.x2.re || 0) >= DAWNS) || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || (q.tier && (q.tier !== c.tier || c.job < q.job)) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit) ? 1 : 0)); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
     if (a === 'turnin' && this.questReady(id)) {
       if (q.evolve && c.tier !== q.evolve - 1) return; this.payQuest(id);
     }
@@ -483,7 +484,7 @@ export class Player {
   }
   payQuest(id) {
     const q = QUESTS[id], c = this.c; for (const g of q.goals) if (g.item) this.take(g.item, g.n); delete c.quests[id]; if (!c.done.includes(id)) c.done.push(id); c.cr += q.cr || 0; for (const [it, n] of q.items || []) this.give({ id: it, n });
-    if (q.evolve) this.evolve(q.evolve); this.send({ t: 'qdone', q: id }); this.gain(q.xp * this.w.xpRate, q.xp * 0.8 * this.w.xpRate); census(this); this.bag();
+    if (q.evolve) this.evolve(q.evolve); if (q.rebirth && !reborn(this, count)) return this.me(); this.send({ t: 'qdone', q: id }); this.gain(q.xp * this.w.xpRate, q.xp * 0.8 * this.w.xpRate); census(this); this.bag();
   }
   evolve(tier) { const c = this.c; c.tier = tier; c.job = 1; c.jxp = 0; c.skp += 3; c.pts += 10; this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; this.z.near(this, { t: 'evo', i: this.id, tr: tier }); this.w.all({ t: 'sys', c: 'evo', m: `${c.name} has evolved into ${formName(c.line, tier)}!` }); this.me(); count(this, 'tier', tier, true); }
   // ---- inventory

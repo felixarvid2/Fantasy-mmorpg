@@ -74,6 +74,8 @@ export class Stage {
     const E = this.T.ends.find((e) => e[0] === end) || this.T.ends[0]; this.cut(true); this.over = this.w.now + 600; const t = Math.round(this.w.now - this.t0);
     for (const p of this.z.players) { const fresh = reward(p, this, E, p === this.hero); p.send({ t: 'sc', a: 'end', id: this.id, e: E[0], m: this.epi ? this.epi[0] : E[1], sub: this.epi ? this.epi[1] : E[2], n: Object.keys(p.c.x2.tale[this.id]).length, of: this.T.ends.length, fresh: fresh ? 1 : 0, s: t }); } this.after = () => this.close();
   }
+  // people whose tales this hero has seen to an end, and how it ended
+  acquainted() { const x = this.hero.c.x2.tale || {}, npcs = Object.values(MAPS).flatMap((m) => m.npcs), out = []; for (const id of TALE_IDS) { const T = TALES[id], e = x[id] && T.ends.find((q) => x[id][q[0]]), n = e && npcs.find((q) => q.id === T.npc); if (n) out.push({ id, name: n.name, sprite: n.sprite, end: e[1] }); } return out; }
   // ---- casting
   cast(o) { const a = new Actor(this, { id: this.w.nextId(), ...o }); this.actors.add(a); this.z.add(a); return a; }
   npc(sprite, name, x, y, o = {}) { return this.cast({ sprite, name, x, y, ...o }); }
