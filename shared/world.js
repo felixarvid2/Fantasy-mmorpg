@@ -10,6 +10,7 @@ import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sigh
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
 import { spend, outgrown } from './fit.js';
+import { habitsOf, habitTick, habitHurt, habitDying, habitDead } from './habits.js';
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
@@ -92,7 +93,7 @@ class Zone {
     const M = MOBS[id]; const wild = x == null; if (wild) [x, y] = this.wildSpot(M);
     const l = extra.lvl || M.level, hp = Math.floor(mobHp(l) * M.hp);
     const e = { id: EID++, k: 'm', mob: id, M, x, y, hx: x, hy: y, d: Math.floor(Math.random() * 8), hp, hpMax: hp, atk: mobAtk(l) * M.atk, matk: mobAtk(l) * M.atk, def: mobDef(l) * M.def, sdef: l * 0.3, mdef: mobDef(l) * (M.mg ? 1.2 : 0.7),
-      hit: l * 1.5 + 14, flee: l * 1.25 + (M.fly ? 6 : 0), el: M.el, race: M.race, boss: !!M.boss, level: l, speed: 2.5 * M.spd, st: {}, dmgBy: new Map(), next: Math.random() * 4, nextAtk: 0, path: null, ...extra };
+      hit: l * 1.5 + 14, flee: l * 1.25 + (M.fly ? 6 : 0), el: M.el, race: M.race, boss: !!M.boss, level: l, speed: 2.5 * M.spd, st: {}, dmgBy: new Map(), next: Math.random() * 4, nextAtk: 0, path: null, habs: this.stage || extra.half ? [] : habitsOf(id), ...extra };
     if (wild && !M.boss && l > 3 && Math.random() < 0.03) makeElite(e); this.mobs.add(e); return this.add(e);
   }
 }
@@ -203,7 +204,7 @@ export class World {
     for (let i = 0; i < hits; i++) {
       const cr = !o.mag && Math.random() * 100 < (A.crit || 1) + (o.crit || 0); const blind = a.st && a.st.blind ? 30 : 0;
       if (!cr && !o.mag && !o.sure && Math.random() > hitChance(A.hit - blind, B.flee)) { list.push(0); continue; }
-      let mult = o.mult || 1; if (o.execute) mult *= 1 + o.execute * (1 - b.hp / b.hpMax) * 1.6; if (o.bonus && b.st && o.bonus[0].some((x) => b.st[x])) mult *= 1 + o.bonus[1] / 100; if (A.rage && a.k === 'p') mult *= 1 + A.rage / 100 * (1 - a.hp / a.hpMax); if (b.st && b.st.mark) mult *= 1.2;
+      let mult = o.mult || 1; if (o.execute) mult *= 1 + o.execute * (1 - b.hp / b.hpMax) * 1.6; if (o.bonus && b.st && o.bonus[0].some((x) => b.st[x])) mult *= 1 + o.bonus[1] / 100; if (A.rage && a.k === 'p') mult *= 1 + A.rage / 100 * (1 - a.hp / a.hpMax); if (b.st && b.st.mark) mult *= 1.2; if (b.guard > this.now) mult *= 0.2;
       let d = damage(A, { ...B, el: b.k === 'm' ? (b.st.freeze ? 'frost' : b.el) : 'neutral', race: b.k === 'm' ? b.race : 'humanoid', boss: b.boss, hp: b.hp }, { mult, mag: o.mag, el, crit: cr });
       if (a.k !== 'm' && b.k === 'p') d = Math.max(1, Math.floor(d * duelScale(a, b))); // PvP damping
       list.push(d); crit = crit || cr; any = true;
@@ -238,8 +239,8 @@ export class World {
     if (b.k === 'm') {
       if (src && src.k === 'p') { b.dmgBy.set(src.c.name, (b.dmgBy.get(src.c.name) || 0) + Math.min(d, d + Math.min(0, b.hp))); this.provoke(b, a); }
       if (b.side && src && src.k === 'm' && !b.stone && (!b.tgt || b.tgt.stone)) b.tgt = src;
-      if (b.hp <= 0) this.killMob(b, src);
-      else if (b.boss && b.M.adds && !b.called && b.hp < b.hpMax * 0.5) { b.called = true; for (let i = 0; i < b.M.adds[1]; i++) { const [x, y] = b.z.freeSpot(b.x, b.y, 4); b.z.spawnMob(b.M.adds[0], x, y, { tgt: b.tgt, once: true }); } b.z.at(b.x, b.y, { t: 'say', i: b.id, m: 'RISE!' }); }
+      if (b.hp <= 0) { if (!b.habs.length || !habitDying(this, b)) this.killMob(b, src); } else if (b.habs.length) { habitHurt(this, b, a); }
+      if (b.hp > 0 && b.boss && b.M.adds && !b.called && b.hp < b.hpMax * 0.5) { b.called = true; for (let i = 0; i < b.M.adds[1]; i++) { const [x, y] = b.z.freeSpot(b.x, b.y, 4); b.z.spawnMob(b.M.adds[0], x, y, { tgt: b.tgt, once: true }); } b.z.at(b.x, b.y, { t: 'say', i: b.id, m: 'RISE!' }); }
     } else if (b.k === 'p') { b.sit && b.setSit(false); if (b.fxOn && b.fxOn.low && b.hp > 0 && b.hp < b.hpMax * 0.35 && b.hp + d >= b.hpMax * 0.35) trip(this, b, 'low', a && a.k !== 'p' && a.hp > 0 ? a : null); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) { if (!b.duel || !duelBlow(this, b, src)) this.killPlayer(b, src); } else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
   }
   afflict(b, k, sec, a) {
@@ -255,7 +256,7 @@ export class World {
     for (const k in e.st) { const s = e.st[k]; if (s.until <= now) { this.cure(e, k); continue; } if (s.dot && s.next <= now) { s.next += 1; if (e.k === 'p' && e.hp <= s.dot) continue; this.hurt(s.src && !s.src.gone ? s.src : null, e, s.dot, true); if (e.hp <= 0) return; } }
   }
   killMob(m, killer) {
-    if (m.stone) return breakStone(this, m, killer); const z = m.z; m.dead = true; const kept = guardBack(this, m); z.remove(m, 1);
+    if (m.stone) return breakStone(this, m, killer); const z = m.z; m.dead = true; if (m.habs.length) habitDead(this, m); const kept = guardBack(this, m); z.remove(m, 1);
     if (!m.once && !kept) z.respawn.push({ id: m.mob, t: this.now + (m.boss ? this.bossRespawn : 9 + Math.random() * 9), ...(m.boss ? { x: m.hx, y: m.hy } : {}) });
     const total = [...m.dmgBy.values()].reduce((a, b) => a + b, 0) || 1, xp = mobXp(m.level) * m.M.xp * this.xpRate * (m.xpk || (m.once ? 0.6 : 1)), shares = new Map();
     for (const [name, d] of m.dmgBy) {
@@ -439,7 +440,7 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
   tickMob(m, dt, now, slow, scan) {
     this.tickStatus(m, now); if (m.hp <= 0 || m.dead) return; const M = m.M, z = m.z;
     if (m.path && !this.stuck(m)) this.step(m, dt); if (this.stunned(m) || m.wind || m.nap || M.still) return;
-    if (m.back) { if (dist(m, { x: m.hx, y: m.hy }) < 2.5 || !m.path) { m.back = false; m.dmgBy.clear(); m.called = false; if (m.hp < m.hpMax) { m.hp = m.hpMax; z.near(m, { t: 'hp', i: m.id, hp: m.hp }); } } return; }
+    if (m.back) { if (dist(m, { x: m.hx, y: m.hy }) < 2.5 || !m.path) { m.back = false; m.dmgBy.clear(); m.called = m.raged = false; m.shelled = m.cross = m.ran = 0; if (m.hp < m.hpMax) { m.hp = m.hpMax; z.near(m, { t: 'hp', i: m.id, hp: m.hp }); } } return; }
     const t = m.tgt;
     if (t) {
       if (m.raid) { if (t.gone || t.dead || t.z !== z || t.hidden || (t.k !== 'm' && dist(m, t) > 11)) { m.tgt = null; return; } } else if (t.gone || t.dead || t.z !== z || t.hidden || Math.hypot(m.x - m.hx, m.y - m.hy) > (m.boss ? 16 : 22) || dist(m, t) > 18) { m.tgt = null; m.back = true; this.walk(m, findPath(z.m, m.x, m.y, m.hx, m.hy, 900)); return; }
@@ -447,8 +448,9 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
       if (M.slam && now > (m.nextSlam || (m.nextSlam = now + 3)) && d < 9) {
         bossMove(this, m, t, now); return;
       }
+      if (m.habs.length && habitTick(this, m, t, now)) return;
       if (d > r || (r > 3 && !sight(z.m, m.x, m.y, t.x, t.y))) { this.chase(m, t, now, Math.min(r - 0.3, 5)); return; } this.halt(m);
-      if (now >= m.nextAtk) { m.nextAtk = now + (m.boss ? 1.5 : 1.7) + Math.random() * 0.3; this.face(m, t); z.near(m, { t: 'atk', a: m.id, b: t.id, ms: 600, rg: r > 3 ? 1 : 0, el: m.el }); this.strike(m, t, { mag: M.mg, status: M.st }); }
+      if (now >= m.nextAtk) { m.nextAtk = now + (m.boss ? 1.5 : 1.7) * (m.fury > now ? 0.6 : 1) + Math.random() * 0.3; this.face(m, t); z.near(m, { t: 'atk', a: m.id, b: t.id, ms: 600, rg: r > 3 ? 1 : 0, el: m.el }); this.strike(m, t, { mag: M.mg, status: M.st }); }
       return;
     }
     if (scan && m.side && z.keep && z.keep.raid) for (const e of z.mobs) if (e.side && e.side !== m.side && !e.stone && dist(m, e) < 6) { m.tgt = e; return; }

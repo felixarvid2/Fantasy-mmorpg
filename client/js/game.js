@@ -69,7 +69,11 @@ export class Game {
   }
   on_fd(m) { this.r.fx.fields.set(m.i, { ...m, t: 0, life: m.ms / 1000 }); }
   on_fe(m) { const f = this.r.fx.fields.get(m.i); if (f) f.life = Math.min(f.life, f.t + 0.3); }
-  on_tg(m) { this.r.fx.tele(m.x, m.y, m.r, m.el, m.ms, m.w ? { a: m.a, w: m.w } : m.i ? { i: m.i } : {}); sfx('warn', 0.3); }
+  on_tg(m) { this.r.fx.tele(m.x, m.y, m.r, m.el, m.ms, m.w ? { a: m.a, w: m.w } : m.i ? { i: m.i } : {}); if (!m.s) sfx('warn', 0.3); else if (this.my && Math.hypot(m.x - this.my.x, m.y - this.my.y) < (m.w ? m.r : m.r + 1.5)) sfx('warn', 0.14); }
+  on_hab(m) { // what a monster is up to: a name over its head while it winds up, a temper, a shell, a fall it means to get up from
+    const e = this.ents.get(m.i); if (!e || e.dead) return; if (m.k) { e.hab = { k: m.k, t: this.r.t + m.ms / 1000 }; if (m.k === 'fall') { e.path = null; this.anim(e, 'dead', m.ms / 1000); } this.r.num(e, { fury: 'Furious!', guard: 'Shell', fall: '' }[m.k], m.k === 'fury' ? '#ff9a7a' : '#cfe6ff'); return; }
+    if (!m.n) { if (e.cast) this.r.num(e, 'Interrupted!', '#ffe08a'); e.cast = null; return; } e.path = null; e.cast = { t: this.r.t, d: m.ms / 1000, n: m.n, foe: 1 };
+  }
   on_say(m) { const e = this.ents.get(m.i); if (e) e.say = { m: m.m, t: this.r.t + 2.5 }; }
   on_em(m) { const e = this.ents.get(m.i); if (e && e.i === this.id && this.r.folk && [2, 3, 5, 8, 11].includes(m.e)) this.r.folk.cheer(e); if (e) e.emo = { m: EMOTES[m.e] || '!', s: this.r.t, t: this.r.t + (e.k === 'm' ? 0.9 : 2.4) }; }
   on_die(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 1; e.hp = 0; e.path = null; e.cast = null; this.anim(e, 'dead'); sfx('die'); }
