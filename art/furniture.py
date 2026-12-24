@@ -55,6 +55,21 @@ def fu_chair(c="roof2"):
     return m
 
 
+def fu_easel():
+    """A broad easel. The client puts a postcard of the owner's on the pale board."""
+    m = KModel()
+    m.box((0, 1.0, 0), (0.05, 0.56, 0.93), "wood_d", r=0.03)
+    m.box((0.055, 1.0, 0), (0.02, 0.48, 0.85), "gold", r=0.01)
+    m.box((0.075, 1.0, 0), (0.014, 0.44, 0.81), "paper", r=0.004)
+    for z in (-0.62, 0.62):
+        m.capsule((0.1, 0.03, z * 1.12), (-0.02, 1.62, z), 0.04, None, "wood")
+        m.capsule((-0.4, 0.03, z), (-0.05, 1.3, z), 0.035, None, "wood_d")
+    m.box((0.08, 0.42, 0), (0.09, 0.03, 0.9), "wood", r=0.02)
+    m.sphere((0, 1.62, 0), 0.07, "gold")
+    m.capsule((0, 1.55, -0.3), (0, 1.55, 0.3), 0.03, None, "gold")
+    return m
+
+
 def fu_table():
     m = KModel()
     m.cyl((0, 0.4, 0), (0, 0.46, 0), 0.43, "wood")
@@ -387,7 +402,7 @@ L = lambda f, *a: (lambda: f(*a))
 PIECES = {
     "fu_bed": (fu_bed, 124, 96, 40), "fu_sofa": (fu_sofa, 116, 92, 40), "fu_sofa2": (L(fu_sofa, "copper"), 116, 92, 40), "fu_chair": (fu_chair, 70, 72, 26), "fu_table": (fu_table, 74, 72, 26), "fu_books": (fu_books, 78, 104, 26), "fu_lamp": (fu_lamp, 50, 82, 18),
     "fu_lava": (fu_lava, 50, 64, 20), "fu_plant": (fu_plant, 76, 92, 24), "fu_plant2": (L(fu_plant, False), 64, 70, 22), "fu_tank": (fu_tank, 100, 92, 34), "fu_fire": (fu_fire, 84, 116, 30), "fu_juke": (fu_juke, 66, 88, 24), "fu_arcade": (fu_arcade, 64, 98, 24),
-    "fu_scope": (fu_scope, 76, 86, 24), "fu_synth": (fu_synth, 104, 94, 34), "fu_orrery": (fu_orrery, 80, 90, 22), "fu_chest": (fu_chest, 66, 62, 26), "fu_kitchen": (fu_kitchen, 112, 100, 38), "fu_dummy": (fu_dummy, 66, 80, 22), "fu_plinth": (fu_plinth, 64, 54, 24), "fu_screen": (fu_screen, 96, 96, 34),
+    "fu_scope": (fu_scope, 76, 86, 24), "fu_easel": (fu_easel, 104, 124, 36), "fu_synth": (fu_synth, 104, 94, 34), "fu_orrery": (fu_orrery, 80, 90, 22), "fu_chest": (fu_chest, 66, 62, 26), "fu_kitchen": (fu_kitchen, 112, 100, 38), "fu_dummy": (fu_dummy, 66, 80, 22), "fu_plinth": (fu_plinth, 64, 54, 24), "fu_screen": (fu_screen, 96, 96, 34),
     **{f"wall_h{i}{v}": (L(cabinwall, i, *a), 84, 120, 26) for v, a in dict(a=("paper", "wood", "amber"), b=("marble", "roof", "cyan"), c=("slate", "metal", "cyan"), d=("dream", "violet", "rose")).items() for i in range(4)},
 }
 FLAT3 = {f"f_rug{'abc'[i]}": (L(fu_rug, i), 180, 100, 50) for i in range(3)}

@@ -1,5 +1,6 @@
 // The cabin on screen: drawing furniture, placing it, and the window for shop, styles and guests.
 import { A, monsterSheet, icon } from './assets.js';
+import { easelCard, useEasels } from './album.js';
 import { sfx, play, THEMES, TUNE_NAME } from './audio.js';
 import { MAPS, buildMap } from '../shared/maps.js';
 import { MOBS } from '../shared/monsters.js';
@@ -18,14 +19,15 @@ export function drawFurniture(r, e, X, Y, ghost) {
   g.globalAlpha = 1; const L = LIT[e.s], t = r.t; if (L) r.lights.push([X, Y - L[2], L[1] * (1 + Math.sin(t * 9 + e.x * 5) * L[3] + Math.sin(t * 23 + e.y) * L[3] * 0.5), L[0]]);
   if (ghost) return; r.hits.push([e, X + (e.fl ? -f[4] - f[2] : f[4]), Y - e.top, f[2], e.top + f[3] + f[5]]);
   const m = e.fl ? -1 : 1, dot = (x, y, c, w = 2) => { g.fillStyle = c; g.fillRect(Math.round(X + x * m), Math.round(Y + y), w, w); };
+  if (e.s === 'fu_easel') { const c = easelCard(e); if (c) { g.save(); if (e.fl) g.transform(1, 0.5, 0, 1, X - f[4] - 63, Y + f[5] + 8); else g.transform(1, -0.5, 0, 1, X + f[4] + 11, Y + f[5] + 33); g.drawImage(c, 0, 0); g.restore(); } }
   if (e.s === 'fu_fire') for (let i = 0; i < 6; i++) { const q = (t * 1.1 + i * 0.17) % 1; g.globalAlpha = 1 - q; dot(6 + Math.sin(i * 2.4 + t * 4) * 4, 0 - q * 16, i % 2 ? '#ffd070' : '#ff7a3a'); } else if (e.s === 'fu_tank') for (let i = 0; i < 4; i++) { const q = (t * 0.4 + i * 0.25) % 1; g.globalAlpha = 0.8 * (1 - q); dot(-10 + i * 7, -12 - q * 18 - i * 3, '#e8feff', 1); }
   else if (e.s === 'fu_arcade') { g.globalAlpha = 0.9; dot(1 + Math.round(Math.sin(t * 1.5) * 4), -37, '#ffffff', 1); if (t % 0.8 < 0.4) dot(3, -42 + ((t * 20) % 8), '#ffe14d', 1); } else if (e.s === 'fu_juke' && r.tuneOn && Math.random() < 0.05) r.fx.burst(e.x, e.y, 1, 'gold', 5, 1); g.globalAlpha = 1;
 }
 
 export const homeGame = {
-  on_home(m) { this.home = m.h; this.homeAt = m.at; this.homeMine = !!m.mine; this.homeOpen = m.open || []; if (!m.at) { this.placing = null; this.r.tuneOn = false; } this.ui.homeBar(); this.ui.refresh('home'); if (this.placing && this.home && spare(this.home, this.placing.k) < 1) { this.placing = null; this.ui.homeBar(); } },
+  on_home(m) { this.home = m.h; this.homeAt = m.at; this.homeMine = !!m.mine; useEasels(m.mine ? this.me.name : null); this.homeOpen = m.open || []; if (!m.at) { this.placing = null; this.r.tuneOn = false; } this.ui.homeBar(); this.ui.refresh('home'); if (this.placing && this.home && spare(this.home, this.placing.k) < 1) { this.placing = null; this.ui.homeBar(); } },
   on_hometook(m) { this.placing = { k: m.k, fl: m.f }; sfx('pickup'); this.ui.homeBar(); },
-  on_homeuse(m) { if (m.u === 'store') { this.ui.open('store', 'Storage chest'); this.send({ t: 'store', d: 'in' }); } else this.ui.open('craft', 'Galley'); },
+  on_homeuse(m) { if (m.u === 'easel') { const e = this.ents.get(m.i); if (e) this.ui.pickCard(e); } else if (m.u === 'store') { this.ui.open('store', 'Storage chest'); this.send({ t: 'store', d: 'in' }); } else this.ui.open('craft', 'Galley'); },
   on_tune(m) { const k = THEMES[m.n % THEMES.length]; play(k, true); this.r.tuneOn = true; this.ui.toast(`Now playing: ${TUNE_NAME(k)}`, 'info'); },
   inRoom() { return this.playing && MAPS[this.mapId]?.kind === 'cabin'; },
   roomTick() { // keep the client's own idea of blocked tiles in step with the furniture

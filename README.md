@@ -78,6 +78,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The house with twelve windows**, on the square in Haven. The lamplighter lights one of them each evening, you climb up, and behind every window there is somebody with a small story and a small game of its own. Then there is the door
 - **An island that is not on the map**, because nobody lives there. Give it a name, build twelve houses where you like, and see who moves in: a baker who cannot sleep, a watchman who is afraid of the dark, a ghost who asks if you have eaten. They like it better in the right place and next to the right neighbour, they quarrel, they leave you breakfast, and the mayor is a goat
+- **Postcards**: every ending leaves you a picture of how it looked. They go in a shoebox, and the best ones on an easel at home
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
