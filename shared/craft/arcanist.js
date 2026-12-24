@@ -128,7 +128,7 @@ quest('e_arcanist4b', {
 });
 
 quest('e_arcanist5b', {
-  name: 'It Is the Hat', hour: 0.1, wx: 'storm', music: 'finale', goal: 'Climb into the oldest storm there is, and ask it its name', hook: 'It has been raining in one spot since before there was a ground for it to land on.', end: ['It Is the Hat', 'It had been a storm for so long that it had forgotten that it was a person. You reminded it. It gave you its hat.'],
+  name: 'It Is the Hat', hour: 0.1, wx: 'rain', music: 'finale', goal: 'Climb into the oldest storm there is, and ask it its name', hook: 'It has been raining in one spot since before there was a ground for it to land on.', end: ['It Is the Hat', 'It had been a storm for so long that it had forgotten that it was a person. You reminded it. It gave you its hat.'],
   text: 'I will tell you a secret, love. Nobody taught ME. I found it in a hat. And whoever had it before me found it in the hat, too. There is a storm that is older than the ship. The first one of us went up into it, to ask it something, and only the hat came down. I think that it is time that somebody took it back.', done: 'You have still got it on. ...No. No, that is not mine. That one is NEW. It is still raining on the inside. Oh, give me a hug. Mind the brim. MIND the brim.',
   *run(S, C) {
     const { h, who, begin, say, choose, P } = C, v = { name: 'The Old Storm' }; yield* begin(0, 0, '', 'It is quite still in here. All round you, a wall of cloud goes past, very fast, without a sound. There is a hat on the ground. No. That is the hat that you brought.', v, 'WHO IS IN MY EYE.');

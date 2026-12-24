@@ -40,7 +40,8 @@ export const CLASS_TEXT = {
 };
 
 export const AREA_TEXT = {
-  haven: 'The town that grew up round the wreck, and the place where everybody begins. The class trials, the first shops and most of the first quests are here.',
+  hall8: 'One round room with nine ways out. Behind eight of the doors are the guilds, one for each class, and the ninth has no door at all.',
+  haven: 'The town that grew up round the wreck, and the place where everybody begins. The gate to the guilds, the first shops and most of the first quests are here.',
   meadow: 'Slimes with antennas, moonhares and walking mushrooms, just outside the town gate. Your first eight levels happen here.',
   coast: 'Lost ships are coming ashore, four hundred years late. The best fishing in the world, and a lighthouse that needs guarding at night.',
   rustwood: 'A red forest that has grown up round old war machines, and has picked up some of their habits.',

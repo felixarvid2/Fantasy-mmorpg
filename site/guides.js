@@ -11,7 +11,7 @@ export const GUIDES = [
 <li><b>Go out to ${area('meadow')}.</b> Click a monster to fight it. Press <kbd>Z</kbd> to pick things up, and <kbd>V</kbd> to sit down and recover more than three times faster.</li>
 <li><b>Learn a skill.</b> Every job level gives you one skill point. Open Skills (<kbd>K</kbd>) and press the plus sign. A new skill puts itself on your bar.</li>
 <li><b>Spend your stat points.</b> Open Hero (<kbd>P</kbd>). Do not worry about getting it wrong: every point comes back when you choose a class.</li>
-<li><b>Reach level ${d.CALL.lv} and job level ${d.CALL.job}.</b> Then ask Oracle Unit Seren in Haven to show you the eight doors. ${link('guides/evolution.html', 'Choosing a class and evolving')} takes over from there.</li>
+<li><b>Reach level ${d.CALL.lv} and job level ${d.CALL.job}.</b> Then take the gate in Haven to ${area('hall8')}. ${link('guides/evolution.html', 'Choosing a class and evolving')} takes over from there.</li>
 </ol>
 <p>Lost? Open Quests (<kbd>L</kbd>) and choose <b>Show me the way</b>. The arrow knows which gate leads where, also when the place is several areas away.</p>
 <h2>Controls</h2>
@@ -30,26 +30,27 @@ ${table(['Key', 'What it does'], [
 <ul>
 <li>Buy a few of each: ${item('beacon')} takes you home, ${item('blinkchip')} throws you somewhere else on the same map, ${item('scrubber')} cures every harmful status.</li>
 <li>A Kestrel operator can send you to any area that you have already walked to, and stores up to ${d.STORE} things for you.</li>
-<li>Sell what monsters drop, but keep ${item('runeshard')}s, ${item('starcore')}s and ${item('m_alien')}. Your evolutions ask for them.</li>
+<li>Sell what monsters drop, but keep a few ${item('runeshard')}s and ${item('starcore')}s for the workbench.</li>
 </ul>`,
   },
   {
-    id: 'evolution', title: 'Choosing a class and evolving', lead: 'Eight doors, two roads behind each, and four trials.',
-    body: ({ d, table, n, item, link, trials }) => `
+    id: 'evolution', title: 'Choosing a class and evolving', lead: 'Eight doors, two roads behind each, and a quest of its own for every form.',
+    body: ({ d, table, n, item, link, area, guilds, trials }) => `
 <h2>The eight doors</h2>
-<p>At level ${d.CALL.lv} and job level ${d.CALL.job}, Oracle Unit Seren in Haven takes you to the Hall of Eight Doors. Behind each door stands you, if you had chosen that class. You can look as often as you like, and leave without choosing.</p>
-<p>When you choose one:</p>
+<p>A gate in Haven leads to ${area('hall8')}, and behind each door is the guild of one class. Look round in all of them, as often as you like. At level ${d.CALL.lv} and job level ${d.CALL.job}, the master of a guild will let you try: a scripted quest of its own, in a place of its own. Afterwards you go back to the master, and only then do you decide.</p>
+${table(['Class', 'Guild', 'Master', 'The quest'], guilds)}
+<p>When you join one:</p>
 <ul>
 <li>all your stat and skill points come back, and you begin with the starting stats of your new class,</li>
 <li>your job level starts again at 1, but your base level stays,</li>
 <li>you get a weapon and armour that fit, if you have none. Whatever no longer fits goes into your bag.</li>
 </ul>
-<p>Choosing none is also an answer. A ${link('classes/novice.html', 'Wakeling')} has an evolution path of their own. The doors stay open until your first evolution.</p>
+<p>Choosing none is also an answer. A ${link('classes/novice.html', 'Wakeling')} has an evolution path of their own, and a teacher on the Ninth Road, behind the ninth door. The other doors stay open until your first evolution.</p>
 <h2>Where the road divides</h2>
-<p>At level ${d.EVOLVE_BASE[1]} your class divides into two roads. <b>The choice is for good</b>, so ask Seren to show you both first. The roads share the four skills of the first form. After that everything is different: the looks, sixteen skills, and sometimes the reach, speed and HP as well.</p>
-<h2>The four trials</h2>
-<p>Every evolution needs job level ${d.JOB_CAP} in your current form, a base level, and some materials. Then you step inside the light, for a scene of your own.</p>
-${table(['Evolution', 'Base level', 'Bring this'], trials.map((t) => [t.name, t.lv, t.need]))}
+<p>At level ${d.EVOLVE_BASE[1]} your class divides into two roads. <b>The choice is for good</b>, so look at both first. Each road has its own teacher in the guild. The roads share the four skills of the first form. After that everything is different: the looks, sixteen skills, and sometimes the reach, speed and HP as well.</p>
+<h2>The trials</h2>
+<p>Every evolution needs job level ${d.JOB_CAP} in your current form and a base level: ${d.EVOLVE_BASE.slice(1, 4).join(', ')} and ${d.EVOLVE_BASE[4]}. Then the teacher of your road has a trial for you. It is a scripted quest that was written for that one form, and it is played alone. If you fall, you try again. There is nothing to collect for it.</p>
+<details><summary>All ${trials.length} trials</summary>${table(['Form', 'Level', 'Trial', 'Teacher'], trials)}</details>
 <p>Every evolution gives you a new look, four new skills, 3 extra skill points and 10 extra stat points. Job level starts at 1 again.</p>
 <h2>Where the materials come from</h2>
 <ul>

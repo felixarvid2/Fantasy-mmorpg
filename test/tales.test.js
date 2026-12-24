@@ -24,6 +24,7 @@ test('tales are well formed', () => {
   const props = JSON.parse(readFileSync(asset('world/props.json'), 'utf8')), ramps = Object.keys(new Function(`return ${readFileSync(new URL('../client/js/vfx.js', import.meta.url), 'utf8').match(/const RAMP = (\{.*?\})/)[1]}`)()); // props and colours that exist
   for (const m of src.matchAll(/glow: '(\w+)'/g)) assert.ok(['cyan', 'gold', 'green', 'red', 'violet'].includes(m[1]), `glow ${m[1]}`);
   const snd = readFileSync(new URL('../client/js/audio.js', import.meta.url), 'utf8'); for (const m of src.matchAll(/S\.sfx\('(\w+)'/g)) assert.ok(new RegExp(`\\b${m[1]}: `).test(snd), `sound ${m[1]}`);
+  for (const m of src.matchAll(/wx: '(\w+)'/g)) assert.ok(['rain', 'sand', 'blizzard', 'ash', 'starfall', 'fog'].includes(m[1]), `weather ${m[1]}`);
   for (const m of src.matchAll(/S\.prop\('(\w+)'/g)) assert.ok(props[m[1]], `prop ${m[1]}`); for (const m of src.matchAll(/S\.fx\([^;]*?c: '(\w+)'/g)) assert.ok(ramps.includes(m[1]), `colour ${m[1]}`);
 });
 test('what is left behind when a tale is over', async () => {
