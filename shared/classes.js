@@ -1,4 +1,4 @@
-// Everybody comes off the night ferry as a Wakeling. Around level 8 a Wakeling hears one of eight callings, or none: whoever stays grows along a road of their own.
+// Everybody comes off the night ferry as a Wakeling. Around level 8 a Wakeling hears one of ten callings, or none: whoever stays grows along a road of their own.
 // A calling forks at base level 20 into two roads, and every road has four evolutions (base 20, 40, 55 and 70).
 // On the wire a form is one number, `tr`: 1 is the first form, 2 to 5 the first road, 12 to 15 the second. The sprite of vanguard 13 is "vanguard3b" (see art/heroes.py).
 export const EVOLVE_BASE = [0, 20, 40, 55, 70]; // base level needed to become tier index+1
@@ -80,15 +80,33 @@ export const LINES = {
       { name: 'The Lantern', blurb: 'The restless dead, politely asked. Drains, curses and one last boat.',
         forms: ['Gravecaller', 'Wraithwarden', 'Soul Lantern', 'The Ferrier'], lore: ['Rings once for the living, and twice for the others.', 'They are not following you. They are with you.', 'Leaves the light on. Somebody always comes.', 'One coin, one crossing. You row both ways.'] }],
   },
+  gunner: {
+    forms: ['Gunhand', 'Quickdraw', 'Bullet Dancer', 'Deadeye', 'High Noon'], weapon: 'gun', armor: 'leather', range: 6.5, color: '#e0b48a',
+    hp: 1.0, sp: 0.85, aspd: 1.15, dexAtk: true, start: { str: 3, agi: 8, vit: 4, int: 1, dex: 10, luk: 4 },
+    blurb: 'Pistols, rifles and a good hat. Fast shots up close, or a single one from the next valley.',
+    lore: ['Came in on the copper train, and did not say much.', 'Tips the hat with one hand. Nobody sees the other.', 'It looks like dancing. It sounds like a kitchen falling down.', 'Closes one eye. It is only so as not to waste it.', 'Twelve strokes from the clock, and then somebody has to sweep the street.'],
+    roads: [{ name: 'The Two Irons', blurb: 'A pistol in each hand. Close, quick and loud, with a great many criticals.' },
+      { name: 'The Long Barrel', blurb: 'Rifles, mines and mortars. One shot at a time, and you only hear it afterwards.',
+        forms: ['Rifleer', 'Nightscope', 'Siegebreaker', 'The Last Round'], lore: ['Lies down in the grass with a sandwich, and waits.', 'You were seen an hour ago. You were seen at supper.', 'Knocks. The door is not there any more.', 'There has only ever been the one bullet. It has got your name on it, and it is very neatly written.'], k: { range: 8.5, aspd: 0.8, hp: 1.1, pow: 0.25 } }],
+  },
+  summoner: {
+    forms: ['Summoner', 'Pactmaker', 'Drakebinder', 'Eidolon Sovereign', 'The Open Door'], weapon: 'tome', armor: 'robe', range: 5.5, color: '#8f8cff',
+    hp: 0.85, sp: 1.45, aspd: 0.8, magic: true, start: { str: 1, agi: 3, vit: 4, int: 10, dex: 7, luk: 5 },
+    blurb: 'A book, a quill and somebody on the other side of the page. Draws creatures, and lets them out.',
+    lore: ['Drew a small fiend in the margin. It asked for a biscuit.', 'Reads everything twice before signing. So do they, now.', 'The drake was on page forty. It is not on page forty any more.', 'A king of somewhere stands behind the chair, and holds the coat.', 'Never closed it. It seemed rude.'],
+    roads: [{ name: 'The Contract', blurb: 'One great friend at a time: stone, drake, eidolon, and a guest from downstairs. All of it in writing.' },
+      { name: 'The Page', blurb: 'Ink and paper, and a great many small opinions. A crowd that swarms, stands guard, and goes off with a bang.',
+        forms: ['Inkcaller', 'Page Marshal', 'Legion Scribe', 'The Whole Library'], lore: ['It was only a blot. Then it blinked.', 'Forty sheets of paper, all standing up straight.', 'Has never been alone since. Has never found a clean cup, either.', 'Everybody who was ever written down is standing behind you, and somebody has brought a lamp.'] }],
+  },
   novice: {
     forms: ['Wakeling', 'Odd-Jobber', 'Allhand', 'Everyhero', 'Small Wonder'], weapon: 'sword', armor: 'leather', range: 1.6, color: '#a9d8ff',
     hp: 1.05, sp: 1, pow: 0.25, aspd: 1.05, start: { str: 5, agi: 5, vit: 5, int: 5, dex: 5, luk: 5 },
     blurb: 'Fresh off the ferry, with a stick and a pot lid. Uses any weapon the way its owners do, and borrows a little from everybody.',
     lore: ['Fell out of a boat. It has gone quite well since.', 'Can hold a ladder, a lantern and a grudge.', 'A bow, a book, a bell, a hammer and a saucepan.', 'No calling. They call you, instead.', 'You kept the stick. It turned out to be a very good stick.'],
-    roads: [{ name: 'Your Own Way', blurb: 'No calling at all. Any weapon, any armour, and the first skills of all eight classes to choose from.' }],
+    roads: [{ name: 'Your Own Way', blurb: 'No calling at all. Any weapon, any armour, and the first skills of all ten classes to choose from.' }],
   },
 };
-export const LINE_IDS = Object.keys(LINES).filter((l) => l !== 'novice'); // the eight callings
+export const LINE_IDS = Object.keys(LINES).filter((l) => l !== 'novice'); // the ten callings
 export const ALL_LINES = ['novice', ...LINE_IDS];
 const second = (tr) => tr > 10;
 export const trOf = (c) => (c.br && c.tier > 1 ? c.tier + 10 : c.tier);

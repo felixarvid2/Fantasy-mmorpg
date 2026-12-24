@@ -34,9 +34,9 @@ ${table(['Key', 'What it does'], [
 </ul>`,
   },
   {
-    id: 'evolution', title: 'Choosing a class and evolving', lead: 'Eight doors, two roads behind each, and a quest of its own for every form.',
+    id: 'evolution', title: 'Choosing a class and evolving', lead: 'Ten doors, two roads behind each, and a quest of its own for every form.',
     body: ({ d, table, n, item, link, area, guilds, trials }) => `
-<h2>The eight doors</h2>
+<h2>The ten doors</h2>
 <p>A gate in Haven leads to ${area('hall8')}, and behind each door is the guild of one class. Look round in all of them, as often as you like. At level ${d.CALL.lv} and job level ${d.CALL.job}, the master of a guild will let you try: a scripted quest of its own, in a place of its own. Afterwards you go back to the master, and only then do you decide.</p>
 ${table(['Class', 'Guild', 'Master', 'The quest'], guilds)}
 <p>When you join one:</p>
@@ -45,13 +45,13 @@ ${table(['Class', 'Guild', 'Master', 'The quest'], guilds)}
 <li>your job level starts again at 1, but your base level stays,</li>
 <li>you get a weapon and armour that fit, if you have none. Whatever no longer fits goes into your bag.</li>
 </ul>
-<p>Choosing none is also an answer. A ${link('classes/novice.html', 'Wakeling')} has an evolution path of their own, and a teacher on the Ninth Road, behind the ninth door. The other doors stay open until your first evolution.</p>
+<p>Choosing none is also an answer. A ${link('classes/novice.html', 'Wakeling')} has an evolution path of their own, and a teacher on the Eleventh Road, behind the eleventh door. The other doors stay open until your first evolution.</p>
 <h2>Where the road divides</h2>
-<p>At level ${d.EVOLVE_BASE[1]} your class divides into two roads. <b>The choice is for good</b>, so look at both first. Each road has its own teacher in the guild. The roads share the four skills of the first form. After that everything is different: the looks, sixteen skills, and sometimes the reach, speed and HP as well.</p>
+<p>At level ${d.EVOLVE_BASE[1]} your class divides into two roads. <b>The choice is for good</b>, so look at both first. Each road has its own teacher in the guild. The roads share the six skills of the first form. After that everything is different: the looks, twenty skills, and sometimes the reach, speed and HP as well.</p>
 <h2>The trials</h2>
 <p>Every evolution needs job level ${d.JOB_CAP} in your current form and a base level: ${d.EVOLVE_BASE.slice(1, 4).join(', ')} and ${d.EVOLVE_BASE[4]}. Then the teacher of your road has a trial for you. It is a scripted quest that was written for that one form, and it is played alone. If you fall, you try again. There is nothing to collect for it.</p>
 <details><summary>All ${trials.length} trials</summary>${table(['Form', 'Level', 'Trial', 'Teacher'], trials)}</details>
-<p>Every evolution gives you a new look, four new skills, 3 extra skill points and 10 extra stat points. Job level starts at 1 again.</p>
+<p>Every evolution gives you a new look, new skills (five, or six for a Wakeling), 3 extra skill points and 10 extra stat points. Job level starts at 1 again.</p>
 <h2>Where the materials come from</h2>
 <ul>
 <li><b>${item('runeshard')}s</b> drop from monsters between level 5 and 32. You can also smelt them at the workbench in Vael.</li>

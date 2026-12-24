@@ -1,15 +1,15 @@
-// The Hall of Eight Doors, and what is behind them: a home for every class, with the one who takes you in and the two who teach the roads.
+// The Hall of Ten Doors, and what is behind them: a home for every class, with the one who takes you in and the two who teach the roads.
 import { plan, H, PAD } from '../plans.js';
 const TAU = 6.2832, N = 31, C = (N - 1) / 2, far = 11.6;
-export const DOOR_ORDER = ['vanguard', 'arcanist', 'strider', 'shade', 'acolyte', 'tinker', 'minstrel', 'caller', 'novice'];
-// ten gates in a ring. The one towards the viewer goes home
-const angle = (i) => TAU / 8 + ((i + 1) / 10) * TAU, gate = (a, r = far) => [Math.round(PAD + C + Math.cos(a) * r), Math.round(PAD + C + Math.sin(a) * r)], more = [];
-const LAMPS = { vanguard: 'banner', arcanist: 'cry_v', strider: 'tree_c', shade: 'pillar_v', acolyte: 'gl_candle', tinker: 'gears', minstrel: 'vg_gram1', caller: 'gl_lamp', novice: 'sign' };
-DOOR_ORDER.forEach((l, i) => { const a = angle(i); for (const s of [-1, 1]) { const x = PAD + C + 0.5 + Math.cos(a + s * 0.2) * (far + 0.6), y = PAD + C + 0.5 + Math.sin(a + s * 0.2) * (far + 0.6); more.push({ k: LAMPS[l], x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 }); } });
+export const DOOR_ORDER = ['vanguard', 'arcanist', 'strider', 'shade', 'acolyte', 'tinker', 'minstrel', 'caller', 'gunner', 'summoner', 'novice'];
+// twelve gates in a ring. The one towards the viewer goes home
+const angle = (i) => TAU / 8 + ((i + 1) / 12) * TAU, gate = (a, r = far) => [Math.round(PAD + C + Math.cos(a) * r), Math.round(PAD + C + Math.sin(a) * r)], more = [];
+const LAMPS = { vanguard: 'banner', arcanist: 'cry_v', strider: 'tree_c', shade: 'pillar_v', acolyte: 'gl_candle', tinker: 'gears', minstrel: 'vg_gram1', caller: 'gl_lamp', gunner: 'gg_rack', summoner: 'ik_book', novice: 'sign' };
+DOOR_ORDER.forEach((l, i) => { const a = angle(i); for (const s of [-1, 1]) { const x = PAD + C + 0.5 + Math.cos(a + s * 0.17) * (far + 0.6), y = PAD + C + 0.5 + Math.sin(a + s * 0.17) * (far + 0.6); more.push({ k: LAMPS[l], x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 }); } });
 const home = gate(TAU / 8);
 plan('hall8', {
-  name: 'The Hall of Eight Doors', inst: false, safe: true, craft: true, base: 'marble', patch: 'mosaic', sea: 'clouds', spawn: [home[0] - 2, home[1] - 2], ambient: [0.94, 0.86, 1.06], music: 'choir', air: 'motes', rays: '#ffe9c8',
-  plan: Array.from({ length: N }, (_, j) => Array.from({ length: N }, (_, i) => { const d = Math.hypot(i - C, j - C), a = Math.atan2(j - C, i - C), ray = Math.abs((((a - TAU / 8) / TAU * 10) % 1 + 1.5) % 1 - 0.5) < 0.12; return d > C ? ' ' : d < 3.2 || (d > 7.4 && d < 8.6) || (ray && d > 3) ? ',' : '.'; }).join('')),
+  name: 'The Hall of Ten Doors', inst: false, safe: true, craft: true, base: 'marble', patch: 'mosaic', sea: 'clouds', spawn: [home[0] - 2, home[1] - 2], ambient: [0.94, 0.86, 1.06], music: 'choir', air: 'motes', rays: '#ffe9c8',
+  plan: Array.from({ length: N }, (_, j) => Array.from({ length: N }, (_, i) => { const d = Math.hypot(i - C, j - C), a = Math.atan2(j - C, i - C), ray = Math.abs((((a - TAU / 8) / TAU * 12) % 1 + 1.5) % 1 - 0.5) < 0.12; return d > C ? ' ' : d < 3.2 || (d > 7.4 && d < 8.6) || (ray && d > 3) ? ',' : '.'; }).join('')),
   more: [...more, { k: 'f_medal2', x: PAD + C + 0.5, y: PAD + C + 0.5 }, { k: 'fountain', x: PAD + C + 0.5, y: PAD + C + 0.5 }],
   portals: [{ x: home[0], y: home[1], to: 'haven' }, ...DOOR_ORDER.map((l, i) => { const [x, y] = gate(angle(i)); return { x, y, to: `g_${l}` }; })], npcs: [{ id: 'gm_door', name: 'Doorkeeper Fitch', sprite: 'steward', x: PAD + C + 3, y: PAD + C + 3, d: 1, role: 'doors' }],
 });
@@ -30,10 +30,18 @@ guild('acolyte', 'The Lamp Infirmary', 'marble', 'azure', { music: 'choir', ambi
 guild('tinker', 'The Loud Shed', 'deckrust', 'grate', { walls: 'c', music: 'foundry', ambient: [0.92, 0.76, 0.66], air: 'steam' }, [['Forewoman Greta Bolt'], ['Chief Engineer Ivo Stamp', 'rm_machine'], ['Professor Cordelia Fizz', 'rm_flask']], [['forge', -4, -8], ['workbench', -7, -8], ['workbench', -1, -8], ['pipes', -11, -5], ['gears', -11, -1], ['gears', -11, 3], ['wreck', -10, 7], ['fu_tank', 3, -8], ['tank', 6, -8], ['tank_v', 8, -8], ['fu_kitchen', 10, -8], ['core', 0, 0], ['crate', -9, 8], ['barrel', 11, -5], ['cablepole', 10, 2]]);
 guild('minstrel', 'The Back Stage', 'boards', 'mosaic', { walls: 'b', music: 'cafe', ambient: [0.96, 0.8, 0.82], air: 'petals' }, [['Maestro Fermata'], ['Old Treble', 'rm_song'], ['Madame Volante', 'rm_dance']], [['st_piano', -5, -8], ['vg_harp2', -1, -8], ['vg_gram2', -9, -8], ['fu_synth', -11, 0], ['fu_juke', -11, 4], ['st_mirror_a', 5, -8], ['st_mirror_b', 7, -8], ['st_mirror_a', 9, -8], ['fu_plant', 11, -8], ['st_tophat', 0, 0], ['yl_gift', -10, 7], ['fu_chest', -8, 8], ['vg_horn2', -11, -4], ['bench', -3, 7], ['bench', 1, 7]]);
 guild('caller', 'The Standing Field', 'gloamgrass', 'path', { music: 'gloam', ambient: [0.9, 0.86, 0.82], air: 'fireflies' }, [['Grandmother Thistle'], ['Hob Withy', 'rm_pack'], ['The Widow Marsh', 'rm_lantern']], [['obelisk', -5, -7], ['obelisk', -1, -8], ['obelisk', -8, -5], ['st_bell', 0, 0], ['gl_fence', -10, 0], ['gl_fence', -11, 1], ['gl_hay', -10, 3], ['gl_hay', -9, 5], ['tomb', 6, -7], ['tomb', 8, -5], ['gl_cross', 9, -3], ['gl_lamp', 2, -8], ['tree_a', -6, 7], ['tree_c', 9, 2], ['bush_a', -2, 8]]);
-guild('novice', 'The Ninth Road', 'meadow', 'path', { music: 'field', ambient: [1.04, 0.98, 0.92], air: 'pollen' }, [['Jo Sundry']], [['tent', -5, -6], ['f_circle', 0, 0], ['brazier', 0, 0], ['bench', 1, 2], ['bench', -2, 2], ['cart', -8, -2], ['crate', -7, -4], ['barrel', -6, -4], ['sign', 4, 2], ['tree_a', 2, -7], ['tree_b', 7, -5], ['tree_c', -10, 2], ['fence', -7, 6], ['fence', -6, 6], ['fence', -5, 6], ['well', 8, 0], ['yl_gift', -4, -5]]);
+guild('gunner', 'The Long Range', 'boards', 'redsand', { music: 'copper', ambient: [1.0, 0.88, 0.78], air: 'sand' }, [['Range Warden Mabel Cordite'], ['Twice Delacroix', 'rm_irons'], ['Gaffer Long', 'rm_barrel']], [['gg_rack', -5, -7], ['gg_rack', -1, -8], ['gg_target', -10, -2], ['gg_target', -11, 1], ['gg_bandit', -10, 4], ['gg_bandit', -8, 6], ['gg_bags', -7, -2], ['gg_bags', 7, -4], ['cp_cactus', 1, -8], ['cp_cactus2', 9, 2], ['barrel', 6, -6], ['crate', 8, -5], ['cp_skull', 0, 0], ['fu_table', -2, -6], ['brazier', 3, -8]]);
+guild('summoner', 'The Registry of Names', 'marble', 'carpet', { walls: 'b', music: 'reliquary', ambient: [0.84, 0.78, 0.94] }, [['Registrar Ignatius Plume'], ['Mother Sealwax', 'rm_pact'], ['Blot Finnegan', 'rm_page']], [['fu_books', -9, -8], ['fu_books', -7, -8], ['sg_deed', -5, -8], ['sg_deed', -1, -8], ['fu_books', 7, -8], ['ex_shelf', 9, -8], ['sg_cards', -11, 2], ['sg_cards', -11, 5], ['ik_well', -10, -3], ['ik_ball', -9, 7], ['st_lectern', -4, -7], ['f_summon', 0, 0], ['door_b', 2, -8], ['gl_candle', 5, -8], ['fu_plant', 11, -8]]);
+guild('novice', 'The Eleventh Road', 'meadow', 'path', { music: 'field', ambient: [1.04, 0.98, 0.92], air: 'pollen' }, [['Jo Sundry']], [['tent', -5, -6], ['f_circle', 0, 0], ['brazier', 0, 0], ['bench', 1, 2], ['bench', -2, 2], ['cart', -8, -2], ['crate', -7, -4], ['barrel', -6, -4], ['sign', 4, 2], ['tree_a', 2, -7], ['tree_b', 7, -5], ['tree_c', -10, 2], ['fence', -7, 6], ['fence', -6, 6], ['fence', -5, 6], ['well', 8, 0], ['yl_gift', -4, -5]]);
 
 export const TALK = {
-  gm_door: 'Eight doors, and a gap in the hedge that somebody has made by walking through it. Wipe your feet. Knock first. If something knocks back, that is normal.',
+  gm_gunner: 'Hat off indoors. Gun off everywhere. Now, stand up straight, and tell me something true about yourself. It steadies the hand.',
+  rm_irons: 'This one is Now, and this one is Also. You may say hello to them. Say it to them both, please. Also gets jealous.',
+  rm_barrel: 'Ssh. ...No, it is all right. I thought that I heard something. I have been thinking so for forty years.',
+  gm_summoner: 'Name? No, not yours. THEIRS. If you are going to ask somebody to come all the way from another world, you might at least learn how to spell them.',
+  rm_pact: 'Sit, dear. This is a contract. You promise something, they promise something, and then there is wax. The wax is the part that everybody likes.',
+  rm_page: 'Do not mind the blot. It is called Gerald. It started off as a full stop, and it has had ideas ever since.',
+  gm_door: 'Ten doors, and a gap in the hedge that somebody has made by walking through it. Wipe your feet. Knock first. If something knocks back, that is normal.',
   gm_vanguard: 'Chin up. Feet apart. No, further. You look like somebody waiting for a coach. You should look like the reason that the coach has stopped.',
   rm_wall: 'I have stood here for thirty-one years. People say it must be boring. It is. That is how you can tell that I am good at it.',
   rm_storm: 'It was a perfectly nice shield. I put it down to scratch my nose, and I have not been back for it.',

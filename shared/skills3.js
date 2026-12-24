@@ -1,0 +1,240 @@
+// The third shelf. Ten more skills for every calling and for those without one, and everything the Gunhand and the Summoner can do.
+// EXTRA[line] = [two for the first form, four for the first road (forms two to five, one each), four for the second road].
+// FULL[line]  = [six for the first form, twenty for the first road (five to a form), twenty for the second road].
+// `v` is the picture (see client/js/spells.js). What is new here, besides the words explained in skills2.js:
+//   far: up to this many % more, the further away the target is     still: % more for somebody who has stood still for a second
+//   sic: every creature of yours jumps on the target as well, each worth this much     pop: every creature of yours goes off, each worth this much
+//   mend: your creatures get this share of their HP back     reach: how far a creature can shoot     atonce: how many come at one call
+import { P, H, G, A, F, B, D, L, U, M, mag, any } from './skills2.js';
+
+export const EXTRA = {
+  vanguard: [[
+    ['shieldrush', 'Shoulder First', D(7, [1.4, 0.2], 5, 'dust! boom:cyan', 'A short run with the shoulder in front. Pushes the target back.', { kb: 2 })],
+    ['stiffupperlip', 'Stiff Upper Lip', B('self', 30, 8, { dmgred: [12, 4], hpregen: [1, 0.4] }, 'ring2!:light rise!:cyan', 'You decide not to notice. Less damage, and some HP comes back.')],
+  ], [
+    ['pinnail', 'Nail in the Floor', H(9, [2.4, 0.4], 'fall:cyan spikes8:cyan jolt', 'Pins the target to the spot with your sword. You would like it back later.', { status: ['root', [0.6, 0.1], 3] })],
+    ['interpose', 'Excuse Me', B('party', 28, 10, { reflect: [8, 4], dmgred: [5, 2] }, 'waves!:cyan spikes8!:light', 'You are, politely, in between. Blows on the party go back where they came from.')],
+    ['drawbridge', 'Drawbridge', H(9, [4.4, 0.75], 'line:cyan boom:gold jolt', 'It comes down in one piece, and it is a long piece. Hits everything in a line.', { range: 7, pierce: true, el: 'light', kb: 1 })],
+    ['fourwalls', 'Four Walls', F(18, [1.05, 0.17], 4, 5, 0.5, 6, 'spikes:cyan waves:light ring:gold', 'A small castle, for five seconds. Nothing in it can leave, and none of it is comfortable.', { el: 'light', status: ['root', [0.25, 0.05], 1.5] })],
+  ], [
+    ['headlong', 'Headlong', D(7, [2.1, 0.32], 8, 'dust! slash3:gold', 'You arrive a little before your feet do.', { crit: 20 })],
+    ['skysplit', 'Split the Sky', H(7, [3.1, 0.52], 'bolt3:volt slash2:light jolt', 'You swing upwards. The sky takes it personally.', { aoe: 2.6, el: 'volt', status: ['stun', [0.2, 0.06], 1.5] })],
+    ['rollingthunder', 'Rolling Thunder', H(6, [2.8, 0.46], 'slash:volt chain:volt', 'It hits one, and tells the others.', { chain: [3, 0.5], el: 'volt' })],
+    ['landslide', 'Landslide', L(12, [5.2, 0.92], 8, 3.4, 'dust! fall:terra boom:terra spikes12:terra jolt', 'From very high up, all of it, and you on top.', { el: 'terra', kb: 2, status: ['stun', [0.4, 0.08], 1.8] })],
+  ]],
+  arcanist: [[
+    ['static', 'Static', A(6, [1.2, 0.2], 2.6, 'bolt4!:volt ring!:volt', 'Rub your sleeve. Touch everybody at once.', { ...mag, el: 'volt', kb: 1, status: ['slow', [0.4, 0.1], 3] })],
+    ['glassskin', 'Glass Skin', B('self', 30, 20, { wall: [8, 2], mdef: [6, 4] }, 'rune!:cyan spikes6!:cyan', 'Thin, clear and surprisingly rude to swords.')],
+  ], [
+    ['pinhole', 'Pinhole', H(4, [2.9, 0.48], 'suck:void burst:void', 'A very small hole, in exactly the wrong place.', { ...mag, range: 8, cast: 0.6, el: 'void', status: ['bleed', [0.4, 0.08], 6] })],
+    ['orbitals', 'Three Small Moons', F(18, [0.8, 0.13], 2.8, 8, 0.5, 0, 'spin:void stars:light', 'They go round you. They do not look where they are going.', { ...mag, el: 'void' })],
+    ['starfeed', 'Feed the Stars', H(9, [4.2, 0.7], 'suck:void drainb:rose', 'The target gets dimmer. You get brighter.', { ...mag, range: 8, cast: 0.7, el: 'void', drain: [14, 3] })],
+    ['theedge', 'Off the Edge', G(13, [6, 1.05], 4, 9, 'vortex:void suck:void boom:rose jolt', 'The floor remembers that it is optional.', { ...mag, el: 'void', cast: 1.2, kb: -3 })],
+  ], [
+    ['threematches', 'Three Matches', H(3, [0.85, 0.14], 'orbs3:fire burst:fire', 'Three little fires, one after another.', { ...mag, range: 7, cast: 0.4, hits: 3, proj: true, el: 'fire', status: ['burn', [0.25, 0.05], 5] })],
+    ['icestep', 'Ice Step', L(8, [1.9, 0.32], 7, 2.6, 'spikes8!:frost ring2:frost', 'You were there. Now there is ice there.', { ...mag, el: 'frost', status: ['freeze', [0.3, 0.08], 1.8] })],
+    ['balllightning', 'Ball Lightning', H(6, [3, 0.5], 'orb:volt chain:volt', 'Round, friendly, and not at all friendly.', { ...mag, range: 8, cast: 0.7, el: 'volt', chain: [4, 0.5] })],
+    ['fourseasons', 'All Four Seasons', G(12, [1.6, 0.27], 4, 9, 'boom:fire spikes12:frost bolt4:volt petals:heal jolt', 'In one afternoon, on one spot. Worse for anybody already burning or cold.', { ...mag, cast: 1.1, hits: 4, el: 'frost', bonus: [['burn', 'freeze', 'slow'], 25] })],
+  ]],
+  strider: [[
+    ['pinpoint', 'Pin the Cloak', H(5, [1.5, 0.22], 'arrows:heal', 'Through the hem, and into the tree.', { range: 8, proj: true, status: ['root', [0.4, 0.1], 2.5] })],
+    ['trailmix', 'Trail Mix', M('self', 18, { pct: [0.14, 0.05] }, 'rise!:heal petals!:gold', 'Nuts, berries and something that might be a beetle. Restores HP.')],
+  ], [
+    ['splitwillow', 'Split the Willow', H(5, [3, 0.5], 'arrows2:light rail:light', 'The second arrow goes through the first one.', { range: 9, proj: true, crit: 20 })],
+    ['ironrain', 'Iron Rain', F(13, [0.95, 0.15], 3.4, 4, 0.5, 10, 'arrows:gold', 'You shot them earlier. It is only now that they are back.', { status: ['slow', [0.3, 0.08], 2] })],
+    ['skewer', 'Kebab', H(8, [4.6, 0.78], 'rail:gold line:light', 'One arrow, several customers.', { range: 11, pierce: true, proj: true })],
+    ['curvature', 'Over the Horizon', H(11, [6.4, 1.1], 'target:gold fall:light boom:gold jolt', 'You aim the other way. It takes the scenic route. The further off, the worse.', { range: 13, cast: 0.8, el: 'light', far: 40 })],
+  ], [
+    ['peck', 'Eyes, Please', H(6, [2, 0.32], 'bird:gold burst:blood', 'She goes for the face. She has manners, but not those.', { range: 8, status: ['blind', [0.6, 0.08], 4] })],
+    ['updraught', 'Updraught', A(8, [2.4, 0.4], 3, 'spin!:cyan feathers! dust!', 'The wind comes up, and takes everybody with it.', { kb: 3 })],
+    ['arrowwaltz', 'Arrows, Dancing', F(16, [0.7, 0.12], 3.2, 6, 0.4, 0, 'arrows:cyan feathers', 'They go round you like leaves, if leaves were like that.', {})],
+    ['kingofbirds', 'King of the Birds', U('spiritfalcon', 'king', 22, [1.1, 0.15], 0.9, 7.5, 'bird!:gold beam!:light feathers!', 'Twice the size of the other one, and he has heard about you. Dives into a whole crowd.', { mega: true, aoe: 1.6, hpk: 1, dur: [60, 12], el: 'light', count: 1 })],
+  ]],
+  shade: [[
+    ['pocketknife', 'Thrown Knife', H(3, [1.25, 0.18], 'cards:blood burst:blood', 'You have others.', { range: 6, proj: true, status: ['bleed', [0.3, 0.06], 6] })],
+    ['slipaway', 'Slip Away', L(10, undefined, 5, undefined, 'smoke!:void dust', 'You were just leaving.', {})],
+  ], [
+    ['throughyou', 'Through You', D(6, [2.6, 0.42], 7, 'ghosts:void slash2:void', 'You walk out of the other side.', { behind: true, el: 'void', status: ['slow', [0.4, 0.1], 3] })],
+    ['nightshift', 'Lights Out', F(15, [0.8, 0.13], 3.2, 5, 0.5, 6, 'mist:void slash:blood', 'Somebody has found the switch. It is you.', { el: 'void', status: ['blind', [0.3, 0.06], 3] })],
+    ['collectthedue', 'Collect What Is Due', H(8, [4.6, 0.8], 'slash3:void drainb:blood', 'Comes back to you with interest.', { drain: [16, 3], el: 'void', crit: 20 })],
+    ['onestroke', 'Between Two Heartbeats', H(11, [1.05, 0.17], 'slash8:void jolt', 'They hear one cut. There were eight.', { hits: 8, crit: 40, el: 'void', execute: 0.35 })],
+  ], [
+    ['marbles', 'Marbles', F(12, [0.6, 0.1], 2.6, 5, 0.6, 6, 'stars:cyan ring:gold', 'Four hundred of them, down a marble staircase.', { status: ['stun', [0.12, 0.04], 1] })],
+    ['knockout', 'Knock-out Powder', G(12, [0.8, 0.12], 2.6, 7, 'flask:rose smoke:rose', 'They will wake up without their shoes.', { status: ['sleep', [0.6, 0.08], 5] })],
+    ['threecups', 'Three Cups', H(7, [1.35, 0.22], 'cards3:gold coins ring2:gold', 'Which one is it under? It is under all of them.', { hits: 3, range: 7, steal: [10, 4], combo: [['pickacard', 'callingcard'], 40] })],
+    ['everybodysomebody', 'It Was Him', A(12, [4.4, 0.78], 4.5, 'smoke!:void cards8:rose ring3!:blood', 'You point. Everybody turns round. It is a very good moment.', { status: ['silence', [0.5, 0.1], 4], crit: 20 })],
+  ]],
+  acolyte: [[
+    ['smallcandle', 'Small Candle', H(6, [1.1, 0.16], 'orb:light ring:gold', 'It hurts the dark, and it does you good.', { ...mag, range: 7, el: 'light', drain: [40, 8], share: true })],
+    ['tuckin', 'Tuck In', B('ally', 6, 30, { wall: [6, 2] }, 'rune:light rise:light', 'A blanket of light, up to the chin. Puts a barrier on somebody.', { range: 8 })],
+  ], [
+    ['windowlight', 'Light in the Window', M('party', 12, { cast: 0.5, mult: [0.9, 0.2] }, 'waves!:light rise!:gold', 'Everybody can see where home is. Heals the party.')],
+    ['cleanpage', 'A Clean Page', F(20, [0.42, 0.08], 3.4, 7, 1, 7, 'feathers rise:light ring:gold', 'Holy ground, freshly washed. It heals, and it stings the dead.', { ...mag, heals: true, el: 'light' })],
+    ['halothrow', 'Throw the Halo', H(6, [3, 0.5], 'chain:gold ring2:light', 'It goes round, and it comes back. It always has.', { ...mag, range: 8, chain: [4, 0.5], el: 'light', drain: [20, 4], share: true })],
+    ['noonbell', 'Noon', G(14, [5, 0.85], 4.4, 9, 'beam:light beam:gold ring3:light jolt', 'For a moment nothing has got a shadow. Some of them were only shadow.', { ...mag, cast: 1, el: 'light', status: ['blind', [0.5, 0.1], 4] })],
+  ], [
+    ['knockknock', 'Knock, Knock', H(3.5, [1.1, 0.17], 'punch2:gold', 'Two knocks. It is only polite.', { hits: 2, status: ['stun', [0.15, 0.04], 1.2] })],
+    ['bowlofrice', 'Empty Bowl', M('self', 20, { pct: [0.18, 0.05] }, 'rise!:gold ring2!:light', 'You think about soup until you feel better.')],
+    ['cranekick', 'Heron on One Leg', H(6, [3.2, 0.54], 'spin:light slash2:gold feathers', 'You stand on one leg. Then you change legs.', { aoe: 2.4, kb: 1, combo: [['sevenstars', 'knockknock'], 40] })],
+    ['mountaincame', 'The Mountain Came', G(12, [5.4, 0.95], 3.8, 6, 'fall:gold boom:light spikes12:gold jolt', 'You asked it nicely. For nine years.', { el: 'terra', cast: 0.4, status: ['stun', [0.4, 0.08], 2] })],
+  ]],
+  tinker: [[
+    ['spanner', 'Mind Your Head', H(4, [1.4, 0.2], 'stone:dust burst:gold', 'A spanner, from where you are standing.', { range: 6, proj: true, status: ['stun', [0.15, 0.05], 1.2] })],
+    ['oilcan', 'Oil Slick', F(12, [0.35, 0.06], 2.6, 8, 0.8, 6, 'puddle:void', 'Whoops.', { el: 'fire', status: ['slow', [0.7, 0.08], 2] })],
+  ], [
+    ['rivetgun', 'Rivet Gun', H(3, [0.62, 0.1], 'arrows5:gold burst:gold', 'Five of them. They are not coming out again.', { range: 6, hits: 5, proj: true })],
+    ['steamwhistle', 'Lunch Whistle', A(10, [2.6, 0.44], 3.8, 'steam! waves!:dust jolt', 'Everybody stops what they are doing.', { kb: 1, status: ['silence', [0.5, 0.1], 3] })],
+    ['drillhead', 'Drill', H(7, [0.95, 0.16], 'line:terra burst:gold', 'It goes in at the front.', { hits: 5, range: 5, pierce: true, el: 'terra', status: ['mark', [0.5, 0.1], 6] })],
+    ['orbitalcrane', 'The Crane', G(14, [6.2, 1.1], 3.8, 8, 'target:gold fall:gold boom:fire spikes12:gold jolt', 'It has been holding that girder since Tuesday. Now it lets go.', { cast: 0.8, el: 'terra', status: ['stun', [0.5, 0.08], 2] })],
+  ], [
+    ['fizz', 'Shake Well', G(4.5, [1.8, 0.3], 2.4, 7, 'flask:cyan boom:volt', 'It says so on the label. It does not say why.', { ...any, el: 'volt', proj: true })],
+    ['smellingsalts', 'Smelling Salts', M('party', 22, { pct: [0.1, 0.03] }, 'steam! rise!:heal', 'Everybody sits up very straight.')],
+    ['shrinkingtonic', 'Shrinking Tonic', H(9, [2.8, 0.46], 'flask:void suck:void', 'It is only temporary. It is quite long enough.', { ...any, range: 7, status: ['mark', [1, 0], 7] })],
+    ['philosophers', 'The Philosopher\'s Kettle', F(18, [1.5, 0.25], 4, 5, 0.5, 8, 'steam:gold flasks', 'It has been on the boil for nine hundred years. Mind the lid.', { ...any, el: 'fire', status: ['burn', [0.4, 0.08], 5] })],
+  ]],
+  minstrel: [[
+    ['stringsnap', 'Broken String', H(5, [1.4, 0.2], 'note:rose slash:rose', 'Right across the knuckles.', { range: 6, proj: true, status: ['bleed', [0.4, 0.08], 6] })],
+    ['hum', 'Hum to Yourself', B('self', 25, 20, { spregen: [40, 20], hpregen: [0.8, 0.3] }, 'notes!:heal', 'Nobody is listening. That is what is nice about it.')],
+  ], [
+    ['callandresponse', 'Call and Response', H(4.5, [2, 0.33], 'chain:rose notes:gold', 'You play it. They all get it.', { range: 7, chain: [3, 0.5] })],
+    ['basssolo', 'Bass Solo', A(9, [2.9, 0.48], 3.8, 'waves!:void jolt', 'One does not hear it. One is moved by it.', { kb: 2, status: ['stun', [0.25, 0.06], 1.4] })],
+    ['wrongkey', 'In the Wrong Key', F(14, [0.95, 0.15], 3.6, 5, 0.5, 8, 'notes:void waves:rose', 'On purpose. For five whole seconds.', { el: 'void', status: ['silence', [0.3, 0.06], 2] })],
+    ['encoreofstars', 'They Know the Words', F(20, [1.55, 0.26], 4.6, 5, 0.5, 0, 'stars:rose notes:gold waves:light', 'You point at the sky, and it takes the second verse.', { el: 'light' })],
+  ], [
+    ['ribbonsnare', 'Ribbon', H(7, [1.9, 0.3], 'chain:rose', 'Round the ankle, round the lamp post, and pull.', { range: 7, kb: -4, status: ['root', [0.5, 0.1], 2] })],
+    ['spinout', 'Spin Out', A(5, [2.3, 0.38], 3, 'spin!:rose petals!:rose', 'Arms out. Everybody else, back.', { kb: 1 })],
+    ['falsebow', 'False Bow', D(8, [3.2, 0.54], 7, 'petals! fan2:blood', 'You bend down very low, and come up behind them.', { behind: true, crit: 30, combo: [['tidestep', 'thunderfan'], 35] })],
+    ['showstopper', 'Showstopper', G(13, [5.6, 0.98], 4, 7, 'petals:rose fan4:gold boom:rose ring3:light jolt', 'The orchestra puts down its instruments. It wants to watch.', { status: ['stun', [0.45, 0.08], 2] })],
+  ]],
+  caller: [[
+    ['nettles', 'Nettles', F(9, [0.55, 0.09], 2.2, 5, 0.6, 7, 'spikes:heal rise:heal', 'They were here first.', { ...mag, el: 'terra', status: ['slow', [0.4, 0.1], 2] })],
+    ['goodboy', 'Good Boy', M('self', 14, { pct: [0.08, 0.03], mend: [0.3, 0.1] }, 'rise!:heal ring!:gold', 'Everybody gets a scratch behind the ear. Heals you and your spirits.')],
+  ], [
+    ['fetch', 'Fetch', H(6, [1.6, 0.26], 'orb:heal hounds:heal', 'You throw it. Every spirit you have goes after it.', { ...mag, range: 8, el: 'terra', sic: [0.6, 0.1] })],
+    ['antlerring', 'Ring of Antlers', A(9, [2.8, 0.46], 3.4, 'spikes12!:gold ring2!:heal', 'They stand in a circle, facing out.', { ...mag, el: 'light', kb: 2 })],
+    ['longhowl', 'The Long Howl', A(13, [3.6, 0.6], 4.6, 'waves!:void ring3!:cyan', 'It goes on for a while. It is answered from further away than you would like.', { ...mag, el: 'frost', status: ['slow', [0.7, 0.08], 4] })],
+    ['skybear', 'The Great Bear, Personally', G(14, [6, 1.05], 4, 9, 'fall:light stars:light boom:cyan jolt', 'One paw. It covers most of the field.', { ...mag, cast: 1, el: 'frost', status: ['stun', [0.4, 0.08], 2] })],
+  ], [
+    ['pennies', 'Pennies on the Eyes', H(7, [2.3, 0.38], 'coins ghosts:void', 'Sleep now. You are allowed.', { ...mag, range: 7, cast: 0.5, el: 'void', status: ['sleep', [0.4, 0.08], 4] })],
+    ['chainrattle', 'Rattle the Chain', H(6, [2.5, 0.42], 'chain:void ghosts:void', 'Everybody who is on it knows about it.', { ...mag, range: 8, chain: [4, 0.5], el: 'void' })],
+    ['graveside', 'Kind Words', M('party', 14, { cast: 0.6, mult: [1.5, 0.32], mend: [0.4, 0.1] }, 'ghosts!:light waves!:void', 'You say something nice about everybody. It helps the living, too.')],
+    ['tollbell', 'For Whom It Tolls', G(13, [5.4, 0.95], 4.4, 9, 'beam:void ring3:void ghosts:void jolt', 'It is them. It is all of them.', { ...mag, cast: 1.1, el: 'void', execute: 0.35 })],
+  ]],
+  novice: [
+    ['shoelace', 'Your Shoelace', H(6, [1.2, 0.18], 'stone:dust', '"Your shoelace is undone." It always works.', { ...any, range: 4, status: ['stun', [0.3, 0.08], 1.5] })],
+    ['runforit', 'Run for It', B('self', 18, 8, { movep: [20, 6], flee: [8, 4] }, 'dust! rise!:cyan', 'A very old technique.')],
+    ['borrowedspell', 'Something I Read Once', G(6, [2, 0.33], 2.4, 7, 'boom:fire bolt:volt', 'You had it out of the library for one afternoon.', { ...any, el: 'fire', cast: 0.5 })],
+    ['handyman', 'I Can Fix That', P({ def: [6, 4], hpregen: [0.4, 0.2], hpp: [2, 1] }, 'More DEF and HP, and HP comes back by itself.')],
+    ['dustpan', 'Dustpan and Brush', A(7, [2.5, 0.42], 3, 'spin!:dust dust! ring2!:gold', 'You tidy them up. All of them, into one heap.', { ...any, kb: -2 })],
+    ['threejobs', 'Three Jobs at Once', H(4, [1.05, 0.17], 'slash:gold arrows:cyan orb:fire', 'Sword, bow and spark, from the same two hands.', { ...any, hits: 3, range: 6 })],
+    ['lostproperty', 'Lost Property', H(7, [0.7, 0.12], 'stone:dust flask:rose cards3:gold coins', 'You empty the box over them. Seven things fall out.', { ...any, hits: 7, range: 7, steal: [8, 3] })],
+    ['neighbourhoodwatch', 'Neighbourhood Watch', F(16, [1.15, 0.19], 3.6, 6, 0.5, 0, 'slash:gold arrows:heal', 'Everybody you ever helped is standing just behind you with something heavy.', { ...any, status: ['slow', [0.4, 0.08], 2] })],
+    ['oneoftheeach', 'One of Each', G(11, [1.15, 0.19], 3.8, 8, 'fall:gold boom:fire spikes8:frost bolt3:volt petals:heal jolt', 'You could never choose.', { ...any, hits: 5, el: 'light', cast: 0.5 })],
+    ['oldboots', 'Good Old Boots', P({ movep: [3, 2], flee: [6, 4], atkp: [4, 3], matkp: [4, 3] }, 'They have been everywhere, and they know the way. More of everything that matters.')],
+  ],
+};
+
+export const FULL = {
+  // ---- powder and lead. The first road stands close and shoots often; the second stands far away and shoots once
+  gunner: [[
+    ['quickshot', 'Quick Shot', H(0.8, [1.4, 0.165], 'bullets:gold', 'One bullet, and no speech beforehand.', { max: 10, range: 7, proj: true })],
+    ['steadygrip', 'Steady Grip', P({ dex: [2, 1], hit: [4, 3], aspdp: [2, 1] }, 'More DEX and HIT, faster shots.')],
+    ['legshot', 'Leg Shot', H(5, [1.2, 0.18], 'bullets:cyan burst:blood', 'They can come and discuss it, slowly.', { range: 7, proj: true, status: ['slow', [0.7, 0.07], 4], req: { quickshot: 2 } })],
+    ['fanhammer', 'Fan the Hammer', H(4, [0.6, 0.09], 'bullets4:gold smoke!:dust', 'Four shots over everybody who happens to be there.', { range: 5.5, hits: 3, aoe: 2.2, req: { quickshot: 3 } })],
+    ['diveroll', 'Dive and Roll', L(8, undefined, 5, undefined, 'dust! dust', 'Out of the way first. Dignity later.', {})],
+    ['powderkeg', 'Powder Keg', F(9, [2, 0.34], 2.2, 25, 0, 5, 'boom:fire jolt', 'You leave it there. Somebody will come along.', { trap: true, el: 'fire', status: ['burn', [0.5, 0.1], 5] })],
+  ], [
+    ['firstdraw', 'First to Draw', H(5, [2.6, 0.42], 'bullets:gold ring:gold', 'By the time they have said "draw", you have put it back.', { range: 7, crit: 25, proj: true })],
+    ['ricochet', 'Ricochet', H(5, [1.7, 0.28], 'chain:gold', 'Off the bell, off the bucket, and off you go.', { range: 7, chain: [3, 0.5] })],
+    ['twoirons', 'Two Irons', P({ dbl: [6, 4], aspdp: [4, 2] }, 'One in each hand. A shot often brings its brother.')],
+    ['coolhead', 'Cool Head', B('self', 20, 45, { crit: [6, 3], aspdp: [8, 3], hit: [6, 3] }, 'ring2!:cyan rise!:cyan', 'You chew on a match. Everything goes a little slower than you.')],
+    ['pocketsand', 'Pocket Sand', A(9, [1.4, 0.24], 2.6, 'smoke!:gold dust!', 'It is not a gun. It is not fair, either.', { status: ['blind', [0.6, 0.08], 4], kb: 1 })],
+    ['bulletdance', 'Bullet Dance', F(13, [0.8, 0.13], 3.6, 4, 0.35, 0, 'spin:gold sparks:gold', 'You turn on one heel with both arms out. It is a small room now.', {})],
+    ['slideshot', 'Slide Under', D(7, [2.5, 0.42], 7, 'dust! bullets2:gold', 'Under the table, between the legs, and up behind.', { behind: true, crit: 20 })],
+    ['emptyboth', 'Empty Them Both', H(6, [0.62, 0.1], 'bullets8:gold smoke!:dust', 'Twelve shots. One does not count while one is doing it.', { range: 7, hits: 8 })],
+    ['lightheels', 'Light Heels', P({ flee: [8, 4], movep: [3, 2], crit: [3, 2] }, 'Harder to hit, faster on your feet, more criticals.')],
+    ['hotbarrels', 'Hot Barrels', B('self', 25, 50, { atkp: [8, 4], endow: 'fire' }, 'rise!:fire ring2!:fire', 'You could fry an egg on them. Every shot burns.')],
+    ['deadeyemark', 'Dead Eye', H(8, [3.2, 0.54], 'target:blood bullets:blood', 'You close one eye. It is worse for them than for you. The target takes 20% more damage.', { range: 8, status: ['mark', [1, 0], 8], crit: 30 })],
+    ['coinintheair', 'Coin in the Air', H(7, [2.2, 0.37], 'coins chain:gold burst:gold', 'You flip a coin, and shoot it. It goes on from there.', { range: 8, chain: [5, 0.5], combo: [['firstdraw', 'ricochet'], 40] })],
+    ['gunsmoke', 'Gun Smoke', B('self', 22, 6, { movep: [10, 4], flee: [20, 6] }, 'smoke!:dust smoke!:void', 'When it clears, there is only a hat. The next shot is a critical.', { stealth: true })],
+    ['shootout', 'Everybody Get Down', A(9, [1.15, 0.19], 5, 'bullets8:gold spin!:gold jolt', 'You do not aim. You take an inventory.', { hits: 4 })],
+    ['steadyheart', 'Slow Heart', P({ critdmg: [10, 6], crit: [3, 2] }, 'It beats about once a minute. More and harder criticals.')],
+    ['highnoon', 'High Noon', G(16, [6.6, 1.15], 5.5, 8, 'beam:gold target:gold bullets8:gold ring3:light jolt', 'The clock strikes. The street is empty. Then everybody falls over at the same time.', { cast: 1, crit: 40, el: 'light' })],
+    ['tenpaces', 'Ten Paces', H(8, [5.2, 0.9], 'rail:gold line:gold jolt', 'You walked nine. It goes through all of them.', { range: 10, pierce: true, crit: 20 })],
+    ['famouslast', 'Famous Last Words', H(7, [4.4, 0.78], 'bullets2:blood burst:blood ring2:blood', 'You let them finish the sentence. Nearly.', { range: 7, execute: 0.5, bonus: [['mark', 'slow', 'blind'], 25] })],
+    ['wantedposter', 'Dead or Alive', B('self', 80, 25, { atkp: [16, 5], aspdp: [16, 5], dbl: [15, 5], movep: [8, 3] }, 'beam!:gold cards6!:gold ring3!:gold', 'It is a good likeness. It is a very large sum.')],
+    ['neverfirst', 'Never Drew First', P({ atkp: [5, 4], hit: [6, 4], cdp: [4, 3] }, 'And never second. More ATK and HIT, shorter cooldowns.')],
+  ], [
+    ['aimedshot', 'Aimed Shot', H(3.5, [2.5, 0.42], 'rail:cyan burst:gold', 'You breathe out. The further away they are, the more it hurts.', { range: 9.5, cast: 0.5, far: 35 })],
+    ['bayonet', 'The Sharp End', D(9, [2, 0.33], 6, 'dust! slash2:cyan', 'In case somebody has not understood about the distance.', { status: ['stun', [0.4, 0.08], 1.5], kb: 2 })],
+    ['longbarrel', 'Long Barrel', P({ range: [0.5, 0.3], atkp: [4, 3] }, 'It arrives first. More range and more ATK.')],
+    ['flare', 'Flare', F(11, [0.75, 0.12], 2.8, 5, 0.6, 9, 'flames:fire', 'Now everybody can see them. They are the ones on fire.', { el: 'fire', status: ['burn', [0.4, 0.08], 4] })],
+    ['scattergun', 'Both Barrels', H(6, [2.6, 0.44], 'boom:gold smoke!:dust jolt', 'A short, wide argument. Pushes everybody back.', { range: 4, aoe: 2.6, kb: 3 })],
+    ['oneshot', 'One Shot', H(7, [4.6, 0.8], 'target:cyan rail:light burst:light', 'You wait for the space between two heartbeats. Stronger if you have stood still for a moment.', { range: 11, cast: 0.9, crit: 25, still: 30 })],
+    ['nightscope', 'Night Scope', B('self', 25, 50, { crit: [8, 4], range: [0.6, 0.2], hit: [10, 4] }, 'rune!:heal ring2!:heal', 'Everything is green, and nothing is hidden.')],
+    ['quietround', 'Quiet Round', H(8, [2.8, 0.46], 'rail:void', 'Nobody heard anything. Not even them.', { range: 9, el: 'void', status: ['silence', [0.6, 0.08], 4] })],
+    ['tripwire', 'Trip Wire', F(10, [3.4, 0.58], 2.6, 25, 0, 6, 'boom:volt bolt3:volt jolt', 'It is very thin. They always say that afterwards.', { trap: true, el: 'volt', status: ['stun', [0.6, 0.08], 2] })],
+    ['heldbreath', 'Held Breath', P({ critdmg: [10, 6], atkp: [4, 3] }, 'You have not breathed since breakfast. More ATK, harder criticals.')],
+    ['mortar', 'Mortar', G(6, [3.7, 0.62], 3, 10, 'shell:fire boom:fire jolt', 'It goes up. You have time to look at your watch.', { cast: 0.4, el: 'fire', kb: 1 })],
+    ['armourpiercing', 'Armour Piercing', H(7, [4.2, 0.72], 'rail:gold line:gold', 'Goes through the shield, the knight and the horse. They take more from everything afterwards.', { range: 11, pierce: true, status: ['mark', [0.6, 0.1], 7] })],
+    ['sandbags', 'Sandbags', B('party', 35, 15, { wall: [12, 3], dmgred: [5, 2] }, 'dust! spikes8!:gold ring!:gold', 'Forty of them, and a flask of tea. A barrier for everybody.')],
+    ['suppressing', 'Keep Their Heads Down', F(14, [1, 0.16], 3.8, 5, 0.4, 10, 'sparks:gold dust', 'You are not trying to hit them. You are simply not trying to miss.', { status: ['slow', [0.6, 0.08], 2] })],
+    ['bigammunition', 'Bigger Ammunition', P({ atkp: [6, 4], hpp: [3, 2] }, 'Each one has got a name. More ATK and HP.')],
+    ['lastround', 'The Last Round', H(15, [10, 1.75], 'target:gold beam!:gold rail:light boom:gold ring3:light jolt', 'You have carried it for years. There is only the one. There is always only the one.', { range: 13, cast: 1.2, crit: 30, far: 25, still: 25, el: 'light' })],
+    ['bombardment', 'All Batteries', F(18, [1.75, 0.29], 4.8, 5, 0.5, 11, 'shells:fire', 'You say a number into a telephone.', { cast: 1, el: 'fire', status: ['stun', [0.1, 0.03], 1] })],
+    ['bunker', 'Dig In', B('self', 80, 25, { atkp: [20, 6], dmgred: [15, 3], range: [1, 0.3], movep: [-30, 4] }, 'dust! spikes12!:gold ring3!:gold', 'You are not going anywhere. Neither, it turns out, are they.')],
+    ['tracerround', 'Tracer', H(5, [3.3, 0.56], 'rail:fire chain:fire', 'It shows the others where to go.', { range: 11, chain: [4, 0.5], el: 'fire', combo: [['oneshot', 'aimedshot'], 40] })],
+    ['oneleft', 'One Left', P({ critdmg: [10, 6], atkp: [5, 3], cdp: [3, 2] }, 'There is always one left. More ATK, harder criticals, shorter cooldowns.')],
+  ]],
+  // ---- ink and signatures. The first road keeps one very great friend; the second keeps a crowd
+  summoner: [[
+    ['quillbolt', 'Quill Bolt', H(0.7, [1.1, 0.14], 'ink:void burst:void', 'A drop of ink, thrown hard.', { ...mag, max: 10, range: 7, cast: 0.6, proj: true, el: 'void' })],
+    ['bookmark', 'Bookmark', P({ sump: [5, 3], spregen: [8, 6] }, 'You always know where you were. Stronger creatures, more SP recovery.')],
+    ['callfiend', 'Call Pocket Fiend', U('spiritfiend', 'fiend', 8, [0.42, 0.045], 1, 5.4, 'rune!:void rise!:fire', 'It has signed a contract. It has not read it. Two at level 5.', { ...mag, count: [1, 0.25], hpk: 0.7, el: 'fire' })],
+    ['goonthen', 'Go On, Then', H(5, [1.1, 0.18], 'target:void ring:void', 'You point. Every creature you have jumps on whoever you are pointing at.', { ...mag, range: 8, el: 'void', sic: [0.7, 0.12], req: { callfiend: 1 } })],
+    ['chalkcircle', 'Chalk Circle', F(10, [0.55, 0.09], 2.4, 5, 0.6, 7, 'ring:light rise:void', 'It keeps things in. Do not smudge it.', { ...mag, el: 'light', status: ['slow', [0.6, 0.08], 2] })],
+    ['sharedsupper', 'Shared Supper', M('self', 12, { pct: [0.1, 0.03], mend: [0.35, 0.1] }, 'rise!:heal ring2!:gold', 'There is enough for everybody, if you cut it small. Heals you and your creatures.')],
+  ], [
+    ['calldoorstop', 'Call Doorstop', U('spiritgolem', 'golem', 12, [0.7, 0.09], 1.4, 4.6, 'rune!:terra spikes8!:terra', 'Nine hundredweight of stone, and very shy. Stands in front of you.', { ...mag, guards: true, hpk: 1.9, count: 1, el: 'terra' })],
+    ['smallprint', 'Small Print', H(6, [2.2, 0.36], 'pages:void ring:void', 'Paragraph nine. It takes 20% more damage, and it has agreed to it.', { ...mag, range: 8, cast: 0.4, el: 'void', status: ['mark', [0.7, 0.08], 7] })],
+    ['signature', 'Signature', P({ matkp: [4, 3], sump: [6, 3] }, 'With a flourish under it. More MATK, stronger creatures.')],
+    ['redink', 'Red Ink', B('self', 25, 50, { matkp: [9, 4], sump: [8, 3] }, 'rise!:blood rune!:blood', 'You sign with something of your own. Costs some HP.', { hpc: 8 })],
+    ['emberseal', 'Ember Seal', G(5, [2.0, 0.3], 2.6, 8, 'rune:fire boom:fire', 'Hot wax, stamped. The seal is two metres across.', { ...mag, cast: 0.7, el: 'fire', status: ['burn', [0.3, 0.06], 5] })],
+    ['calldrake', 'Call Drake', U('spiritdrake', 'drake', 15, [0.9, 0.11], 1.4, 5.8, 'beam!:fire rune!:fire ring2!:gold', 'It was going to be a large lizard. There was a misunderstanding about the word "large". Spits fire from a distance.', { ...mag, count: 1, reach: 4.5, aoe: 1.7, hpk: 1.2, el: 'fire', dur: [80, 15] })],
+    ['drakebreath', 'Say Aah', H(8, [3, 0.5], 'line:fire boom:fire', 'You and the drake breathe out at the same time. Everything in a line.', { ...mag, range: 8, cast: 0.6, pierce: true, el: 'fire', sic: [0.8, 0.12], status: ['burn', [0.5, 0.08], 5] })],
+    ['borrowedscales', 'Borrowed Scales', B('party', 40, 20, { dmgred: [8, 3], mdef: [10, 5], reflect: [4, 2] }, 'spikes8!:gold ring2!:fire', 'It has got more than it needs. Less damage for the party.')],
+    ['returntosender', 'Return to Sender', H(8, [2.8, 0.46], 'pages:rose suck:void', 'Whatever they were going to say, they have said it to themselves.', { ...mag, range: 8, cast: 0.5, el: 'void', status: ['silence', [0.6, 0.08], 4] })],
+    ['longleash', 'A Long Leash', P({ sump: [10, 5], hpp: [4, 2], spc: [3, 2] }, 'Much stronger creatures, more HP, cheaper calls.')],
+    ['calleidolon', 'Call Eidolon', U('spiriteidolon', 'eidolon', 28, [1.5, 0.2], 1.6, 5, 'beam!:gold rune!:light ring3!:gold jolt', 'It was a king of something. It is quite happy to be asked. Every blow sweeps a whole circle.', { ...mag, mega: true, count: 1, aoe: 2.4, hpk: 2, el: 'light', dur: [75, 15], guards: true })],
+    ['royalorder', 'By Royal Order', H(8, [3.3, 0.56], 'beam:gold target:gold ring2:gold', 'It is read aloud. Then it is carried out, by everybody.', { ...mag, range: 9, aoe: 2.6, el: 'light', sic: [1.1, 0.16] })],
+    ['renegotiate', 'Renegotiate', M('party', 14, { cast: 0.6, mult: [1.4, 0.3], mend: [0.5, 0.1] }, 'pages!:light waves!:gold', 'Better terms for everybody. Heals the party and your creatures.')],
+    ['thronefall', 'Throne, Falling', G(10, [4.8, 0.82], 3.6, 9, 'fall:gold boom:light spikes12:gold jolt', 'It has not got a king in it at the moment.', { ...mag, cast: 0.9, el: 'light', status: ['stun', [0.35, 0.08], 1.8] })],
+    ['crownclause', 'The Crown Clause', P({ matkp: [6, 4], sump: [10, 5] }, 'What is theirs is yours. More MATK, much stronger creatures.')],
+    ['opendoor', 'The Open Door', F(20, [1.7, 0.28], 4.5, 5, 0.5, 9, 'suck:void vortex:rose rise:light', 'You only wanted to look in. Now everything is going the other way.', { ...mag, cast: 1.2, el: 'void', pull: 1.6 })],
+    ['callguest', 'Call the Guest from Downstairs', U('spiritguest', 'guest', 40, [2.2, 0.3], 1.8, 5, 'vortex!:void beam!:void ring3!:rose jolt', 'You have never seen all of it at once. It wipes its feet.', { ...mag, mega: true, count: 1, reach: 3, aoe: 3, hpk: 2.6, el: 'void', dur: [60, 12] })],
+    ['finalclause', 'The Final Clause', H(9, [5.8, 1], 'pages3:gold beam:void boom:void jolt', 'It was there the whole time, on the back.', { ...mag, range: 9, cast: 0.8, el: 'void', execute: 0.4, bonus: [['mark', 'silence'], 30] })],
+    ['mastersvoice', 'My Friends Are Here', B('self', 85, 25, { matkp: [16, 5], sump: [30, 8], castp: [12, 4], dmgred: [6, 2] }, 'beam!:gold ghosts!:light ring3!:gold', 'They all look up at the same time.')],
+    ['goodterms', 'On Good Terms', P({ sump: [12, 6], matkp: [5, 3], spc: [4, 3] }, 'Nobody has ever left you. Stronger creatures, more MATK, cheaper calls.')],
+  ], [
+    ['callinklings', 'Call Inklings', U('spiritinkling', 'inkling', 7, [0.25, 0.026], 1, 5.6, 'ink!:void puddle!:void', 'Two drops at a time, and each of them has got an idea. Up to five.', { ...mag, atonce: 2, count: [3, 0.5], hpk: 0.35, el: 'void' })],
+    ['splash', 'Splash', G(4.5, [2, 0.33], 2.7, 8, 'ink:void puddle:void', 'It does not come out. It does not come out of anything.', { ...mag, cast: 0.5, el: 'void', status: ['slow', [0.5, 0.1], 4] })],
+    ['papercut', 'Paper Cut', H(4, [0.7, 0.11], 'pages3:light slash3:blood', 'Three of them, between the fingers.', { ...mag, range: 7, hits: 3, el: 'light', status: ['bleed', [0.5, 0.08], 6] })],
+    ['crowdedmargin', 'A Crowded Margin', P({ sump: [7, 4], matkp: [3, 2] }, 'There is always room for one more. Stronger creatures, more MATK.')],
+    ['blot', 'Blot', H(9, [1.4, 0.22], 'ink:void boom:void', 'Every creature you have bursts where it stands, over everybody. You can always draw another.', { ...mag, range: 8, el: 'void', pop: [1.1, 0.16] })],
+    ['callpaperguard', 'Call Paper Guard', U('spiritpaper', 'paper guard', 12, [0.36, 0.045], 1.1, 5, 'pages!:light rune!:light', 'Folded from good stiff paper, with a crease down the middle. Two of them, in front of you.', { ...mag, atonce: 2, count: 2, guards: true, hpk: 1, el: 'light' })],
+    ['forwardmarch', 'New Paragraph', B('self', 20, 30, { sump: [14, 5], matkp: [6, 3], movep: [8, 3] }, 'waves!:void ring2!:light', 'Everybody moves one line forward.')],
+    ['foldedwall', 'Folded Wall', B('party', 34, 14, { wall: [12, 3], mdef: [8, 4] }, 'pages!:light spikes8!:light', 'Seven folds. Nobody has ever managed eight. A barrier for the party.')],
+    ['inkrain', 'It Is Raining Ink', F(12, [0.85, 0.14], 3.4, 5, 0.5, 8, 'shells:void', 'Nobody has got an umbrella for that.', { ...mag, cast: 0.8, el: 'void', status: ['blind', [0.25, 0.05], 3] })],
+    ['marginalia', 'Marginalia', P({ sump: [10, 5], spregen: [12, 8] }, 'Little drawings, all the way down the side. Stronger creatures, more SP recovery.')],
+    ['callquillers', 'Call Quillers', U('spiritquill', 'quiller', 13, [0.4, 0.05], 1.2, 5, 'feathers! rune!:gold', 'They write from a distance, and they press hard. Up to three, and they shoot.', { ...mag, atonce: 2, count: [2, 0.25], reach: 6, hpk: 0.4, el: 'light' })],
+    ['endofchapter', 'End of Chapter', A(14, [2.4, 0.4], 4, 'pages!:void boom!:void ring3!:void jolt', 'Everybody you have called takes a bow, and goes off.', { ...mag, el: 'void', pop: [1.9, 0.28] })],
+    ['rollcall', 'Roll Call', M('party', 15, { cast: 0.4, pct: [0.12, 0.03], mend: [0.6, 0.1] }, 'waves!:light rise!:light', 'You read out the names. All of them say yes. Heals the party and your creatures.')],
+    ['rewrite', 'Rewrite', H(7, [3.4, 0.58], 'pages2:rose ink:void ring2:rose', 'You cross them out, and put in somebody smaller.', { ...mag, range: 8, cast: 0.5, el: 'void', status: ['mark', [0.8, 0.05], 8] })],
+    ['tidyhand', 'A Tidy Hand', P({ sump: [10, 6], matkp: [4, 3], castp: [3, 2] }, 'They come out better every time. Stronger creatures, more MATK, faster casts.')],
+    ['callchapter', 'Call the Bookwyrm', U('spiritwyrm', 'bookwyrm', 30, [1.35, 0.18], 1.5, 5.6, 'pages!:gold beam!:void ring3!:void', 'It is made of everything you have ever read, and it is still hungry.', { ...mag, mega: true, count: 1, aoe: 2.2, hpk: 1.6, el: 'void', dur: [70, 14] })],
+    ['wholelibrary', 'The Whole Library', F(20, [1.65, 0.27], 4.8, 5, 0.5, 0, 'ghosts:void slash:light pages', 'All of them, off the shelves, at once, and you in the middle with a lamp.', { ...mag, el: 'void' })],
+    ['theend', 'The End', H(11, [5.6, 0.98], 'pages3:light beam:light boom:void jolt', 'You turn the page. There is not another page. Everybody you have called helps to turn it.', { ...mag, range: 9, cast: 0.8, el: 'void', aoe: 2.4, sic: [0.7, 0.1] })],
+    ['readaloud', 'Read Aloud', B('party', 85, 25, { matkp: [12, 4], atkp: [12, 4], sump: [26, 7], hpregen: [1.5, 0.4] }, 'pages!:gold waves!:light ring3!:void', 'You do all the voices.')],
+    ['overduebooks', 'Never Returned', P({ sump: [14, 6], matkp: [5, 3], cdp: [3, 2] }, 'The fine is enormous. Stronger creatures, more MATK, shorter cooldowns.')],
+  ]],
+};

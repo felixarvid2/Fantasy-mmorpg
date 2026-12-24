@@ -10,7 +10,7 @@ export function sky(clock) {
   return { t, amb: a[1].map((v, k) => m(v, b[1][k])), sun: m(a[2], b[2]), long: m(a[3], b[3]), night: m(a[4], b[4]) };
 }
 // Weather comes in three-minute spells that everyone in an area shares, worked out from the clock alone.
-const WX = { haven: ['rain', 0.2], meadow: ['rain', 0.26], rustwood: ['rain', 0.36], mire: ['rain', 0.5], coast: ['rain', 0.3], dome: ['rain', 0.42], vael: ['rain', 0.12], keep: ['rain', 0.3], warrens: ['rain', 0.72], gloam: ['rain', 0.22], isles: ['rain', 0.24], yule: ['blizzard', 0.12], dunes: ['sand', 0.4], frost: ['blizzard', 0.45], foundry: ['ash', 0.4], orbit: ['starfall', 0.45], dream: ['starfall', 0.4] };
+const WX = { haven: ['rain', 0.2], meadow: ['rain', 0.26], rustwood: ['rain', 0.36], mire: ['rain', 0.5], coast: ['rain', 0.3], dome: ['rain', 0.42], vael: ['rain', 0.12], keep: ['rain', 0.3], warrens: ['rain', 0.72], gloam: ['rain', 0.22], isles: ['rain', 0.24], yule: ['blizzard', 0.12], dunes: ['sand', 0.4], frost: ['blizzard', 0.45], foundry: ['ash', 0.4], orbit: ['starfall', 0.45], copper: ['sand', 0.24], inkwood: ['rain', 0.3], verdigris: ['rain', 0.5], salt: ['fog', 0.24], dream: ['starfall', 0.4] };
 const roll = (map, n) => { let h = n * 374761393; for (const c of map) h = Math.imul(h ^ c.charCodeAt(0), 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export function weatherAt(map, clock) {
   const W = WX[map]; if (!W) return null; const n = Math.floor(clock / 180), f = (clock % 180) / 180, on = (k) => k > 1 && roll(map, k) < W[1]; if (!on(n)) return null;

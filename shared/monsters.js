@@ -1,4 +1,4 @@
-// 151 monsters (plus the garrison of Starfall Keep, which never makes it into the bestiary). Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
+// 193 monsters (plus the garrison of Starfall Keep, which never makes it into the bestiary). Sprite id = key (see art/monsters.py). Stats grow from the level curves in formulas.js.
 // [name, level, race, element, size, options, card]
 // options: hp/atk/def/spd/xp multipliers, ag (aggressive), as (assists), rg (attack range), mg (magic),
 // st [status, chance, seconds], boss, fly, slam { every, r, mult, el } telegraphed area attack, adds [id, n]
@@ -213,6 +213,54 @@ const M = {
   dreamgolem: ['Sandcastle Titan', 69, 'golem', 'light', 'L', { hp: 2.5, def: 3, spd: 0.6, atk: 1.4, xp: 1.9 }, ['armor', { def: 28, hpp: 5 }]],
   mirrorknight: ['Mirror Knight', 70, 'undead', 'light', 'M', { ag: 1, as: 1, hp: 1.8, def: 2.2, atk: 1.45, xp: 1.7 }, ['weapon', { atkp: 6, reflect: 6 }]],
   oneiros: ['Oneiros, the Sleeping Sky', 73, 'spirit', 'light', 'L', { boss: 1, fly: 1, mg: 1, hp: 46, atk: 1.8, def: 2.8, spd: 0.9, rg: 5, xp: 62, slam: { every: 4.5, r: 5, mult: 2.1, el: 'light' }, adds: ['papercrane', 5] }, ['accessory', { atkp: 9, matkp: 9, spp: 12 }]],
+  // Copperline Canyon
+  tumblebur: ['Tumblebur', 15, 'plant', 'neutral', 'S', { ag: 1, spd: 1.5, hp: 0.8 }, ['boots', { movep: 2, agi: 1 }]],
+  prickler: ['Prickler', 16, 'plant', 'terra', 'M', { ag: 1, rg: 6, spd: 0.5, atk: 1.1 }, ['armor', { reflect: 4 }]],
+  wirecoyote: ['Wire Coyote', 17, 'machine', 'volt', 'M', { ag: 1, as: 1, spd: 1.35 }, ['weapon', { atk: 8, vs: { beast: 8 } }]],
+  handcart: ['Runaway Handcart', 19, 'machine', 'neutral', 'M', { ag: 1, spd: 1.4, hp: 1.3, def: 1.8, xp: 1.3 }, ['boots', { movep: 3, vit: 2 }]],
+  ticketbuzzard: ['Ticket Buzzard', 20, 'beast', 'void', 'M', { fly: 1, ag: 1, spd: 1.2 }, ['accessory', { luk: 4 }]],
+  copperbandit: ['Copper Bandit', 21, 'humanoid', 'fire', 'M', { ag: 1, as: 1, rg: 6, atk: 1.15 }, ['weapon', { crit: 4, dex: 2 }]],
+  tenpastnine: ['Old Ten Past Nine', 24, 'machine', 'fire', 'L', { boss: 1, hp: 23, atk: 1.5, def: 2.2, spd: 1.05, rg: 2.8, xp: 32, slam: { every: 6, r: 3.6, mult: 1.95, el: 'fire' }, adds: ['handcart', 3] }, ['boots', { movep: 6, atk: 12, matk: 12 }]],
+  // The Amber Comb
+  royalgrub: ['Royal Grub', 26, 'beast', 'light', 'S', { spd: 0.7, hp: 1.3 }, ['armor', { hp: 160 }]],
+  combsoldier: ['Comb Soldier', 27, 'beast', 'neutral', 'M', { fly: 1, ag: 1, as: 1, spd: 1.2 }, ['weapon', { atk: 16, aspdp: 2 }]],
+  amberdrip: ['Amber Drip', 28, 'slime', 'light', 'M', { hp: 1.7, spd: 0.6, st: ['slow', 0.35, 3], xp: 1.4 }, ['armor', { hpp: 4, res: { light: 8 } }]],
+  waxsentry: ['Wax Sentry', 29, 'golem', 'fire', 'M', { ag: 1, hp: 1.5, def: 2, spd: 0.7, atk: 1.2, xp: 1.5 }, ['armor', { def: 10 }]],
+  doorbeetle: ['Door Beetle', 31, 'beast', 'terra', 'L', { hp: 2, def: 2.8, spd: 0.6, atk: 1.25, xp: 1.7 }, ['armor', { dmgred: 3 }]],
+  lostkeeper: ['Lost Keeper', 32, 'undead', 'void', 'M', { ag: 1, atk: 1.2, rg: 3, st: ['blind', 0.2, 4] }, ['head', { mdef: 8, int: 3 }]],
+  queenbee: ['Regina, the Amber Queen', 35, 'beast', 'light', 'L', { boss: 1, fly: 1, hp: 26, atk: 1.55, def: 2.2, spd: 0.95, rg: 3, xp: 34, slam: { every: 5.6, r: 3.9, mult: 2, el: 'light' }, adds: ['combsoldier', 5] }, ['head', { hpp: 5, matk: 18, atk: 18 }]],
+  // The Mirror Flats
+  saltflamingo: ['Salt Flamingo', 36, 'beast', 'frost', 'M', { spd: 1.1, rg: 2.4 }, ['boots', { flee: 8, agi: 2 }]],
+  glassskater: ['Glass Skater', 37, 'beast', 'frost', 'M', { ag: 1, spd: 1.45, hp: 0.85 }, ['boots', { movep: 4 }]],
+  landyacht: ['Land Yacht', 38, 'machine', 'neutral', 'M', { ag: 1, spd: 1.35, hp: 1.35, def: 1.6, xp: 1.3 }, ['cloak', { movep: 3, def: 5 }]],
+  quickhare: ['Quicksilver Hare', 39, 'beast', 'light', 'S', { spd: 1.6, hp: 0.8, atk: 1.15 }, ['accessory', { agi: 4, luk: 3 }]],
+  saltpillar: ['Looked Back', 41, 'golem', 'light', 'M', { ag: 1, hp: 1.8, def: 2.6, spd: 0.6, atk: 1.3, xp: 1.6 }, ['armor', { mdef: 12, res: { light: 10 } }]],
+  reflection: ['Reflection', 42, 'spirit', 'void', 'M', { ag: 1, as: 1, atk: 1.25, spd: 1.15 }, ['weapon', { vs: { humanoid: 14 }, crit: 4 }]],
+  drownedmoon: ['The Drowned Moon', 45, 'spirit', 'light', 'L', { boss: 1, fly: 1, mg: 1, hp: 29, atk: 1.6, def: 2.2, spd: 0.85, rg: 4.5, xp: 37, slam: { every: 5.3, r: 4.2, mult: 2.05, el: 'frost' }, adds: ['reflection', 4] }, ['cloak', { matkp: 5, mdef: 18, flee: 8 }]],
+  // The Inkwood
+  inkblot: ['Inkblot', 44, 'slime', 'void', 'S', { ag: 1, spd: 0.9, st: ['blind', 0.25, 4] }, ['weapon', { statusp: ['blind', 0.06, 4], atk: 14 }]],
+  bookworm: ['Bookworm', 45, 'beast', 'terra', 'S', { spd: 0.8, hp: 1.3 }, ['head', { int: 5, sp: 60 }]],
+  quillhog: ['Quillhog', 46, 'beast', 'neutral', 'M', { ag: 1, rg: 6, atk: 1.15, spd: 0.9 }, ['armor', { reflect: 7 }]],
+  papertiger: ['Paper Tiger', 47, 'beast', 'neutral', 'M', { ag: 1, as: 1, spd: 1.35, hp: 0.9, atk: 1.3 }, ['weapon', { atk: 24, crit: 4 }]],
+  commaknight: ['Knight of the Comma', 49, 'humanoid', 'light', 'M', { ag: 1, as: 1, def: 2, hp: 1.3 }, ['armor', { def: 14, hit: 6 }]],
+  typowriter: ['Typowriter', 50, 'machine', 'void', 'L', { ag: 1, hp: 1.8, def: 2.2, spd: 0.85, atk: 1.3, rg: 3, xp: 1.6 }, ['weapon', { matk: 26, castp: 3 }]],
+  fullstop: ['The Full Stop', 53, 'alien', 'void', 'L', { boss: 1, hp: 32, atk: 1.65, def: 2.6, spd: 0.75, rg: 3.2, xp: 40, slam: { every: 5, r: 4.4, mult: 2.05, el: 'void' }, adds: ['inkblot', 6] }, ['accessory', { critdmg: 12, castp: 4 }]],
+  // Verdigris
+  cymbalmonkey: ['Cymbal Monkey', 58, 'machine', 'volt', 'M', { ag: 1, as: 1, spd: 1.2, st: ['stun', 0.08, 1] }, ['weapon', { aspdp: 4, atk: 18 }]],
+  bellorchid: ['Bell Orchid', 59, 'plant', 'light', 'M', { ag: 1, mg: 1, rg: 5, spd: 0.4, atk: 1.25, st: ['silence', 0.15, 3] }, ['head', { matk: 24, sp: 80 }]],
+  brassmacaw: ['Brass Macaw', 60, 'machine', 'fire', 'M', { fly: 1, ag: 1, spd: 1.35 }, ['cloak', { flee: 12, movep: 3 }]],
+  patinapanther: ['Patina Panther', 61, 'beast', 'terra', 'M', { ag: 1, spd: 1.45, atk: 1.3, hp: 0.95 }, ['boots', { agi: 6, crit: 4 }]],
+  stonefrown: ['Stone Frown', 63, 'golem', 'terra', 'L', { ag: 1, hp: 2.3, def: 3, spd: 0.7, atk: 1.35, xp: 1.8 }, ['armor', { def: 24, hpp: 4 }]],
+  patinaguard: ['Patina Guard', 64, 'undead', 'volt', 'M', { ag: 1, as: 1, hp: 1.35, def: 2.2, atk: 1.25, xp: 1.2 }, ['armor', { res: { volt: 16 }, dmgred: 4 }]],
+  quetzalcoil: ['Quetzalcoil, the Live Wire', 67, 'dragon', 'volt', 'L', { boss: 1, hp: 41, atk: 1.75, def: 2.6, spd: 0.95, rg: 3.2, xp: 52, slam: { every: 4.8, r: 4.7, mult: 2.1, el: 'volt' }, adds: ['cymbalmonkey', 5] }, ['weapon', { atkp: 6, matkp: 6, endow: 'volt' }]],
+  // the Morrow
+  polisher: ['Corridor Polisher', 70, 'machine', 'frost', 'M', { ag: 1, spd: 1.25, def: 1.8, st: ['slow', 0.3, 3] }, ['boots', { movep: 5, def: 12 }]],
+  tomorrowclock: ['Tomorrow Clock', 71, 'machine', 'volt', 'M', { ag: 1, spd: 1.2, atk: 1.2, st: ['stun', 0.1, 1.2] }, ['accessory', { aspdp: 5, castp: 5 }]],
+  emptycot: ['Empty Berth', 73, 'machine', 'void', 'L', { ag: 1, hp: 2, def: 2.4, spd: 0.75, atk: 1.35, st: ['freeze', 0.12, 2], xp: 1.7 }, ['armor', { hpp: 7, res: { frost: 14 } }]],
+  chandelier: ['Waltzing Chandelier', 74, 'machine', 'light', 'M', { fly: 1, ag: 1, mg: 1, rg: 5, atk: 1.25 }, ['head', { matk: 34, mdef: 14 }]],
+  sleepwalker: ['Sleepwalker', 75, 'humanoid', 'neutral', 'M', { ag: 1, hp: 1.4, spd: 0.85, atk: 1.25 }, ['armor', { hpregen: 0.6, hp: 400 }]],
+  nightsteward: ['Night Steward', 76, 'humanoid', 'void', 'M', { ag: 1, as: 1, def: 1.8, hp: 1.3, spd: 1.15, atk: 1.25, xp: 1.2 }, ['weapon', { atk: 40, vs: { humanoid: 16 } }]],
+  autopilot: ['The Autopilot', 80, 'machine', 'light', 'L', { boss: 1, fly: 1, hp: 50, atk: 1.85, def: 3, spd: 0.85, rg: 5, xp: 66, slam: { every: 4.4, r: 5.1, mult: 2.1, el: 'light' }, adds: ['nightsteward', 5] }, ['accessory', { atkp: 7, matkp: 7, hpp: 6 }]],
 };
 // race -> common material, zone rank -> shared material
 export const MOBS = {};

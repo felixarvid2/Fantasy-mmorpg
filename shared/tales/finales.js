@@ -2,7 +2,7 @@
 import { kit, one } from './story.js';
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), R = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], mix = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]), TAU = 6.2832;
 
-function big(S, K, mob, name, o = {}) { // the boss of the scene. It cannot be hurried: it never drops below the mark of the round that is being fought
+export function big(S, K, mob, name, o = {}) { // the boss of the scene. It cannot be hurried: it never drops below the mark of the round that is being fought
   const B = S.foe(mob, ...K.at(...(o.at || [0, -2.4])), { hp: 0.24, atk: 0.75 - 0.15 * (S.lv < 34), tgt: false, ...o.foe }); Object.assign(B, { called: true, nap: true, ward: true, low: 1, raid: 1 }); const face = { id: B.id, mob, name, k: 'm' }, h = S.hero;
   const E = { B, face, cry: (m, s = 2.6) => S.near(B, { t: 'sc', a: 'bub', i: B.id, m, s }), look: (e = h) => S.w.face(B, e), go: (x, y, v = 4) => { B.speed = v; S.w.chase(B, { x, y }, S.w.now, 0.2); },
     rest() { B.nap = B.ward = true; B.wind = false; B.tgt = null; S.w.halt(B); },

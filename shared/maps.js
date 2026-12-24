@@ -2,16 +2,18 @@
 import { PLANS, layPlan } from './plans.js';
 import { layIsles, PERCH } from './isles.js';
 import { EDITS } from './edits.js';
+import { LANDS, LAND_GATES, LAND_WARP } from './lands.js';
 import './tales/rooms.js';
 import './downs.js';
 import './tales/way.js';
 import './craft/guilds.js';
 import './craft/sets.js';
+import './tales/farsets.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
-export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof'];
-export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds'];
+export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof', 'strata', 'ballast', 'comb', 'waxf', 'saltpan', 'mirrorpan', 'page', 'inked', 'verdgrass', 'patina', 'shipdeck', 'runner'];
+export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds', 'honey', 'ink', 'brine'];
 export const LIQ0 = 100;
 const tid = (n) => { const i = TERRAIN.indexOf(n); return i >= 0 ? i : LIQ0 + LIQUIDS.indexOf(n); };
 
@@ -107,8 +109,10 @@ export const MAPS = {
   crucible: { name: 'The Crucible', kind: 'arena', size: 44, seed: 5, base: 'cobble', pvp: true, ambient: [0.8, 0.76, 0.86], music: 'boss', air: 'embers', portals: [{ x: 22, y: 33, to: 'haven' }], npcs: [], mobs: {} },
 };
 Object.assign(MAPS, PLANS);
+Object.assign(MAPS, LANDS);
+for (const [k, x, y, to] of LAND_GATES) MAPS[k].portals.push({ x, y, to });
 export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
-export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, isles: 2000, derby: 700, yule: 1200, keep: 0, hall8: 0 };
+export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, isles: 2000, derby: 700, yule: 1200, keep: 0, hall8: 0, ...LAND_WARP };
 
 // ---- integer hash noise
 const h2 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -183,6 +187,7 @@ export function buildMap(id, fresh = false) {
     for (let i = 0; i < 5; i++) { const a = [mg + 6 + h2(i, 1, S) * (n - 2 * mg - 12), mg + 6 + h2(i, 2, S) * (n - 2 * mg - 12)]; road(a, i ? c : pts[0], 1.3 * (M.pw || 1), i % 2 ? null : tid(M.path)); disc(a[0], a[1], 4.2, (k) => { if (g[k] >= LIQ0) g[k] = tid(M.base); block[k] = 0; if (h2(k, 3, S) > 0.3) keep[k] = 1; }); }
     if (M.boss) { const b = M.boss; road([b[0], b[1]], c, 1.6 * (M.pw || 1), tid(M.path)); disc(b[0], b[1], 6.5, (k) => { g[k] = tid(M.patch[0]); block[k] = 0; keep[k] = 1; }); bossAt = { x: b[0], y: b[1], mob: b[2] }; }
     for (const p of pts) disc(p[0], p[1], 3.4, (k) => { g[k] = tid(M.path); block[k] = 0; keep[k] = 1; });
+    for (const [ax, c0, a, b] of M.tracks || []) for (let i = a; i <= b; i++) for (let w = -1; w <= 1; w++) { const x = ax === 'x' ? i : c0 + w, y = ax === 'x' ? c0 + w : i, k = at(x, y); if (g[k] >= LIQ0 || !w || h2(x, y, S + 72) > 0.4) g[k] = tid('ballast'); if (inside(x, y, mg)) { block[k] = 0; keep[k] = 1; } if (!w) decal(ax === 'x' ? 'f_track' : 'f_track2', x, y); }
     if (M.hamlet) { const H = M.hamlet; disc(c[0], c[1], H.r, (k, x, y) => { if (Math.hypot(x - c[0], y - c[1]) < H.r - 3 || h2(x, y, S + 71) > 0.45) g[k] = tid(H.t); else if (g[k] >= LIQ0) g[k] = tid(M.base); block[k] = 0; keep[k] = 1; }); for (const [k, x, y, r = 0] of H.put) { props.push({ k, x: x + 0.5, y: y + 0.5, ...(r ? { r } : {}) }); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const q = at(x + a, y + b); if (g[q] >= LIQ0) g[q] = tid(M.base); block[q] = 1; keep[q] = 1; } } }
     setPieces(mg + 3);
     for (const q of M.npcs) disc(q.x, q.y, 1.8, (k) => { if (g[k] >= LIQ0) g[k] = tid(M.path); block[k] = 0; keep[k] = 1; });
@@ -214,7 +219,8 @@ export function buildMap(id, fresh = false) {
     bossAt = { x: last.cx, y: last.cy, mob: M.bossMob };
     if (M.cave) for (let y = 3; y < n - 3; y++) for (let x = 3; x < n - 3; x++) { const k = at(x, y); if (!block[k] && [k - 1, k + 1, k - n, k + n].some((q) => block[q]) && fbm(x / 4, y / 4, S + 60) > 0.6 && !rooms.some((r) => Math.abs(x - r.cx) < 3 || Math.abs(y - r.cy) < 3)) keep[k] = 2; } // ragged cave edges
     if (M.cave) for (let k = 0; k < n * n; k++) if (keep[k] === 2) { block[k] = 1; keep[k] = 0; }
-    for (const q of npcs) if (q.by) { q.x = first.cx + 3; q.y = first.cy; }
+    for (const q of npcs) if (q.by) { const [a, b] = [[3, 0], [-1, -3], [-3, 1]][q.by - 1]; q.x = first.cx + a; q.y = first.cy + b; }
+    if (M.pools) for (const r of rooms) for (let y = r.y + 1; y < r.y + r.h - 1; y++) for (let x = r.x + 1; x < r.x + r.w - 1; x++) if (r !== first && r !== last && Math.abs(x - r.cx) > 2 && Math.abs(y - r.cy) > 2 && !block[at(x, y)] && fbm(x / 3.5, y / 3.5, S + 61) > M.pools[1] - 0.16) { g[at(x, y)] = tid(M.pools[0]); block[at(x, y)] = 2; } // something thick, standing in the corners
     for (const r of rooms) for (let d = -1; d <= 1; d++) { for (let x = r.x; x < r.x + r.w; x++) keep[at(x, r.cy + d)] = 1; for (let y = r.y; y < r.y + r.h; y++) keep[at(r.cx + d, y)] = 1; }
     if (M.decals) for (const r of rooms) for (let q = 0; q < 3; q++) { const x = r.x + 1 + Math.floor(h2(q, r.x, S + 15) * (r.w - 2)), y = r.y + 1 + Math.floor(h2(q, r.y, S + 16) * (r.h - 2)); if (!block[at(x, y)]) decal(pick(M.decals, h2(x, y, S + 14)), x, y); }
     setPieces(4);
@@ -223,7 +229,7 @@ export function buildMap(id, fresh = false) {
       const e = x === r.x || y === r.y || x === r.x + r.w - 1 || y === r.y + r.h - 1;
       if (e && !door(x, y) && h2(x, y, S + 8) < 0.22 && !block[at(x, y)]) put(pick(M.props, h2(x, y, S + 9)), x, y);
     }
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (block[at(x, y)] && !props.some((p) => p.x === x + 0.5 && p.y === y + 0.5)) {
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (block[at(x, y)] && (!M.pools || g[at(x, y)] < LIQ0) && !props.some((p) => p.x === x + 0.5 && p.y === y + 0.5)) {
       let near = false;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inside(x + dx, y + dy) && !block[at(x + dx, y + dy)]) near = true;
       if (near) props.push({ k: M.walls[h2(x, y, S) < 0.16 ? 1 : h2(x, y, S) < 0.26 ? 2 : 0], x: x + 0.5, y: y + 0.5 });
@@ -326,7 +332,7 @@ export function sight(m, x0, y0, x1, y1) { // every tile the line passes through
 }
 // A* over tiles (8 directions, no corner cutting), then string-pulled. Returns [[x, y], ...] without the start.
 export function findPath(m, sx, sy, tx, ty, max = 1600) {
-  const n = m.n; sx = Math.max(0, Math.min(n - 1, sx | 0)); sy = Math.max(0, Math.min(n - 1, sy | 0));
+  const n = m.n, ox = sx, oy = sy; sx = Math.max(0, Math.min(n - 1, sx | 0)); sy = Math.max(0, Math.min(n - 1, sy | 0));
   const ex = tx, ey = ty; tx |= 0; ty |= 0;
   if (tx < 0 || ty < 0 || tx >= n || ty >= n) return [];
   if (!walkable(m, tx, ty)) { // aim for the nearest free tile
@@ -359,6 +365,7 @@ export function findPath(m, sx, sy, tx, ty, max = 1600) {
   if (bestK === e && pts.length && walkable(m, ex, ey) && (ex | 0) === tx && (ey | 0) === ty) pts[pts.length - 1] = [ex, ey];
   const out = []; let cx = sx + 0.5, cy = sy + 0.5, i = 0;
   while (i < pts.length) { let j = Math.min(pts.length - 1, i + 14); while (j > i && !wide(m, cx, cy, pts[j][0], pts[j][1])) j--; out.push(pts[j]); [cx, cy] = pts[j]; i = j + 1; }
+  if (out.length && walkable(m, sx, sy) && !sight(m, ox, oy, out[0][0], out[0][1])) out.unshift([sx + 0.5, sy + 0.5]); // the way was worked out from the middle of the tile, so begin there if a corner is in between
   return out;
 }
 function wide(m, x0, y0, x1, y1) { // line of sight with a little shoulder room

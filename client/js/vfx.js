@@ -24,6 +24,7 @@ export class Vfx {
   anim(n, x, y, c, life, o = {}) { return this.add('anim', { n, x, y, c: ramp(c), life, z: 0, s: 1, ...o }); } // one pass through a flipbook
   puff(x, y, n = 3, r = 0.5, c = 'dust') { for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random(); this.anim('puff', x + Math.cos(a) * r, y + Math.sin(a) * r, c, 0.5, { delay: Math.random() * 0.06, s: rnd(0.8, 1.2) }); } }
   rune(x, y, r, c, life = 0.8, o = {}) { this.anim('rune', x, y, c, life, { floor: true, r, loop: 1.1, ...o }); }
+  muzzle(a, b, c) { const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, x = a.x + (b.x - a.x) / d * 0.55, y = a.y + (b.y - a.y) / d * 0.55; this.anim('impact', x, y, c, 0.14, { z: 30, s: 0.55 }); for (let i = 0; i < 2; i++) this.part(x, y, 30, { vx: rnd(-0.2, 0.2), vy: rnd(-0.2, 0.2), vz: rnd(12, 24), c: ramp('dust'), life: 0.6, s: 3 }); } // a flash and a little smoke
   slash(x, y, d, c, o = {}) { this.add('slash', { x, y, d, c: ramp(c), life: 0.24, r: 26, z: 26, ...o }); }
   bolt(x, y, c = 'volt', o = {}) { this.add('bolt', { x, y, c: ramp(c), life: 0.26, seed: Math.random() * 99, light: 90, ...o }); this.burst(x, y, 2, c, 6, 1.6); }
   beam(x, y, c, o = {}) { this.add('beam', { x, y, c: ramp(c), life: 0.6, w: 16, light: 120, ...o }); }
@@ -34,11 +35,11 @@ export class Vfx {
   // ---- events from the server
   basic(a, b, ranged, el, line) {
     if (b && a.k === 'p' && a.tr > 10 && line === 'acolyte') { cook(this, 'punch:gold', { x: b.x, y: b.y }, a, b, a, 'gold', 0); return; } if (b && ranged && line === 'novice') { this.shot(a, b, 'gold', { pic: 'stone', arc: 14, speed: 17 }); return; }
-    if (!b) return; if (ranged) { if (line === 'minstrel') { this.shot(a, b, 'blood', { note: true, s: 4, speed: 17 }); return; } const mag = line === 'arcanist' || line === 'acolyte' || line === 'caller'; this.shot(a, b, line === 'arcanist' ? 'void' : line === 'acolyte' ? 'light' : line === 'caller' ? 'heal' : a.k === 'm' ? el || 'neutral' : a.k === 's' ? 'volt' : 'cyan', { arrow: line === 'strider', s: mag ? 5 : 3, speed: 20 }); } else this.slash((a.x + b.x) / 2, (a.y + b.y) / 2, Math.atan2(...iso(b.x - a.x, b.y - a.y).reverse()), a.k === 'm' ? 'blood' : a.k === 's' ? 'cyan' : line === 'shade' ? 'blood' : line === 'tinker' ? 'gold' : 'cyan', { r: a.k === 'm' ? 16 : 24 });
+    if (!b) return; if (ranged) { if (line === 'minstrel') { this.shot(a, b, 'blood', { note: true, s: 4, speed: 17 }); return; } if (line === 'gunner') { this.muzzle(a, b, 'gold'); this.shot(a, b, 'gold', { pic: 'bullet', z: 30, speed: 44, light: 60 }); return; } if (line === 'summoner') { this.shot(a, b, 'void', { pic: 'page', speed: 15, arc: 10 }); return; } const mag = line === 'arcanist' || line === 'acolyte' || line === 'caller'; this.shot(a, b, line === 'arcanist' ? 'void' : line === 'acolyte' ? 'light' : line === 'caller' ? 'heal' : a.k === 'm' ? el || 'neutral' : a.k === 's' ? 'volt' : 'cyan', { arrow: line === 'strider', s: mag ? 5 : 3, speed: 20 }); } else this.slash((a.x + b.x) / 2, (a.y + b.y) / 2, Math.atan2(...iso(b.x - a.x, b.y - a.y).reverse()), a.k === 'm' ? 'blood' : a.k === 's' ? 'cyan' : line === 'shade' ? 'blood' : line === 'tinker' ? 'gold' : 'cyan', { r: a.k === 'm' ? 16 : 24 });
   }
   impact(b, el, crit) { this.burst(b.x, b.y, 22, el === 'neutral' ? (crit ? 'gold' : 'neutral') : el, crit ? 14 : 6, crit ? 2.6 : 1.6); this.anim('impact', b.x, b.y, crit ? 'gold' : el === 'neutral' ? 'neutral' : el, crit ? 0.3 : 0.2, { z: 22, s: crit ? 1.15 : 0.6 }); }
   skill(m, a, b) {
-    const s = SKILLS[m.k], x = m.x, y = m.y, P = a || { x, y }, el = s ? s.el || { arcanist: 'void', acolyte: 'light', shade: 'blood', tinker: 'gold', strider: 'heal', vanguard: 'cyan', minstrel: 'blood', caller: 'heal' }[s.line] : 'neutral', r = m.r || 1.4;
+    const s = SKILLS[m.k], x = m.x, y = m.y, P = a || { x, y }, el = s ? s.el || { arcanist: 'void', acolyte: 'light', shade: 'blood', tinker: 'gold', strider: 'heal', vanguard: 'cyan', minstrel: 'blood', caller: 'heal', gunner: 'gold', summoner: 'void' }[s.line] : 'neutral', r = m.r || 1.4;
     const ang = Math.atan2(...iso(x - P.x, y - P.y).reverse());
     if (s && s.v && s.type !== 'field') { cook(this, s.v, m, a, b, P, el, ang); return; } if (s && s.v) { this.rune(x, y, r, el, 0.9); this.ring(x, y, r, el); return; }
     switch (m.k) {
@@ -88,6 +89,10 @@ export class Vfx {
       case 'rw_dawn': this.rune(P.x, P.y, 3.4, 'light', 1.2); this.rise(P.x, P.y, 2.4, 'light', 34); this.ring(P.x, P.y, r, 'gold', 0.8); if (b) { this.beam(b.x, b.y, 'light', { w: 18, life: 0.6 }); this.boom(b.x, b.y, 1.4, 'light'); } break;
       case 'rw_aftershock': this.boom(x, y, r * 0.8, 'terra'); for (let i = 0; i < 3; i++) this.ring(x, y, r * (0.5 + i * 0.25), i % 2 ? 'gold' : 'terra', 0.55, { delay: i * 0.1 }); for (let i = 0; i < 9; i++) this.spike(x + rnd(-r, r) * 0.7, y + rnd(-r, r) * 0.7, 'terra'); this.puff(x, y, 7, r * 0.7); this.jolt(5); break;
       case 'rw_encore': { let p = { x: P.x, y: P.y }; (m.to || []).forEach(([u, v], i) => { this.shot(p, { x: u, y: v }, i % 2 ? 'gold' : 'volt', { note: true, s: 7, trail: 'volt', speed: 26, delay: i * 0.07, end: (q) => { this.bolt(q.x, q.y); this.ring(q.x, q.y, 0.9, 'volt'); } }); p = { x: u, y: v }; }); this.waves(P.x, P.y, 2, 'volt', 3); break; }
+      case 'rw_ninetenth': this.boom(x, y, r, 'fire'); this.ring(x, y, r, 'gold', 0.4); this.puff(x, y, 7, 0.8); this.burst(x, y, 20, 'gold', 30, 4); this.jolt(4); break;
+      case 'rw_firstpage': cook(this, 'pages6:light puddle:void ring2:void', m, a, null, P, 'void', ang); break;
+      case 'sic': if (a && b) { this.shot(a, b, 'void', { s: 5, trail: 'void', arc: 16, speed: 18, end: (q) => { this.anim('impact', q.x, q.y, 'gold', 0.3, { z: 20, s: 1 }); this.burst(q.x, q.y, 18, 'gold', 9); } }); } break;
+      case 'pop': this.boom(x, y, 1.8, 'void'); this.burst(x, y, 12, 'void', 22, 3); this.ring(x, y, r, 'light', 0.4); break;
       case 'rw_homecoming': this.rune(x, y, r * 0.8, 'heal', 1.2); for (let i = 0; i < 7; i++) { const t = i * 0.9; this.shot({ x: x + Math.cos(t) * (r + 2), y: y + Math.sin(t) * (r + 2) }, { x: x + Math.cos(t) * 0.5, y: y + Math.sin(t) * 0.5 }, i % 2 ? 'heal' : 'cyan', { s: 6, trail: 'heal', arc: 22, speed: 13, delay: i * 0.04 }); } this.ring(x, y, r, 'terra', 0.7); this.burst(x, y, 16, 'heal', 26, 3); break;
       case 'mount': this.ring(x, y, 0.9, 'cyan', 0.4); this.burst(x, y, 12, 'light', 8, 2); break;
       case 'slam': this.boom(x, y, r, m.el || 'fire'); this.jolt(r > 2 ? 8 : 3); break;

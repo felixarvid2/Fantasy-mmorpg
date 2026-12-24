@@ -2,17 +2,17 @@
 // Four rows are one form. Costs in SP follow from the form unless a row says otherwise. `v` is a recipe for the picture, read by vfx.js: words with an optional number and colour, "!" for "where the caster stands".
 //   chain: how many enemies it jumps between   drain: % of the damage that comes back (share: to everybody near)   steal: credits   combo: [after these, % more]
 //   bonus: [against these ailments, % more]    hpc: % of max HP it costs    kb below 0 pulls    wall in mods: a barrier worth % of max HP
-const P = (mods, desc, max = 5) => ({ type: 'passive', mods, desc, max });
-const H = (cd, mult, v, desc, o = {}) => ({ type: 'hit', aim: 'enemy', max: 5, cd, mult, v, desc, ...o });       // one enemy, or a line, or an area around it
-const G = (cd, mult, aoe, range, v, desc, o = {}) => ({ type: 'hit', aim: 'ground', max: 5, cd, mult, aoe, range, v, desc, ...o });
-const A = (cd, mult, aoe, v, desc, o = {}) => ({ type: 'hit', aim: 'self', max: 5, cd, mult, aoe, v, desc, ...o }); // around the hero
-const F = (cd, mult, r, dur, tick, range, v, desc, o = {}) => ({ type: 'field', aim: range ? 'ground' : 'self', max: 5, cd, mult, r, dur: [dur, dur * 0.1], tick, ...(range ? { range } : { follow: true }), v, desc, ...o });
-const B = (aim, cd, dur, mods, v, desc, o = {}) => ({ type: 'buff', aim, max: 5, cd, dur: [dur, Math.round(dur * 0.2)], mods, v, desc, ...o });
-const D = (cd, mult, range, v, desc, o = {}) => ({ type: 'dash', aim: 'enemy', max: 5, cd, mult, range, v, desc, ...o });
-const L = (cd, mult, range, aoe, v, desc, o = {}) => ({ type: 'dash', aim: 'ground', blink: true, max: 5, cd, mult, range, aoe, v, desc, ...o }); // a leap
-const U = (spirit, nm, cd, mult, rate, walk, v, desc, o = {}) => ({ type: 'summon', aim: 'self', max: 5, cd, mult, spirit, nm, rate, walk, dur: [90, 20], hpk: 0.7, v, desc, ...o });
-const M = (aim, cd, o, v, desc) => ({ type: 'heal', aim, max: 5, cd, v, desc, ...o });
-const mag = { dmg: 'mag' }, any = { dmg: 'any' };
+export const P = (mods, desc, max = 5) => ({ type: 'passive', mods, desc, max });
+export const H = (cd, mult, v, desc, o = {}) => ({ type: 'hit', aim: 'enemy', max: 5, cd, mult, v, desc, ...o });       // one enemy, or a line, or an area around it
+export const G = (cd, mult, aoe, range, v, desc, o = {}) => ({ type: 'hit', aim: 'ground', max: 5, cd, mult, aoe, range, v, desc, ...o });
+export const A = (cd, mult, aoe, v, desc, o = {}) => ({ type: 'hit', aim: 'self', max: 5, cd, mult, aoe, v, desc, ...o }); // around the hero
+export const F = (cd, mult, r, dur, tick, range, v, desc, o = {}) => ({ type: 'field', aim: range ? 'ground' : 'self', max: 5, cd, mult, r, dur: [dur, dur * 0.1], tick, ...(range ? { range } : { follow: true }), v, desc, ...o });
+export const B = (aim, cd, dur, mods, v, desc, o = {}) => ({ type: 'buff', aim, max: 5, cd, dur: [dur, Math.round(dur * 0.2)], mods, v, desc, ...o });
+export const D = (cd, mult, range, v, desc, o = {}) => ({ type: 'dash', aim: 'enemy', max: 5, cd, mult, range, v, desc, ...o });
+export const L = (cd, mult, range, aoe, v, desc, o = {}) => ({ type: 'dash', aim: 'ground', blink: true, max: 5, cd, mult, range, aoe, v, desc, ...o }); // a leap
+export const U = (spirit, nm, cd, mult, rate, walk, v, desc, o = {}) => ({ type: 'summon', aim: 'self', max: 5, cd, mult, spirit, nm, rate, walk, dur: [90, 20], hpk: 0.7, v, desc, ...o });
+export const M = (aim, cd, o, v, desc) => ({ type: 'heal', aim, max: 5, cd, v, desc, ...o });
+export const mag = { dmg: 'mag' }, any = { dmg: 'any' };
 
 export const MORE = {
   vanguard: [[

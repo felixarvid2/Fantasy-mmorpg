@@ -683,12 +683,13 @@ STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_o
 TINTS = "chart:amber potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet badge:rose shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
 
 
-RELIC = dict(sword=("gold", "white"), staff=("dark", "violet"), bow=("white", "amber"), dagger=("dark", "violet"), mace=("gold", "amber"), hammer=("gold", "lime"), lute=("violet", "amber"), bell=("white", "lime"))
+RELIC = dict(sword=("gold", "white"), staff=("dark", "violet"), bow=("white", "amber"), dagger=("dark", "violet"), mace=("gold", "amber"), hammer=("gold", "lime"), lute=("violet", "amber"), bell=("white", "lime"), gun=("gold", "dark"), tome=("dark", "gold"))
 
 
 if __name__ == "__main__":  # sigils draws with the glyphs above, so it can only come in once they exist
     import sigils
     SKILL.update({k: (lambda m, r=r: sigils.draw(m, r)) for k, r in sigils.NEW.items()})
+    GEAR.update(gun=sigils.gun, tome=sigils.tome)  # the shop sells these as well
 
 
 def names():

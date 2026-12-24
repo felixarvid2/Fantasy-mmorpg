@@ -20,8 +20,12 @@ import { SHAPES } from './shapes.js';
 import { EXPRESS } from './express.js';
 import { VIGIL } from './watch.js';
 import { PAPER } from './paper.js';
+import { IRONS } from './irons.js';
+import { SECOND } from './far.js';
+import { BYWAYS } from './byways.js';
+import { MORROW } from './morrow.js';
 import { CRAFT } from '../craft/index.js';
-const STORY = { ...CHAPTERS, ...KEEPSAKES, ...FINALES, ...DAWN, ...SHAPES, ...CRAFT };
-export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER };
+const STORY = { ...CHAPTERS, ...KEEPSAKES, ...IRONS, ...FINALES, ...DAWN, ...SHAPES, ...SECOND, ...MORROW, ...CRAFT };
+export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER, ...BYWAYS };
 export const STORY_IDS = Object.keys(STORY); // chapters of the ordinary quests; name, npc and pay come from shared/quests.js
 export const TALE_IDS = Object.keys(TALES).filter((id) => !STORY[id] && !TALES[id].job).sort((a, b) => TALES[a].lv - TALES[b].lv);

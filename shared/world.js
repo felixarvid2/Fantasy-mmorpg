@@ -4,7 +4,7 @@ import { LINES, ALL_LINES, LINE_IDS, EVOLVE_BASE, TIERS, CALL, JOB_CAP, BASE_CAP
 import { SKILLS, STATUS, lv, skillSp, skillCd, skillCast, canLearn } from './skills.js';
 import { MOBS } from './monsters.js';
 import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, canWear, addMods } from './items.js';
-import { QUESTS, tierFits } from './quests.js';
+import { QUESTS, lacking, tierFits } from './quests.js';
 import { joinQuest } from './craft/index.js';
 import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
@@ -166,6 +166,7 @@ export class World {
   halt(e) { if (e.path) this.walk(e, null); }
   warpTo(e, x, y) { e.path = null; e.x = x; e.y = y; e.z.near(e, { t: 'tp', i: e.id, x: +x.toFixed(2), y: +y.toFixed(2) }); }
   step(e, dt) {
+    if (e.k === 'p') e.movedAt = this.now;
     let left = this.speedOf(e) * dt;
     while (e.path && left > 0) { const [tx, ty] = e.path[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy); if (d <= left) { e.x = tx; e.y = ty; left -= d; e.path.shift(); if (!e.path.length) e.path = null; } else { e.x += (dx / d) * left; e.y += (dy / d) * left; left = 0; } }
   }
@@ -342,7 +343,7 @@ export class World {
     const t = q.id ? z.ents.get(q.id) : null; if (s.aim === 'enemy' && !this.hostile(p, t)) return;
     if (s.type === 'summon' && s.aim === 'ground' && !walkable(z.m, q.x, q.y)) return p.note('It needs solid ground.', 'warn');
     p.sp -= sp; const cd = skillCd(s, l) * (1 - p.D.cdp / 100); p.cds[k] = now + cd; p.send({ t: 'cd', k, ms: cd * 1000 }); p.meHp(); p.nextAtk = Math.max(p.nextAtk, now + 0.35);
-    let mult = lv(s.mult || 1, l), cb = 0; if (s.combo && p.lastSk && s.combo[0].includes(p.lastSk[0]) && now - p.lastSk[1] < 4) { mult *= 1 + s.combo[1] / 100; cb = 1; } p.lastSk = [k, now]; if (s.hpc) { p.hp = Math.max(1, p.hp - p.hpMax * s.hpc / 100); p.meHp(); } const st = s.status ? [s.status[0], lv(s.status[1], l), s.status[2]] : null, mag = this.magic(p, s), crit = (s.crit || 0) + (p.hidden ? 100 : 0);
+    let mult = lv(s.mult || 1, l), cb = 0; if (s.combo && p.lastSk && s.combo[0].includes(p.lastSk[0]) && now - p.lastSk[1] < 4) { mult *= 1 + s.combo[1] / 100; cb = 1; } p.lastSk = [k, now]; if (s.far && t) mult *= 1 + s.far / 100 * Math.min(1, dist(p, t) / 9); if (s.still && now - (p.movedAt || 0) > 1 + (s.cast || 0) * 0.5) mult *= 1 + s.still / 100; if (s.hpc) { p.hp = Math.max(1, p.hp - p.hpMax * s.hpc / 100); p.meHp(); } const st = s.status ? [s.status[0], lv(s.status[1], l), s.status[2]] : null, mag = this.magic(p, s), crit = (s.crit || 0) + (p.hidden ? 100 : 0);
     const X = s.aim === 'ground' ? q.x : t ? t.x : p.x, Y = s.aim === 'ground' ? q.y : t ? t.y : p.y;
     if (t && t !== p) this.face(p, t); else if (s.aim === 'ground') this.face(p, q);
     if (p.hidden && k !== 'cloak') p.unhide();
@@ -351,17 +352,26 @@ export class World {
     const opts = { k, mult, mag, el: s.el, hits: s.hits, status: st, crit, execute: s.execute, bonus: s.bonus, sure: mag || s.type === 'field' };
     if (s.type === 'hit') {
       let list = chain || [t]; if (s.aoe) list = this.targets(p, X, Y, s.aoe); else if (s.pierce) list = this.targets(p, p.x, p.y, 12).filter((e) => { const dx = t.x - p.x, dy = t.y - p.y, L = Math.hypot(dx, dy) || 1, ex = e.x - p.x, ey = e.y - p.y, al = (ex * dx + ey * dy) / L; return al > 0 && Math.abs(ex * dy - ey * dx) / L < 0.9; });
-      const go = () => { let sum = 0, first = null; for (const [i, e] of list.entries()) if (this.hostile(p, e)) { first = first || e; sum += this.strike(p, e, chain && i ? { ...opts, mult: mult * 0.85 ** i } : opts); if (s.kb && e.hp > 0) { if (s.kb < 0 && s.aim === 'ground') this.shove(e, X, Y, s.kb); else this.shove(e, p.x, p.y, s.kb); } } if (sum) this.reap(p, s, l, sum, first); };
+      const go = () => { let sum = 0, first = null; for (const [i, e] of list.entries()) if (this.hostile(p, e)) { first = first || e; sum += this.strike(p, e, chain && i ? { ...opts, mult: mult * 0.85 ** i } : opts); if (s.kb && e.hp > 0) { if (s.kb < 0 && s.aim === 'ground') this.shove(e, X, Y, s.kb); else this.shove(e, p.x, p.y, s.kb); } } if (sum) this.reap(p, s, l, sum, first); if (s.sic || s.pop) this.friends(p, s, l, t, opts); };
       if (s.proj && dist(p, { x: X, y: Y }) > 1.5) z.later.push({ t: now + dist(p, { x: X, y: Y }) / 18, f: () => { if (s.aoe) list = this.targets(p, t && !t.dead ? t.x : X, t && !t.dead ? t.y : Y, s.aoe); go(); } }); else go();
     } else if (s.type === 'field') { const f = { id: EID++, k, l, own: p, z, x: X, y: Y, r: s.r, until: now + lv(s.dur, l), every: s.tick, next: now + (s.trap ? 0 : 0.25), s, opts }; z.fields.add(f); z.at(X, Y, { t: 'fd', i: f.id, k, x: X, y: Y, r: s.r, ms: (f.until - now) * 1000, o: p.id, fw: s.follow ? 1 : 0 }); } else if (s.type === 'heal') {
       const amt = (q_) => (s.pct ? q_.hpMax * lv(s.pct, l) : (p.D.matk * mult + p.c.level * 4) * (1 + p.D.healp / 100));
-      const list = s.aim === 'party' ? this.allies(p) : [s.aim === 'self' ? p : t || p]; for (const a of list) a.heal(amt(a)); if (k === 'communion') for (const e of z.sums) if (e.owner === p) { e.hp = e.hpMax; z.near(e, { t: 'hp', i: e.id, hp: e.hp }); }
+      const list = s.aim === 'party' ? this.allies(p) : [s.aim === 'self' ? p : t || p]; for (const a of list) a.heal(amt(a)); if (k === 'communion' || s.mend) for (const e of z.sums) if (e.owner === p) { e.hp = Math.min(e.hpMax, Math.ceil(e.hp + e.hpMax * (s.mend ? lv(s.mend, l) : 1))); z.near(e, { t: 'hp', i: e.id, hp: e.hp }); }
       if (s.aim === 'ally' && t && t.k === 'p') for (const m of z.mobs) if (m.tgt === t && !m.boss && Math.random() < 0.15) m.tgt = p;
     } else if (s.type === 'buff') { const mods = {}; for (const m in s.mods) mods[m] = m === 'statusp' ? s.mods[m] : Array.isArray(s.mods[m]) ? lv(s.mods[m], l) : s.mods[m]; for (const a of s.aim === 'party' ? this.allies(p) : [s.aim === 'ally' ? t || p : p]) a.buff(k, lv(s.dur, l), mods, s.stealth); if (s.pct) (s.aim === 'party' ? this.allies(p) : [p]).forEach((a) => a.heal(a.hpMax * lv(s.pct, l))); } else if (s.type === 'taunt') { for (const m of this.targets(p, p.x, p.y, lv(s.r, l))) if (m.k === 'm') { m.tgt = p; m.back = false; m.taunt = now + 5; } } else if (s.type === 'cleanse') { const a = t || p; for (const x in a.st) this.cure(a, x); a.heal(a.hpMax * 0.05); } else if (s.type === 'res') { if (t && t.dead) { t.rise(lv(s.pct, l)); t.note(`${p.c.name} brought you back.`, 'good'); } } else if (s.type === 'dash') this.dash(p, t, s, l, q, opts);
     else if (s.type === 'summon') {
-const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z.sums].filter((e) => e.owner === p && e.sk === k); while (mine.length >= Math.max(1, most)) z.remove(mine.shift(), 1);
+const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z.sums].filter((e) => e.owner === p && e.sk === k); for (let i = 0; i < Math.min(most, s.atonce || 1); i++) {
+      while (mine.length >= Math.max(1, most)) z.remove(mine.shift(), 1);
       const [x, y] = s.walk ? z.freeSpot(p.x, p.y, 1.6) : [q.x, q.y], hp = Math.floor(p.hpMax * (s.hpk || (s.mega ? 0.8 : 0.4)));
-      z.sums.add(z.add({ id: EID++, k: 's', owner: p, sk: k, x, y, d: p.d, hp, hpMax: hp, mega: !!s.mega, sprite: s.spirit || (s.mega ? 'siegeturret' : 'turret'), nm: s.nm || (s.spirit ? s.spirit.slice(6) : 'turret'), ...(s.self ? { like: { l: p.c.line, tr: trOf(p.c), sx: p.c.sex, h: p.c.hair, dy: p.c.dye } } : {}), until: now + lv(s.dur, l), mult, aoe: s.aoe, next: now + 0.6, st: {}, speed: s.walk || 0, walk: !!s.walk, sp: s, path: null }));
+      const one = z.add({ id: EID++, k: 's', owner: p, sk: k, x, y, d: p.d, hp, hpMax: hp, mega: !!s.mega, sprite: s.spirit || (s.mega ? 'siegeturret' : 'turret'), nm: s.nm || (s.spirit ? s.spirit.slice(6) : 'turret'), ...(s.self ? { like: { l: p.c.line, tr: trOf(p.c), sx: p.c.sex, h: p.c.hair, dy: p.c.dye } } : {}), until: now + lv(s.dur, l), mult, aoe: s.aoe, next: now + 0.6, st: {}, speed: s.walk || 0, walk: !!s.walk, sp: s, path: null }); z.sums.add(one); mine.push(one); }
+    }
+  }
+  // whoever walks with this hero lends a hand: they jump on the target, or they go off with a bang
+  friends(p, s, l, t, opts) {
+    const z = p.z, own = [...z.sums].filter((e) => e.owner === p && e.walk && !e.sp.mends), m = lv(s.sic || s.pop, l) * (1 + p.D.sump / 100) * Math.min(1, 4 / Math.max(1, own.length)) ** 0.5; let n = 0;
+    for (const e of own) {
+      if (s.sic) { if (!this.hostile(p, t)) return; e.tgt = t; if (dist(e, t) > 11) continue; z.near(e, { t: 'fx', k: 'sic', i: e.id, b: t.id, x: +t.x.toFixed(2), y: +t.y.toFixed(2), d: e.d }); this.strike(p, t, { mult: m * (e.mega ? 2 : 1), mag: opts.mag, el: e.sp.el, sure: true, k: 'sic' }); }
+      else if (!e.mega) { const [x, y] = [e.x, e.y]; z.remove(e, 1); z.near(p, { t: 'fx', k: 'pop', i: p.id, b: 0, x: +x.toFixed(2), y: +y.toFixed(2), r: 2.4 }); if (++n < 12) for (const q of this.targets(p, x, y, 2.4)) this.strike(p, q, { mult: m, mag: opts.mag, el: e.sp.el, sure: true, k: 'pop' }); }
     }
   }
   magic(p, s) { return s.dmg === 'mag' || (s.dmg === 'any' && !!traits(p.c).magic); }
@@ -401,7 +411,7 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
     const ok = (m) => m && !m.dead && !m.gone && m.hp > 0 && m.z === z && this.hostile(s, m) && dist(m, p) < 11; let best = ok(p.tgt) ? p.tgt : ok(s.tgt) ? s.tgt : null;
     if (!best) { let bd = 9; for (const m of z.mobs) if (m.tgt && (m.tgt === p || m.tgt === s || m.tgt.owner === p || (p.party && m.tgt.party === p.party)) && ok(m)) { const d = dist(s, m); if (d < bd) { bd = d; best = m; } } }
     s.tgt = best; if (!best) { heel(); return; }
-    if (dist(s, best) > 1.6) { this.chase(s, best, now, 1.1); return; } this.halt(s); if (now < s.next) return; s.next = now + S.rate; this.face(s, best); z.near(s, { t: 'atk', a: s.id, b: best.id, ms: 420, rg: 0 });
+    const arm = S.reach || 1.6; if (dist(s, best) > arm || (S.reach && !sight(z.m, s.x, s.y, best.x, best.y))) { this.chase(s, best, now, S.reach ? arm - 0.6 : 1.1); return; } this.halt(s); if (now < s.next) return; s.next = now + S.rate; this.face(s, best); z.near(s, { t: 'atk', a: s.id, b: best.id, ms: 420, rg: S.reach ? 1 : 0 });
     for (const e of s.aoe ? this.targets(s, best.x, best.y, s.aoe) : [best]) { this.strike(s, e, { mult: s.mult * power, mag: this.magic(p, S), sure: true, status: S.status ? [S.status[0], lv(S.status[1], 1), S.status[2]] : null, k: s.aoe ? s.sk : 0, el: S.el }); if (S.guards && e.k === 'm' && !e.M.still && e.hp > 0 && (e.tgt === p || Math.random() < 0.5)) { e.tgt = s; e.back = false; } }
   }
   tickSummon(s, now, dt) {
@@ -476,8 +486,8 @@ export class Player {
     for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
   }
   heal(a, quiet) { if (this.dead) return; a = Math.floor(a); const before = this.hp; this.hp = Math.min(this.hpMax, this.hp + a); if (!quiet || this.hp > before) this.z.near(this, { t: 'heal', i: this.id, a, hp: Math.ceil(this.hp), q: quiet ? 1 : 0 }); if (this.hp !== before) this.meHp(); }
-  buff(k, sec, mods, stealth) { if (this.dead) return; this.buffs[k] = { until: this.w.now + sec, mods }; if (mods && mods.wall) this.wall = Math.max(this.wall || 0, this.hpMax * mods.wall / 100); this.recompute(true); this.z.near(this, { t: 'bf', i: this.id, k, on: 1, ms: sec * 1000 }); if (stealth) { this.hidden = true; this.tgt = null; this.z.near(this, { t: 'hide', i: this.id, on: 1 }); for (const m of this.z.mobs) if (m.tgt === this) { m.tgt = null; m.back = true; } } }
-  unhide() { if (!this.hidden) return; this.hidden = false; delete this.buffs.cloak; this.recompute(true); this.z.near(this, { t: 'hide', i: this.id, on: 0 }); }
+  buff(k, sec, mods, stealth) { if (this.dead) return; this.buffs[k] = { until: this.w.now + sec, mods }; if (mods && mods.wall) this.wall = Math.max(this.wall || 0, this.hpMax * mods.wall / 100); this.recompute(true); this.z.near(this, { t: 'bf', i: this.id, k, on: 1, ms: sec * 1000 }); if (stealth) { this.hidden = true; this.hid = k; this.tgt = null; this.z.near(this, { t: 'hide', i: this.id, on: 1 }); for (const m of this.z.mobs) if (m.tgt === this) { m.tgt = null; m.back = true; } } }
+  unhide() { if (!this.hidden) return; this.hidden = false; delete this.buffs[this.hid || 'cloak']; this.recompute(true); this.z.near(this, { t: 'hide', i: this.id, on: 0 }); }
   setSit(on) { if (this.dead || this.sit === on) return; this.sit = on; if (on) { this.w.halt(this); this.tgt = null; this.intent = null; } this.z.near(this, { t: 'sit', i: this.id, on: on ? 1 : 0, d: this.d }); }
   rise(pct) { this.dead = false; this.hp = Math.max(1, Math.floor(this.hpMax * pct)); this.sp = Math.max(this.sp, this.D.spMax * 0.2); this.grace = this.w.now + 4; this.z.near(this, { t: 'rise', i: this.id, hp: Math.ceil(this.hp) }); this.me(); }
   gain(xp, jx) {
@@ -486,7 +496,7 @@ export class Player {
     while (c.job < JOB_CAP && c.jxp >= needJob(c.tier, c.job)) { c.jxp -= needJob(c.tier, c.job); c.job++; c.skp++; jup = true; } if (c.job >= JOB_CAP) c.jxp = 0;
     this.send({ t: 'xp', a: xp, j: jx }); if (up) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; } if (up || jup) { this.z.near(this, { t: 'lvup', i: this.id, b: up ? c.level : 0, j: jup ? c.job : 0 }); this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
     if (up) { count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
-    if ((up || jup) && c.tier < TIERS && c.level >= EVOLVE_BASE[c.tier] && c.job >= JOB_CAP && (c.level === EVOLVE_BASE[c.tier] || c.job === JOB_CAP)) this.note(`You are ready for your next form. ${c.line === 'novice' ? 'Jo Sundry has got a job for you, on the Ninth Road.' : 'Your guild has got a trial for you.'} Take the gate in Haven to the Hall of Eight Doors.`, 'good'); if ((up || jup) && c.line === 'novice' && c.tier === 1 && c.level >= CALL.lv && c.job >= CALL.job && (c.level === CALL.lv || c.job === CALL.job)) this.note('Eight doors have opened. Take the gate in Haven to the Hall of Eight Doors: every guild has got a trial for you, and you may choose which.', 'good'); if (REBIRTH && up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
+    if ((up || jup) && c.tier < TIERS && c.level >= EVOLVE_BASE[c.tier] && c.job >= JOB_CAP && (c.level === EVOLVE_BASE[c.tier] || c.job === JOB_CAP)) this.note(`You are ready for your next form. ${c.line === 'novice' ? 'Jo Sundry has got a job for you, on the Eleventh Road.' : 'Your guild has got a trial for you.'} Take the gate in Haven to the Hall of Ten Doors.`, 'good'); if ((up || jup) && c.line === 'novice' && c.tier === 1 && c.level >= CALL.lv && c.job >= CALL.job && (c.level === CALL.lv || c.job === CALL.job)) this.note('Ten doors have opened. Take the gate in Haven to the Hall of Ten Doors: every guild has got a trial for you, and you may choose which.', 'good'); if (REBIRTH && up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
   }
   // ---- quests
   questKill(mob, map) { for (const id in this.c.quests) { const q = QUESTS[id], p = this.c.quests[id]; if (!q) continue; q.goals.forEach((g, i) => { if ((g.kill === mob || g.zone === map) && p[i] < g.n) { p[i]++; this.send({ t: 'qp', q: id, i, n: p[i] }); } }); } }
@@ -495,7 +505,7 @@ export class Player {
   quest(a, id, m = {}) {
     const q = has(QUESTS, id) ? QUESTS[id] : null, c = this.c; if (!q) return;
     if (a === 'drop') { delete c.quests[id]; return this.me(); } if (!this.nearNpc((n) => n.id === q.npc)) return;
-    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.rebirth && (!REBIRTH || (c.x2.re || 0) >= DAWNS)) || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || !tierFits(q, c) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit)) || (q.evolve && c.x2.tried === q.tier) ? 1 : 0); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
+    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.rebirth && (!REBIRTH || (c.x2.re || 0) >= DAWNS)) || lacking(q, c.done).length || (q.line && q.line !== c.line) || !tierFits(q, c) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit)) || (q.evolve && c.x2.tried === q.tier) ? 1 : 0); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
     if (a === 'turnin' && this.questReady(id)) {
       if (q.evolve || q.join) { if (q.line !== c.line || !tierFits(q, c) || c.level < q.lv) return; for (const k in c.quests) { const o = QUESTS[k]; if (k !== id && o && (o.join || (o.evolve && o.tier === q.tier))) delete c.quests[k]; } if (q.evolve === 2 && c.line !== 'novice') c.br = q.br; delete c.x2.tried; } this.payQuest(id);
     }
@@ -509,7 +519,7 @@ export class Player {
     const q = QUESTS[id], c = this.c; for (const g of q.goals) if (g.item) this.take(g.item, g.n); delete c.quests[id]; if (!c.done.includes(id)) c.done.push(id); c.cr += q.cr || 0; for (const [it, n] of q.items || []) this.give({ id: it, n });
     if (q.evolve) this.evolve(q.evolve); if (q.join) this.answer(q.join); if (q.rebirth && !reborn(this, count)) return this.me(); this.send({ t: 'qdone', q: id }); this.gain(q.xp * this.w.xpRate, q.xp * 0.8 * this.w.xpRate); census(this); this.bag();
   }
-  // a Wakeling is taken in by one of the eight guilds: the class starts from its first form, and every point comes back
+  // a Wakeling is taken in by one of the ten guilds: the class starts from its first form, and every point comes back
   answer(line) {
     const c = this.c; if (c.line !== 'novice' || c.tier !== 1 || !LINE_IDS.includes(line) || c.level < CALL.lv || c.job < CALL.job) return false; const L = LINES[line]; delete c.quests.call; this.unlearn();
     Object.assign(c, { line, job: 1, jxp: 0, stats: { ...L.start } }); c.skp += 1; const old = [];
@@ -522,7 +532,7 @@ export class Player {
   }
   shed() { for (const k in this.buffs) this.z.near(this, { t: 'bf', i: this.id, k, on: 0 }); if (this.hidden) this.unhide(); this.buffs = {}; for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); }
   shape(m) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; this.z.near(this, { t: 'evo', i: this.id, tr: trOf(this.c), l: this.c.line }); tellLook(this); this.w.all({ t: 'sys', c: 'evo', m }); this.me(); this.bag(); }
-  evolve(tier) { const c = this.c; c.tier = tier; c.job = 1; c.jxp = 0; c.skp += 3; c.pts += 10; this.shape(`${c.name} has evolved into ${formName(c.line, trOf(c))}!`); count(this, 'tier', tier, true); if (c.line === 'novice') count(this, 'ownway', tier, true); }
+  evolve(tier) { const c = this.c; c.tier = tier; c.job = 1; c.jxp = 0; c.skp += 5; c.pts += 10; this.shape(`${c.name} has evolved into ${formName(c.line, trOf(c))}!`); count(this, 'tier', tier, true); if (c.line === 'novice') count(this, 'ownway', tier, true); }
   // ---- inventory
   count(id) { const s = this.c.inv.find((i) => i.id === id && !i.u); return s ? s.n : 0; }
   give(it) { const inv = this.c.inv; if (it.u) { if (inv.length >= BAG) return false; inv.push(it); return true; } const s = inv.find((i) => i.id === it.id && !i.u); if (s) { s.n = Math.min(9999, s.n + it.n); return true; } if (inv.length >= BAG) return false; inv.push({ id: it.id, n: it.n }); return true; }

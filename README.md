@@ -45,11 +45,11 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 
 ## What is in it
 
-**Everybody starts as a Wakeling**, who uses any weapon and knows four small skills. In Haven there is a gate to the Hall of Eight Doors, and behind each door is the guild of one class. At base level 8 and job level 8 its master will let you try. Pass the trial and you are in, or take none of them and walk the Ninth Road, the Wakeling's own.
+**Everybody starts as a Wakeling**, who uses any weapon and knows six small skills. In Haven there is a gate to the Hall of Ten Doors, and behind each door is the guild of one class. At base level 8 and job level 8 its master will let you try. Pass the trial and you are in, or take none of them and walk the Eleventh Road, the Wakeling's own.
 
-**Every class divides into two roads** at level 20, and each road has four evolutions, at levels 20, 40, 55 and 70. The choice is for good. Each step brings a new look and four new skills: 20 on each road, first form included.
+**Every class divides into two roads** at level 20, and each road has four evolutions, at levels 20, 40, 55 and 70. The choice is for good. Each step brings a new look and five new skills. With the six from the first form that is 26 on each road, and 490 in the whole game.
 
-**Every single form is earned in a scripted quest of its own**, 76 of them, each written for that one form and played in a place made for it. A Vanguard holds a gate, a Minstrel plays for an inn that hates music, a Grifter runs a con, a Homunculist raises something in a pot. Each guild has a master for the way in and a teacher for each road.
+**Every single form is earned in a scripted quest of its own**, 94 of them, each written for that one form and played in a place made for it. A Vanguard holds a gate, a Minstrel plays for an inn that hates music, a Grifter runs a con, a Homunculist raises something in a pot, a Gunhand spends an evening trying not to draw, a Summoner has to spell somebody's name correctly. Each guild has a master for the way in and a teacher for each road.
 
 | Class | First road | Second road |
 | --- | --- | --- |
@@ -61,18 +61,20 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 | **Tinker** | Machinist → Titan Architect → Colossus Engineer → Walking Fortress | Fluxbrewer → Homunculist → Elixir Magnate → Grand Catalyst |
 | **Minstrel** | Resonator → Starsinger → Nova Virtuoso → Voice of the Spheres | Veildancer → Moonstepper → Tempest Masquer → Endless Encore |
 | **Wildcaller** | Beastbinder → Astral Shepherd → Warden of the Herd → Constellation Keeper | Gravecaller → Wraithwarden → Soul Lantern → The Ferrier |
+| **Gunhand** | Quickdraw → Bullet Dancer → Deadeye → High Noon | Rifleer → Nightscope → Siegebreaker → The Last Round |
+| **Summoner** | Pactmaker → Drakebinder → Eidolon Sovereign → The Open Door | Inkcaller → Page Marshal → Legion Scribe → The Whole Library |
 
-The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero → Small Wonder. After the first of them they may also learn the first four skills of all eight classes.
+The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero → Small Wonder. After the first of them they may also learn the first six skills of all ten classes.
 
-![Every form: the Wakeling on top, then the eight classes with their two roads](docs/forms.png)
+![Every form: the Wakeling on top, then the ten classes with their two roads](docs/forms.png)
 
 **A world**
-- **180 kinds of monster**, 19 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
-- **24 areas and nine guild halls**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream. Day and night, weather, townsfolk with somewhere to be
+- **230 kinds of monster**, 25 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
+- **30 areas and eleven guild halls**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, and a second ship. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 141 **tales** with 270 endings, besides the 76 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 173 **tales** with 315 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map

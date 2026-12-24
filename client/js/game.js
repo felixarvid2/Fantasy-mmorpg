@@ -30,6 +30,7 @@ import { stageGame, stageMap } from './stage.js';
 import { afterGame } from './after.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const said = (s) => { const v = s.v || ''; return /shell|boom/.test(v) && s.line === 'gunner' ? 'boom' : /bullets[4-9]/.test(v) ? 'volley' : /bullets/.test(v) || (s.line === 'gunner' && /chain/.test(v)) ? 'gun' : s.line === 'gunner' && /rail/.test(v) ? 'rifle' : /pages|ink/.test(v) ? 'paper' : null; }; // what a gun or a book sounds like
 export class Game {
   constructor(net, cv, over) { this.net = net; this.r = new Renderer(cv, over); this.ents = new Map(); this.me = null; this.my = null; this.inv = []; this.eq = {}; this.cds = {}; this.keys = new Set(); this.mouse = null; this.ui = null; this.buffs = {}; this.playing = false; this.over = over; this.pets = new Map(); this.ext = null; this.bind(); }
   send(m) { this.net.send(m); }
@@ -50,7 +51,7 @@ export class Game {
   on_mv(m) { const e = this.ents.get(m.i); if (!e) return; const err = Math.hypot(e.x - m.x, e.y - m.y); if (err > 3) { e.x = m.x; e.y = m.y; e.ox = e.oy = 0; } else { e.ox = m.x - e.x; e.oy = m.y - e.y; } e.v = m.v; e.path = m.p.length ? m.p : null; e.sit = 0; }
   on_glide(m) { const e = this.ents.get(m.i); if (!e) return; Object.assign(e, { path: null, sit: 0, ox: 0, oy: 0, gl: { x0: m.x, y0: m.y, x1: m.x1, y1: m.y1, t0: this.r.t, d: m.d } }); e.d = dirOf(m.x1 - m.x, m.y1 - m.y); this.anim(e, 'idle'); this.r.fx.ring(m.x, m.y, 1.6, 'cyan'); this.r.fx.rise(m.x, m.y, 0.9, 'cyan', 14); if (m.i === this.id) { this.want = null; sfx('wind'); } }
   on_tp(m) { const e = this.ents.get(m.i); if (!e) return; e.path = null; const d = Math.hypot(e.x - m.x, e.y - m.y); if (d < 6) { e.ox = m.x - e.x; e.oy = m.y - e.y; e.fast = 1; } else { e.x = m.x; e.y = m.y; e.ox = e.oy = 0; if (e.i === this.id) this.r.snapCam = d > 14; } }
-  on_atk(m) { const a = this.ents.get(m.a), b = this.ents.get(m.b); if (!a) return; if (b) a.d = dirOf(b.x - a.x, b.y - a.y); this.anim(a, 'attack', m.ms / 1000); setTimeout(() => { const A2 = this.ents.get(m.a), B = this.ents.get(m.b); if (A2 && B) this.r.fx.basic(A2, B, m.rg, m.el, a.l); }, m.ms * 0.3); if (this.near(a)) sfx(m.rg ? 'shot' : 'swing'); }
+  on_atk(m) { const a = this.ents.get(m.a), b = this.ents.get(m.b); if (!a) return; if (b) a.d = dirOf(b.x - a.x, b.y - a.y); this.anim(a, 'attack', m.ms / 1000); setTimeout(() => { const A2 = this.ents.get(m.a), B = this.ents.get(m.b); if (A2 && B) this.r.fx.basic(A2, B, m.rg, m.el, a.l); }, m.ms * 0.3); if (this.near(a)) sfx(!m.rg ? 'swing' : a.l === 'gunner' ? a.tr >= 12 ? 'rifle' : 'gun' : a.l === 'summoner' ? 'paper' : 'shot'); }
   on_dmg(m) {
     const b = this.ents.get(m.b), a = this.ents.get(m.a); if (!b) return; const mine = m.b === this.id, el = m.el, col = mine ? '#ff6b78' : m.c ? '#ffd83d' : el !== 'neutral' ? EL_COLOR[el] : '#ffffff', delay = a && m.k === 0 ? 170 : 0; b.hp = m.hp;
     m.d.forEach((d, i) => setTimeout(() => { if (!d) { this.r.num(b, 'MISS', '#b9c4e0'); if (this.near(b)) sfx('miss'); return; } this.r.num(b, m.c ? `${d}!` : d, col, m.c || (m.d.length === 1 && d > 999)); b.flash = 0.09; b.shakeT = 0.18; if (this.near(b)) { this.r.fx.impact(b, el, m.c); sfx(mine ? 'hurt' : m.c ? 'crit' : 'hit'); if (mine || m.a === this.id || b.i === this.target) heat(); } if (b.anim === 'idle') this.anim(b, 'hurt', 0.2); }, delay + i * 90)); if (mine && m.c) this.r.fx.jolt(4); if (m.b === this.target) this.ui.target();
@@ -63,7 +64,7 @@ export class Game {
   on_castx(m) { const e = this.ents.get(m.i); if (e) { e.cast = null; if (e.rune) e.rune.t = e.rune.life; this.anim(e, 'idle'); } }
   on_fx(m) {
     const a = this.ents.get(m.i), b = this.ents.get(m.b), s = SKILLS[m.k]; if (a && s && !m.trig) { a.cast = null; if (m.d != null) a.d = m.d; this.anim(a, s.type === 'hit' || s.type === 'dash' ? 'attack' : 'cast', 0.42); if (a.i !== this.id) a.say = { m: `${s.name}!`, t: this.r.t + 1.1 }; }
-    this.r.fx.skill(m, a, b); if (m.cb && a) this.r.num(a, 'Combo!', '#ffd76a'); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', stone: 'boom', horn: 'boss', quake: 'terra', bomb: 'shot' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? 'equip' : s.el || 'swing') : 'hit'));
+    this.r.fx.skill(m, a, b); if (m.cb && a) this.r.num(a, 'Combo!', '#ffd76a'); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', stone: 'boom', horn: 'boss', quake: 'terra', bomb: 'shot' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? s.line === 'summoner' ? 'paper' : 'equip' : said(s) || s.el || 'swing') : 'hit'));
   }
   on_fd(m) { this.r.fx.fields.set(m.i, { ...m, t: 0, life: m.ms / 1000 }); }
   on_fe(m) { const f = this.r.fx.fields.get(m.i); if (f) f.life = Math.min(f.life, f.t + 0.3); }

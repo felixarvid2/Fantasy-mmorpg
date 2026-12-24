@@ -3,22 +3,22 @@
 export const CLASS_TEXT = {
   novice: {
     play: 'You arrive as a Wakeling, and you are allowed to stay one. Any weapon works, and your reach and damage follow whatever you are holding: a bow makes you an archer, a staff makes you a caster. You can wear any armour, too. {Keen} makes you learn a little faster than everybody else, and {First Aid} saves potions.',
-    roads: ['Once you are an Odd-Jobber, you may also learn the first four skills of all eight classes. They cost the same skill points as your own, so choose a few that work together. {Pot Lid} and {Stubborn} keep you standing, {Good Neighbours} and {Packed Lunch} make you welcome in any party, and {Not Today} lets you get up from a blow that should have been the last one. The eight relic weapons are the one thing you cannot use.'],
+    roads: ['Once you are an Odd-Jobber, you may also learn the first six skills of all ten classes. They cost the same skill points as your own, so choose a few that work together. {Pot Lid} and {Stubborn} keep you standing, {Good Neighbours} and {Packed Lunch} make you welcome in any party, and {Not Today} lets you get up from a blow that should have been the last one. The ten relic weapons are the one thing you cannot use.'],
   },
   vanguard: {
-    play: 'You stand in front. {War Beacon} pulls every enemy nearby onto you, {Shield Training} lets you take it, and {Arc Sweep} pushes the crowd back. You have the most HP of the eight classes and the smallest pool of SP, so your ordinary swings matter.',
+    play: 'You stand in front. {War Beacon} pulls every enemy nearby onto you, {Shield Training} lets you take it, and {Arc Sweep} pushes the crowd back. You have the most HP of the ten classes and the smallest pool of SP, so your ordinary swings matter.',
     roads: ['The road for people who like parties. {Aegis Field}, {Rampart} and {Worldwall} protect everybody with you, while {Reprisal} and {The Last Gate} send blows back to where they came from.', 'You trade the shield and some HP for reach and damage. {Open Wound} and {Sunder} leave a target bleeding and marked, and {One Hundred Storms} hits both of those harder. {Bad Temper} and {Unbowed} reward you for staying in a fight that is going badly.'],
   },
   arcanist: {
-    play: 'Area magic from far away, with the least HP of the eight classes. Start with {Fire Bolt} and {Frost Lance}, and keep your distance. INT makes spells stronger and DEX makes them faster to cast. You will want both.',
+    play: 'Area magic from far away, with the least HP of the ten classes. Start with {Fire Bolt} and {Frost Lance}, and keep your distance. INT makes spells stronger and DEX makes them faster to cast. You will want both.',
     roads: ['Crowd control. {Black Hole} and {Downward} drag a whole group into one place, and {Volt Storm} or {Orbital Meteor} lands on top of it. {Collapse} is stronger against anybody slowed, stunned or silenced.', 'Set something on fire, freeze it or stun it, and then cast {Chain Reaction}, which hits much harder because of it. {Warm Coat} gives you a barrier, and {Many Facets} makes the whole party stronger.'],
   },
   strider: {
-    play: 'The longest reach of the eight classes. DEX gives you both ATK and HIT, and AGI makes you shoot faster. Put an {Arc Snare} between yourself and whatever is coming, and use {Twin Shot} while it is stuck there.',
+    play: 'The longest reach of the ten classes. DEX gives you both ATK and HIT, and AGI makes you shoot faster. Put an {Arc Snare} between yourself and whatever is coming, and use {Twin Shot} while it is stuck there.',
     roads: ['A few very heavy arrows. {Found You} makes a target take 20% more damage, and {Heavy Draw} makes use of it. {Rail Shot} and {The Long Shot} go through everything in a line, so wait until your enemies stand in one.', 'A falcon fights beside you, and you shoot more often from slightly closer. {Dive} and {Harry} make things bleed, and {Harry} hits harder when they already do. {Tailwind} and {Open Sky} lift the whole party.'],
   },
   shade: {
-    play: 'The fastest attacks of the eight classes, at arm\'s length and in light armour. You win by finishing first. {Cloak} hides you and makes the next hit a critical, {Venom Edge} poisons, and {Afterimage} helps you to not be there.',
+    play: 'The fastest attacks of the ten classes, at arm\'s length and in light armour. You win by finishing first. {Cloak} hides you and makes the next hit a critical, {Venom Edge} poisons, and {Afterimage} helps you to not be there.',
     roads: ['{Phase Step} puts you behind the target. {Assassinate} and {Last Light} do far more damage to something already wounded, so save them for the end. {Blood Edge} and {Night Coat} turn your hits into HP.', 'Poison or blind a target first, and then use {Double Deal}. {Somebody Like You} gives enemies a second you to hit. {Light Fingers} steals credits, and {Loaded Dice} makes monsters drop more, so this is also the road for anybody short of money. You get a little more HP and a little less speed.'],
   },
   acolyte: {
@@ -37,10 +37,18 @@ export const CLASS_TEXT = {
     play: 'You ring a bell, and something comes. {Call Wolf} gives you a wolf at once and two of them at skill level 5. {Kinship} makes your spirits hit harder, and {Bramble Grip} holds a target still while they bite it.',
     roads: ['A whole herd. {Call Moth} heals whoever needs it most, {Call Great Bear} steps between you and harm, and {Call Dawn Stag} joins in later. {Pack Howl} and {Stand Together} strengthen the party and the spirits together.', 'The dead, politely asked. {A Small Curse} makes a whole group take 20% more damage, {A Sip} gives you back part of what you deal, and {One Coin Each} shares it with the party. At the end of the road, {Both Ways} brings a fallen ally back.'],
   },
+  gunner: {
+    play: 'Pistols first, and a rifle later if you want one. {Quick Shot} is fast and cheap, {Leg Shot} slows whatever is running at you, and {Fan the Hammer} deals with a crowd. You wear light armour, so {Dive and Roll} is there for when they arrive anyway. DEX gives you both ATK and HIT.',
+    roads: ['Two pistols and a hat, at close range. {Two Irons} often gives you a second shot for nothing, {Dead Eye} makes a target take 20% more damage, and {Everybody Get Down} clears the room. {Gun Smoke} hides you, and the next shot out of it is a critical. {High Noon} ends the argument.', 'A rifle, from as far away as you can. {Aimed Shot} hurts more the further off the target is, and {One Shot} is stronger if you have been standing still. {Flare}, {Mortar} and {All Batteries} cover the ground, {Trip Wire} guards your back, and {Sandbags} gives the whole party a barrier.'],
+  },
+  summoner: {
+    play: 'You carry a book full of creatures. {Call Pocket Fiend} gives you one, and two of them at skill level 5. {Go On, Then} sends everything you have called at one target, {Quill Bolt} is your own shot, and {Shared Supper} heals you and your creatures. Very little HP, so let them stand in front.',
+    roads: ['A few large ones. {Call Doorstop} stands in the way, {Call Drake} spits fire from behind it, and {Call Eidolon} sweeps a whole circle with every blow. {Small Print} makes a target take 20% more damage, and at the end {Call the Guest from Downstairs} comes up.', 'A great many small ones. {Call Inklings}, {Call Paper Guard} and {Call Quillers} fill the page, and {New Paragraph} moves all of them forward. When they are nearly finished anyway, {Blot} or {End of Chapter} bursts them over the enemy, and you draw some more.'],
+  },
 };
 
 export const AREA_TEXT = {
-  hall8: 'One round room with nine ways out. Behind eight of the doors are the guilds, one for each class, and the ninth has no door at all.',
+  hall8: 'One round room with eleven ways out. Behind ten of the doors are the guilds, one for each class, and the eleventh has no door at all.',
   haven: 'The town that grew up round the wreck, and the place where everybody begins. The gate to the guilds, the first shops and most of the first quests are here.',
   meadow: 'Slimes with antennas, moonhares and walking mushrooms, just outside the town gate. Your first eight levels happen here.',
   coast: 'Lost ships are coming ashore, four hundred years late. The best fishing in the world, and a lighthouse that needs guarding at night.',
@@ -52,6 +60,12 @@ export const AREA_TEXT = {
   reliquary: 'The locked archive of Vael, where the librarians are made of brass and the books bite.',
   yule: 'A toy village where it is always the twenty-fourth of December. The toys were wound up a little too far.',
   underhull: 'The lower deck of the ship: still powered, still guarded, by a crew that nobody has relieved.',
+  copper: 'Red cliffs, one saloon and a railway that nothing has used for eighty years. The telegraph still writes every night, at ten past nine.',
+  comb: 'A hive as big as a town, and a Queen with forty thousand children. The guards are very strict about the dance.',
+  salt: 'The sea left four hundred years ago and forgot its things. The ground is a mirror here, and what looks back at you is not always in time.',
+  inkwood: 'A wood that somebody is still writing. The tigers are folded, the hogs have opinions, and the Author would like some advice.',
+  verdigris: 'A green copper city with a jungle in it, and a king who has not moved for four centuries. His understudy does the talking.',
+  morrow: 'The second ship. Eleven thousand people are asleep on board, one is awake, and the clock says one minute to eight.',
   dome: 'It was a salad garden once. Then the lamps never went out.',
   frost: 'Snow, singing ice and old knights who let nobody past.',
   warrens: 'The second city, hanging upside down under Vael. Rain, neon and good noodles.',

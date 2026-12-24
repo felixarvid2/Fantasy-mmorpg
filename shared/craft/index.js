@@ -8,6 +8,8 @@ import './acolyte.js';
 import './tinker.js';
 import './minstrel.js';
 import './caller.js';
+import './gunner.js';
+import './summoner.js';
 import './novice.js';
 export { CRAFT };
 export const joinQuest = (line) => `j_${line}`;

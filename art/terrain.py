@@ -266,6 +266,126 @@ def voidfloor(seed):
     return img
 
 
+def strata(seed, hue=38):
+    """Canyon rock: bands of red and orange that somebody has been laying down for a very long time."""
+    cols = ramp(hue, 9, (0.34, 0.74), 0.115)
+    w = tnoise(6, 5, seed, 3)
+    b = 0.5 + 0.5 * np.sin((U - Vv) * math.pi * 1.5 + w * 7)
+    v = 0.24 + 0.34 * b + 0.26 * tnoise(56, 40, seed + 3, 2) + 0.1 * tnoise(9, 9, seed + 4, 2)
+    img = paint(v, cols)
+    f1, f2, _ = cells(26, seed)
+    e = f2 - f1
+    img[(e < 0.022) & (tnoise(6, 6, seed + 5, 2) > 0.45)] = cols[0]
+    g = np.random.default_rng(seed)
+    for _ in range(70):
+        x, y = g.integers(W), g.integers(H)
+        img[y, x:x + 2] = cols[-1]
+        img[(y + 1) % H, x:x + 2] = cols[1]
+    return img
+
+
+def hexes_(seed, hue, light, chroma, rim, lit=None, size=0.5):
+    """Wax cells, drawn on the tile grid so that nobody has to look at half of one."""
+    cols, rc = ramp(hue, 9, light, chroma), ramp(rim, 5, (0.4, 0.86), 0.13)
+    f1, f2, cid = None, None, None
+    pts, n = [], int(4 / size)
+    for i in range(n):
+        for j in range(n):
+            pts.append(((i + 0.5 * (j % 2)) * size, j * size))
+    d = np.stack([np.hypot((U - a + 2) % 4 - 2, (Vv - b + 2) % 4 - 2) for a, b in pts], -1)
+    o = np.sort(d, -1)
+    e, cid = (o[..., 1] - o[..., 0]) / size, d.argmin(-1)
+    rnd = np.random.default_rng(seed).random(len(pts))[cid]
+    v = 0.34 + 0.3 * rnd + 0.18 * tnoise(24, 16, seed, 2) + 0.16 * np.clip(0.5 - o[..., 0] / size, 0, 0.5)
+    img = paint(v, cols)
+    if lit is not None:
+        full = rnd > 0.74
+        img[full] = paint(np.clip(v + 0.1, 0, 0.99), lit)[full]
+    img[e < 0.2] = rc[2]
+    img[e < 0.1] = rc[4]
+    img[(e >= 0.2) & (e < 0.27)] = cols[0]
+    return img
+
+
+def saltpan(seed):
+    """Polygons of salt, with a white lip where one meets the next."""
+    cols = ramp(245, 9, (0.66, 1.0), 0.018)
+    f1, f2, cid = cells(20, seed)
+    e = f2 - f1
+    v = 0.42 + 0.18 * np.random.default_rng(seed).random(20)[cid] + 0.24 * tnoise(20, 14, seed, 3) + 0.1 * tnoise(70, 50, seed + 1, 1)
+    img = paint(v, cols)
+    img[e < 0.07] = cols[-1]
+    img[(e >= 0.07) & (e < 0.1)] = cols[1]
+    img[e < 0.02] = cols[2]
+    return img
+
+
+def mirrorpan(seed):
+    """A finger of water on the salt. There is another sky in it."""
+    cols = ramp(228, 9, (0.5, 0.97), 0.07)
+    v = 0.3 + 0.5 * tnoise(4, 4, seed, 3) + 0.12 * tnoise(10, 24, seed + 2, 2)
+    img = paint(v, cols)
+    pk = ramp(350, 5, (0.72, 0.95), 0.07)
+    m = tnoise(3, 5, seed + 7, 2) > 0.62
+    img[m] = paint(np.clip(v, 0, 0.99), pk)[m]
+    g = np.random.default_rng(seed)
+    for _ in range(26):
+        x, y, l = g.integers(W), g.integers(H), g.integers(4, 13)
+        for q in range(l):
+            img[y, (x + q) % W] = cols[-1]
+    return img
+
+
+def paperfloor(seed, ink=0.0):
+    """A page. It is ruled, and there is a margin; in places somebody has been careless with a pen."""
+    cols = ramp(85, 8, (0.72, 0.99), 0.032)
+    v = 0.5 + 0.24 * tnoise(7, 7, seed, 3) + 0.14 * tnoise(80, 60, seed + 1, 1)
+    img = paint(v, cols)
+    blue, red = ramp(245, 5, (0.6, 0.86), 0.07), ramp(20, 5, (0.6, 0.86), 0.11)
+    img[(Vv % 0.25) < 0.03] = blue[3]
+    img[np.abs((U % 4) - 0.55) < 0.02] = red[2]
+    g = np.random.default_rng(seed)
+    dk = ramp(285, 6, (0.16, 0.5), 0.04)
+    for r_ in range(16):                                  # writing: nobody can read it, but it goes on
+        if g.random() < 0.55:
+            u, end = g.uniform(0.7, 1.6), g.uniform(2.4, 3.9)
+            while u < end:
+                w = g.uniform(0.08, 0.3)
+                m = (U > u) & (U < u + w) & (np.abs(Vv - (r_ * 0.25 + 0.17) - 0.022 * np.sin(U * 95 + r_)) < 0.02)
+                img[m] = dk[4]
+                u += w + 0.07
+    if ink:
+        n = tnoise(5, 5, seed + 9, 3)
+        img[n > 1 - ink] = paint(tnoise(30, 22, seed + 5, 2), dk[:4])[n > 1 - ink]
+        e = (n > 1 - ink - 0.02) & (n <= 1 - ink)
+        img[e] = dk[5]
+    return img
+
+
+def patina(seed):
+    """Copper tiles, gone green, with gold in the lines."""
+    img = paving(172, seed, (0.3, 0.72), 0.075, 0.5, (0.5, 1.0), moss=138, inlay=(236, 190, 96))
+    cu = ramp(45, 6, (0.32, 0.66), 0.1)
+    n = tnoise(7, 7, seed + 11, 3)
+    m = n > 0.63
+    img[m] = paint(np.clip(tnoise(50, 36, seed + 12, 2), 0, 0.99), cu)[m]
+    return img
+
+
+def runner(seed):
+    """The Morrow's best carpet. It has been vacuumed every night, and nobody has ever walked on it."""
+    cols, gold = ramp(262, 9, (0.24, 0.62), 0.13), ramp(82, 5, (0.55, 0.92), 0.12)
+    au, av = np.abs((U % 1) - 0.5), np.abs((Vv % 1) - 0.5)
+    r = np.hypot(au, av)
+    v = 0.4 + 0.12 * tnoise(48, 34, seed, 1) + 0.05 * np.sin((U + Vv) * 100) + np.where((r > 0.26) & (r < 0.36), 0.16, 0)
+    img = paint(v, cols)
+    img[np.abs(r - 0.39) < 0.018] = gold[2]
+    img[(np.minimum(au, av) < 0.02) & (r < 0.2)] = gold[3]
+    img[(np.abs(au - av) < 0.02) & (r < 0.13)] = gold[4]
+    img[(au + av) > 0.955] = gold[2]
+    return img
+
+
 def liquid(hue, seed, light, chroma, t, foam=0.8):
     """Two drifting ridged fields make a caustic net; crests get the lightest colour."""
     cols = ramp(hue, 8, light, chroma, shift_light=8)
@@ -362,6 +482,9 @@ TEX = {
     "field": lambda: soil(48, 43, (0.26, 0.52), 0.07, 20, 0.55),
     "skygrass": lambda: grass(118, 64, (0.44, 0.8), 0.115, dots=(255, 250, 235), dry=98), "skystone": lambda: paving(82, 65, (0.5, 0.88), 0.028, 0.5, (0.5, 0.5, 1.0), moss=128),
     "carpet": lambda: carpet(66), "coachroof": lambda: coachroof(67),
+    "strata": lambda: strata(71), "ballast": lambda: cobble(50, 72, (0.3, 0.64), 0.03, n=230, gap=0.03), "comb": lambda: hexes_(73, 72, (0.46, 0.9), 0.13, 85, ramp(58, 6, (0.5, 0.82), 0.16)), "waxf": lambda: soil(80, 74, (0.62, 0.92), 0.095, 12, 0.3),
+    "saltpan": lambda: saltpan(75), "mirrorpan": lambda: mirrorpan(76), "page": lambda: paperfloor(77), "inked": lambda: paperfloor(78, 0.46), "verdgrass": lambda: grass(158, 79, (0.3, 0.62), 0.12, dots=(255, 170, 120), dry=175), "patina": lambda: patina(80),
+    "shipdeck": lambda: plates(235, 81, (0.62, 0.98), 0.02, 1.0, glow=(120, 214, 255)), "runner": lambda: runner(82),
 }
 
 
@@ -448,7 +571,7 @@ def ice_v(seed):
     return img
 
 
-LIQ_NEW = {"sea": (215, 36, (0.34, 0.84), 0.12), "clouds": (240, 37, (0.66, 0.98), 0.035)}
+LIQ_NEW = {"sea": (215, 36, (0.34, 0.84), 0.12), "clouds": (240, 37, (0.66, 0.98), 0.035), "honey": (72, 38, (0.5, 0.93), 0.16), "ink": (285, 39, (0.08, 0.42), 0.05), "brine": (222, 40, (0.6, 0.99), 0.06)}
 LIQ = {"water": (225, 31, (0.36, 0.86), 0.1), "swamp": (150, 32, (0.24, 0.62), 0.09), "lava": (40, 33, (0.45, 0.9), 0.2), "coolant": (190, 34, (0.4, 0.94), 0.13), "void": (300, 35, (0.1, 0.5), 0.14), **LIQ_NEW}
 
 
@@ -464,7 +587,7 @@ def main():
     for i, (n, (h, s, l, c)) in enumerate(LIQ.items()):
         for f in range(F):
             liq[i * H:(i + 1) * H, f * W:(f + 1) * W] = clouds(s, f / F) if n == "clouds" else liquid(h, s, l, c, f / F)
-    Image.fromarray(liq).quantize(192, dither=Image.Dither.NONE).save(OUT / "world" / "liquid.png", optimize=True)
+    Image.fromarray(liq).quantize(224, dither=Image.Dither.NONE).save(OUT / "world" / "liquid.png", optimize=True)
     write_json(OUT / "world" / "terrain.json", dict(w=W, h=H, tex=names, liquid=list(LIQ), frames=F))
     print("terrain", len(names), "liquid", len(LIQ))
 

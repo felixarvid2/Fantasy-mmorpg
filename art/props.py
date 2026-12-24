@@ -604,5 +604,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import watch as village                                     # registers the later sets and renders everything
+    import countries as village                                     # registers the later sets and renders everything
     village.base.main(sys.argv[1:])

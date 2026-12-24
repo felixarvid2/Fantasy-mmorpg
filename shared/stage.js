@@ -84,7 +84,7 @@ export class Stage {
   // ---- casting
   cast(o) { const a = new Actor(this, { id: this.w.nextId(), ...o }); this.actors.add(a); this.z.add(a); return a; }
   npc(sprite, name, x, y, o = {}) { return this.cast({ sprite, name, x, y, ...o }); }
-  beast(mob, x, y, o = {}) { return this.cast({ mob, name: MOBS[mob].name, x, y, ...o }); }
+  beast(mob, x, y, o = {}) { return this.cast({ mob, name: MOBS[mob] ? MOBS[mob].name : '', x, y, ...o }); }
   double(x, y, o = {}) { const c = this.hero.c; return this.cast({ like: { l: c.line, tr: trOf(c), sx: c.sex, h: c.hair, dy: c.dye }, name: c.name, x, y, ...o }); }
   foe(mob, x, y, o = {}) {
     const { hp = 0.7, full, atk = 1, lvl = this.lv, name, tgt, still, ...rest } = o, m = this.z.spawnMob(mob, x, y, { lvl, once: true, xpk: 0.15, ...rest }); m.hp = m.hpMax = Math.max(1, Math.floor((full || m.hpMax * hp) * (1 - this.easy * 0.5))); m.atk *= atk * (1 - this.easy); m.matk *= atk * (1 - this.easy);

@@ -99,6 +99,8 @@ const NAMES = {
   hammer: ['Pipe Wrench', 'Piston Maul', 'Steam Hammer', 'Magnet Maul', 'Warhead', 'Permafrost Ram', 'Worldforge', 'Waking Hammer'],
   lute: ['Fireside Lute', 'Plugged Mandolin', 'Runestring', 'Coil Guitar', 'Tesla Six-String', 'Icicle Harp', 'Moonlyre', 'Lullaby Engine'],
   bell: ['Shepherd\'s Bell', 'Glass Chime', 'Rune Bell', 'Dune Crook', 'Static Bell', 'Winterbell', 'Astral Crook', 'Last Alarm'],
+  gun: ['Rusty Peacemaker', 'Copper Repeater', 'Rune Revolver', 'Glassroad Carbine', 'Coil Longarm', 'Frostbite Special', 'Nova Repeater', 'Six Good Dreams'],
+  tome: ['Exercise Book', 'Inkstained Primer', 'Bound Contracts', 'Sandpaper Codex', 'Humming Ledger', 'Winter Almanac', 'Atlas of Elsewhere', 'Book of the Sleeper'],
   plate: ['Watch Cuirass', 'Riveted Plate', 'Rune Plate', 'Chrome Harness', 'Bulkhead Armour', 'Frostforged Plate', 'Aegis Shell', 'Mirrorplate'],
   leather: ['Trail Jacket', 'Wolfhide Vest', 'Mire Leathers', 'Dune Duster', 'Phase Suit', 'Stalker Coat', 'Orbit Skinsuit', 'Nightmare Hide'],
   robe: ['Novice Robe', 'Prism Robe', 'Mirelight Robe', 'Mirage Vestment', 'Circuit Mantle', 'Aurora Robe', 'Nebula Raiment', 'Cloth of Slumber'],
@@ -106,16 +108,18 @@ const NAMES = {
 const W_ATK = [18, 36, 58, 84, 114, 150, 196, 246];
 const D_BODY = [10, 18, 28, 40, 53, 67, 84, 103];
 const lineOf = (k, v) => Object.keys(LINES).filter((l) => LINES[l][k] === v);
-for (const w of ['sword', 'staff', 'bow', 'dagger', 'mace', 'hammer', 'lute', 'bell']) {
+for (const w of ['sword', 'staff', 'bow', 'dagger', 'mace', 'hammer', 'lute', 'bell', 'gun', 'tome']) {
   NAMES[w].forEach((name, t) => {
-    const mag = w === 'staff' || w === 'mace' || w === 'bell', a = W_ATK[t], x = { sword: 1, staff: 0.4, bow: 1, dagger: 0.86, mace: 0.55, hammer: 1.14, lute: 0.94, bell: 0.45 }[w];
+    const mag = w === 'staff' || w === 'mace' || w === 'bell' || w === 'tome', a = W_ATK[t], x = { sword: 1, staff: 0.4, bow: 1, dagger: 0.86, mace: 0.55, hammer: 1.14, lute: 0.94, bell: 0.45, gun: 0.96, tome: 0.4 }[w];
     const mods = { atk: Math.round(a * x) };
-    if (mag) mods.matk = Math.round(a * { staff: 1.02, mace: 0.9, bell: 0.94 }[w]);
+    if (mag) mods.matk = Math.round(a * { staff: 1.02, mace: 0.9, bell: 0.94, tome: 0.96 }[w]);
     if (w === 'dagger') mods.crit = 2 + t;
     if (w === 'bow') mods.hit = 2 + t * 2;
     if (w === 'mace') mods.healp = 3 + t * 3;
     if (w === 'lute') Object.assign(mods, { spregen: 4 + t * 3, healp: 2 + t * 2 });
     if (w === 'bell') mods.sump = 3 + t * 3;
+    if (w === 'gun') Object.assign(mods, { crit: 1 + t, hit: 2 + t });
+    if (w === 'tome') Object.assign(mods, { sump: 2 + t * 2, spp: 1 + t });
     add(`w_${w}_${t + 1}`, { name, kind: 'gear', slot: 'weapon', wtype: w, tier: t, lvl: TIER_LV[t], lines: lineOf('weapon', w), price: TIER_COST[t], mods, cards: t < 2 ? 1 : 2, icon: `${w}:${t}` });
   });
 }
@@ -136,8 +140,8 @@ pre.forEach((p, t) => {
   add(`b_${t + 1}`, { ...base, name: `${p} Boots`, slot: 'boots', mods: { def: d, movep: 2 + t }, icon: `boots:${t}` });
   add(`c_${t + 1}`, { ...base, name: `${p} Cloak`, slot: 'cloak', mods: { def: Math.round(d * 0.7), flee: 2 + t, mdef: 2 + t }, icon: `cloak:${t}` });
   add(`s_shield_${t + 1}`, { ...base, name: `${p} Bulwark`, slot: 'offhand', lines: ['vanguard'], mods: { def: Math.round(d * 1.7), dmgred: 1 + Math.floor(t / 2) }, icon: `shield:${t}` });
-  add(`s_focus_${t + 1}`, { ...base, name: `${p} Focus`, slot: 'offhand', lines: ['arcanist', 'acolyte', 'caller'], mods: { matk: 5 + t * 7, sp: 8 + t * 12 }, icon: `book:${t}` });
-  add(`s_bracer_${t + 1}`, { ...base, name: `${p} Bracer`, slot: 'offhand', lines: ['strider', 'shade', 'minstrel'], mods: { atk: 4 + t * 5, crit: 1 + t }, icon: `bracer:${t}` });
+  add(`s_focus_${t + 1}`, { ...base, name: `${p} Focus`, slot: 'offhand', lines: ['arcanist', 'acolyte', 'caller', 'summoner'], mods: { matk: 5 + t * 7, sp: 8 + t * 12 }, icon: `book:${t}` });
+  add(`s_bracer_${t + 1}`, { ...base, name: `${p} Bracer`, slot: 'offhand', lines: ['strider', 'shade', 'minstrel', 'gunner'], mods: { atk: 4 + t * 5, crit: 1 + t }, icon: `bracer:${t}` });
   add(`s_reactor_${t + 1}`, { ...base, name: `${p} Reactor`, slot: 'offhand', lines: ['tinker'], mods: { atk: 3 + t * 4, hp: 20 + t * 55 }, icon: `gear:${t}` });
 });
 [['ring_str', 'Ring of Might', { str: 3 }], ['ring_agi', 'Ring of Haste', { agi: 3 }], ['ring_vit', 'Ring of Iron', { vit: 3 }], ['ring_int', 'Ring of Insight', { int: 3 }],
@@ -170,7 +174,13 @@ relic('r_regent', 'Regent\'s Crown of Thorns', 'head', 60, { def: 26, mdef: 20, 
 relic('r_grimbuck', 'The Other List', 'acc', 40, { atkp: 4, matkp: 4, critdmg: 10, luk: 5 }, 'book:5', 'Nobody has ever been crossed off it. Your name is written very neatly.');
 relic('r_windrose', 'Coat With Its Own Weather', 'cloak', 52, { def: 24, mdef: 20, movep: 6, flee: 16, hpp: 5 }, 'cloak:5', 'It billows. There does not have to be a wind.');
 relic('r_nineforty', 'Whistle of the Nine Forty', 'acc', 40, { atkp: 5, matkp: 5, movep: 5, aspdp: 3 }, 'ring:2', 'Blow it, and somewhere, something that has been waiting begins to move.');
-export const BOSS_RELIC = { nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
+relic('r_tenpast', 'Ticket to Somewhere', 'acc', 22, { movep: 6, agi: 3, vit: 3, hp: 120 }, 'ring:1', 'One way. The date is today. The date is always today.');
+relic('r_queen', 'Amber Coronet', 'head', 34, { def: 20, hpp: 6, matk: 20, atk: 20, res: { light: 12 } }, 'helm:4', 'It hums when you are about to be late.');
+relic('r_moon', 'The Other Moon', 'offhand', 44, { matk: 30, atk: 24, mdef: 16, spp: 6, res: { frost: 14 } }, 'cell:cyan', 'Quite small, close to. It is sorry about all of that.');
+relic('r_stop', 'Last Word', 'acc', 52, { critdmg: 16, atkp: 5, matkp: 5 }, 'ring:6', 'You get it. Every time. People have begun to complain.');
+relic('r_coil', 'Feathers of the Live Wire', 'cloak', 64, { def: 32, mdef: 26, aspdp: 7, castp: 7, res: { volt: 25 } }, 'cloak:6', 'Do not wear it in the bath.');
+relic('r_autopilot', 'Captain\'s Second Hat', 'head', 70, { def: 40, mdef: 26, atkp: 8, matkp: 8, hpp: 8 }, 'helm:7', 'It knows the way. This time, it will ask you first.');
+export const BOSS_RELIC = { tenpastnine: 'r_tenpast', queenbee: 'r_queen', drownedmoon: 'r_moon', fullstop: 'r_stop', quetzalcoil: 'r_coil', autopilot: 'r_autopilot', nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
 
 // ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.
 export const COSTUMES = {
@@ -196,6 +206,7 @@ export const PETS = {
   magmop: ['Magmop', { atkp: 0.55 }, 0], starwing: ['Starwing', { dropp: 1.2 }, 0], dartfrog: ['Dart Frog', { luk: 1.2 }, 0], lullsheep: ['Lullsheep', { xpp: 0.8 }, 0], plushling: ['Plushling', { hpp: 0.7, vit: 0.4 }, 0], papercrane: ['Paper Crane', { atkp: 0.4, matkp: 0.4 }, 0],
   brineprancer: ['Brine Prancer', { sp: 12, spp: 0.4 }, 0], glitchcat: ['Glitchcat', { crit: 0.5, luk: 0.6 }, 0], spambot: ['Spambot', { dropp: 1, xpp: 0.3 }, 0], snowling: ['Snowling', { mdef: 2, spp: 0.4 }, 0], giftmimic: ['Unwrapped', { dropp: 1.2, luk: 0.4 }, 0], pumpling: ['Pumpling', { hpp: 0.4, luk: 0.8 }, 0], lampghost: ['Lamplight Ghost', { matkp: 0.35, spp: 0.5 }, 0],
   kiteling: ['Loose Kite', { movep: 0.5, flee: 0.8 }, 0], balloonsquid: ['Balloon Squid', { hpp: 0.5, sp: 8 }, 0],
+  tumblebur: ['Tumblebur', { movep: 0.5, agi: 0.4 }, 0], royalgrub: ['Royal Grub', { hpp: 0.4, spp: 0.4 }, 0], quickhare: ['Quicksilver Hare', { agi: 0.6, crit: 0.4 }, 0], inkblot: ['Inkblot', { matkp: 0.4, sp: 8 }, 0], cymbalmonkey: ['Cymbal Monkey', { aspdp: 0.6, luk: 0.5 }, 0], polisher: ['Corridor Polisher', { def: 2, movep: 0.4 }, 0],
   goose: ['Goose', { atkp: 0.45, hpp: 0.3 }, 0], hen: ['Hen', { hpregen: 0.08, luk: 0.6 }, 0], cat: ['Cat', { flee: 1, crit: 0.4 }, 0], magpie: ['Magpie', { dropp: 1, luk: 0.6 }, 0],
 };
 // Mounts are learned from an item and ridden outside of combat.
@@ -252,6 +263,12 @@ export const SHOPS = {
   kitemaker: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy', 'mnt_basket'],
   candler: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'beacon', 'stim', 'aetherore', 'staralloy', 'cos_witch'],
   noodler: ['nd_miso', 'nd_volt', 'nd_void', 'potion_l', 'potion_x', 'ether_m', 'ether_l', 'stim', 'scrubber', 'beacon', 'cos_neon'],
+  barkeep: ['potion_s', 'potion_m', 'ether_s', 'ether_m', 'tonic', 'stim', 'scrubber', 'blinkchip', 'beacon', 'ration', ...upTo(3, (i) => i.tier === 2 && i.slot === 'weapon')],
+  veteran: ['potion_m', 'potion_l', 'ether_m', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore'],
+  salter: ['potion_m', 'potion_l', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
+  librarian: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
+  explorer: ['potion_l', 'potion_x', 'ether_l', 'tonic', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
+  trolley: ['potion_x', 'ether_l', 'tonic', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
   spire: [],
 };
 // priced in tokens instead of credits: item -> [token, amount]

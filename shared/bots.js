@@ -10,7 +10,7 @@ import { duelThink } from './duel.js';
 import { cupIdle } from './cup.js';
 
 const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
-const FOCUS = { vanguard: ['str', 'vit', 'agi'], arcanist: ['int', 'dex'], strider: ['dex', 'agi'], shade: ['str', 'agi', 'luk'], acolyte: ['int', 'vit', 'dex'], tinker: ['str', 'vit', 'dex'], minstrel: ['dex', 'agi', 'int'], caller: ['int', 'dex', 'vit'], novice: ['str', 'vit', 'agi'] };
+const FOCUS = { vanguard: ['str', 'vit', 'agi'], arcanist: ['int', 'dex'], strider: ['dex', 'agi'], shade: ['str', 'agi', 'luk'], acolyte: ['int', 'vit', 'dex'], tinker: ['str', 'vit', 'dex'], minstrel: ['dex', 'agi', 'int'], caller: ['int', 'dex', 'vit'], gunner: ['dex', 'agi', 'luk'], summoner: ['int', 'dex', 'vit'], novice: ['str', 'vit', 'agi'] };
 const LINESAY = ['Anyone up for Elder Bramble later?', 'These slimes have antennas. Why do they have antennas.', 'Refined my weapon to +5. I am never touching it again.', 'Watch out near the pond.', 'Ship lights are bright tonight.', 'Oracle says I am almost ready to evolve.', 'LF party, any level!', 'I heard the Warden dropped a card.', 'Sitting down heals you faster, by the way.'];
 
 export function addBots(world, count, { map = null, level = null } = {}) {

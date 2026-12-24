@@ -1,4 +1,4 @@
-"""The 77 playable looks, two body types each: the Wakeling and its four evolutions, and eight classes with one first form and two roads of four evolutions.
+"""The 95 playable looks, two body types each: the Wakeling and its four evolutions, and ten classes with one first form and two roads of four evolutions.
 
 `vanguard4` is the fourth form on the first road, `vanguard4b` the fourth form on the second.
 """
@@ -193,6 +193,45 @@ LOOKS.update({
                   fhair="twin", hem_w=0.21),
     "caller5b": W(style="staff", outfit="robe", c1=(210, (0.16, 0.48), 0.07), c2=(170, (0.36, 0.82), 0.1), glow=172, hat="ferry", sleeve="c1", pads="mantle", weapon="oar", off="wisps", back="longcape", cape="c1", bare=True,
                   core=True, extra=("wraiths",), fhair="long", hem_w=0.23),
+    # ---- Gunhand: the two irons
+    "gunner1": W(style="guns", outfit="tunic", c1=(38, (0.32, 0.74), 0.13), c2=(65, (0.4, 0.82), 0.08), glow=70, hat="ranchhat", weapon="sixgun", extra=("holsters",), back="gunbelt", trim="leather", strap="leather",
+                 bootcuff="leather", arm="c2", fhair="tail"),
+    "gunner2": W(style="guns", outfit="coat", c1=(20, (0.3, 0.7), 0.16), c2=(58, (0.34, 0.74), 0.08), glow=85, hat="stetson", weapon="longirons", extra=("holsters", "bandolier"), trim="c2", arm="c1", strap="leather",
+                 bootcuff="metal", fhair="tail"),
+    "gunner3": W(style="guns", outfit="coat", c1=(8, (0.32, 0.72), 0.19), c2=(280, (0.18, 0.46), 0.04), glow=35, hat="gaucho", weapon="dancers", extra=("holsters",), back="scarf", trim="gold", arm="c2", top="c2",
+                 pads="small", bootcuff="gold", fhair="long"),
+    "gunner4": W(style="guns", outfit="coat", c1=(240, (0.22, 0.58), 0.07), c2=(62, (0.4, 0.86), 0.12), glow=195, hat="deadeye", weapon="deadirons", extra=("holsters", "bandolier"), back="ragged", cape="c1", trim="c2",
+                 pads="plate", metal=250, mlight=(0.35, 0.95), core=True, boot="metal", fhair="long"),
+    "gunner5": W(style="guns", outfit="coat", c1=(75, (0.5, 0.98), 0.07), c2=(30, (0.3, 0.7), 0.17), glow=88, hat="noonhat", weapon="noonirons", extra=("holsters",), back="sundial", trim="gold", pads="grand", arm="c1",
+                 metal=80, mlight=(0.45, 0.98), core=True, boot="metal", glove="metal", tabard="c2", fhair="long"),
+    # ---- Gunhand: the long barrel
+    "gunner2b": W(style="rifle", outfit="coat", c1=(120, (0.28, 0.64), 0.07), c2=(65, (0.36, 0.78), 0.07), glow=140, hat="huntcap", weapon="carbine", extra=("bandolier",), back="rolled", trim="leather", arm="c1",
+                  strap="leather", bootcuff="leather", fhair="tail"),
+    "gunner3b": W(style="rifle", outfit="coat", c1=(262, (0.16, 0.48), 0.07), c2=(165, (0.28, 0.66), 0.1), glow=155, hat="nightscope", weapon="nightrifle", back="ragged", cape="c1", trim="c2", pads="small", metal=265,
+                  mlight=(0.22, 0.8), core=True, bootcuff="metal"),
+    "gunner4b": W(style="rifle", outfit="exo", c1=(48, (0.36, 0.8), 0.15), c2=(255, (0.22, 0.54), 0.04), glow=55, hat="siegehelm", weapon="siegecannon", extra=("bandolier",), back="battery", pads="exo", arm="c2", top="c2",
+                  core=True, boot="metal", glove="metal"),
+    "gunner5b": W(style="rifle", outfit="coat", c1=(285, (0.12, 0.42), 0.04), c2=(15, (0.28, 0.66), 0.18), glow=58, hat="lasthat", weapon="lastrifle", back="longcape", cape="c2", trim="gold", pads="grand", tabard="c1",
+                  metal=280, mlight=(0.2, 0.84), core=True, boot="metal", glove="metal", fhair="long"),
+    # ---- Summoner: the contract
+    "summoner1": W(style="tome", outfit="robe", c1=(275, (0.28, 0.7), 0.13), c2=(245, (0.5, 0.95), 0.06), glow=280, hat="scholar", sleeve="c1", off="bigbook", bare=True, trim="gold", fhair="bob"),
+    "summoner2": W(style="tome", outfit="robe", c1=(18, (0.28, 0.68), 0.16), c2=(290, (0.24, 0.6), 0.1), glow=45, hat="pactband", sleeve="c2", off="pactbook", weapon="seal", back="scrolls", bare=True, trim="gold",
+                   strap="leather", fhair="long"),
+    "summoner3": W(style="tome", outfit="robe", c1=(178, (0.26, 0.66), 0.1), c2=(30, (0.38, 0.82), 0.17), glow=60, hat="drakehood", sleeve="c1", off="drakebook", weapon="drakeseal", back="drakewings", extra=("drake",),
+                   pads="mantle", bare=True, trim="gold", core=True, fhair="twin"),
+    "summoner4": W(style="tome", outfit="robe", c1=(265, (0.5, 0.98), 0.05), c2=(270, (0.24, 0.62), 0.15), glow=275, hat="eidolon", sleeve="c2", off="eidolonbook", weapon="eidolonkey", back="eidolonhands", pads="mantle",
+                   bare=True, trim="gold", core=True, hem_w=0.22, fhair="long"),
+    "summoner5": W(style="tome", outfit="robe", c1=(290, (0.18, 0.54), 0.14), c2=(75, (0.5, 0.98), 0.09), glow=88, hat="opendoor", sleeve="c1", off="doorbook", weapon="doorkey", back="starcape", cape="c1", extra=("seals",),
+                   pads="mantle", bare=True, trim="gold", core=True, hem_w=0.23, fhair="long"),
+    # ---- Summoner: the page
+    "summoner2b": W(style="tome", outfit="robe", c1=(255, (0.24, 0.6), 0.09), c2=(330, (0.3, 0.7), 0.15), glow=300, hat="beret", sleeve="white", off="inkbook", weapon="quill", back="inkpots", bare=True, trim="white",
+                    strap="leather", fhair="bob"),
+    "summoner3b": W(style="tome", outfit="coat", c1=(28, (0.36, 0.78), 0.16), c2=(255, (0.26, 0.62), 0.12), glow=85, hat="paperhat", off="warbook", weapon="warquill", back="standard", extra=("paperbirds",), trim="white",
+                    pads="small", arm="c1", boot="metal", core=True, fhair="tail"),
+    "summoner4b": W(style="tome", outfit="robe", c1=(85, (0.58, 0.99), 0.04), c2=(270, (0.18, 0.5), 0.11), glow=290, hat="quillcrown", sleeve="c1", off="grandbook", weapon="grandquill", back="paperwings", extra=("paperbirds",),
+                    pads="mantle", bare=True, trim="c2", core=True, hem_w=0.22, fhair="long"),
+    "summoner5b": W(style="tome", outfit="robe", c1=(232, (0.24, 0.66), 0.13), c2=(20, (0.32, 0.72), 0.16), glow=200, hat="library", sleeve="c1", off="lastbook", weapon="grandquill", back="bookwheel", extra=("paperbirds",),
+                    pads="mantle", bare=True, trim="gold", core=True, hem_w=0.23, metal=80, mlight=(0.4, 0.96), fhair="long"),
 })
 ANIMS = {"idle": 4, "walk": 8, "attack": 6, "cast": 2, "hurt": 1, "sit": 1, "dead": 1}
 CELL, FOOT = (124, 124), 34

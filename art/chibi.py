@@ -9,6 +9,7 @@ import math
 from kit import *
 from pixelforge.rig import ik, walk_feet
 
+import irons
 import regalia
 
 Y = V(0, 1, 0)
@@ -28,6 +29,9 @@ GUARD = {
     "dual": dict(hr=(0.17, 0.11, 0.23), hl=(0.18, 0.13, -0.23), wd=(0.75, 0.6, -0.25), ld=(0.75, 0.6, 0.25), feet=STANCE),
     "hammer": dict(hr=(0.15, 0.07, 0.17), hl=(0.18, 0.17, -0.09), wd=(0.25, 0.75, -0.6), ld=(1, 0, 0), feet=STANCE),
     "lute": dict(hr=(0.2, 0.05, 0.1), hl=(0.2, 0.2, -0.24), wd=(0.05, 0.4, -0.9), ld=(1, 0, 0), feet=STANCE),
+    "guns": dict(hr=(0.2, 0.1, 0.2), hl=(0.2, 0.1, -0.2), wd=(1, 0.12, -0.1), ld=(1, 0.12, 0.1), feet=STANCE),
+    "rifle": dict(hr=(0.1, 0.07, 0.15), hl=(0.22, 0.2, -0.05), wd=(1, 0, 0), ld=(1, 0, 0), feet=STANCE),
+    "tome": dict(hr=(0.15, 0.17, 0.23), hl=(0.18, 0.13, -0.15), wd=(0.25, 0.95, 0.1), ld=(1, 0, 0), feet=FEET),
     "none": dict(hr=(0.06, 0.03, 0.22), hl=(0.06, 0.03, -0.22), wd=(1, 0, 0), ld=(1, 0, 0), feet=FEET),
 }
 ATTACK = {
@@ -79,6 +83,30 @@ ATTACK = {
         dict(hr=(0.22, 0.03, 0.1), hl=(0.24, 0.18, -0.24), twist=0.2, lean=0.14, feet=LUNGE, px=0.04),
         dict(hr=(0.21, 0.06, 0.1), hl=(0.21, 0.2, -0.24), twist=0.05, lean=0.06),
     ],
+    "guns": [                                            # right, up, left, up: the hands never have to discuss it
+        dict(hr=(0.26, 0.24, 0.12), wd=(1, 0.05, -0.05), hl=(0.12, 0.12, -0.22), ld=(0.8, 0.5, 0.0), twist=0.15, lean=0.04),
+        dict(hr=(0.31, 0.27, 0.09), wd=(1, 0, 0), hl=(0.12, 0.14, -0.22), ld=(0.7, 0.7, 0.0), twist=0.25, lean=0.06, feet=LUNGE, px=0.02),
+        dict(hr=(0.2, 0.36, 0.13), wd=(0.7, 0.75, 0.0), hl=(0.24, 0.22, -0.14), ld=(1, 0.1, 0.0), twist=0.0, lean=-0.04, feet=LUNGE, px=0.01),
+        dict(hr=(0.14, 0.3, 0.2), wd=(0.55, 0.85, 0.0), hl=(0.31, 0.27, -0.09), ld=(1, 0, 0), twist=-0.25, lean=0.06, feet=LUNGE, px=0.02),
+        dict(hr=(0.16, 0.18, 0.22), wd=(0.8, 0.5, 0.0), hl=(0.2, 0.37, -0.13), ld=(0.7, 0.75, 0.0), twist=-0.1, lean=-0.03),
+        dict(hr=(0.19, 0.12, 0.21), hl=(0.18, 0.18, -0.2), ld=(0.9, 0.4, 0.0)),
+    ],
+    "rifle": [
+        dict(hr=(0.04, 0.2, 0.14), hl=(0.28, 0.24, 0.0), twist=0.3),
+        dict(hr=(0.03, 0.27, 0.12), hl=(0.31, 0.285, 0.02), twist=0.45, lean=0.05, hyaw=-0.3),
+        dict(hr=(0.03, 0.27, 0.12), hl=(0.31, 0.285, 0.02), twist=0.45, lean=0.07, hyaw=-0.3, feet=LUNGE),
+        dict(hr=(-0.04, 0.3, 0.13), hl=(0.22, 0.37, 0.02), twist=0.3, lean=-0.12, px=-0.04, hyaw=-0.2),
+        dict(hr=(0.0, 0.26, 0.13), hl=(0.26, 0.31, 0.01), twist=0.35, lean=-0.04, px=-0.02, hyaw=-0.2),
+        dict(hr=(0.07, 0.14, 0.15), hl=(0.25, 0.24, -0.03), twist=0.15),
+    ],
+    "tome": [
+        dict(hr=(0.06, 0.28, 0.24), wd=(-0.3, 0.95, 0.1), hl=(0.19, 0.17, -0.13), twist=-0.2, lean=-0.04, hp=0.1),
+        dict(hr=(0.0, 0.4, 0.2), wd=(-0.55, 0.85, 0.1), hl=(0.2, 0.2, -0.13), twist=-0.3, lean=-0.09, draw=1.0),
+        dict(hr=(0.24, 0.36, 0.08), wd=(0.6, 0.8, 0.0), hl=(0.18, 0.19, -0.18), twist=0.1, lean=0.08, feet=LUNGE, px=0.02, draw=1.0),
+        dict(hr=(0.3, 0.24, 0.02), wd=(0.95, 0.3, -0.2), hl=(0.14, 0.17, -0.21), twist=0.3, lean=0.15, feet=LUNGE, px=0.04, draw=1.0),
+        dict(hr=(0.28, 0.2, 0.06), wd=(0.9, 0.4, -0.1), hl=(0.15, 0.16, -0.2), twist=0.22, lean=0.12, feet=LUNGE, px=0.03),
+        dict(hr=(0.2, 0.18, 0.17), wd=(0.5, 0.9, 0.0), twist=0.05, lean=0.05),
+    ],
     "none": [dict(hr=(0.0, 0.2, 0.24), twist=-0.3), dict(hr=(-0.04, 0.22, 0.24), twist=-0.4),
              dict(hr=(0.28, 0.24, 0.05), twist=0.3, lean=0.15, feet=LUNGE), dict(hr=(0.3, 0.22, 0.02), twist=0.4, lean=0.2, feet=LUNGE),
              dict(hr=(0.2, 0.15, 0.1), twist=0.2, lean=0.1), dict()],
@@ -90,6 +118,9 @@ CAST = {
     "dual": dict(hr=(0.2, 0.28, 0.08), wd=(0.2, 0.9, -0.5), hl=(0.2, 0.28, -0.08), ld=(0.2, 0.9, 0.5)),
     "hammer": dict(hr=(0.08, 0.44, 0.14), hl=(0.14, 0.5, -0.02), wd=(0.05, 1, 0.0)),
     "lute": dict(hr=(0.2, 0.16, 0.12), hl=(0.18, 0.36, -0.2), wd=(0.05, 0.6, -0.8)),
+    "guns": dict(hr=(0.16, 0.44, 0.14), wd=(0.35, 1, 0.0), hl=(0.22, 0.24, -0.16), ld=(1, 0.1, 0.0)),
+    "rifle": dict(hr=(0.08, 0.24, 0.15), hl=(0.12, 0.46, 0.02)),
+    "tome": dict(hr=(0.18, 0.44, 0.16), wd=(0.1, 1, 0.0), hl=(0.22, 0.26, -0.14), draw=1.0),
     "none": dict(hr=(0.14, 0.42, 0.18), hl=(0.14, 0.42, -0.18)),
 }
 
@@ -105,7 +136,7 @@ def pose_for(style, anim, i, n):
     elif anim == "walk":
         p.update(feet=walk_feet(t, 0.16, 0.1, 0.55, (("l", 0.0, -0.075), ("r", 0.5, 0.075))), lean=0.1,
                  py=0.02 * math.cos(4 * math.pi * t) - 0.005, twist=0.16 * c, roll=0.04 * s, sway=0.5 + 0.12 * s)
-        k = 0.4 if style in ("staff", "hammer", "bow") else 0.8
+        k = 0.15 if style in ("rifle", "tome") else 0.4 if style in ("staff", "hammer", "bow", "guns") else 0.8
         p["hr"] = tuple(np.add(p["hr"], (-0.12 * c * k, 0.0, 0)))
         p["hl"] = tuple(np.add(p["hl"], (0.12 * c * k, 0.0, 0)))
     elif anim == "attack":
@@ -278,7 +309,7 @@ def head(m, J, L, sex):
         if sex == "m":
             for z, y, x, l in ((-0.14, 0.13, 0.15, 0.09), (-0.05, 0.155, 0.185, 0.1), (0.05, 0.155, 0.185, 0.08), (0.14, 0.13, 0.15, 0.1)):
                 m.capsule(H(x - 0.05, y + 0.03, z * 0.9), H(x + 0.035, y - l, z * 1.15), 0.06, 0.018, "hair", k=0.02)
-            if not hat or hat in ("goggles", "circlet", "band", "halo", "cowlick", "herocap", "wonder", "cometband", "veilband", "sunburst", "trihalo", "voidcrown", "prismcrown", "spheres", "moontiara", "peacock", "catalyst"):
+            if not hat or hat in ("goggles", "circlet", "band", "halo", "pactband", "eidolon", "opendoor", "quillcrown", "library", "cowlick", "herocap", "wonder", "cometband", "veilband", "sunburst", "trihalo", "voidcrown", "prismcrown", "spheres", "moontiara", "peacock", "catalyst"):
                 for a, r_, y in ((2.2, 0.17, 0.2), (3.1, 0.2, 0.17), (4.0, 0.17, 0.2), (1.2, 0.12, 0.24), (5.0, 0.12, 0.24), (2.6, 0.12, 0.26), (3.7, 0.12, 0.26), (0.2, 0.09, 0.26)):
                     d = V(math.cos(a), 0.55, math.sin(a))
                     b = V(math.cos(a) * r_ * 0.8 - 0.03, y - 0.02, math.sin(a) * r_)
@@ -516,7 +547,8 @@ def hats(m, J, L, hat):
         m.ellipsoid(H(0.06, 0.0, 0), (0.215, 0.15, 0.215), "visor", R=Rh)
         m.torus(H(-0.01, -0.2, 0), 0.16, 0.035, "c1", axis=Rh @ Y)
     elif hat:
-        regalia.hat(m, J, L, hat)
+        if not irons.hat(m, J, L, hat):
+            regalia.hat(m, J, L, hat)
 
 
 def back(m, J, L):
@@ -596,10 +628,11 @@ def back(m, J, L):
             m.sphere(b, 0.052, "c1")
             m.box(c, (0.07, 0.045, 0.045), "c1", R=R, r=0.02)
             m.sphere(c + R @ V(0.075, 0, 0), 0.028, "glow")
-    elif kind:
+    elif kind and not irons.back(m, J, L, kind):
         regalia.back(m, J, L, kind)
     for e in L.get("extra", ()):
-        regalia.extra(m, J, L, e)
+        if not irons.extra(m, J, L, e):
+            regalia.extra(m, J, L, e)
 
 
 def arms_items(m, J, L):
@@ -835,8 +868,10 @@ def arms_items(m, J, L):
         m.box(hl - fa * 0.03, (0.105, 0.08, 0.08), "c1", R=basis(fa), r=0.03)
         m.sphere(hl + fa * 0.075, 0.036, "glow")
         m.torus(hl - fa * 0.12, 0.066, 0.018, "metal", axis=fa)
-    regalia.weapon(m, J, L, w)
-    regalia.off(m, J, L, o)
+    if not irons.weapon(m, J, L, w):
+        regalia.weapon(m, J, L, w)
+    if not irons.off(m, J, L, o):
+        regalia.off(m, J, L, o)
 
 
 def build(L, sex, pose):

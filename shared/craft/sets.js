@@ -104,3 +104,23 @@ isle('novice2', 'Three Jobs, All at Once', 11, 9, 'cobble', 'path', { sea: 'void
 isle('novice3', 'The Yard of Useful Things', 11, 9, 'dirt', 'cobble', { sea: 'void', deco: 'cart crate gears fence_x', p: 0.4, ambient: DUSK, air: 'motes' });
 isle('novice4', 'The Hall, When All the Doors Are Shaking', 12, 12, 'marble', 'mosaic', { deco: 'brazier pillar', p: 0.3, ambient: [0.84, 0.74, 0.96], air: 'motes' });
 isle('novice5', 'The Landing Field, One Sheep Away', 13, 10, 'meadow', 'path', { sea: 'void', deco: 'bush_a tree_b fence flower_r', p: 0.5, ambient: NIGHT, air: 'fireflies' });
+// ---- Gunhand
+isle('gunner', 'The Wrong Side of the Tracks', 12, 8, 'redsand', 'boards', { sea: 'void', deco: 'cp_cactus cp_cactus2 barrel crate cp_skull', p: 0.4, ambient: DUSK, air: 'sand', more: [['cp_saloon', -6, -5], ['cp_store', 3, -6.5], ['cp_tower', 9, -3.5]], f: (x, y) => (Math.abs(y) < 0.16 ? ',' : '.') });
+strip('gunner2', 'On Top of the Ten Past Nine', 15, 3, 'grate', 'deckrust', { deco: 'pipes barrel', p: 0.12, ambient: DAY, air: 'sand', f: (x, y) => ((x + 60) % 8 === 0 ? ',' : '.') });
+isle('gunner3', 'The Dance at Dry Gulch', 11, 9, 'boards', 'mosaic', { sea: 'void', deco: 'cp_cactus barrel bench lamp planter', p: 0.45, ambient: [1.02, 0.78, 0.7], air: 'fireflies', f: (x, y) => (x * x + y * y < 0.4 ? ',' : '.') });
+room('gunner4', 'The Saloon, with the Door Locked', 17, 12, 'boards', 'carpet', 'a', { deco: 'barrel fu_juke fu_plant fu_lamp ex_shelf', p: 0.6, ambient: [0.84, 0.64, 0.56], air: 'motes' });
+strip('gunner5', 'The Street at Twelve', 16, 5, 'redsand', 'path', { sea: 'void', deco: 'cp_cactus barrel crate cart', p: 0.3, ambient: [1.12, 1.0, 0.82], air: 'sand', more: [['cp_saloon', -9, -6], ['cp_store', 8, -6]], f: (x, y) => (Math.abs(y) < 2 ? ',' : '.') });
+isle('gunner2b', 'A Hill, All Day', 11, 8, 'field', 'meadow', { deco: 'bush_a rock_b cp_cactus flower_c', p: 0.35, ambient: DAWN, air: 'pollen', f: (x, y, i, j) => (hash(i >> 1, j >> 1, 31) < 0.3 ? ',' : '.') });
+strip('gunner3b', 'The Ridge Road at Midnight', 14, 6, 'gravesoil', 'path', { sea: 'void', deco: 'dead rock_v gl_fence', p: 0.35, ambient: [0.36, 0.44, 0.52], air: 'fireflies', f: (x, y) => (Math.abs(y + 2) < 1 ? ',' : '.') });
+strip('gunner4b', 'Fort Obstinate', 13, 6, 'mud', 'cobble', { sea: 'void', deco: 'gg_bags wreck fence_x barrel', p: 0.35, ambient: [0.92, 0.84, 0.8], air: 'embers', more: [-6, -5, -4, -3, 1, 2, 3, 4, 5, 6].map((b) => ['wall_n', 6, b]), f: (x, y) => (x > 5 ? ',' : '.') });
+strip('gunner5b', 'The Long Meadow, on Fair Day', 18, 5, 'meadow', 'path', { sea: 'void', deco: 'tent planter yl_gift bench tree_a', p: 0.4, ambient: DUSK, air: 'petals', f: (x, y) => (Math.abs(y) < 1 ? ',' : '.') });
+// ---- Summoner
+room('summoner', 'The Room with the Spare Chair', 15, 12, 'boards', 'carpet', 'a', { deco: 'fu_books gl_candle fu_plant', p: 0.55, ambient: [0.8, 0.68, 0.72], air: 'motes' });
+room('summoner2', 'The Office of Small Print', 18, 13, 'marble', 'carpet', 'b', { deco: 'fu_books ex_shelf pillar', p: 0.55, ambient: [0.84, 0.8, 0.92], air: 'motes' });
+isle('summoner3', 'The Nest on Page Forty', 11, 9, 'redsand', 'gravesoil', { deco: 'rock_v ribs brazier', p: 0.45, ambient: [1.0, 0.74, 0.62], air: 'embers', f: (x, y) => (x * x + y * y < 0.14 ? ',' : '.') });
+isle('summoner4', 'The Court of a King of Somewhere', 12, 10, 'marble', 'carpet', { deco: 'pillar brazier_v banner', p: 0.5, ambient: [0.88, 0.76, 0.96], air: 'motes', f: (x, y) => (Math.abs(x) < 0.12 ? ',' : '.') });
+isle('summoner5', 'The Doorstep', 10, 9, 'voidtile', 'marble', { sea: 'void', dim: true, deco: 'pillar_v holo cry_v', p: 0.4, ambient: [0.72, 0.62, 0.98], air: 'stars', f: (x, y) => (x * x + y * y < 0.2 ? ',' : '.') });
+isle('summoner2b', 'A Desk, Seen from Very Low Down', 13, 9, 'page', 'inked', { sea: 'void', deco: 'ik_pencil ik_book ik_ball ik_stack', p: 0.4, ambient: [1.0, 0.96, 0.92], air: 'motes', f: (x, y, i, j) => (hash(i >> 1, j >> 1, 77) < 0.12 ? ',' : '.') });
+strip('summoner3b', 'The Battle of the Bedroom Floor', 14, 6, 'carpet', 'boards', { sea: 'void', deco: 'yl_gift ik_book fu_chest', p: 0.35, ambient: [0.96, 0.86, 0.8], air: 'motes', f: (x) => (Math.abs(x) < 2 ? ',' : '.') });
+isle('summoner4b', 'The Margins', 12, 10, 'page', 'verdgrass', { deco: 'ik_tree ik_tree2 ik_type0 ik_type1 ik_pencil2', p: 0.45, ambient: [0.98, 0.92, 0.94], air: 'petals', f: (x, y, i, j) => (j % 3 === 0 ? ',' : '.') });
+isle('summoner5b', 'The Whole Library, at Closing Time', 13, 10, 'boards', 'carpet', { sea: 'void', dim: true, deco: 'fu_books ex_shelf ik_stack gl_candle', p: 0.7, ambient: [0.76, 0.66, 0.7], air: 'motes', f: (x, y) => (Math.abs(x) < 0.1 || Math.abs(y) < 0.1 ? ',' : '.') });
