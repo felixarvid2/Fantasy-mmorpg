@@ -6,3 +6,5 @@ __pycache__/
 *.log
 .env
 preview.png
+tools/tiled/*.tmj
+tools/tiled/props/

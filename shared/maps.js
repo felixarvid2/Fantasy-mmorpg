@@ -1,6 +1,7 @@
 // World maps. Terrain is generated from a seed with integer hashing, so server and client build the exact same map.
 import { PLANS, layPlan } from './plans.js';
 import { layIsles, PERCH } from './isles.js';
+import { EDITS } from './edits.js';
 import './tales/rooms.js';
 export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds'];
@@ -132,8 +133,8 @@ export const setSeason = (s) => { if ((s || '') !== season) { season = s || ''; 
 // the festival runs from the tenth of December until the sixth of January
 export const seasonOf = (d = new Date()) => ((d.getMonth() === 11 && d.getDate() >= 10) || (d.getMonth() === 0 && d.getDate() <= 6) ? 'winter' : '');
 const WINTER = { tree_a: 'pine_a', tree_b: 'yl_pine', tree_c: 'yl_pine2', bush_a: 'yl_drift', bush_b: 'yl_drift', blossom_a: 'pine_a', blossom_b: 'yl_pine', grass_a: 0, grass_b: 0, flower_r: 0, flower_v: 0, flower_c: 0, fern: 0, f_petals: 0, f_leaves: 0, planter: 'yl_gift', planter_v: 'yl_gift2' };
-export function buildMap(id) {
-  if (cache[id]) return cache[id];
+export function buildMap(id, fresh = false) {
+  if (cache[id] && !fresh) return cache[id];
   const M = MAPS[id], n = M.size, S = M.seed;
   const g = new Uint8Array(n * n).fill(tid(M.base)), block = new Uint8Array(n * n), keep = new Uint8Array(n * n), props = [];
   const at = (x, y) => y * n + x, inside = (x, y, m = 0) => x >= m && y >= m && x < n - m && y < n - m;
@@ -276,6 +277,11 @@ export function buildMap(id) {
       else if (r > 0.72) put(pick([['grass_a', 7], ['flower_c', 2], ['flower_r', 2], ['flower_v', 2]], h2(x, y, S + 7)), x, y, false);
     }
   }
+  if (EDITS[id]) { // changes made by hand in the Tiled editor
+    const E = EDITS[id], foot = (x, y, r, v) => { for (let j = (y | 0) - r; j <= (y | 0) + r; j++) for (let i = (x | 0) - r; i <= (x | 0) + r; i++) if (inside(i, j)) block[at(i, j)] = v; };
+    for (const [k, x, y] of E.del) { const i = props.findIndex((p) => p.k === k && Math.abs(p.x - x) < 0.03 && Math.abs(p.y - y) < 0.03); if (i < 0) continue; if (k[1] !== '_') foot(x, y, props[i].r || 0, 0); props.splice(i, 1); }
+    for (const [i, t] of E.g) { if (g[i] >= LIQ0 && t < LIQ0) block[i] = 0; g[i] = t; if (t >= LIQ0) block[i] = 1; } for (const [k, x, y, solid, r] of E.add) { props.push({ k, x, y, ...(r ? { r } : {}) }); if (solid) foot(x, y, r || 0, 1); }
+  }
   for (const p of portals) props.push({ k: 'gate', x: p.x + 0.5, y: p.y + 0.5, portal: p.to });
   for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
@@ -291,7 +297,7 @@ export function buildMap(id) {
     for (const [k, x, y] of [['yl_tree', 24, 38], ['yl_gift', 26, 38], ['yl_gift2', 24, 40], ['yl_snowman', 36, 24], ['yl_snowman2', 20, 34], ['yl_cane', 27, 33], ['yl_cane', 34, 33], ['yl_cane', 27, 28], ['yl_cane', 35, 40], ['yl_cane', 42, 32], ['yl_cane', 19, 32], ['yl_sleigh', 38, 34], ['yl_gift', 31, 25], ['yl_balls', 29, 38], ['yl_snowman', 45, 34], ['yl_gift2', 37, 30]]) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [2, 0], [0, 2]]) if (open(x + a, y + b)) { props.push({ k, x: x + a + 0.5, y: y + b + 0.5 }); block[at(x + a, y + b)] = 1; const i = free.indexOf(at(x + a, y + b)); if (i >= 0) free.splice(i, 1); break; }
   }
   const shore = []; if (M.liquid || M.sea) for (const k of free) { const x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 1], [2, 1], [1, 2]]) if (inside(x + dx, y + dy, 2) && g[at(x + dx, y + dy)] >= LIQ0) { shore.push([x + 0.5, y + 0.5, x + dx + 0.5, y + dy + 0.5]); break; } } // where a fishing line reaches water
-  return (cache[id] = { id, n, g, block, props, portals, npcs, bossAt, free, shore, ...(pads ? { pads } : {}), def: M });
+  const made = { id, n, g, block, props, portals, npcs, bossAt, free, shore, ...(pads ? { pads } : {}), def: M }; return fresh ? made : (cache[id] = made);
 }
 // room for a scene: trees and rocks go, and where there was water or nothing at all there is ground
 export function pave(m, list) {

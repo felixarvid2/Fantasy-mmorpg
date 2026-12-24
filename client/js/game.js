@@ -58,7 +58,7 @@ export class Game {
   on_fe(m) { const f = this.r.fx.fields.get(m.i); if (f) f.life = Math.min(f.life, f.t + 0.3); }
   on_tg(m) { this.r.fx.tele(m.x, m.y, m.r, m.el, m.ms, m.w ? { a: m.a, w: m.w } : m.i ? { i: m.i } : {}); sfx('warn', 0.3); }
   on_say(m) { const e = this.ents.get(m.i); if (e) e.say = { m: m.m, t: this.r.t + 2.5 }; }
-  on_em(m) { const e = this.ents.get(m.i); if (e) e.emo = { m: EMOTES[m.e] || '!', s: this.r.t, t: this.r.t + (e.k === 'm' ? 0.9 : 2.4) }; }
+  on_em(m) { const e = this.ents.get(m.i); if (e && e.i === this.id && this.r.folk && [2, 3, 5, 8, 11].includes(m.e)) this.r.folk.cheer(e); if (e) e.emo = { m: EMOTES[m.e] || '!', s: this.r.t, t: this.r.t + (e.k === 'm' ? 0.9 : 2.4) }; }
   on_die(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 1; e.hp = 0; e.path = null; e.cast = null; this.anim(e, 'dead'); sfx('die'); }
   on_rise(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 0; e.hp = m.hp; this.anim(e, 'idle'); this.r.fx.skill({ k: 'revive', x: e.x, y: e.y }, e, e); if (m.i === this.id) { this.dead = null; this.ui.dead(null); } }
   on_dead(m) { this.dead = m; this.target = 0; this.aim = null; this.ui.dead(m); }
@@ -115,7 +115,7 @@ export class Game {
   tap(x, y) {
     if (this.stage && this.stage.cut) return this.arriving ? this.nextSight() : this.ui.advance(); if (this.dead || this.reel()) return; const [wx, wy] = this.r.toWorld(x, y); if (this.aim) { const k = this.aim; this.aim = null; this.send({ t: 'skill', k, x: wx, y: wy }); this.ui.slots(); return; }
     const e = this.r.pick(x, y, { touch: this.touch, ok: (q) => q.i !== this.id && !q.gone && q.k !== 's' }); this.want = null; if (this.tapRoom(x, y, e)) return;
-    if (e) { if (e.u) return this.useIt(e); if (e.act) { this.holding = true; return this.moveTo(wx, wy, true); } if (e.k === 'g' && e.nd) { this.send({ t: 'gather', id: e.i }); sfx('click'); return; } if (this.isFoe(e)) return this.attack(e); if (e.k === 'm') { this.target = e.i; this.ui.target(); return; } if (e.k === 'p' && e.sh) { this.want = e.i; this.wantT = 0; if (D(e, this.my) > 4) this.moveTo(e.x, e.y); sfx('click'); return; } if (e.k === 'd' || e.k === 'n') { this.want = e.i; this.wantT = this.r.t; this.send(e.k === 'n' ? { t: 'npc', id: e.npc } : { t: 'pick', id: e.i }); sfx('click'); return; } if (e.k === 'p') { this.target = e.i; this.ui.target(); return; } }
+    if (e) { if (e.amb) { const k = this.my && this.r.folk.poke(e, this.my); sfx(k === 'folk' ? 'chat' : k === 'cat' ? 'blip' : 'pick'); return; } if (e.u) return this.useIt(e); if (e.act) { this.holding = true; return this.moveTo(wx, wy, true); } if (e.k === 'g' && e.nd) { this.send({ t: 'gather', id: e.i }); sfx('click'); return; } if (this.isFoe(e)) return this.attack(e); if (e.k === 'm') { this.target = e.i; this.ui.target(); return; } if (e.k === 'p' && e.sh) { this.want = e.i; this.wantT = 0; if (D(e, this.my) > 4) this.moveTo(e.x, e.y); sfx('click'); return; } if (e.k === 'd' || e.k === 'n') { this.want = e.i; this.wantT = this.r.t; this.send(e.k === 'n' ? { t: 'npc', id: e.npc } : { t: 'pick', id: e.i }); sfx('click'); return; } if (e.k === 'p') { this.target = e.i; this.ui.target(); return; } }
     this.holding = true; this.moveTo(wx, wy, true);
   }
   moveTo(x, y, mark) { this.send({ t: 'move', x, y }); this.lastMove = performance.now(); if (mark) this.r.fx.ring(x, y, 0.45, 'cyan', 0.35); }

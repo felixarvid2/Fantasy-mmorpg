@@ -1,0 +1,8 @@
+{
+  "appId": "online.hollowstar.app",
+  "appName": "Hollowstar",
+  "webDir": "dist",
+  "backgroundColor": "#1b1838",
+  "android": { "backgroundColor": "#1b1838" },
+  "ios": { "backgroundColor": "#1b1838", "contentInset": "never" }
+}

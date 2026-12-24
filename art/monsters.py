@@ -1107,6 +1107,9 @@ def pal_look(L):
 
 HA = {"idle": ("idle", 4, [0, 1, 2, 3]), "walk": ("walk", 6, range(6)), "attack": ("attack", 6, [0, 1, 3, 5]), "hurt": ("hurt", 1, [0]), "dead": ("dead", 1, [0, 0])}
 
+NA = {"idle": 4, "walk": 6, "talk": 4, "cheer": 2, "sit": 1}                # people who do not fight
+HA.update(talk=("talk", 4, range(4)), cheer=("cheer", 2, range(2)), sit=("sit", 1, [0]))
+
 
 _cells = {}
 
@@ -1135,7 +1138,7 @@ def main(only=None):
             if only and n not in only:
                 continue
             js = [(kind, n, a, i, d, ys[d]) for a, c in ANIMS.items() for d in range(8) for i in range(c)] if kind != "npc" else \
-                [(kind, n, "idle", i, d, ys[d]) for d in range(8) for i in range(4)]
+                [(kind, n, a, i, d, ys[d]) for a, c in NA.items() for d in range(8) for i in range(c)]
             jobs += js
             need[n] = len(js)
     acc = {}
@@ -1148,7 +1151,7 @@ def main(only=None):
                 (w, h), foot = cached_cell(n) if kind == "sp" else ((124, 124), 34)
                 folder = "npcs" if kind == "npc" else "monsters"
                 rects = pack_atlas(fr, pal, OUT / folder / f"{n}.png", w // 2, h - foot)
-                write_json(OUT / folder / f"{n}.json", dict(anims=ANIMS if kind != "npc" else {"idle": 4}, frames=rects))
+                write_json(OUT / folder / f"{n}.json", dict(anims=ANIMS if kind != "npc" else NA, frames=rects))
                 print(folder, n, flush=True)
                 del acc[n]
 

@@ -1,5 +1,6 @@
 // Two transports with the same protocol: a WebSocket to the server, or the world simulation running in this page.
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch { /* storage is blocked */ } } };
+import { seasonOf } from '../shared/maps.js';
 export { store };
 
 export class Online {

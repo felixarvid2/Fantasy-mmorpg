@@ -24,7 +24,7 @@ export const stageGame = {
     if (m.a === 'reset') { if (this.enc) this.encEnd(true); this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
     else if (m.a === 'cut') { S.cut = !!m.on; this.holding = false; this.keys.clear(); this.aim = null; if (m.on) this.target = 0; U.target(); document.body.classList.toggle('cine', S.cut); if (m.on) U.closeAll?.(); }
     else if (m.a === 'cam') this.camAt = m.x == null ? null : { i: m.i, x: m.x, y: m.y, ms: m.ms };
-    else if (m.a === 'line') U.line(m); else if (m.a === 'lx') { if (U.lineOn && U.lineOn.k === m.k) U.hush(); } else if (m.a === 'chat') U.radio(m);
+    else if (m.a === 'line') { if (e) e.tk = r.t + 0.9 + m.m.length * 0.028; U.line(m); } else if (m.a === 'lx') { if (U.lineOn && U.lineOn.k === m.k) U.hush(); } else if (m.a === 'chat') U.radio(m);
     else if (m.a === 'goal') { this.goal = m.m ? { ...m, at: performance.now() } : null; U.goalBox(); if (m.m && m.m !== S.lastGoal && !m.q) sfx('job'); S.lastGoal = m.m; }
     else if (m.a === 'fade') U.curtain(m); else if (m.a === 'card') U.titleCard(m); else if (m.a === 'end') U.endCard(m);
     else if (m.a === 'sky') { const def = { ...r.m.def }; if (m.hour != null) def.hour = m.hour; if (m.amb) def.ambient = m.amb; if (m.air !== undefined) def.air = m.air; if (m.dim != null) def.dim = !!m.dim; r.m.def = def; if (m.wx !== undefined) r.wxSet = m.wx ? { k: m.wx, p: m.p ?? 1 } : { k: 'rain', p: 0 }; }

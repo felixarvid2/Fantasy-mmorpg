@@ -2,11 +2,11 @@
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 const root = new URL('..', import.meta.url), at = (p) => new URL(p, root);
 rmSync(at('dist'), { recursive: true, force: true }); mkdirSync(at('dist'));
-for (const d of ['js', 'assets', 'style.css', 'favicon.svg']) cpSync(at(`client/${d}`), at(`dist/${d}`), { recursive: true });
+for (const d of ['js', 'assets', 'vendor', 'style.css', 'favicon.svg']) cpSync(at(`client/${d}`), at(`dist/${d}`), { recursive: true });
 cpSync(at('shared'), at('dist/shared'), { recursive: true });
 const sheets = {}; // one index for all sprite sheets instead of a small file for each
-for (const d of ['heroes', 'monsters', 'npcs']) for (const f of readdirSync(at(`dist/assets/${d}`))) if (f.endsWith('.json')) { sheets[`${d}/${f}`] = JSON.parse(readFileSync(at(`dist/assets/${d}/${f}`))); rmSync(at(`dist/assets/${d}/${f}`)); }
+for (const d of ['heroes', 'bare', 'monsters', 'npcs']) for (const f of readdirSync(at(`dist/assets/${d}`))) if (f.endsWith('.json')) { sheets[`${d}/${f}`] = JSON.parse(readFileSync(at(`dist/assets/${d}/${f}`))); rmSync(at(`dist/assets/${d}/${f}`)); }
 writeFileSync(at('dist/assets/sheets.json'), JSON.stringify(sheets));
 writeFileSync(at('dist/index.html'), readFileSync(at('client/index.html'), 'utf8').replace('<html lang="en">', '<html lang="en" data-mode="solo" data-sheets="sheets.json">')
-  .replace('</title>', '</title>\n<meta name="claude:search" content="An isometric pixel-art fantasy and sci-fi role-playing game, a solo preview of an MMORPG in the spirit of Ragnarok Online. You create a hero from six classes, walk a town and ten other areas, fight 79 kinds of monsters, collect cards and gear, and evolve twice. Other adventurers are simulated.">'));
+  .replace(/<link rel="(manifest|apple-touch-icon)"[^>]*>\n/g, '').replace('</title>', '</title>\n<meta name="claude:search" content="An isometric pixel-art fantasy and sci-fi role-playing game, a solo preview of an MMORPG in the spirit of Ragnarok Online. You create a hero from eight classes that evolve twice, explore towns, wilds, a sunken temple and islands in the sky, meet about 170 kinds of monsters, play music with the townsfolk and take part in more than sixty scripted stories. Other adventurers are simulated.">'));
 console.log('dist/ is ready. Serve it from any static host.');

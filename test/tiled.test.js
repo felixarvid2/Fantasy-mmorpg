@@ -1,0 +1,8 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { MAP_IDS, buildMap, TERRAIN } from '../shared/maps.js'; import { EDITS } from '../shared/edits.js'; import { toTiled, fromTiled } from '../tools/tiled.js';
+test('every map survives the trip to Tiled and back', () => { for (const id of MAP_IDS) { const T = JSON.parse(JSON.stringify(toTiled(id))), e = fromTiled(id, T), old = EDITS[id] || { g: [], del: [], add: [] }; assert.deepEqual([e.g.length, e.del.length, e.add.length], [old.g.length, old.del.length, old.add.length], id); } });
+test('what you change in Tiled ends up in the game', () => {
+  const id = 'haven', T = toTiled(id), m = buildMap(id), flat = T.layers.find((l) => l.name === 'props'), i = flat.objects.findIndex((o) => o.type === 'well'), O = flat.objects[i], open = m.free.find((k) => m.g[k] === TERRAIN.indexOf('meadow')); O.x += 64; const gone = flat.objects.findIndex((o) => o.type === 'fountain'); flat.objects.splice(gone, 1); T.layers[0].data[open] = 1 + TERRAIN.length;
+  const e = fromTiled(id, T); assert.equal(e.g.length, 1); assert.equal(e.del.length, 2); assert.equal(e.add.length, 1); const was = EDITS[id]; EDITS[id] = e; const q = buildMap(id, true); if (was) EDITS[id] = was; else delete EDITS[id];
+  const w0 = m.props.find((p) => p.k === 'well'), w1 = q.props.find((p) => p.k === 'well'); assert.ok(Math.abs(w1.x - w0.x - 2) < 0.03 && Math.abs(w1.y - w0.y) < 0.03); assert.equal(q.props.filter((p) => p.k === 'fountain').length, m.props.filter((p) => p.k === 'fountain').length - 1); assert.equal(q.block[open], 1); assert.equal(q.block[(w1.y | 0) * q.n + (w1.x | 0)], 1); assert.equal(q.block[(w0.y | 0) * q.n + (w0.x | 0)], 0);
+});

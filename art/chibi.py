@@ -112,6 +112,10 @@ def pose_for(style, anim, i, n):
     elif anim == "cast":
         p.update(CAST[style])
         p.update(bob=0.015 * (1 if i else -1), hp=0.12, sway=0.25 + 0.1 * i)
+    elif anim == "talk":                                                 # both hands help with the explaining
+        p.update(hr=(0.24, 0.17 + 0.1 * max(s, 0), 0.2 + 0.05 * c), hl=(0.22, 0.1 + 0.09 * max(-s, 0), -0.18 + 0.03 * c), hp=0.05 * s, twist=0.1 * c, lean=0.06, sway=0.08 * c, bob=0.01 * s)
+    elif anim == "cheer":
+        p.update(hr=(0.1, 0.44 + 0.05 * i, 0.46), hl=(0.1, 0.44 + 0.05 * (1 - i), -0.46), py=0.05 * i, hp=-0.16, sway=0.3 * i, wd=(0.1, 1, 0.2), ld=(0.1, 1, -0.2))
     elif anim == "hurt":
         p.update(lean=-0.28, px=-0.05, hp=-0.15, twist=-0.2, sway=0.3)
     elif anim == "sit":
