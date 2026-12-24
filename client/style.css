@@ -251,3 +251,4 @@ body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .rad
 .dubox { position: absolute; left: 50%; bottom: 182px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; background: #1b1840e6; color: #f4efe0; border: 1px solid var(--brass); border-radius: 6px; padding: 5px 8px 5px 14px; pointer-events: auto; white-space: nowrap; } .dubox[hidden] { display: none; } .dubox b { color: #ffd97a; }
 @media (max-width: 640px) { .dubox { bottom: auto; top: 182px; left: 8px; transform: none; font-size: 13px; } }
 .dubox .btn { color: #241f3a; } .dueling .target .row, .dueling .target .btn { display: none; }
+@media (max-width: 640px) { .chat:not(:focus-within) .log, .chat:not(:focus-within) .log * { pointer-events: none; } }
