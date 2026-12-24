@@ -35,6 +35,7 @@ export const MAPS = {
       { id: 'magda', name: 'Old Magda, Commentator', sprite: 'cw_magda', x: 31, y: 41, d: 1, late: 1 },
       { id: 'odile', name: 'Odile Underhay, Surveyor of Holes', sprite: 'va_odile', x: 21, y: 43, d: 1, late: 1 },
       { id: 'gull', name: 'Gull, Rope-Holder', sprite: 'va_gull', x: 23, y: 44, d: 5, late: 1 },
+      { id: 'ambrose', name: 'Ambrose Holloway, Night Carrier', sprite: 'xm_ambrose', x: 37, y: 36, d: 1, late: 1 },
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
       { id: 'oracle', name: 'Oracle Unit Seren', sprite: 'oracle', x: 26, y: 24, d: 2, role: 'evolve' },

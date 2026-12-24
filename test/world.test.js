@@ -1,4 +1,4 @@
-import { buildMap, sight, walkable } from '../shared/maps.js';
+import { buildMap, setSeason, sight, walkable } from '../shared/maps.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { World, newChar } from '../shared/world.js'; import { SKILLS, LINE_SKILLS, canLearn } from '../shared/skills.js'; import { ALL_LINES } from '../shared/classes.js'; import { ITEMS } from '../shared/items.js'; import { addBots } from '../shared/bots.js';
 const hero = (w, name, line, over = {}) => { const c = newChar({ name, line, sex: 'm', hair: 0, dye: 0 }), box = []; Object.assign(c, over); const p = w.join(c, (b) => box.push(...b)); p.box = box; return p; };
@@ -13,6 +13,9 @@ test('hostile clients get nothing for free', () => {
   const w = new World(), p = hero(w, 'Mallory', 'vanguard'), z = p.z; near(p, 'smith'); const cr = p.c.cr;
   for (const m of [{ t: 'buy', i: 'w_sword_5' }, { t: 'buy', i: '__proto__' }, { t: 'buy', i: 'constructor', n: -5 }, { t: 'sell', i: 'potion_s', n: -100 }, { t: 'sell', u: 'nope' }, { t: 'learn', k: 'aegis' }, { t: 'learn', k: '__proto__' }, { t: 'stat', k: 'hp' }, { t: 'stat', k: 'str', n: 1e9 }, { t: 'dev', cr: 1e6 }, { t: 'warp', to: 'core' }, { t: 'warp', to: 'toString' }, { t: 'skill', k: 'firebolt', x: NaN }, { t: 'quest', a: 'turnin', id: 's1' }, { t: 'move', x: 1e99, y: 'x' }, { t: 'hot', s: { length: 1e9 } }, { t: 'store', d: 'out', i: 'potion_s', n: 5 }, { t: 'constructor' }, null, 7, [], { t: {} }]) p.recv(m);
   assert.ok(p.c.cr <= cr + 15 * 8 + 1, `credits ${p.c.cr}`); assert.ok(p.c.pts >= 0); assert.equal(p.c.tier, 1); assert.deepEqual(p.c.skills, {}); assert.equal(p.z, z); assert.ok(p.c.inv.every((i) => i.n > 0)); assert.ok(!p.c.inv.some((i) => ITEMS[i.id].kind === 'gear')); run(w, 1); assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
+});
+test('the night round is only offered while there is snow in Haven', () => {
+  for (const season of ['', 'winter']) { const w = new World({ season }), p = hero(w, `Snow${season}`, 'vanguard'), n = w.zones.haven.m.npcs.find((q) => q.id === 'ambrose'); p.c.level = 5; p.enter('haven', n.x + 0.5, n.y + 1.5); p.recv({ t: 'quest', a: 'take', id: 't_nightround' }); assert.equal(!!p.c.quests.t_nightround, season === 'winter', season || 'summer'); } setSeason('');
 });
 test('trades swap goods exactly once', () => {
   const w = new World(), a = hero(w, 'Ana', 'shade'), b = hero(w, 'Ben', 'shade'); a.c.cr = 500; b.c.cr = 0; a.recv({ t: 'trade', a: 'ask', n: 'Ben' }); b.recv({ t: 'trade', a: 'accept' }); a.recv({ t: 'trade', a: 'add', i: 'potion_s', n: 10 }); a.recv({ t: 'trade', a: 'cr', n: 400 }); b.recv({ t: 'trade', a: 'ok' }); a.recv({ t: 'trade', a: 'cr', n: 300 }); assert.equal(a.trade.ok.size, 0, 'a change must cancel acceptance'); b.recv({ t: 'trade', a: 'ok' }); a.recv({ t: 'drop', i: 'potion_s', n: 12 }); a.recv({ t: 'trade', a: 'ok' }); assert.equal(a.c.cr, 500, 'an invalid trade changes nothing'); assert.equal(b.count('potion_s'), 15);

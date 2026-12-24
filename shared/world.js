@@ -540,7 +540,7 @@ export class Player {
   quest(a, id, m = {}) {
     const q = has(QUESTS, id) ? QUESTS[id] : null, c = this.c; if (!q) return;
     if (a === 'drop') { delete c.quests[id]; return this.me(); } if (!this.nearNpc((n) => n.id === q.npc)) return;
-    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.rebirth && (!REBIRTH || (c.x2.re || 0) >= DAWNS)) || lacking(q, c.done).length || unmet(q, c.x2.cnt) || (q.line && q.line !== c.line) || !tierFits(q, c) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit)) || (q.evolve && c.x2.tried === q.tier) ? 1 : 0); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
+    if (a === 'take') { if (q.auto || (q.season && q.season !== this.w.season) || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.rebirth && (!REBIRTH || (c.x2.re || 0) >= DAWNS)) || lacking(q, c.done).length || unmet(q, c.x2.cnt) || (q.line && q.line !== c.line) || !tierFits(q, c) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit)) || (q.evolve && c.x2.tried === q.tier) ? 1 : 0); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
     if (a === 'turnin' && this.questReady(id)) {
       if (q.evolve || q.join) { if (q.line !== c.line || !tierFits(q, c) || c.level < q.lv) return; for (const k in c.quests) { const o = QUESTS[k]; if (k !== id && o && (o.join || (o.evolve && o.tier === q.tier))) delete c.quests[k]; } if (q.evolve === 2 && c.line !== 'novice') c.br = q.br; delete c.x2.tried; } this.payQuest(id);
     }

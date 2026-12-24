@@ -511,6 +511,17 @@ def hat(m, n):
         m.ellipsoid((0.172, 0.475, 0), (0.028, 0.05, 0.028), "straw")
         m.sphere((0.172, 0.46, 0), 0.024, "red" if "red" in RAMP else "rose")
         m.sphere((0.2, 0.33, 0.03), 0.018, "white")
+    elif n == "carrier":                                                     # a warm cap with a lamp in front, for one night in the year
+        m.ellipsoid((-0.03, 0.13, 0), (0.265, 0.21, 0.262), "navy", k=0.02)
+        m.torus((-0.02, 0.1, 0), 0.25, 0.05, "white", axis=(1, 0.02, 0))
+        for s in (-1, 1):
+            m.ellipsoid((-0.03, -0.03, 0.235 * s), (0.095, 0.15, 0.045), "navy", k=0.02)
+            m.ellipsoid((-0.025, -0.05, 0.262 * s), (0.065, 0.11, 0.03), "white", k=0.01)
+        m.ellipsoid((0.2, 0.17, 0), (0.06, 0.09, 0.15), "white", k=0.02)
+        m.cyl((0.27, 0.13, 0), (0.27, 0.235, 0), 0.05, "straw")
+        m.cyl((0.27, 0.225, 0), (0.27, 0.255, 0), 0.062, "gold", r2=0.03)
+        m.cyl((0.27, 0.11, 0), (0.27, 0.13, 0), 0.06, "gold")
+        m.sphere((-0.05, 0.35, 0), 0.05, "gold")
     elif n == "windup":                                                      # a key in the back of the head. Three turns, and then breakfast
         m.torus((-0.03, 0.12, 0), 0.262, 0.026, "wood")
         m.cyl((-0.2, 0.26, 0), (-0.34, 0.35, 0), 0.03, "steel")
@@ -532,7 +543,7 @@ def hat(m, n):
         m.sphere((0.13, 0.215, 0), 0.034, "cyan")
 
 
-NAMES = "delver windup nettle0 nettle1 curd pail broody mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "carrier delver windup nettle0 nettle1 curd pail broody mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

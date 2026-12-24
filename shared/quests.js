@@ -82,7 +82,7 @@ export const QUESTS = {
   // ---- one weapon per class line, for third forms
   ...RELIC_QUESTS,
   // every scripted tale is offered as a quest of its own
-  ...Object.fromEntries(TALE_IDS.map((id) => [id, TALES[id]]).map(([id, T]) => [`t_${id}`, { npc: T.npc, name: T.name, lv: T.lv, ...(T.after ? { after: T.after } : {}), ...(T.need ? { need: T.need } : {}), ...(T.line ? { line: T.line } : {}), text: T.text, goals: [{ scene: id, text: T.goal }], xp: T.xp, cr: T.cr || 0, items: T.items || [], done: T.done || '' }])),
+  ...Object.fromEntries(TALE_IDS.map((id) => [id, TALES[id]]).map(([id, T]) => [`t_${id}`, { npc: T.npc, name: T.name, lv: T.lv, ...(T.after ? { after: T.after } : {}), ...(T.need ? { need: T.need } : {}), ...(T.line ? { line: T.line } : {}), ...(T.season ? { season: T.season } : {}), text: T.text, goals: [{ scene: id, text: T.goal }], xp: T.xp, cr: T.cr || 0, items: T.items || [], done: T.done || '' }])),
   // ---- becoming somebody: every class and every form has a quest of its own
   ...Object.fromEntries(Object.entries(CRAFT).map(([id, T]) => [id, T.quest])),
   // ---- what the Oracle remembers. Once these were the trials; now they are for whoever would like to look back

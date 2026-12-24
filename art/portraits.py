@@ -22,7 +22,7 @@ MATS = {**chibi.MATS, **{k: Material(r, gain=0.0, bias=b) for k, (r, b) in FLAT.
 
 # what the years, the weather and the work have done
 TRAITS = {k: v.split() for k, v in dict(
-    captain="tash", angler="beard old", archkeeper="beard old specs", postmaster="beard", scholar="specs", fk_elder="beard old", oldhand="beard old", rm_wall="beard old scar", rm_song="tash old", gm_caller="old specs", gm_acolyte="old",
+    xm_ambrose="beard old", captain="tash", angler="beard old", archkeeper="beard old specs", postmaster="beard", scholar="specs", fk_elder="beard old", oldhand="beard old", rm_wall="beard old scar", rm_song="tash old", gm_caller="old specs", gm_acolyte="old",
     rm_pact="old", rm_barrel="scar", cp_engineer="tash old", cp_barkeep="tash", ik_librarian="specs old", ik_author="beard", qs_notary="tash old", ll_keeper="beard old", ll_curator="specs", lo_applegarth="tash old", ng_captain="beard",
     aeronaut="tash", gravekeeper="old", warmaster="scar", fk_sailor="beard", gm_arcanist="beard old", rm_fist="tash old", rm_machine="tash", rm_dark="specs lips", rm_flask="specs freckles", artificer="freckles", kid="freckles", ov_boy="freckles",
     fl_tilly="freckles", toymaker="specs freckles", conductor="tash", magistrate="old specs", ghostlord="tash", duchess="lips", rm_dance="lips", rm_trick="lips", rm_storm="scar", cp_marshal="freckles scar", qs_general="tash", qs_drakemum="freckles",
