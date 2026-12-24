@@ -12,7 +12,7 @@ import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, ma
 import { gearMods, trigger } from './relics.js';
 import { spend, outgrown } from './fit.js';
 import { useSets } from './sets.js';
-import { FELLOW_OPS, fellowTick, tickFellow, fellowFell, chat as fellowSays } from './fellows.js';
+import { FELLOW_OPS, fellowTick, tickFellow, fellowFell, chat as fellowSays, mood } from './fellows.js';
 import { habitsOf, habitTick, habitHurt, habitDying, habitDead } from './habits.js';
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
@@ -562,7 +562,7 @@ export class Player {
   nearNpc(f, r = 5) { return this.z.m.npcs.find((n) => f(n) && Math.hypot(n.x + 0.5 - this.x, n.y + 0.5 - this.y) < r); }
   pickup(d) {
     if (d.owner && d.owner !== this.c.name && !(d.party && d.party === this.party) && this.w.now < d.free) return this.note('That belongs to someone else for a moment.', 'warn');
-    if (d.cr) { this.c.cr += d.cr; this.send({ t: 'got', it: 'credits', n: d.cr }); } else { if (!this.give(d.item)) return this.note('Your bag is full.', 'warn'); this.send({ t: 'got', it: d.item.id, n: d.item.n || 1, r: d.item.r || 0 }); } this.z.remove(d, 2); this.bag();
+    if (d.cr) { this.c.cr += d.cr; this.send({ t: 'got', it: 'credits', n: d.cr }); } else { if (!this.give(d.item)) return this.note('Your bag is full.', 'warn'); if (ITEMS[d.item.id].uq || ITEMS[d.item.id].kind === 'card') mood(this, 'loot', 0.8, 120); this.send({ t: 'got', it: d.item.id, n: d.item.n || 1, r: d.item.r || 0 }); } this.z.remove(d, 2); this.bag();
   }
   endTrade(msg) { const t = this.trade; if (!t) return; for (const p of [t.a, t.b]) { p.trade = null; p.send({ t: 'trade', s: 'end', m: msg || 'Trade cancelled.' }); } }
   tradeSync() { const t = this.trade; for (const p of [t.a, t.b]) { const o = p === t.a ? t.b : t.a, side = (q) => ({ items: t.of.get(q).items, cr: t.of.get(q).cr, ok: t.ok.has(q) ? 1 : 0 }); p.send({ t: 'trade', s: 'open', w: o.c.name, me: side(p), them: side(o) }); } }

@@ -2,6 +2,8 @@
 // through it, and they will walk with you: one at a time, with a trade, a temper, and something to say about most things.
 // In the world they are kin to a caller's spirits (k: 's'): they strike with their hero's own strength, so they are never outgrown.
 import { sight } from './maps.js';
+import { AT, OF, MOOD } from './banter.js';
+import { weatherAt } from './sky.js';
 
 export const CLOSE = 10, need = (b) => 12 + b * b * 9;
 const F = (o) => ({ reach: 1.6, rate: 1.5, mult: 0.42, hpk: 0.9, ...o });
@@ -94,10 +96,19 @@ const welcome = (p) => !p.dead && !p.gone && !p.z.stage && !p.z.hold && !p.z.def
 export function away(p) { const s = p.fel; p.fel = null; if (s && !s.gone && s.z.ents.has(s.id)) s.z.remove(s, 0); }
 export const speak = (s, m, sec) => s.z.near(s, { t: 'say', i: s.id, m, s: sec || 2.4 + m.length * 0.05 });
 export function chat(p, k, chance = 1, hush = 16) { const s = p.fel; if (!s || s.gone || p.w.now < (s.quiet || 0) || Math.random() > chance) return; const L = FELLOWS[s.fel].lines[k]; if (!L) return; let m = pick(L); if (m === s.said && L.length > 1) m = pick(L); s.said = m; s.quiet = p.w.now + hush; speak(s, m); }
+// one line of its own: a place, a friend, the weather. Never on top of something else, and never the same one twice in a while
+const once = new WeakMap(), fresh = (p, k, sec) => { let M = once.get(p); if (!M) once.set(p, M = new Map()); if ((M.get(k) || 0) > p.w.now) return false; M.set(k, p.w.now + sec); return true; };
+export function mood(p, k, chance = 1, sec = 240) { const s = p.fel, L = MOOD[k]; if (!s || s.gone || !L || p.w.now < (s.quiet || 0) || Math.random() > chance || !fresh(p, `${s.fel}:${k}`, sec)) return false; s.quiet = p.w.now + 12; speak(s, L[s.fel]); return true; }
+export const about = (id, map) => { const m = map.startsWith('spire_') ? 'spire_a' : map; return own(AT[id], m) ? AT[id][m] : ''; };
+function wander(p, s, now) { // nothing is going on: where are we, is it raining, and what about the others?
+  if (s.seen && now > s.seen) { s.seen = 0; const m = about(s.fel, p.z.map); if (m && fresh(p, `${s.fel}@${p.z.map}`, 1800)) { s.quiet = now + 16; s.idleAt = Math.max(s.idleAt, now + 40); return speak(s, m); } }
+  const q = weatherAt(p.z.map, now); if (q && q.k === 'rain') { if (!s.wet) { s.wet = 1; if (mood(p, 'rain', 1, 1200)) return; } } else s.wet = 0;
+  if (now <= s.idleAt) return; s.idleAt = now + 55 + Math.random() * 70; const B = Object.keys(book(p.c)).filter((o) => o !== s.fel && own(OF[s.fel], o)); if (B.length && Math.random() < 0.35) { const o = pick(B); if (now >= s.quiet && fresh(p, `${s.fel}>${o}`, 900)) { s.quiet = now + 14; return speak(s, OF[s.fel][o]); } } chat(p, 'idle', 1, 14);
+}
 export function tickFellow(p, now) { // called with the hero: somebody who should be here and is not
   const id = p.c.x2.felOn; if (!id) return; const s = p.fel; if (s && !s.gone && s.z === p.z) { if (!welcome(p)) away(p); return; } if (s && s.fallen) { p.felAt = now + 25; p.fel = null; return; } p.fel = null; if (now < (p.felAt || 0) || !own(FELLOWS, id) || !welcome(p)) return;
   const T = FELLOWS[id], [x, y] = p.z.freeSpot(p.x, p.y, 1.6), hp = Math.floor(p.hpMax * T.hpk), back = p.felDown; p.felDown = 0;
-  const e = p.z.add({ id: p.w.nextId(), k: 's', owner: p, fel: id, nm: T.name, sprite: T.sprite, x, y, d: p.d, hp, hpMax: hp, st: {}, sp: { mends: true }, speed: 3.4, walk: true, until: Infinity, next: now + 0.8, cds: {}, path: null, scale: T.scale || 1, quiet: 0, idleAt: now + 30 + Math.random() * 40 }); p.z.sums.add(e); p.fel = e; chat(p, back ? 'back' : 'hello', back || now > (p.felHi || 0) ? 1 : 0); p.felHi = now + 600;
+  const e = p.z.add({ id: p.w.nextId(), k: 's', owner: p, fel: id, nm: T.name, sprite: T.sprite, x, y, d: p.d, hp, hpMax: hp, st: {}, sp: { mends: true }, speed: 3.4, walk: true, until: Infinity, next: now + 0.8, cds: {}, path: null, scale: T.scale || 1, quiet: 0, idleAt: now + 30 + Math.random() * 40, seen: now + 3.5 }); p.z.sums.add(e); p.fel = e; chat(p, back ? 'back' : 'hello', back || now > (p.felHi || 0) ? 1 : 0); p.felHi = now + 600;
 }
 const boost = (p) => 1 + 0.045 * (book(p.c)[p.c.x2.felOn].b - 1);
 // what they do of their own accord: [skill for the picture, what, numbers]
@@ -119,7 +130,7 @@ function act(w, s, a, t, now) {
 export function fellowTick(w, s, now, dt) {
   const p = s.owner, z = s.z, T = (s.T = s.T || FELLOWS[s.fel]), away2 = D(s, p); w.tickStatus(s, now); if (s.gone) return; if (s.path && !w.stuck(s)) w.step(s, dt); if (w.stunned(s)) return; const most = Math.floor(p.hpMax * T.hpk); if (most !== s.hpMax) { s.hp = Math.max(1, Math.floor(s.hp * most / s.hpMax)); s.hpMax = most; z.near(s, { t: 'hp', i: s.id, hp: Math.ceil(s.hp), mx: most }); }
   if (away2 > 13) { w.warpTo(s, ...z.freeSpot(p.x, p.y, 1.6)); s.tgt = null; return; } s.speed = Math.max(3.2, (p.D ? p.D.speed : 3.4) * (p.path ? 1.04 : 1));
-  if (now > (s.slow || 0)) { s.slow = now + 1; const calm = now - (s.busy || 0) > 5; if (calm && s.hp < s.hpMax) { s.hp = Math.min(s.hpMax, s.hp + s.hpMax * 0.07); z.near(s, { t: 'hp', i: s.id, hp: Math.ceil(s.hp) }); } if (p.hp < p.hpMax * 0.3 && !p.dead) chat(p, 'low', 0.8, 30); if (!!p.sit !== !!s.sat && away2 < 3.4 && !s.path) { s.sat = !!p.sit; z.near(s, { t: 'sc', a: 'anim', i: s.id, n: s.sat ? 'sit' : 'idle', s: s.sat ? 9e4 : 0.1 }); if (s.sat) chat(p, 'rest', 0.6, 20); } if (calm && now > s.idleAt) { s.idleAt = now + 55 + Math.random() * 70; chat(p, 'idle', 1, 14); } }
+  if (now > (s.slow || 0)) { s.slow = now + 1; const calm = now - (s.busy || 0) > 5; if (calm && s.hp < s.hpMax) { s.hp = Math.min(s.hpMax, s.hp + s.hpMax * 0.07); z.near(s, { t: 'hp', i: s.id, hp: Math.ceil(s.hp) }); } if (p.hp < p.hpMax * 0.3 && !p.dead) chat(p, 'low', 0.8, 30); if (!!p.sit !== !!s.sat && away2 < 3.4 && !s.path) { s.sat = !!p.sit; z.near(s, { t: 'sc', a: 'anim', i: s.id, n: s.sat ? 'sit' : 'idle', s: s.sat ? 9e4 : 0.1 }); if (s.sat) chat(p, 'rest', 0.6, 20); } if (calm && !p.dead && !p.z.hold) wander(p, s, now); }
   const heel = () => { if (away2 > 2.4 && !p.dead) w.chase(s, p, now, 1.6); else if (away2 < 0.85 && !s.path && !p.path) aside(); }, aside = () => { const q = Math.random() * 6.283, x = p.x + Math.cos(q) * 1.6, y = p.y + Math.sin(q) * 1.6; if (sight(z.m, s.x, s.y, x, y)) w.walk(s, [[x, y]]); }, M = book(p.c)[s.fel], ok = (m) => m && !m.dead && !m.gone && m.hp > 0 && m.z === z && w.hostile(s, m) && D(m, p) < 11; if (!M) return;
   let best = ok(p.tgt) && p.tgt.k === 'm' ? p.tgt : null; if (!best || (T.guard && !(best.tgt === p))) { let bd = 9; for (const m of z.mobs) if (m.tgt && (m.tgt === p || m.tgt === s || m.tgt.owner === p) && ok(m)) { const d = D(s, m) - (T.guard && m.tgt === p ? 4 : 0); if (d < bd) { bd = d; best = m; } } } s.tgt = best;
   if (best) { s.busy = now; if (s.sat) s.sat = false; } if (now > (s.think || 0)) { s.think = now + 0.45; for (const a of T.acts) if (a[0] <= M.b && now > (s.cds[a[1]] || 0) && (!best || a[4] === 'heal' || a[4] === 'healall' || D(s, best) < Math.max(T.reach, 5))) { if (act(w, s, a, best, now)) { s.cds[a[1]] = now + a[3] * (0.9 + Math.random() * 0.25); s.next = Math.max(s.next, now + 0.7); s.think = now + 1; w.halt(s); return; } } }

@@ -3,8 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { World, newChar } from '../shared/world.js';
-import { FELLOWS, FELLOW_IDS, meetFellow, warm, traitOf, need, CLOSE, book, fellowMods } from '../shared/fellows.js';
+import { FELLOWS, FELLOW_IDS, meetFellow, warm, traitOf, need, CLOSE, book, fellowMods, mood } from '../shared/fellows.js';
 import { TALES } from '../shared/tales/index.js';
+import { AT, OF, MOOD } from '../shared/banter.js';
 import { SKILLS } from '../shared/skills.js';
 import { ITEMS, describeMods } from '../shared/items.js';
 import { MAPS, buildMap, walkable, findPath } from '../shared/maps.js';
@@ -36,4 +37,11 @@ test('one at a time, and not where they have no business', () => {
 test('the save keeps them', () => { const { w, p } = hero(); meetFellow(p, 'morwen', 'stay'); warm(p, 60); const c = JSON.parse(JSON.stringify(p.snapshot())); w.leave(p); const w2 = new World(), q = w2.join(c, () => {}); for (let i = 0; i < 20; i++) w2.tick(0.1); assert.equal(q.c.x2.fel.morwen.e, 'stay'); assert.equal(q.fel && q.fel.fel, 'morwen'); });
 test('after supper, the others help a little from where they are', () => {
   const { p } = hero('vanguard', 70); for (const id of FELLOW_IDS) meetFellow(p, id); p.recv({ t: 'fellow', a: 'call', id: 'bo' }); const one = fellowMods(p); assert.deepEqual(one, traitOf('bo', book(p.c).bo).mods); p.c.x2.tale.ninthplace = { tenth: 1 }; const all = fellowMods(p); assert.equal(all.hpp, one.hpp); assert.ok(all.xpp > 0 || (all.vs && all.vs.boss > 0)); assert.ok(all.aspdp > 0 || all.critdmg > 0); for (const v of Object.values(all)) if (typeof v === 'number') assert.ok(v < 30); p.recv({ t: 'fellow', a: 'rest' }); assert.ok(fellowMods(p)); const T = TALES.ninthplace; assert.equal([T.after].flat().length, 8); assert.ok(!T.fellow);
+});
+
+test('they have something to say about places, about the weather, and about each other', () => {
+  for (const id of FELLOW_IDS) { assert.ok(Object.keys(AT[id]).length >= 14, id); for (const m in AT[id]) assert.ok(MAPS[m], m); for (const o of FELLOW_IDS) if (o !== id) assert.ok(OF[id][o], `${id} about ${o}`); for (const k in MOOD) assert.ok(MOOD[k][id], `${k} ${id}`); }
+  const { w, p } = hero('arcanist', 40, 'gloam'), out = [], push = p.send; p.send = (m) => { out.push(m); push.call(p, m); }; const said = () => out.filter((m) => m.t === 'say' && p.fel && m.i === p.fel.id).map((m) => m.m); meetFellow(p, 'bo'); meetFellow(p, 'morwen'); run(w, 9);
+  assert.ok(said().includes(AT.morwen.gloam), 'a word about home'); const n = out.length; p.c.x2.felOn = 'morwen'; run(w, 60); assert.equal(out.slice(n).filter((m) => m.m === AT.morwen.gloam).length, 0, 'and only once');
+  p.fel.quiet = 0; assert.ok(mood(p, 'loot', 1)); p.fel.quiet = 0; assert.ok(!mood(p, 'loot', 1), 'not every time'); let heard = 0; for (let i = 0; i < 60 && !heard; i++) { p.fel.idleAt = 0; p.fel.quiet = 0; run(w, 2); heard = said().includes(OF.morwen.bo); } assert.ok(heard, 'about Osgood'); assert.ok(!said().some((m) => m === OF.morwen.vex), 'and nothing about somebody whom you have not met');
 });

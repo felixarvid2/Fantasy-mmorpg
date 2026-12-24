@@ -1,5 +1,6 @@
 // Reactions. An element leaves its trace on a monster for a few seconds; a different element on top of it sets something off.
 // Fifteen pairs of elements, and two for those who would rather use an axe. Fellows, creatures and other players all count.
+import { mood } from './fellows.js';
 
 let count = () => {}; export const useReactCount = (f) => { count = f; }; // from systems.js, which would otherwise come along into the browser
 const R = (a, b, name, mult, say, o = {}) => ({ a, b, name, mult, say, ...o });
@@ -49,5 +50,5 @@ function go(w, a, p, b, id, mate = null) {
     const K = Q.mult * (0.8 + p.c.level / 55) * (mate ? 1.25 : 1); for (const e of L.slice(0, 8)) { if (e.hp <= 0 || e.dead) continue; w.strike(p, e, { mult: e === b ? K : K * 0.7, mag, sure: true, el: 'neutral', relic: true, k: 're' }); if (Q.st && e.hp > 0 && !e.dead) w.afflict(e, Q.st[0], Q.st[1], p); }
     if (Q.sp) { p.sp = Math.min(p.D.spMax, p.sp + p.D.spMax * Q.sp / 100); p.meHp(); }; if (Q.heal) for (const q of w.allies(p)) q.heal(q.hpMax * Q.heal / 100);
   } finally { w.reacting = false; }
-  for (const q of mate && mate.c && !mate.gone ? [p, mate] : [p]) { const X = q.c.x2, rx = (X.rx = X.rx || {}); rx[id] = (rx[id] || 0) + 1; count(q, 'react'); if (rx[id] === 1) { count(q, 'reactKinds', Object.keys(rx).length, true); q.send({ t: 'rx', k: id, n: Object.keys(rx).length }); q.dirty = true; } }
+  for (const q of mate && mate.c && !mate.gone ? [p, mate] : [p]) { const X = q.c.x2, rx = (X.rx = X.rx || {}); rx[id] = (rx[id] || 0) + 1; count(q, 'react'); mood(q, 'react', rx[id] === 1 ? 0.7 : 0.03); if (rx[id] === 1) { count(q, 'reactKinds', Object.keys(rx).length, true); q.send({ t: 'rx', k: id, n: Object.keys(rx).length }); q.dirty = true; } }
 }

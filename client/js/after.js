@@ -10,7 +10,7 @@ export const afterGame = {
   endSights() { this.ents.delete(-9000); const back = this.my || this.pos; this.leaveStage(); document.body.classList.remove('cine'); if (back) this.r.snapCam = true; },
   guests() { // called when a map opens and when a tale has been finished
     for (const [i, e] of this.ents) if (e.gst) this.ents.delete(i); const st = this.r.m && this.r.m.stage; if (st || !this.ext || !this.r.m) return;
-    guestsOn(this.mapId, this.ext.tale).forEach(([, , , x, y, s, n, lines, o = {}], i) => { const { until, prop, ...looks } = o, id = -1000 - i, base = prop ? { k: 'g', st1: 1, s: prop, lb: n } : { k: 'n', act: 1, n, d: [1, 2, 3][i % 3], hp: 1, mx: 1, ...(s ? { s } : {}), ...looks }; this.ents.set(id, { i: id, x, y, v: 2, u: 'Talk', gst: 1, lines, li: 0, fade: 1, scale: 1, anim: 'idle', at: 0, st: [], ...base }); }); this.rest();
+    guestsOn(this.mapId, this.ext.tale).forEach(([, , , x, y, s, n, lines, o = {}], i) => { const { until, prop, ...looks } = o, id = -1000 - i, base = prop ? { k: 'g', st1: 1, s: prop, lb: n, ...looks } : { k: 'n', act: 1, n, d: [1, 2, 3][i % 3], hp: 1, mx: 1, ...(s ? { s } : {}), ...looks }; this.ents.set(id, { i: id, x, y, v: 2, u: 'Talk', gst: 1, lines, li: 0, fade: 1, scale: 1, anim: 'idle', at: 0, st: [], ...base }); }); this.rest();
   },
   talkGuest(e) {
     if (D(e, this.my) > 3) { this.moveTo(e.x + 0.9, e.y + 0.9); this.guestWant = e.i; return; } const l = e.lines[e.li++ % e.lines.length], me = this.my, dx = me.x - e.x, dy = me.y - e.y, sx = dx - dy, sy = (dx + dy) / 2; e.d = (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8; e.say = { m: l, t: this.r.t + 2.6 + l.length * 0.05 };

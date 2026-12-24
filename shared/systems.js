@@ -4,7 +4,7 @@ import { dawnMods } from './dawn.js';
 import { chartDrop, hoardKill } from './charts.js';
 import { tickWanted, wantedKill, tellWanted } from './wanted.js';
 import { MOBS, MOB_IDS, ELITES } from './monsters.js';
-import { fellowMods, fellowKill, useFellowCount } from './fellows.js';
+import { fellowMods, fellowKill, useFellowCount, mood } from './fellows.js';
 import { useReactCount } from './react.js';
 import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_SPEED, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
 import { MAPS, findPath, walkable } from './maps.js';
@@ -175,7 +175,7 @@ export const OPS2 = {
   gather(p, m) { const n = p.z.ents.get(m.id); if (!n || n.k !== 'g' || !n.node) return; const S = NODES[n.s], T = p.c.x2.trade[S[1]]; if (T[0] < S[2]) return p.note(`Needs ${TRADES[S[1]]} level ${S[2]}.`, 'warn'); if (p.sit) p.setSit(false); unmount(p); endWork(p); p.tgt = null; p.intent = null; p.work = { id: n.id, on: 0 }; const at = n.sx ? [n.sx, n.sy] : [n.x, n.y]; if (Math.hypot(p.x - at[0], p.y - at[1]) >= (n.sx ? 0.9 : 1.6)) { const path = findPath(p.z.m, p.x, p.y, ...at); p.w.walk(p, path); } },
   reel(p, m, now) {
     const k = p.work, n = k && p.z.ents.get(k.id); if (!k || !k.on || !n || n.s !== 'fish') return; if (!k.bite) { p.note('Too early. The float had not moved.', 'warn'); return endWork(p); }
-    const T = p.c.x2.trade.fish, r = Math.random(); if (r < 0.02 + T[0] * 0.001) yieldOf(p, 'pearl', 1, 'fish', 60); else if (r < 0.085 && p.c.level >= 5) { yieldOf(p, 'chart', 1, 'fish', 40); p.note('A bottle, with something rolled up in it.', 'good'); } else if (r < 0.13) { yieldOf(p, 'm_machine', 1); p.note('An old boot. A mechanical one.', 'info'); } else { const f = fishFor(p.z, T[0]); yieldOf(p, f, now - k.from < 0.45 ? 2 : 1, 'fish', 26 + FISH.indexOf(f) * 12); }
+    const T = p.c.x2.trade.fish, r = Math.random(); if (r < 0.02 + T[0] * 0.001) yieldOf(p, 'pearl', 1, 'fish', 60); else if (r < 0.085 && p.c.level >= 5) { yieldOf(p, 'chart', 1, 'fish', 40); p.note('A bottle, with something rolled up in it.', 'good'); } else if (r < 0.13) { yieldOf(p, 'm_machine', 1); p.note('An old boot. A mechanical one.', 'info'); } else { const f = fishFor(p.z, T[0]); yieldOf(p, f, now - k.from < 0.45 ? 2 : 1, 'fish', 26 + FISH.indexOf(f) * 12); mood(p, 'fish', 0.5, 400); }
     p.z.near(p, { t: 'fx', k: 'splash', i: p.id, b: 0, x: n.x, y: n.y }); endWork(p); if (--n.left <= 0) { p.z.remove(n, 1); p.z.regrow.push({ s: 'fish', t: now + 40 + Math.random() * 40 }); }
   },
   craft(p, m) {
