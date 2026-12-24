@@ -1,6 +1,6 @@
 // The authoritative world simulation. It has no I/O: a host (the Node server, or the page itself in
 // solo mode) feeds it messages through Player.recv and gets messages back through the send callback.
-import { LINES, ALL_LINES, LINE_IDS, EVOLVE_BASE, TIERS, CALL, JOB_CAP, BASE_CAP, HAIR_COLORS, DYE_COLORS, formName, traits, trOf } from './classes.js';
+import { LINES, ALL_LINES, LINE_IDS, EVOLVE_BASE, TIERS, CALL, JOB_CAP, BASE_CAP, HAIR_COLORS, DYE_COLORS, formName, traits, trOf, dealOf } from './classes.js';
 import { touch, ail } from './react.js';
 import { SKILLS, STATUS, lv, skillSp, skillCd, skillCast, canLearn } from './skills.js';
 import { MOBS } from './monsters.js';
@@ -206,11 +206,11 @@ export class World {
   face(a, b) { a.d = dirOf(b.x - a.x, b.y - a.y); }
   strike(a, b, o = {}) { // one attack or skill on one target, possibly several hits
     const A = this.combat(a), B = this.combat(b), hits = o.hits || 1, el = o.el || (a.k === 'm' ? a.el : A.endow) || 'neutral', list = [], frozen = !!(b.st && b.st.freeze), slept = !!(b.st && b.st.sleep); if (slept) this.cure(b, 'sleep');
-    let crit = false, any = false;
+    let crit = false, any = false; const hero = b.k === 'm' && !a.fel ? (a.k === 'p' ? a : a.owner && a.owner.k === 'p' ? a.owner : null) : null, deal = hero ? dealOf(hero.c) : 1;
     for (let i = 0; i < hits; i++) {
       const cr = !o.mag && Math.random() * 100 < (A.crit || 1) + (o.crit || 0); const blind = a.st && a.st.blind ? 30 : 0;
       if (!cr && !o.mag && !o.sure && Math.random() > hitChance(A.hit - blind, B.flee)) { list.push(0); continue; }
-      let mult = o.mult || 1; if (o.execute) mult *= 1 + o.execute * (1 - b.hp / b.hpMax) * 1.6; if (o.bonus && b.st && o.bonus[0].some((x) => b.st[x])) mult *= 1 + o.bonus[1] / 100; if (A.rage && a.k === 'p') mult *= 1 + A.rage / 100 * (1 - a.hp / a.hpMax); if (b.st && b.st.mark) mult *= 1.2; if (b.guard > this.now) mult *= 0.2; if (b.fel) mult *= o.k === 'slam' ? 0.45 : 0.8;
+      let mult = (o.mult || 1) * deal; if (o.execute) mult *= 1 + o.execute * (1 - b.hp / b.hpMax) * 1.6; if (o.bonus && b.st && o.bonus[0].some((x) => b.st[x])) mult *= 1 + o.bonus[1] / 100; if (A.rage && a.k === 'p') mult *= 1 + A.rage / 100 * (1 - a.hp / a.hpMax); if (b.st && b.st.mark) mult *= 1.2; if (b.guard > this.now) mult *= 0.2; if (b.fel) mult *= o.k === 'slam' ? 0.45 : 0.8;
       let d = damage(A, { ...B, el: b.k === 'm' ? (b.st.freeze ? 'frost' : b.el) : 'neutral', race: b.k === 'm' ? b.race : 'humanoid', boss: b.boss, hp: b.hp }, { mult, mag: o.mag, el, crit: cr });
       if (a.k !== 'm' && b.k === 'p') d = Math.max(1, Math.floor(d * duelScale(a, b))); // PvP damping
       list.push(d); crit = crit || cr; any = true;

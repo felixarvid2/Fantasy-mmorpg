@@ -122,5 +122,8 @@ export function traits(c) {
   const w = (/^w_([a-z]+)_/.exec(c.equip?.weapon?.id || '') || [])[1] || 'sword'; if (KIND[`n${w}`]) return KIND[`n${w}`];
   const W = byWeapon[w] || LINES.vanguard; return (KIND[`n${w}`] = { ...LINES.novice, range: W.range, magic: W.magic, dexAtk: W.dexAtk, aspd: (1.05 + W.aspd) / 2 });
 }
+// Against monsters some roads used to be worth twice as much as others. This evens the worst of it out, from the second form on (measured over ten minutes of fighting at levels 30, 48, 62 and 78). Duels have a scale of their own.
+const DEAL = { vanguard: [1.3, 1.1], arcanist: [0.92, 1], strider: [1.25, 1.3], shade: [1.25, 1.3], acolyte: [1.35, 1], tinker: [0.88, 0.75], minstrel: [1.15, 1.3], caller: [1, 1], gunner: [1, 0.88], summoner: [0.72, 0.9], novice: [1.12, 1.12] };
+export const dealOf = (c) => (c.tier < 2 ? 1 : DEAL[c.line][c.br ? 1 : 0]);
 export const HAIR_COLORS = ['Chestnut', 'Gold', 'Raven', 'Crimson', 'Silver', 'Azure', 'Mint', 'Violet'];
 export const DYE_COLORS = ['Class', 'Scarlet', 'Amber', 'Moss', 'Teal', 'Cobalt', 'Violet', 'Rose'];
