@@ -3,6 +3,7 @@ import { drawFurniture } from './home.js';
 import { drawStageProp } from './stage.js';
 import { piece } from '../shared/home.js';
 import { A, canvas, monsterSheet, npcSheet, heroSheet, drawHat, drawMount, drawFx } from './assets.js';
+import { drawGig } from './busk.js';
 import { TERRAIN, LIQUIDS, LIQ0, hash } from '../shared/maps.js';
 import { sky, weatherAt } from '../shared/sky.js';
 import { ITEMS, NODES } from '../shared/items.js';
@@ -263,6 +264,7 @@ export class Renderer {
       else if (e.k === 'g') { if (e.rf) this.text('Rift', x, top - 4, '#e2b0ff', 14); else if (hov) this.text(nodeName(e.s, e), x, top - 4, '#fff3c9', 12); }
       else if (e.k === 's') { if (!e.w || e.hp < e.mx || hov) this.bar(x, y + 8, 34, e.hp / e.mx, e.w ? '#7df0c8' : '#ffc04a', 3); } else if (e.k === 'd' && hov) this.text(e.label, x, y - 30 * this.k, e.rare || '#ffffff', 12);
       if (e.cast) { const f = (this.t - e.cast.t) / e.cast.d; if (f >= 1) e.cast = null; else { this.bar(x, top - 10, 54, f, '#8dffb0', 5); this.text(e.cast.n, x, top - 15, '#e9fff0', 11); } }
+      if (e.gig) drawGig(this, e, x, y, top);
       if (e.say) { if (this.t > e.say.t) e.say = null; else this.bubble(e.say.m, x, top - (e.cast ? 34 : 14)); } if (e.emo) { if (this.t > e.emo.t) e.emo = null; else { const o = this.o, d = this.dpr; o.font = `${30 * d}px sans-serif`; o.textAlign = 'center'; o.fillStyle = '#fff'; o.fillText(e.emo.m, x * d, (top - 10 - Math.min(8, (this.t - e.emo.s) * 60)) * d); } }
     }
   }

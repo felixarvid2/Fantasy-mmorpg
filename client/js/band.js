@@ -1,5 +1,5 @@
 // The band. Tone.js plays every instrument once, off-line, into samples; the songs are then played from those, which is light work even for a phone.
-import { SONGS, compose, clash, nightly, fanfare } from './score.js';
+import { SONGS, compose, clash, nightly, fanfare } from '../shared/score.js';
 const mtof = (m) => 440 * 2 ** ((m - 69) / 12), RATE = 32000;
 let Tone = null, loading = null; const load = () => (loading ||= (globalThis.TONE_SILENCE_LOGGING = true, import('../vendor/Tone.js').then(() => { Tone = globalThis.Tone; Tone.setContext(new Tone.OfflineContext(1, 0.1, RATE)); })));
 
@@ -46,8 +46,9 @@ export const bank = new Map(); let line = Promise.resolve(); const queue = (f) =
 const level = (a) => { let best = 0; const w = Math.floor(RATE * 0.08); for (let i = 0; i + w / 2 < a.length; i += w >> 1) { let q = 0; const e = Math.min(a.length, i + w); for (let j = i; j < e; j++) q += a[j] * a[j]; best = Math.max(best, q / (e - i)); } return Math.sqrt(best); };
 const tidy = (a, want, peak) => { const r = level(a) || 1; let top = 0; for (const v of a) top = Math.max(top, Math.abs(v)); const g = Math.min(want / r, peak / (top || 1)), n = a.length, fade = Math.min(n, Math.floor(RATE * 0.03)); for (let i = 0; i < n; i++) a[i] *= g * (i > n - fade ? (n - i) / fade : 1); return a; };
 const keep = (ac, a) => { const b = ac.createBuffer(1, a.length, RATE); b.copyToChannel(a, 0); return b; };
+const WIDE = new Set(['strings', 'choir', 'dark', 'organ', 'drone', 'synpad', 'brass2', 'sub', 'cello', 'round']);
 export async function record(ac, name, notes) {
-  const X = I[name] || I.flute, key = (m) => `${name}:${m}`; notes = notes.filter((m) => !bank.has(key(m))); if (!notes.length) return; const len = X.len || 4.4;
+  const X = I[name] || I.flute, key = (m) => `${name}:${m}`; notes = notes.filter((m) => !bank.has(key(m))); if (!notes.length) return; const len = X.len || (WIDE.has(name) ? 4.4 : 3.3);
   if (X.own) { for (const m of notes) bank.set(key(m), keep(ac, tidy(X.own(mtof(m), len), 0.2, 0.9))); return; }
   await load(); const gap = len + 0.15, buf = await Tone.Offline(({ destination }) => X.play(notes.map((m, i) => ({ f: mtof(m), t: i * gap + 0.005, d: X.sus ? len - 0.2 : len * 0.9 })), destination), gap * notes.length, 1, RATE), all = buf.getChannelData(0); notes.forEach((m, i) => bank.set(key(m), keep(ac, tidy(all.slice(Math.floor(i * gap * RATE), Math.floor((i * gap + len) * RATE)), 0.2, 0.9)))); buf.dispose();
 }
@@ -89,3 +90,24 @@ export async function flourish(ac, out, room, id, k) { // a few bars over the to
   const S = SONGS[(id || 'town').replace('*', '')] || SONGS.town, N = fanfare(S, k), W = k === 'find' || k === 'tale' || k === 'fail' ? SOFT : BRASS, need = {}; for (const n of N) (need[W[n.p][0]] ||= new Set()).add(grid(n.m)); for (const [name, g] of Object.entries(need)) await queue(() => record(ac, name, [...g])); if (!out) return; const t0 = ac.currentTime + 0.03, u = 0.15;
   for (const n of N) { const [name, v] = W[n.p], g = grid(n.m), s = ac.createBufferSource(), a = ac.createGain(), w = ac.createGain(), t = t0 + n.t * u, e = t + n.d * u; s.buffer = bank.get(`${name}:${g}`); if (!s.buffer) continue; s.playbackRate.value = 2 ** ((n.m - g) / 12); a.gain.setValueAtTime(v * n.v, t); a.gain.setValueAtTime(v * n.v, e); a.gain.exponentialRampToValueAtTime(0.0006, e + 0.4); w.gain.value = 0.5; s.connect(a); a.connect(out); a.connect(w); w.connect(room); s.start(t); s.stop(e + 0.45); }
 }
+
+// ---- somebody playing in the street
+const SPAN = { whistle: [72, 96], flute: [60, 91], ocarina: [60, 88], trumpet: [53, 82], violin: [55, 93], theremin: [50, 88], upright: [26, 50], guitar: [40, 80], harp: [36, 90], piano: [28, 98], marimba: [45, 90], musicbox: [60, 98], accordion: [48, 86], glass: [55, 90] };
+export const fold = (v, m) => { const [a, b] = SPAN[v] || [36, 96]; while (m < a) m += 12; while (m > b) m -= 12; return m; };
+const PART = { lead: ['lead'], comp: ['comp'], bass: ['bass'], lead2: ['lead2'], pad: ['pad'], drum: ['drum'], solo: ['lead', 'comp', 'bass'] };
+const pipe = (ac, out, room) => { const g = ac.createGain(), p = ac.createStereoPanner(), w = ac.createGain(); g.gain.value = 0; w.gain.value = 0.35; g.connect(p); p.connect(out); p.connect(w); w.connect(room); return { g, p }; };
+const hitNote = (ac, to, v, m, t, d, vel) => {
+  const s = ac.createBufferSource(), a = ac.createGain(); if (v === 'drums') { if (!D[m]) return; s.buffer = bank.get(`drum:${m}`); if (!s.buffer) return; a.gain.value = D[m][1] * vel * 0.8; s.connect(a); a.connect(to); s.start(t); return; }
+  const g = grid(m); s.buffer = bank.get(`${v}:${g}`); if (!s.buffer) return; s.playbackRate.value = 2 ** ((m - g) / 12); const e = t + (I[v].sus ? d : Math.max(0.35, d)), r = I[v].sus ? 0.12 : 0.4; a.gain.setValueAtTime(vel, t); a.gain.setValueAtTime(vel, e); a.gain.exponentialRampToValueAtTime(0.0008, e + r); s.connect(a); a.connect(to); s.start(t); s.stop(e + r + 0.02);
+};
+export class Gig {
+  constructor(ac, out, room, S, role, voice, shift, el) {
+    if (role === 'drum' && S.drums === 'none') S = { ...S, drums: 'soft' }; const C = compose(S), P = PART[role] || PART.lead; let N = C.notes.filter((n) => P.includes(n.p)); if (role === 'pad') N = N.filter((n, i) => i % 3 !== 1); this.ac = ac; this.spb = 60 / S.bpm; this.voice = voice; this.i = 0; this.pp = pipe(ac, out, room);
+    this.N = N.map((n) => (n.p === 'drum' ? n : { ...n, m: fold(voice, n.m + (n.p === 'bass' && role === 'solo' ? 12 : shift)), v: n.v * (role === 'solo' ? { lead: 0.5, comp: 0.36, bass: 0.36 }[n.p] : 0.55) })).sort((a, b) => a.t - b.t); this.t0 = ac.currentTime + 0.12 - el / 1000; this.end = this.t0 + C.beats * this.spb; this.ready = learn(ac, voice, this.N.map((n) => n.m));
+  }
+  run(until) { const now = this.ac.currentTime; for (; this.i < this.N.length; this.i++) { const n = this.N[this.i], t = this.t0 + n.t * this.spb; if (t > until) break; if (t >= now - 0.03) { hitNote(this.ac, this.pp.g, this.voice, n.m, Math.max(now, t), n.d * this.spb, n.v); this.beat = t; } } }
+  at(gain, pan) { this.pp.g.gain.setTargetAtTime(gain, this.ac.currentTime, 0.15); this.pp.p.pan.setTargetAtTime(pan, this.ac.currentTime, 0.15); }
+  stop() { this.pp.g.gain.cancelScheduledValues(this.ac.currentTime); this.pp.g.gain.setTargetAtTime(0, this.ac.currentTime, 0.08); setTimeout(() => this.pp.p.disconnect(), 1500); }
+}
+export async function learn(ac, voice, ms) { if (voice === 'drums') { for (const k of Object.keys(D)) await queue(() => hit(ac, k)); return; } STAY.add(voice); const G = [...new Set(ms.map(grid))]; for (let i = 0; i < G.length; i += 3) await queue(() => record(ac, voice, G.slice(i, i + 3))); } // the first notes first
+export const jam = (ac, out, room) => { const pp = pipe(ac, out, room); return { note(v, m, t, vel = 0.5) { hitNote(ac, pp.g, v, m, Math.max(ac.currentTime, t), I[v] && I[v].sus ? 0.42 : 1, vel); }, at(gain, pan) { pp.g.gain.setTargetAtTime(gain, ac.currentTime, 0.05); pp.p.pan.value = pan; }, off() { pp.p.disconnect(); } }; };

@@ -11,6 +11,7 @@ import { weatherAt } from './sky.js';
 import { mobXp } from './formulas.js';
 import { keepMods, tickKeep } from './realm.js';
 import { press, albumMods } from './album.js';
+import { tickGig } from './busk.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -72,7 +73,7 @@ export function makeElite(e) {
 }
 export function tickPlayer2(w, p, now, slow) {
   if (p.work) work(w, p, now);
-  if (!slow) return; if (p.dirty) sendExt(p);
+  if (!slow) return; if (p.dirty) sendExt(p); tickGig(w, p, now, count);
   const x = p.c.x2, pet = x.pets[x.pet]; if (pet && pet.b >= 5 && !p.dead) { let b = null, bd = 6; for (const d of p.z.drops) if (d.owner === p.c.name) { const q = dist(p, d); if (q < bd) { bd = q; b = d; } } if (b && p.c.inv.length < 118) { p.z.near(p, { t: 'fetch', i: p.id, d: b.id }); p.pickup(b); } }
 }
 export function tickWorld(w, now) { // once a second

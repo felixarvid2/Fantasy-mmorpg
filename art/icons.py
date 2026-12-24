@@ -1,6 +1,9 @@
 """Item and skill icons (40x40), sculpted with the same pipeline. z = right, y = up, x = towards the viewer."""
+import sys
+
 import kit
 import headgear
+import instruments
 import mounts
 from kit import *
 
@@ -674,7 +677,7 @@ RELIC = dict(sword=("gold", "white"), staff=("dark", "violet"), bow=("white", "a
 
 def names():
     out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)] + [f"relic:{g}" for g in RELIC]
-    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES]))
+    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES] + [f"ins:{n}" for n in instruments.NAMES]))
 
 
 def build(name):
@@ -684,6 +687,8 @@ def build(name):
         headgear.hat(m, b)
     elif a == "mnt":
         mounts.mount(m, b)
+    elif a == "ins":
+        instruments.make(m, b)
     elif a == "s":
         SKILL[b](m)
     elif a == "credits":
@@ -723,7 +728,12 @@ def one(name):
     return name, sprite(build(name), MATS, PAL, (SIZE, SIZE), SIZE / 2, yaw=72.0, ss=3)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "see":  # python3 icons.py see out.png name...
+    got = dict(one(n) for n in names() if n.split(":")[0] in sys.argv[3:])
+    im = Image.fromarray(np.concatenate([np.concatenate([v, np.zeros((SIZE, 2), np.uint8)], 1) for v in got.values()], 1), "P")
+    im.putpalette(lut(PAL).tobytes())
+    im.convert("RGB").resize((im.width * 3, im.height * 3), 0).save(sys.argv[2])
+elif __name__ == "__main__":
     fr = dict(parallel(one, names()))
     keys, W = names(), 24
     canvas = np.zeros((SIZE * math.ceil(len(keys) / W), SIZE * W), np.uint8)

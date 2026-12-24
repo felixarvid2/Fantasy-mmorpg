@@ -26,8 +26,8 @@ export function sfx(n, gap = 0.04) { if (!ac || ac.state !== 'running' || vol.sf
 const CHEER = { level: 'level', evolve: 'evolve', die: 'fail', rare: 'find' };
 
 // ---- music: the songs are in score.js, and the band that plays them in band.js
-import { FANFARE, SONGS } from './score.js';
-import { Deck, flourish, hall, rehearse, warmup } from './band.js';
+import { FANFARE, SONGS } from '../shared/score.js';
+import { Deck, Gig, flourish, hall, jam, learn, rehearse, warmup } from './band.js';
 export const THEMES = Object.keys(SONGS).filter((k) => k !== 'haven'), TUNE_NAME = (k) => (SONGS[k.replace('*', '')] || SONGS.field).name + (k.endsWith('*') ? ', by night' : '');
 let dark = false, theme = null, deck = null, room = null, want = 0, heatT = 0, call = 0;
 export const probe = () => ({ ac, musBus, deck, theme, heat: want });
@@ -38,7 +38,12 @@ const kept = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const heard = new Set(kept('hs.heard', [])); let pin = kept('hs.pin', null), around = 'field'; export const songbook = () => ({ heard, pin }), pinned = (k) => { pin = k && k !== pin ? k : null; put('hs.pin', pin); play(pin || around); };
 export function dusk(on) { if (on === dark) return; dark = on; if (ac && theme === around && !pin) cue(); }
 export function cheer(k) { if (!ac || ac.state !== 'running' || vol.sfx <= 0 || !FANFARE[k]) return; if (!room) { room = hall(ac); room.connect(musBus); } fan ||= (() => { const g = ac.createGain(); g.connect(ac.destination); return g; })(); fan.gain.value = vol.sfx * 0.8; musBus.gain.setTargetAtTime(vol.music * 0.35, ac.currentTime, 0.12); musBus.gain.setTargetAtTime(vol.music, ac.currentTime + 2.2, 0.8); flourish(ac, fan, room, deck && deck.id, k).catch(() => {}); }
-let fan = null;
+let fan = null, stageBus = null, quiet = false;
+// people playing in the street: loud when you stand in front of them, and the band goes home for a while
+const street = () => { if (!room) { room = hall(ac); room.connect(musBus); } if (!stageBus) { stageBus = ac.createGain(); stageBus.connect(ac.destination); } stageBus.gain.value = Math.max(vol.sfx, vol.music) * 0.9; return stageBus; };
+export const canPlay = () => !!ac && ac.state === 'running', clockNow = () => (ac ? ac.currentTime : 0);
+export const newGig = (S, role, voice, shift, el) => new Gig(ac, street(), room, S, role, voice, shift, el), newJam = () => jam(ac, street(), room), practise = (v, ms) => (ac ? learn(ac, v, ms) : Promise.resolve());
+export function hushBand(on) { if (!ac || on === quiet) return; quiet = on; musBus.gain.setTargetAtTime(on ? vol.music * 0.06 : vol.music, ac.currentTime, on ? 0.4 : 1.2); }
 export function area(k) { around = k; play(pin || k); } // the music of the place, unless you have picked your own
 async function cue() {
   const id = theme === 'none' || !theme ? null : (SONGS[theme] ? theme : 'field') + (dark && theme === around ? '*' : ''), me = ++call; if (deck && deck.id === id) return; if (deck) { deck.stop(id ? 1.6 : 0.9); deck = null; } if (!id || vol.music <= 0) return;
