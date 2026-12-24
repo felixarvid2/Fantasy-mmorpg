@@ -10,6 +10,7 @@ import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, ma
 import { gearMods, trigger } from './relics.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
+import { tickGlide } from './glide.js';
 import { NINE_OPS, tickNines } from './nines.js';
 import { STAGE_OPS, taleSpots, lockedOut } from './stage.js';
 import { openHappening, tickHappen } from './happen.js';
@@ -267,6 +268,7 @@ export class World {
     this.tickStatus(p, now); if (p.dead) return;
     let changed = false; for (const k in p.buffs) if (p.buffs[k].until <= now) { delete p.buffs[k]; changed = true; if (k === 'cloak') p.unhide(); p.z.near(p, { t: 'bf', i: p.id, k, on: 0 }); }
     if (changed) p.recompute(true);
+    if ((p.glide || p.z.m.pads) && tickGlide(this, p, now)) return;
     if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy) this.portal(p, now); }
     if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt) this.autoAttack(p, now);
     tickPlayer2(this, p, now, slow);
@@ -444,7 +446,7 @@ export class Player {
     let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || (z.def.pvp && !z.keep))) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
     if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
     Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); const fresh = !z.inst && !this.c.visited.includes(map); if (fresh) { this.c.visited.push(map); if (this.arrivals !== false) this.grace = this.w.now + 20; }
-    this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
+    this.glide = null; this.padOff = null; this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
     for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
   }
   heal(a, quiet) { if (this.dead) return; a = Math.floor(a); const before = this.hp; this.hp = Math.min(this.hpMax, this.hp + a); if (!quiet || this.hp > before) this.z.near(this, { t: 'heal', i: this.id, a, hp: Math.ceil(this.hp), q: quiet ? 1 : 0 }); if (this.hp !== before) this.meHp(); }

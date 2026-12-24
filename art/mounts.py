@@ -90,9 +90,26 @@ def mount(m, n):
         m.box((0.36, 0.08, 0), (0.04, 0.09, 0.21), "rose", r=0.04)
         m.ellipsoid((-0.42, 0.19, 0), (0.13, 0.12, 0.17), "moss", k=0.02)
         m.sphere((0.42, 0.17, 0), 0.05, "amber")
+    elif n == "basket":                                    # a balloon basket that has got rid of the balloon
+        m.box((0, 0.02, 0), (0.36, 0.13, 0.27), "wood", r=0.07)
+        for y in (-0.05, 0.05):
+            for s in (-1, 1):
+                m.box((0, y, 0.275 * s), (0.33, 0.022, 0.012), "amber", r=0.008)
+                m.box((0.365 * s, y, 0), (0.012, 0.022, 0.24), "amber", r=0.008)
+        m.box((0, 0.15, 0), (0.4, 0.03, 0.31), "gold", r=0.03)
+        for s in (-1, 1):
+            for x in (-0.24, 0.24):
+                m.ellipsoid((x, 0.0, 0.33 * s), (0.07, 0.1, 0.06), "white")
+            m.capsule((-0.36, 0.1, 0.2 * s), (-0.62, 0.22, 0.34 * s), 0.02, None, "gold")
+            m.box((-0.66, 0.2, 0.36 * s), (0.07, 0.11, 0.012), "rose", r=0.01)
+        m.capsule((0.4, 0.12, 0), (0.72, 0.16, 0), 0.026, 0.02, "gold")
+        for q in range(4):
+            a = q * 1.5708 + 0.5
+            m.capsule((0.72, 0.16, 0), (0.73, 0.16 + 0.19 * math.sin(a), 0.19 * math.cos(a)), 0.035, 0.05, "white" if q % 2 else "rose")
+        m.sphere((0.75, 0.16, 0), 0.04, "amber")
 
 
-NAMES = "board leaf rug cloud manta tome comet sleigh".split()
+NAMES = "board leaf rug cloud manta tome comet sleigh basket".split()
 SIZE, FOOT = (124, 84), 38
 BIG = kit.PPU * 1.3  # mounts are drawn a little larger than life so they read under the rider
 

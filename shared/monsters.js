@@ -151,6 +151,17 @@ const M = {
   coffinwalk: ['Walking Casket', 59, 'undead', 'neutral', 'M', { hp: 1.6, def: 2.4, atk: 1.4, spd: 0.8, xp: 1.6 }, ['armor', { dmgred: 4, hp: 200 }]],
   sexton: ['Restless Sexton', 60, 'undead', 'terra', 'M', { ag: 1, as: 1, hp: 1.6, def: 1.8, atk: 1.35, xp: 1.5 }, ['weapon', { atk: 34, str: 3 }]],
   pumpkinregent: ['The Pumpkin Regent', 62, 'plant', 'fire', 'L', { boss: 1, hp: 36, atk: 1.7, def: 2.6, spd: 0.95, rg: 2.8, xp: 47, slam: { every: 5, r: 4.5, mult: 2.05, el: 'fire' }, adds: ['pumpling', 6] }, ['head', { atkp: 6, matkp: 6, luk: 8 }]],
+  // Kitefall Isles
+  kiteling: ['Loose Kite', 46, 'spirit', 'light', 'S', { fly: 1, ag: 1, spd: 1.5, hp: 0.85 }, ['boots', { movep: 4, flee: 8 }]],
+  stormgoat: ['Storm Ram', 47, 'beast', 'volt', 'M', { ag: 1, spd: 1.35, atk: 1.25, hp: 1.15, st: ['stun', 0.08, 1] }, ['head', { str: 5, hit: 6 }]],
+  bellowbird: ['Bellowstork', 48, 'beast', 'neutral', 'M', { rg: 5, ag: 1, atk: 1.15, st: ['silence', 0.18, 2] }, ['weapon', { atkp: 3, matkp: 3 }]],
+  balloonsquid: ['Balloon Squid', 48, 'beast', 'fire', 'M', { fly: 1, spd: 0.85, hp: 1.35, rg: 2.4, st: ['burn', 0.2, 4] }, ['armor', { hpp: 5, res: { fire: 8 } }]],
+  weathercock: ['Weathercock', 49, 'machine', 'light', 'M', { ag: 1, as: 1, spd: 1.2, atk: 1.2, def: 1.5 }, ['accessory', { crit: 6, flee: 6 }]],
+  skycorsair: ['Sky Corsair', 50, 'humanoid', 'fire', 'M', { ag: 1, as: 1, hp: 1.3, atk: 1.25, spd: 1.15, xp: 1.2 }, ['weapon', { atk: 26, luk: 4 }]],
+  skygunner: ['Corsair Gunner', 51, 'humanoid', 'volt', 'M', { ag: 1, as: 1, rg: 7, atk: 1.2 }, ['weapon', { critdmg: 12, hit: 10 }]],
+  thunderdrum: ['Thunderdrum', 51, 'spirit', 'volt', 'M', { ag: 1, rg: 4, mg: 1, atk: 1.25, hp: 1.3, spd: 0.8, st: ['stun', 0.1, 1.2] }, ['armor', { mdef: 14, res: { volt: 14 } }]],
+  draganchor: ['Loose Anchor', 52, 'golem', 'terra', 'L', { hp: 2, def: 2.4, spd: 0.7, atk: 1.4, xp: 1.7 }, ['armor', { def: 15, vit: 4 }]],
+  windrose: ['Old Mother Windrose', 55, 'beast', 'neutral', 'L', { boss: 1, fly: 1, hp: 33, atk: 1.65, def: 2.4, spd: 0.9, rg: 3, xp: 41, slam: { every: 5.2, r: 4.6, mult: 2.05, el: 'neutral' }, adds: ['kiteling', 5] }, ['cloak', { movep: 8, flee: 14, hpp: 5 }]],
   // Lanternfall
   snowling: ['Snowling', 32, 'spirit', 'frost', 'M', { spd: 1.05, st: ['freeze', 0.12, 1.5] }, ['armor', { res: { frost: 8 }, hp: 60 }]],
   bauble: ['Bauble', 33, 'spirit', 'light', 'S', { spd: 1.35, hp: 0.85, ag: 1 }, ['accessory', { luk: 3, flee: 5 }]],

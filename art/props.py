@@ -12,6 +12,7 @@ RAMP = dict(
     wall=(75, 6, (0.45, 0.93), 0.04), gold=(80, 5, (0.42, 0.93), 0.125), dark=(270, 4, (0.13, 0.34), 0.03), cloth=(320, 5, (0.34, 0.76), 0.15),
     blossom=(355, 7, (0.4, 0.9), 0.12), jungle=(155, 7, (0.17, 0.62), 0.12), moss=(125, 6, (0.24, 0.6), 0.1), coral=(20, 6, (0.4, 0.86), 0.16), brass=(72, 7, (0.26, 0.9), 0.1),
     slate=(230, 7, (0.2, 0.66), 0.05), copper=(170, 7, (0.28, 0.76), 0.08), marble=(80, 7, (0.46, 0.98), 0.018), vine=(135, 5, (0.22, 0.58), 0.12), brick=(35, 7, (0.24, 0.66), 0.08), dream=(285, 7, (0.24, 0.86), 0.09), paper=(85, 5, (0.55, 0.96), 0.04),
+    cloud=(250, 8, (0.62, 1.0), 0.045),
     cyan=(205, 5, (0.45, 0.96), 0.14), violet=(310, 5, (0.4, 0.92), 0.17), lime=(140, 5, (0.45, 0.95), 0.17), amber=(65, 5, (0.5, 0.95), 0.15), rose=(355, 5, (0.45, 0.9), 0.17),
 )
 PALETTES = [set("bark leaf leaf2 pine snow stone gold cyan violet lime amber rose cloth".split())]
@@ -603,5 +604,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import stagecraft as village                             # registers the later sets and renders everything
+    import isles as village                                  # registers the later sets and renders everything
     village.base.main(sys.argv[1:])

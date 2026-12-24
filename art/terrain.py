@@ -360,6 +360,7 @@ TEX = {
     "boards": lambda: boards(29), "dreamf": lambda: dreamfloor(30), "wetsand": lambda: soil(72, 41, (0.44, 0.7), 0.055, 40, 0.2), "azure": lambda: grass(200, 42, (0.36, 0.72), 0.09, dots=(255, 190, 230), dry=225), "asphalt": lambda: asphalt(51), "tilework": lambda: plates(300, 52, (0.18, 0.46), 0.04, 0.5, glow=(255, 96, 170)), "mosaic": lambda: mosaic(53), "reef": lambda: grass(190, 54, (0.3, 0.6), 0.08, dots=(255, 150, 130), dry=30), "keepstone": lambda: paving(255, 55, (0.26, 0.64), 0.03, 0.5, (0.5, 1.0), moss=140),
     "gloamgrass": lambda: grass(318, 61, (0.24, 0.5), 0.055, dots=(255, 170, 80), dry=60), "gravesoil": lambda: soil(20, 62, (0.2, 0.42), 0.035, 46), "oldcobble": lambda: cobble(290, 63, (0.26, 0.62), 0.03, n=170, gap=0.05, tint=(110, 84, 60)),
     "field": lambda: soil(48, 43, (0.26, 0.52), 0.07, 20, 0.55),
+    "skygrass": lambda: grass(118, 64, (0.44, 0.8), 0.115, dots=(255, 250, 235), dry=98), "skystone": lambda: paving(82, 65, (0.5, 0.88), 0.028, 0.5, (0.5, 0.5, 1.0), moss=128),
 }
 
 

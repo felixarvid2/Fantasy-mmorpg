@@ -1,6 +1,8 @@
 // What is left behind when a tale is over: people who turn up in the world, and things that are said about you.
 // GUESTS: [tale, endings, map, x, y, sprite, name, lines, extra looks]. GOSSIP: npc -> [tale, ending, line].
 export const GUESTS = [
+  ['string', ['lunch'], 'isles', 27.5, 47.5, 'kid2', 'Tam', ['It is only a short visit. There is PUDDING.', 'She is teaching me to make a kite. I am teaching her to stand on her hands.', 'I grew! Look! ...No? Not even a bit?'], { sc: 0.85 }],
+  ['whale', ['lamp', 'down'], 'vael', 20.5, 26.5, 'windle', 'Nan Windle', ['Seven o\'clock. You watch.', 'You are the one who read my letters out loud? All of them? Even the one about the plumber?', 'Forty years I sat here and waved. She thought that I was a FLAG.', 'Have a peppermint. Go on. Have two.']],
   ['pass6', ['stay'], 'haven', 30.5, 32.5, 'vesper', 'Vesper', ['It is Tuesday again! They let you have it EVERY WEEK!', 'I made a loaf. It is more of a rock. The baker cried, but in a nice way.', 'I have been afraid of nothing for nine days. Well. Geese.', 'Do you want to see my library card?']],
   ['pass6', ['both'], 'haven', 30.5, 32.5, 'vesper', 'Vesper', ['Mother is coming on Sunday. We are hiding the good chairs.', 'She sent me a postcard. It was on FIRE.', 'I am on the list. I check, sometimes. I just like to look at it.']],
   ['pass6', ['both'], 'haven', 31.5, 32.5, 'hollow', 'The Hollow Star', ['WHAT is a "crouton"?', 'I am told that one does not eat the bowl.', 'It is very small down here. I am beginning to see the point of it.'], { sc: 0.95, gh: 1 }],
@@ -26,6 +28,8 @@ export const GUESTS = [
   ['mill', ['wyrm', 'mill', 'squire'], 'haven', 41.5, 27.5, 'warmaster', 'Dame Oda Brandt', ['Squire! There you are. Is it spring yet?', 'I have been teaching the smith to sharpen a lance. He is very bad at it. I do not say so.']],
 ];
 export const GOSSIP = {
+  kitemaker: [['string', 'lunch', 'Four hands for one handshake! Well. Two each. I have been practising in the mirror.'], ['string', 'go', 'I look up, sometimes. I do not see it. That is how I know that it is still going.'], ['string', 'tie', 'I wrote: "What kind of soup?" I shall know in the spring after next. It gives one something to look forward to.']],
+  aeronaut: [['whale', 'home', 'I delivered there this morning. She came to the DOOR. She gave me a list of complaints. It was wonderful.'], ['whale', 'lamp', 'On, off, on. I do it too now, when I fly over. They both do it back. That is three of us.'], ['whale', 'down', 'She has got nothing on her back now. She does not know what to do with herself. She did a loop. I dropped my hat.']],
   oracle: [['cat', 'hem', 'The cat has asked me who has been sleeping in ITS chair.'], ['cat', 'pleat', 'You have a pin in your sleeve, and some silk behind your ear. A good night, then.'], ['cat', 'wall', 'You land on your feet more often now. Have you noticed?']],
   smith: [['mill', 'wyrm', 'She told me that you saw it as well. She has told EVERYBODY that you saw it as well. Thank you.'], ['mill', 'mill', 'So she knew. All these years. And I have been standing here, pretending to sharpen a washing pole.'], ['mill', 'squire', 'She has knitted you a surcoat. It has a lion on it. I think that it is a lion.']],
   trader: [['loop', 'let', 'I bought TWO peaches today! Because it was a different day!'], ['loop', 'hold', 'My lunch hour is one hour and one second long now. I have stopped asking.'], ['loop', 'hers', 'Did you see that woman go past at noon? I have never seen anybody run like that. She was laughing.']],

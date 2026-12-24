@@ -3,7 +3,7 @@ import { TERRAIN } from '../shared/maps.js';
 import { MOBS } from '../shared/monsters.js';
 import { iso } from './vfx.js';
 import { foot } from './audio.js';
-const LAWN = new Set(['meadow', 'moss', 'rustgrass', 'azure', 'litter', 'gloamgrass', 'field']);
+const LAWN = new Set(['meadow', 'moss', 'rustgrass', 'azure', 'litter', 'gloamgrass', 'skygrass', 'field']);
 
 // ground: [print colour, lit rim, strength, dust particle ramp]
 const SOFT = {

@@ -1,7 +1,8 @@
 // World maps. Terrain is generated from a seed with integer hashing, so server and client build the exact same map.
 import { PLANS, layPlan } from './plans.js';
+import { layIsles, PERCH } from './isles.js';
 import './tales/rooms.js';
-export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field'];
+export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds'];
 export const LIQ0 = 100;
 const tid = (n) => { const i = TERRAIN.indexOf(n); return i >= 0 ? i : LIQ0 + LIQUIDS.indexOf(n); };
@@ -70,8 +71,12 @@ export const MAPS = {
     hamlet: { r: 10, t: 'oldcobble', put: [['well', 45, 45], ['gl_house', 38, 38, 1], ['gl_house2', 44, 35, 1], ['gl_house', 50, 36, 1], ['gl_mill', 55, 41, 1], ['gl_house3', 35, 51, 1], ['gl_lamp', 41, 42], ['gl_lamp', 49, 41], ['gl_lamp', 41, 49], ['gl_lamp', 49, 50], ['gl_pump2', 47, 38], ['gl_pump', 41, 37], ['gl_pump', 53, 46], ['cart', 39, 54], ['gl_hay', 36, 47], ['gl_fence', 50, 53], ['gl_fence', 50, 54], ['gl_fence', 50, 55], ['gl_cross', 52, 53], ['gl_cross2', 54, 53], ['gl_cross', 52, 55], ['tomb', 54, 55], ['gl_candle', 53, 54], ['bench', 43, 47]] },
     npcs: [{ id: 'gravekeeper', name: 'Sexton Bram Tolliver', sprite: 'gravekeeper', x: 48, y: 52, d: 1, role: 'quest' }, { id: 'candler', name: 'Candler Hesper Wick', sprite: 'candler', x: 43, y: 40, d: 1, role: 'shop', shop: 'candler' }, { id: 'kestrel_gloam', name: 'Kestrel Unit K-13', sprite: 'robot', x: 39, y: 45, d: 1, role: 'operator' }],
     mobs: { pumpling: 13, lampghost: 12, haycrow: 11, omencrow: 11, gravehound: 12, waxgolem: 9, coffinwalk: 10, mourner: 11, sexton: 10 } },
+  isles: { name: 'Kitefall Isles', kind: 'isles', size: 92, seed: 331, lv: [46, 53], base: 'skygrass', patch: ['skystone', 'meadow'], sea: 'clouds', path: 'skystone', ambient: [1.04, 1.02, 1.0], music: 'isles', air: 'petals', rays: '#fff4d0', trees: [['is_tree', 6], ['is_tree2', 4], ['bush_a', 1.5]], solid: [['is_crag', 4], ['is_crag2', 1.5], ['is_cairn', 2], ['rock_a', 1.5], ['is_post', 0.7]], clutter: [['grass_a', 8], ['flower_c', 2], ['flower_r', 1.4], ['dry', 2]], wood: 0.52, boss: [78, 70, 'windrose'],
+    portals: [{ x: 13, y: 48, to: 'vael' }], nodes: { ore_c: 6, herb_a: 6, ore_d: 3, herb_c: 3 }, decals: [['f_feather', 4], ['f_stones', 2], ['f_rope', 0.7], ['f_leaves', 1]],
+    npcs: [{ id: 'kitemaker', name: 'Kitemaker Suri Fell', sprite: 'kitemaker', x: 24, y: 51, d: 1, role: 'shop', shop: 'kitemaker' }, { id: 'aeronaut', name: 'Captain Obed Larkin', sprite: 'aeronaut', x: 19, y: 43, d: 1, role: 'quest' }, { id: 'kestrel_isles', name: 'Kestrel Unit K-31', sprite: 'robot', x: 27, y: 43, d: 2, role: 'operator' }],
+    mobs: { kiteling: 13, stormgoat: 12, bellowbird: 11, balloonsquid: 11, weathercock: 10, draganchor: 9, thunderdrum: 10, skycorsair: 12, skygunner: 11 } },
   vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8',
-    portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }, { x: 49, y: 13, to: 'yule' }],
+    portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }, { x: 49, y: 13, to: 'yule' }, { x: 15, y: 13, to: 'isles' }],
     npcs: [
       { id: 'harbormaster', name: 'Harbormaster Isolde Crane', sprite: 'harbormaster', x: 35, y: 29, d: 1, role: 'quest' },
       { id: 'operator_vael', name: 'Kestrel Operator Brisk', sprite: 'operator', x: 29, y: 37, d: 1, role: 'operator' },
@@ -93,7 +98,7 @@ export const MAPS = {
 };
 Object.assign(MAPS, PLANS);
 export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
-export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, yule: 1200, keep: 0 };
+export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, isles: 2000, yule: 1200, keep: 0 };
 
 // ---- integer hash noise
 const h2 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -153,7 +158,7 @@ export function buildMap(id) {
     }
   };
   const decal = (k, x, y, al) => props.push({ k, x: x + 0.5, y: y + 0.5, ...(al ? { al } : {}) });
-  let bossAt = null;
+  let bossAt = null, pads = null;
 
   if (M.kind === 'field') {
     const mg = 8;
@@ -241,6 +246,7 @@ export function buildMap(id) {
     const c = n / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x + 0.5 - c, y + 0.5 - c), k = at(x, y), R = 13.2 + (fbm(x / 3, y / 3, S) - 0.5) * 3; if (d > R) { block[k] = 1; g[k] = tid(M.sea); } else if (d > 11.4 || Math.abs(d - 6) < 0.9) g[k] = tid(M.patch[0]); }
     for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * 6.2832, r = i % 3 === 1 ? 11.6 : 11.9; put(i % 3 === 1 ? M.ring : M.wall, Math.floor(c + r * Math.cos(a)), Math.floor(c + r * Math.sin(a))); }
     props.push({ k: M.sea === 'void' ? 'f_circle' : 'f_medal', x: c, y: c, al: 0.9 });
+  } else if (M.kind === 'isles') { ({ bossAt, pads } = layIsles({ M, n, S, g, block, keep, props, at, inside, put, disc, decal, tid, pick, h2, fbm, LIQ0 }));
   } else if (id === 'vael') { vael({ M, n, S, g, block, keep, props, at, inside, put, disc, decal });
   } else if (M.kind === 'arena') {
     const c = n / 2;
@@ -275,9 +281,9 @@ export function buildMap(id) {
   // everything walkable must be reachable from the first portal
   const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)];
   seen[st[0]] = 1;
-  while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
-  const free = [];
-  for (let k = 0; k < n * n; k++) { if (!seen[k]) block[k] = 1; else free.push(k); }
+  while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } if (pads) for (const p of pads) if (at(p.x, p.y) === k) { const q = at(pads[p.to].x, pads[p.to].y); if (!seen[q]) { seen[q] = 1; st.push(q); } } }
+  const free = [], perch = (k) => pads && PERCH.some(([x, y, r]) => Math.hypot((k % n) - x, ((k / n) | 0) - y) < r + 2); // nothing hunts on the small islands
+  for (let k = 0; k < n * n; k++) { if (!seen[k]) block[k] = 1; else if (!perch(k)) free.push(k); }
   if (id === 'haven' && season === 'winter') { // the Festival of Lanterns
     for (let k = 0; k < n * n; k++) if (['meadow', 'moss', 'dirt'].includes(TERRAIN[g[k]])) g[k] = tid('snow');
     for (let i = props.length - 1; i >= 0; i--) { const w = WINTER[props[i].k]; if (w) props[i].k = w; else if (w === 0) props.splice(i, 1); }
@@ -285,7 +291,7 @@ export function buildMap(id) {
     for (const [k, x, y] of [['yl_tree', 24, 38], ['yl_gift', 26, 38], ['yl_gift2', 24, 40], ['yl_snowman', 36, 24], ['yl_snowman2', 20, 34], ['yl_cane', 27, 33], ['yl_cane', 34, 33], ['yl_cane', 27, 28], ['yl_cane', 35, 40], ['yl_cane', 42, 32], ['yl_cane', 19, 32], ['yl_sleigh', 38, 34], ['yl_gift', 31, 25], ['yl_balls', 29, 38], ['yl_snowman', 45, 34], ['yl_gift2', 37, 30]]) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [2, 0], [0, 2]]) if (open(x + a, y + b)) { props.push({ k, x: x + a + 0.5, y: y + b + 0.5 }); block[at(x + a, y + b)] = 1; const i = free.indexOf(at(x + a, y + b)); if (i >= 0) free.splice(i, 1); break; }
   }
   const shore = []; if (M.liquid || M.sea) for (const k of free) { const x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 1], [2, 1], [1, 2]]) if (inside(x + dx, y + dy, 2) && g[at(x + dx, y + dy)] >= LIQ0) { shore.push([x + 0.5, y + 0.5, x + dx + 0.5, y + dy + 0.5]); break; } } // where a fishing line reaches water
-  return (cache[id] = { id, n, g, block, props, portals, npcs, bossAt, free, shore, def: M });
+  return (cache[id] = { id, n, g, block, props, portals, npcs, bossAt, free, shore, ...(pads ? { pads } : {}), def: M });
 }
 // room for a scene: trees and rocks go, and where there was water or nothing at all there is ground
 export function pave(m, list) {
