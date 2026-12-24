@@ -1,6 +1,6 @@
 // The director. A tale is a small play: a generator that yields what it is waiting for, run in its own copy of a map.
 // `yield S.say(captain, 'Quiet.')` holds until the line is read, `yield S.slay(wolves)` until they are down, and so on.
-import { MAPS, walkable, findPath, sight } from './maps.js';
+import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
 import { QUESTS } from './quests.js';
@@ -29,7 +29,7 @@ class Actor {
 export class Stage {
   constructor(w, hero, id, quest) {
     this.w = w; this.id = id; this.T = TALES[id]; this.quest = quest; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(75, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
-    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); this.z.stage = this; const base = this.z.m; this.z.m = { ...base, block: new Uint8Array(base.block), portals: [], npcs: [] }; this.base = base.block;
+    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); this.z.stage = this; const base = this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
   }
   // ---- opening and closing
   open(folk) {
@@ -37,12 +37,11 @@ export class Stage {
   }
   spot(a) { return this.z.freeSpot(a[0], a[1], 0.8); }
   start() {
-    const z = this.z; for (const e of [...z.ents.values()]) if (e.k !== 'p') z.remove(e); z.respawn.length = z.later.length = 0; z.fields.clear(); z.m.block.set(this.base); for (const [x, y, r] of this.T.clear || []) this.clearing(x, y, r);
+    const z = this.z; for (const e of [...z.ents.values()]) if (e.k !== 'p') z.remove(e); z.respawn.length = z.later.length = 0; z.fields.clear(); z.m.block.set(this.base);
     this.loops = new Set(); this.actors = new Set(); this.wait = null; this.over = 0; this.rings = new Map(); this.tag = 0; this.send({ t: 'sc', a: 'reset' }); this.goalMsg = null; this.easy = Math.min(0.5, this.fails * 0.14);
     if (this.hero.morph || this.hero.meek) this.morph(''); this.boost(1); for (const p of z.players) { p.lock = false; p.carry = ''; p.st = {}; if (p.dead) p.rise(1); p.hp = p.hpMax; p.sp = p.D.spMax; p.grace = 0; p.meHp(); this.w.warpTo(p, ...this.spot((this.cp && this.cpAt) || this.T.at)); }
     z.hold = false; this.gen = this.T.run(this); this.pull();
   }
-  clearing(x, y, r) { const m = this.z.m; for (let b = Math.floor(y - r); b <= y + r; b++) for (let a = Math.floor(x - r); a <= x + r; a++) if (a > 1 && b > 1 && a < m.n - 2 && b < m.n - 2 && Math.hypot(a + 0.5 - x, b + 0.5 - y) <= r && m.g[b * m.n + a] < 250) m.block[b * m.n + a] = 0; }
   look() { const T = this.T; return { hour: T.hour, name: T.name, music: T.music, wx: T.wx, clear: T.clear, amb: T.amb, air: T.air, dim: T.dim, cp: this.cp }; }
   close() { // everybody goes back to where they were
     if (this.closed) return; this.closed = true; this.gen = null; for (const p of [...this.z.players]) { p.lock = false; p.carry = ''; if (p.dead) p.rise(1); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.stageBack = null; p.enter(b.map, b.x, b.y); } this.w.dropInstance(this.z);

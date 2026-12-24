@@ -287,6 +287,12 @@ export function buildMap(id) {
   const shore = []; if (M.liquid || M.sea) for (const k of free) { const x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 1], [2, 1], [1, 2]]) if (inside(x + dx, y + dy, 2) && g[at(x + dx, y + dy)] >= LIQ0) { shore.push([x + 0.5, y + 0.5, x + dx + 0.5, y + dy + 0.5]); break; } } // where a fishing line reaches water
   return (cache[id] = { id, n, g, block, props, portals, npcs, bossAt, free, shore, def: M });
 }
+// room for a scene: trees and rocks go, and where there was water or nothing at all there is ground
+export function pave(m, list) {
+  const g = m.g.slice(), block = new Uint8Array(m.block), floor = tid(m.def.base);
+  for (const [x, y, r] of list || []) for (let b = Math.floor(y - r); b <= y + r; b++) for (let a = Math.floor(x - r); a <= x + r; a++) { const k = b * m.n + a; if (a > 1 && b > 1 && a < m.n - 2 && b < m.n - 2 && Math.hypot(a + 0.5 - x, b + 0.5 - y) <= r && g[k] < 250) { block[k] = 0; if (g[k] >= LIQ0) g[k] = floor; } }
+  return { g, block };
+}
 export const walkable = (m, x, y) => x >= 0 && y >= 0 && x < m.n && y < m.n && !m.block[(y | 0) * m.n + (x | 0)];
 
 // straight line of sight between two points

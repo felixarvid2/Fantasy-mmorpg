@@ -155,3 +155,6 @@ body:not(.ontale) .stagebox .quit { display: none; } .track .hap b { color: #ffd
 /* nothing decorative may take a click meant for the conversation */
 .stagebox > .flash, .stagebox > .bar, .stagebox > .tcardbig, .stagebox > .radio, .stagebox > .goal, .stagebox > .curtain:not(.on) { pointer-events: none; }
 .stagebox > .line { z-index: 2; } .stagebox > .ending { z-index: 3; pointer-events: auto; } .stagebox > .quit { z-index: 4; }
+/* a big one inside a tale: its bar, the goal and the radio take turns downwards */
+body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .radio { top: 122px; }
+@media (max-width: 760px) { body.ontale .bossbar { top: 194px; } body.ontale .bossbar small { display: none; } body.ontale:not(.cine):has(.bossbar:not([hidden])) .radio { top: 246px; width: calc(100vw - 40px); } }

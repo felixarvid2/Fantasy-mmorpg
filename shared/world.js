@@ -202,6 +202,7 @@ export class World {
   provoke(b, a) { const src = a.k === 's' ? a.owner : a; if (b.k === 'm' && !b.M.still && (!b.tgt || (b.raid && b.tgt.k === 'm' && Math.random() < 0.5)) && (src.k === 'p')) { b.tgt = src; b.path = null; b.back = false; if (b.M.as) for (const m of b.z.mobs) if (m.mob === b.mob && !m.tgt && dist(m, b) < 7) { m.tgt = src; m.back = false; } } }
   hurt(a, b, d, show = false) {
     if (b.dead || b.hp <= 0) return;
+    if (b.low && (b.ward || b.hp - d < b.low)) { d = b.ward ? 0 : Math.max(0, b.hp - b.low); b.z.near(b, { t: 'hp', i: b.id, hp: Math.ceil(b.hp - d) }); } // the big one of a scene, between rounds
     b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
     if (show) b.z.near(b, { t: 'dmg', a: 0, b: b.id, d: [d], c: 0, el: 'neutral', k: 'dot', hp: Math.max(0, Math.ceil(b.hp)) });
     if (b.st && b.st.freeze && !show && Math.random() < 0.35) this.cure(b, 'freeze');
@@ -383,7 +384,7 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
   // ---- monsters
   tickMob(m, dt, now, slow, scan) {
     this.tickStatus(m, now); if (m.hp <= 0 || m.dead) return; const M = m.M, z = m.z;
-    if (m.path && !this.stuck(m)) this.step(m, dt); if (this.stunned(m) || m.wind || M.still) return;
+    if (m.path && !this.stuck(m)) this.step(m, dt); if (this.stunned(m) || m.wind || m.nap || M.still) return;
     if (m.back) { if (dist(m, { x: m.hx, y: m.hy }) < 2.5 || !m.path) { m.back = false; m.dmgBy.clear(); m.called = false; if (m.hp < m.hpMax) { m.hp = m.hpMax; z.near(m, { t: 'hp', i: m.id, hp: m.hp }); } } return; }
     const t = m.tgt;
     if (t) {

@@ -1,7 +1,7 @@
 // Tales on screen: letterbox, camera, dialogue, choices, objectives, markers, sight cones and the ending card.
 import { A, heroSheet, npcSheet, monsterSheet, icon } from './assets.js';
 import { sfx, play } from './audio.js';
-import { MAPS } from '../shared/maps.js';
+import { MAPS, pave } from '../shared/maps.js';
 import { MOBS } from '../shared/monsters.js';
 import { QUESTS } from '../shared/quests.js';
 import { TALES, TALE_IDS, STORY_IDS } from '../shared/tales/index.js';
@@ -12,9 +12,9 @@ const LIGHT = { fire: '#ff9a4a', gold: '#ffd76a', cyan: '#7fe8ff', red: '#ff5a72
 
 // the same map with the stage manager's changes: another hour, another name, a few trees fewer
 export function stageMap(m, st) {
-  const def = { ...m.def, inst: true, name: st.name || m.def.name, lv: null, ...(st.hour != null ? { hour: st.hour } : {}), ...(st.amb ? { ambient: st.amb } : {}), ...(st.air !== undefined && st.air !== null ? { air: st.air } : {}), ...(st.dim ? { dim: true } : {}) }, block = new Uint8Array(m.block); let props = m.props.filter((p) => p.k !== 'gate' && !m.portals.some((g) => Math.hypot(g.x + 0.5 - p.x, g.y + 0.5 - p.y) < 0.8));
-  for (const [x, y, r] of st.clear || []) { props = props.filter((p) => Math.hypot(p.x - x, p.y - y) > r + 0.3); for (let b = Math.floor(y - r); b <= y + r; b++) for (let a = Math.floor(x - r); a <= x + r; a++) if (a > 1 && b > 1 && a < m.n - 2 && b < m.n - 2 && Math.hypot(a + 0.5 - x, b + 0.5 - y) <= r && m.g[b * m.n + a] < 250) block[b * m.n + a] = 0; }
-  return { ...m, def, props, block, portals: [], npcs: [], stage: st };
+  const def = { ...m.def, inst: true, name: st.name || m.def.name, lv: null, ...(st.hour != null ? { hour: st.hour } : {}), ...(st.amb ? { ambient: st.amb } : {}), ...(st.air !== undefined && st.air !== null ? { air: st.air } : {}), ...(st.dim ? { dim: true } : {}) }, { g, block } = pave(m, st.clear); let props = m.props.filter((p) => p.k !== 'gate' && !m.portals.some((g) => Math.hypot(g.x + 0.5 - p.x, g.y + 0.5 - p.y) < 0.8));
+  for (const [x, y, r] of st.clear || []) { props = props.filter((p) => Math.hypot(p.x - x, p.y - y) > r + 0.3);}
+  return { ...m, def, props, g, block, portals: [], npcs: [], stage: st };
 }
 
 export const stageGame = {
