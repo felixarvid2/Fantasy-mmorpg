@@ -1,4 +1,5 @@
 // Start-up: loading, account screens, character select and creation, main loop.
+import { Pace } from '../shared/pace.js';
 import { loadWorld, heroSheet, A } from './assets.js';
 import { unlock, sfx, play } from './audio.js';
 import { Online, Solo, store } from './net.js';
@@ -56,9 +57,9 @@ function backdrop(k = 0) {
   LINE_IDS.forEach((l, i) => { const a = (i / LINE_IDS.length) * 6.283 + 0.4, q = { k: 'p', l, tr: 1 + ((i + k) % 3), sx: (i + k) % 2 ? 'f' : 'm', h: (i + k) % 8, dy: k ? (i * 3 + k) % 8 : 0, x: x + Math.cos(a) * 4.4, y: y - 1.5 + Math.sin(a) * 4.4, d: (i * 3 + k) % 8, hp: 1, mx: 1 }; if ((folk || i < 3) && free(q.x, q.y)) put(q); });
   if (!folk) { const kinds = m.def.mobs ? Object.keys(m.def.mobs) : []; for (let i = 0; i < 14 && kinds.length; i++) { const id2 = kinds[Math.floor(R(i) * kinds.length)], a = x + (R(i + 20) - 0.5) * 17, b = y + (R(i + 40) - 0.5) * 17; if (MOBS[id2] && !MOBS[id2].boss && free(a, b)) put({ k: 'm', m: id2, x: a, y: b, d: Math.floor(R(i + 60) * 8), hp: 1, mx: 1 }); } }
 }
-let last = performance.now();
+const pace = new Pace(); let last = performance.now();
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const raw = (now - last) / 1000, dt = Math.min(0.1, raw); last = now; if (!game.playing || document.hidden) pace.reset(); else if (pace.frame(raw)) ui.tooSlow();
   if (!game.playing) { const t = now / 1000, [, x, y] = TOUR[stop]; stopT += dt; if (view !== 'create' && stopT > STOP) backdrop((stop + 1) % TOUR.length); game.pos = { x: x + Math.sin(t * 0.07) * 4.5, y: y + Math.cos(t * 0.09) * 4 }; game.my = null; fade.style.opacity = lost ? 0 : Math.max(0, 1 - stopT / 1.1, view !== 'create' ? (stopT - STOP + 1) / 1 : 0); } else fade.style.opacity = 0;
   const slow = game.slow > 0 && game.playing; if (slow) game.slow -= dt; try { game.update(dt); game.draw(slow ? dt * 0.28 : dt); } catch (e) { console.error(e); } requestAnimationFrame(loop);
 }

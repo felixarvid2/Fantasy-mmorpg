@@ -367,6 +367,14 @@ def hat(m, n):
         for q in range(5):
             a = math.pi / 2 + q * math.pi * 2 / 5
             m.capsule((0.208, 0.29, 0), (0.212, 0.29 + 0.065 * math.sin(a), 0.065 * math.cos(a)), 0.02, 0.008, "gold")
+    elif n == "beacon":                                  # a lighthouse, very small, for finding oneself in the dark
+        m.ellipsoid((0, 0.2, 0), (0.24, 0.07, 0.22), "steel", k=0.03)
+        for q in range(4):
+            m.cyl((0, 0.22 + 0.09 * q, 0), (0, 0.31 + 0.09 * q, 0), 0.115 - 0.011 * q, "white" if q % 2 else "rose", r2=0.104 - 0.011 * q)
+        m.cyl((0, 0.58, 0), (0, 0.6, 0), 0.115, "navy")
+        m.cyl((0, 0.6, 0), (0, 0.69, 0), 0.065, "gold")
+        m.cyl((0, 0.69, 0), (0, 0.77, 0), 0.09, "navy", r2=0.01)
+        m.sphere((0.08, 0.645, 0), 0.03, "white")
     elif n == "press":                                   # grey felt, dented by thinking, with a card stuck in the band
         m.cyl((-0.02, 0.2, 0), (-0.04, 0.37, 0), 0.215, "steel", r2=0.185)
         m.ellipsoid((-0.04, 0.385, 0.07), (0.175, 0.05, 0.085), "steel", k=0.03)
@@ -425,7 +433,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

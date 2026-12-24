@@ -18,7 +18,7 @@ export function stageMap(m, st) {
 }
 
 export const stageGame = {
-  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
+  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.vg = null; if (this.ui) { this.ui.vgHud(); this.ui.close('plinth', true); } this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
   on_sc(m) {
     const U = this.ui, r = this.r, e = m.i ? this.ents.get(m.i) : null; if (m.a === 'offer') return U.offer(m.id); const S = this.stage || (this.stage = {});
     if (m.a === 'reset') { if (this.enc) this.encEnd(true); this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
@@ -92,7 +92,7 @@ export function stageUi({ h, put, btn, figure }) {
     stageTick(now) { const G = this.g.goal; if (G && G.ms && this.goalT) { const v = Math.max(0, G.ms - (now - G.at)) / 1000; this.goalT.textContent = `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`; this.goalT.classList.toggle('hurry', v < 10); } },
     curtain(m) { this.stageDom(); const F = this.sFade; F.hidden = false; F.style.transitionDuration = `${m.ms}ms`; void F.offsetWidth; put(F, m.m && h('b', {}, m.m), m.sub && h('span', {}, m.sub)); F.classList.toggle('on', !!m.to); if (!m.to) setTimeout(() => { if (!F.classList.contains('on')) F.hidden = true; }, m.ms + 60); },
     titleCard(m) { this.stageDom(); put(this.sCard, h('b', {}, m.m), m.sub && h('span', {}, m.sub)); this.sCard.hidden = false; this.sCard.style.setProperty('--s', `${m.s}s`); this.sCard.classList.remove('in'); void this.sCard.offsetWidth; this.sCard.classList.add('in'); clearTimeout(this.cardT); this.cardT = setTimeout(() => { this.sCard.hidden = true; }, m.s * 1000); },
-    flash(c, ms) { this.stageDom(); const F = this.sFlash; F.style.background = c; F.style.animation = 'none'; void F.offsetWidth; F.style.animation = `sflash ${ms}ms ease-out`; },
+    flash(c, ms) { this.stageDom(); const F = this.sFlash, soft = this.isCalm; F.style.background = c; F.style.animation = 'none'; void F.offsetWidth; F.style.animation = `${soft ? 'ssoft' : 'sflash'} ${soft ? Math.max(ms, 900) : ms}ms ease-out`; },
     endCard(m) { this.stageDom(); this.hush(); const T = TALES[m.id]; this.sGoal.hidden = true; put(this.sEnd, h('small', {}, T.name), h('b', {}, m.m), h('p', {}, m.sub), h('span', { class: 'cnt' }, T.job ? 'Paid in full' : T.story ? 'A chapter of the story' : `${m.fresh ? 'New ending. ' : ''}Endings found: ${m.n} of ${m.of}`), !T.story && !T.job && h('div', { class: 'dots' }, T.ends.map((_, i) => h('i', { class: i < m.n ? 'on' : '' }))), btn('Return to the world', () => { this.sEnd.hidden = true; this.curtain({ to: 1, ms: 400 }); setTimeout(() => this.send({ t: 'scene', a: 'done' }), 420); })); this.sEnd.hidden = false; this.sEnd.classList.remove('in'); void this.sEnd.offsetWidth; this.sEnd.classList.add('in'); cheer('tale'); },
     // the journal of tales: what you have lived through, and how it ended
     w_tales() {

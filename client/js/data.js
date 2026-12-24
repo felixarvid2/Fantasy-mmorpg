@@ -1,6 +1,7 @@
 // Words and small tables that only the client needs.
 export const EMOTES = ['!', '?', '♥', '♪', '…', '😄', '😢', '😡', '👍', '🙏', '💤', '✨'];
 export const NPC_TALK = {
+  odda: 'Yes, it is lit. It is always lit. My sister in town will tell you that it was never on, but she was in bed by eight. What do you want? I am in the middle of a chapter.',
   editor: 'The Haven Gazette, est. eleven years ago, circulation: some. I have got words. I have got TOO MANY words. What I have not got is a picture. Do you own a camera? Everybody seems to own a camera. It is under Menu.',
   steward: 'Maren Holt, ship steward. Four decks of empty cabins and nobody to complain about the plumbing. I can let you one. Bring your own slippers.',
   captain: 'Captain Halvard Rook. I keep this town standing. If you want work, I have more than I would like.', oracle: 'I was the voice of the ship. Now I am the voice of what is left. When your light outgrows its shape, I can give it a new one.', scholar: 'Ozren. I study what fell from the sky, and I can undo what you have learned, if you learned it badly.',
