@@ -53,7 +53,7 @@ export function tickHomes(w) { for (const id in w.zones) if (id.startsWith('home
 
 export const HOME_OPS = {
   home(p, m) {
-    const w = p.w, x = p.c.x2, h = x.home, mine = p.z.home === p, calm = () => !(p.dead || w.now - p.lastHit < 4) || (p.note('Not in the middle of a fight.', 'warn'), false), town = () => p.z.def.safe || !!p.z.home || (p.note('Go to a town first. The lift does not come out here.', 'warn'), false);
+    const w = p.w, x = p.c.x2, h = x.home, mine = p.z.home === p, calm = () => !(p.dead || w.now - p.lastHit < 4) || (p.note('Not in the middle of a fight.', 'warn'), false), town = () => p.z.def.safe || !!p.z.home || !!p.z.vil || (p.note('Go to a town first. The lift does not come out here.', 'warn'), false);
     if (m.a === 'state') return tellHome(p); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn');
     if (m.a === 'deed') { if (h || !p.nearNpc((n) => n.role === 'home')) return; if (p.c.level < HOME.level) return p.note(`Cabins are let from level ${HOME.level}.`, 'warn'); if (p.c.cr < HOME.price) return p.note('Not enough credits.', 'warn'); p.c.cr -= HOME.price; x.home = { st: 0, styles: [0], open: 0, own: { fu_bed: 1, fu_lamp: 1, f_ruga: 1 }, f: [['fu_bed', 7, 6, 1], ['fu_lamp', 6, 6, 0], ['f_ruga', 11, 11, 0]] }; p.me(); count(p, 'cabin'); p.note('The key is yours. Welcome aboard.', 'good'); return goIn(p, room(w, p)); }
     if (m.a === 'go') { if (!h) return p.note('You have no cabin yet. Steward Maren Holt in Haven lets them.', 'info'); if (mine || !town() || !calm()) return; return goIn(p, room(w, p)); }

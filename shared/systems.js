@@ -22,6 +22,7 @@ import { tickGig, useCount } from './busk.js';
 import { onCount, overKill, tellOver } from './over.js';
 import { useMaps, useNineCount } from './nines.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
+import { cleanVillage, tickVillages, tableFull, wantsTimber } from './village.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const int = (v, lo, hi) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
@@ -45,7 +46,7 @@ export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter(
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.filter((k) => !MAPS[k]?.craft).length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
 }
-export function sendExt(p) { p.dirty = false; const x = p.c.x2; x.con.forEach((c, i) => { if (!c.on && MOBS[c.mob] && p.c.level - MOBS[c.mob].level > 12 && p.c.level < 90) x.con[i] = makeContract(p.c.level); }); p.send({ t: 'ext', odd: x.odd || [], cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {}, fel: x.fel || {}, rx: x.rx || {}, felOn: x.felOn || '', pane: fuel(p.c) ? 1 : 0, sets: x.sets || [], ...tellOver(p) }); }
+export function sendExt(p) { p.dirty = false; const x = p.c.x2; x.con.forEach((c, i) => { if (!c.on && MOBS[c.mob] && p.c.level - MOBS[c.mob].level > 12 && p.c.level < 90) x.con[i] = makeContract(p.c.level); }); p.send({ t: 'ext', vil: x.vil || null, morn: tableFull(p.c) ? 1 : 0, odd: x.odd || [], cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {}, fel: x.fel || {}, rx: x.rx || {}, felOn: x.felOn || '', pane: fuel(p.c) ? 1 : 0, sets: x.sets || [], ...tellOver(p) }); }
 export function modsOf(p) { // companion and guild
   const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); const fm = fellowMods(p); if (fm) out.push(fm); out.push(...keepMods(p), ...albumMods(x.alb), ...dawnMods(x)); if (p.fare && p.z && p.z.stage) out.push(...p.fare); return out;
 }
@@ -68,7 +69,7 @@ export function bossMove(w, m, t, now) {
 }
 
 // ---- hooks
-export function onJoin(w, p) { cleanHome(p.c.x2); if (p.c.x2.want) tellWanted(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
+export function onJoin(w, p) { cleanHome(p.c.x2); cleanVillage(p.c.x2); if (p.c.x2.want) tellWanted(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
 export function onKill(w, m, shares, owner) {
   if (m.wanted) wantedKill(w, m, shares); else if (m.hoard) hoardKill(w, m); else for (const [p] of shares) if (!m.M.hid) chartDrop(p, m);
   for (const [p] of shares) if (!m.M.hid) {
@@ -90,7 +91,7 @@ export function tickPlayer2(w, p, now, slow) {
 }
 export function tickWorld(w, now) { // once a second
   for (const z of Object.values(w.zones)) if (z.regrow) for (let i = z.regrow.length - 1; i >= 0; i--) if (z.regrow[i].t <= now) spawnNode(z, z.regrow.splice(i, 1)[0].s);
-  rift(w, now); tickWanted(w); tickKeep(w, now); tickHomes(w); for (const s of [...w.spires.values()]) spire(w, s, now); if (w.metaDirty && now > (w.metaAt || 0)) { w.metaDirty = false; w.metaAt = now + 20; w.onMeta(w.meta); }
+  rift(w, now); tickWanted(w); tickKeep(w, now); tickHomes(w); tickVillages(w); for (const s of [...w.spires.values()]) spire(w, s, now); if (w.metaDirty && now > (w.metaAt || 0)) { w.metaDirty = false; w.metaAt = now + 20; w.onMeta(w.meta); }
 }
 
 // ---- gathering
@@ -105,7 +106,7 @@ function work(w, p, now) {
   if (!k.on) { if (dist(p, at) < (n.sx ? 0.9 : 1.6)) { w.halt(p); w.face(p, n); k.on = 1; const ms = S[1] === 'fish' ? (2500 + Math.random() * 5000) * (rainy(p.z, w) ? 0.6 : 1) : S[1] === 'mine' ? 2100 : 1500; k.t = now + ms / 1000; p.z.near(p, { t: 'work', i: p.id, k: S[1], x: n.x, y: n.y, d: p.d, ms: Math.round(ms) }); } else if (!p.path) endWork(p); return; }
   if (now < k.t) return;
   if (S[1] === 'fish') { if (!k.bite) { k.bite = 1; k.t = now + 1.5; k.from = now; p.z.near(p, { t: 'bite', i: p.id, ms: 1500 }); } else { p.note('It got away with the bait.', 'warn'); endWork(p); } return; }
-  const T = p.c.x2.trade[S[1]], num = 1 + (Math.random() < 0.35 + T[0] * 0.02) + (Math.random() < T[0] * 0.012); yieldOf(p, S[0], num, S[1], S[3]); if (S[1] === 'mine' && Math.random() < 0.04) yieldOf(p, pick(['aetherore', 'staralloy']), 1); if (S[1] === 'herb' && Math.random() < 0.02) yieldOf(p, 'clover', 1);
+  const T = p.c.x2.trade[S[1]], num = 1 + (Math.random() < 0.35 + T[0] * 0.02) + (Math.random() < T[0] * 0.012); yieldOf(p, S[0], num, S[1], S[3]); if (S[1] === 'mine' && Math.random() < 0.04) yieldOf(p, pick(['aetherore', 'staralloy']), 1); if (S[1] === 'herb' && Math.random() < 0.02) yieldOf(p, 'clover', 1); if (wantsTimber(p.c) && Math.random() < 0.12) yieldOf(p, 'timber', 1);
   const z = p.z; z.remove(n, 1); z.regrow.push({ s: n.s, t: now + 40 + Math.random() * 50 }); endWork(p);
 }
 function yieldOf(p, id, n, trade, xp) { if (!p.give({ id, n })) return p.note('Your bag is full.', 'warn'); p.send({ t: 'got', it: id, n, g: 1 }); if (trade) { count(p, trade); learn(p, trade, xp); p.gain(mobXp(p.z.def.lv ? p.z.def.lv[0] : 1) * 0.8, 0); } p.bag(); }
@@ -195,7 +196,7 @@ export const OPS2 = {
   title(p, m) { const f = m.id && has(FEAT, m.id) ? FEAT[m.id] : null, x = p.c.x2; if (f && (!f.title || !x.ach.includes(f.id))) return; x.title = f ? f.id : ''; tellLook(p); sendExt(p); },
   contract(p, m) {
     const x = p.c.x2, i = int(m.n, 0, 2), c = x.con[i]; if (!p.nearNpc((n) => n.id === 'harbormaster' || n.id === 'captain') || !c) return;
-    if (m.a === 'take') c.on = 1; else if (m.a === 'swap') { if (p.c.cr < 300) return p.note('Not enough credits.', 'warn'); p.c.cr -= 300; x.con[i] = makeContract(p.c.level); p.bag(); } else if (m.a === 'claim' && c.on && c.p >= c.n) { p.c.cr += c.cr; p.give({ id: 'seal', n: c.seal }); p.send({ t: 'got', it: 'seal', n: c.seal }); x.con[i] = makeContract(p.c.level); count(p, 'contracts'); p.gain(c.xp, c.xp * 0.8); p.bag(); } else return; sendExt(p);
+    if (m.a === 'take') c.on = 1; else if (m.a === 'swap') { if (p.c.cr < 300) return p.note('Not enough credits.', 'warn'); p.c.cr -= 300; x.con[i] = makeContract(p.c.level); p.bag(); } else if (m.a === 'claim' && c.on && c.p >= c.n) { p.c.cr += c.cr; if (wantsTimber(p.c)) { p.give({ id: 'timber', n: 2 }); p.send({ t: 'got', it: 'timber', n: 2 }); } p.give({ id: 'seal', n: c.seal }); p.send({ t: 'got', it: 'seal', n: c.seal }); x.con[i] = makeContract(p.c.level); count(p, 'contracts'); p.gain(c.xp, c.xp * 0.8); p.bag(); } else return; sendExt(p);
   },
   tbuy(p, m) {
     const S = has(TOKEN_SHOP, m.s) ? TOKEN_SHOP[m.s] : null, o = S && has(S, m.i) ? S[m.i] : null; if (!o || !p.nearNpc((n) => (m.s === 'spire' ? n.role === 'spire' : m.s === 'banner' ? n.role === 'siege' : m.s === 'glass' ? n.role === 'glazier' : n.id === 'harbormaster'))) return; if (p.count(o[0]) < o[1]) return p.note(`Not enough ${ITEMS[o[0]].name}s.`, 'warn');

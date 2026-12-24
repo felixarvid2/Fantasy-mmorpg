@@ -3,7 +3,7 @@ import { MAPS } from '../shared/maps.js';
 import { QUESTS } from '../shared/quests.js';
 import { sfx } from './audio.js';
 
-const EDITION = 2, NEW = ['frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
+const EDITION = 3, NEW = ['frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
 
 export const newsGame = {
   // wait until nothing else is going on. Somebody who starts today has nothing to catch up with
@@ -19,6 +19,7 @@ export const newsUi = ({ h, btn, store }) => ({
     const g = this.g, me = g.me, go = (f) => () => { this.close('news', true); f(); }, way = (k) => btn('Show me the way', go(() => this.showPlace(k)), 'sm'), quest = (id) => h('li', {}, h('button', { type: 'button', class: 'lnk', onclick: go(() => { sfx('good'); this.showWay(id); }) }, QUESTS[id].name), h('small', {}, ` level ${QUESTS[id].lv}`)), row = (t, m, ...b) => h('article', {}, h('h4', {}, t), h('p', {}, m), b.some(Boolean) ? h('div', { class: 'row' }, b) : null);
     const open = (L) => L.filter((id) => QUESTS[id] && this.qstate(id)).sort((a, b) => QUESTS[b].lv - QUESTS[a].lv), T = open(NEW).slice(0, 5), F = open(COMPANY).slice(0, 3), n = Object.keys((g.ext && g.ext.fel) || {}).length;
     return [h('div', { class: 'scroll news' },
+      row('An island that is not on the map', `Nobody lives there, so it is not there. Clementine Halfpenny, by the south road in Haven, would very much like somebody to. Give it a name, build twelve houses where you like, and see who moves in.${me.level < 10 ? ' From level 10.' : ''}`, btn('The island', go(() => { this.vilAt = this.vilWho = null; this.open('village', g.vilName()); }), 'sm')),
       row('A house with twelve windows', 'It stands on the square in Haven, and nobody has ever been seen going in. The lamplighter has oil for one window an evening. She lights it, you climb up, and look in.', g.mapId !== 'haven' && way('haven'), btn('The house', go(() => { this.paneAt = null; this.open('panes', 'The house with twelve windows'); }), 'sm')),
       row('Nine cases for Inspector Moth', 'Look for evidence, listen to people, and find the thing that does not fit.', btn('The casebook', go(() => this.open('casebook', 'The casebook')), 'sm')),
       row('Everybody has got a face', 'People show what they feel when they talk, thirty-three monsters have got new bodies, and your biggest skills have learnt to make an entrance.'),

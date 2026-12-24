@@ -454,6 +454,14 @@ def hat(m, n):
             k = 1 - i / 4
             m.box((-0.03, y + 0.018 + i * 0.034, 0), (0.155 * k + 0.012, 0.018, 0.155 * k + 0.012), "red" if "red" in RAMP else "rose", r=0.006)
         m.capsule((0.03, y + 0.05, 0.05), (0.07, y + 0.15, 0.05), 0.02, None, "white")
+    elif n == "mayor":                                                       # a mayor's hat. It has been eaten once, and has been given back
+        brim(m, 0.32, 0.14, "navy", 0.05, 0.024)
+        m.cyl((-0.02, 0.14, 0), (-0.04, 0.4, 0), 0.19, "navy", r2=0.215)
+        m.cyl((-0.02, 0.16, 0), (-0.022, 0.21, 0), 0.197, "gold", r2=0.2)
+        horns(m, "straw", 0.06, 0.05, 1.25, 0.2, 0.16)
+        m.sphere((0.185, 0.2, 0), 0.042, "gold")
+        for q in range(3):
+            m.ellipsoid((-0.02 - 0.06 * q, 0.43 + 0.012 * q, 0.13 - 0.07 * q), (0.045, 0.03, 0.045), "moss")
     elif n == "moonmoth":                                                    # combs for listening to the moon with
         for z in (-1, 1):
             a, b, c = np.array([0.06, 0.2, 0.08 * z]), np.array([0.11, 0.38, 0.16 * z]), np.array([0.0, 0.52, 0.27 * z])
@@ -468,7 +476,7 @@ def hat(m, n):
         m.sphere((0.13, 0.215, 0), 0.034, "cyan")
 
 
-NAMES = "twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

@@ -400,6 +400,7 @@ if __name__ == "__main__":
     import morrow  # noqa: F401
     import overmorrow  # noqa: F401
     import tenants  # noqa: F401  kin, and everybody in the house with twelve windows
+    import villagers  # noqa: F401  and those who moved to the island
     if sys.argv[1:2] == ["beasts"]:
         out, names = sys.argv[2], sys.argv[3:]
         import frontier, morrow, overmorrow  # noqa: E401, F401

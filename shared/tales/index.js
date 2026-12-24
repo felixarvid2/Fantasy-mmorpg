@@ -36,9 +36,14 @@ import { CASES } from './cases.js';
 import { CASES2 } from './cases2.js';
 import { PANES1 } from './windows.js';
 import { PANES2 } from './windows2.js';
+import { ISLE1 } from './village.js';
+import { ISLE2 } from './village2.js';
+import { ISLE3 } from './village3.js';
+import { ISLE4 } from './village4.js';
 import { CRAFT } from '../craft/index.js';
 const STORY = { ...CHAPTERS, ...KEEPSAKES, ...IRONS, ...FINALES, ...DAWN, ...SHAPES, ...SECOND, ...MORROW, ...OVERMORROW, ...CRAFT };
-export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY, ...CORNERS, ...WEATHER, ...LETTERS, ...QUIET, ...CASES, ...CASES2, ...PANES1, ...PANES2 };
+export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY, ...CORNERS, ...WEATHER, ...LETTERS, ...QUIET, ...CASES, ...CASES2, ...PANES1, ...PANES2, ...ISLE1, ...ISLE2, ...ISLE3, ...ISLE4 };
+export const ISLE_IDS = Object.keys(TALES).filter((k) => TALES[k].vl);
 export const PANE_IDS = Object.keys(TALES).filter((k) => TALES[k].pane && k !== 'pane13');
 export const STORY_IDS = Object.keys(STORY); // chapters of the ordinary quests; name, npc and pay come from shared/quests.js
-export const TALE_IDS = Object.keys(TALES).filter((id) => !STORY[id] && !TALES[id].job && !TALES[id].pane).sort((a, b) => TALES[a].lv - TALES[b].lv);
+export const TALE_IDS = Object.keys(TALES).filter((id) => !STORY[id] && !TALES[id].job && !TALES[id].pane && !TALES[id].vl).sort((a, b) => TALES[a].lv - TALES[b].lv);

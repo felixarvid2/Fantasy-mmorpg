@@ -35,6 +35,7 @@ import { starMods, starBoons, starXp } from './stars.js';
 import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue, OVER_OPS } from './over.js';
 import { UNIQUE_IDS } from './uniques.js';
 import { wantsOil } from './panes.js';
+import { VILLAGE_OPS, wantsTimber } from './village.js';
 import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
@@ -76,7 +77,7 @@ class Zone {
   add(e) { e.z = this; this.ents.set(e.id, e); return e; }
   remove(e, why = 0) {
     if (e.k === 's') e.gone = true; this.ents.delete(e.id); this.mobs.delete(e); this.drops.delete(e); this.sums.delete(e); this.players.delete(e);
-    for (const p of this.players) if (p.known.delete(e.id)) p.send({ t: 'de', i: e.id, w: why });
+    for (const p of this.players) if (p.known.delete(e.id) || p.stale.delete(e.id)) p.send({ t: 'de', i: e.id, w: why });
   }
   near(e, msg, self = true) { for (const p of this.players) if ((p === e && self) || (p !== e && p.known.has(e.id))) p.send(msg); }
   at(x, y, msg) { for (const p of this.players) if (Math.abs(p.x - x) < VIEW && Math.abs(p.y - y) < VIEW) p.send(msg); }
@@ -160,7 +161,7 @@ export class World {
   view(p) {
     for (const e of p.z.ents.values()) {
       const v = e === p || e.seen || (Math.abs(e.x - p.x) < VIEW && Math.abs(e.y - p.y) < VIEW && !(e.hidden && e !== p && !(p.party && p.party === e.party)));
-      if (v && !p.known.has(e.id)) { p.known.add(e.id); p.send({ t: 'sp', e: this.pub(e) }); } else if (!v && p.known.delete(e.id)) p.send({ t: 'de', i: e.id, w: 0 });
+      if (v && !p.known.has(e.id)) { p.known.add(e.id); p.stale.delete(e.id); p.send({ t: 'sp', e: this.pub(e) }); } else if (!v && (p.known.delete(e.id) || p.stale.delete(e.id))) p.send({ t: 'de', i: e.id, w: 0 });
     }
   }
   pub(e) {
@@ -285,7 +286,7 @@ export class World {
     for (const [id, ch, lo, hi] of dropsOf(m.M)) if (Math.random() < ch * this.dropRate * luck) drop(ITEMS[id].kind === 'gear' ? this.roll(id) : { id, n: lo + Math.floor(Math.random() * (hi - lo + 1)) });
     const pool = gearDropPool(m.M), rate = gearDropRate(m.M), rolls = z.inst ? (m.boss ? 1 : 0) : m.boss ? rate : m.elite ? 1 + (m.elite === 'gold') : Math.random() < rate * this.dropRate * luck ? 1 : 0;
     if (m.elite && Math.random() < 0.35) drop({ id: 'riftshard', n: 1 });
-    if (owner && !z.inst && wantsOil(owner.c) && Math.random() < (m.elite ? 0.1 : 0.012)) drop({ id: 'lampoil', n: 1 });
+    if (owner && !z.inst && wantsOil(owner.c) && Math.random() < (m.elite ? 0.1 : 0.012)) drop({ id: 'lampoil', n: 1 }); if (owner && !z.inst && wantsTimber(owner.c) && Math.random() < (m.boss ? 1 : m.elite ? 0.5 : 0.07)) drop({ id: 'timber', n: m.boss ? 3 : 1 });
     for (let i = 0; i < rolls; i++) drop(this.roll(pool[Math.floor(Math.random() * pool.length)]));
   }
   roll(id, up = 0.12) { return { id, u: uid(), r: ITEMS[id].slot !== 'costume' && Math.random() < up ? 1 + Math.floor(Math.random() * 3) : 0, c: [] }; }
@@ -482,13 +483,14 @@ export function dirOf(dx, dy) { // world delta -> screen direction index (E SE S
 
 export class Player {
   constructor(w, c, send) {
-    Object.assign(this, { w, c, k: 'p', id: EID++, raw: send, out: [], known: new Set(), st: {}, buffs: {}, cds: {}, gcd: 0, nextAtk: 0, regen: 0, lastHit: -99, portalAt: 0, grace: 0, d: 2, path: null, party: null, statusp: [], chatT: [], opT: 0, opN: 0 });
+    Object.assign(this, { w, c, k: 'p', id: EID++, raw: send, out: [], known: new Set(), stale: new Set(), st: {}, buffs: {}, cds: {}, gcd: 0, nextAtk: 0, regen: 0, lastHit: -99, portalAt: 0, grace: 0, d: 2, path: null, party: null, statusp: [], chatT: [], opT: 0, opN: 0 });
     ext(c); this.recompute(); this.hp = Math.max(1, Math.min(this.hpMax, c.hp)); this.sp = Math.min(this.D.spMax, c.sp);
   }
   send(m) { this.out.push(m); }
+  anew(e) { if (this.known.delete(e.id)) this.stale.add(e.id); } // it has changed its looks: to be sent again, but still to be taken away if it goes before that
   flush() { if (this.out.length) { this.raw(this.out); this.out = []; } }
   note(m, c = 'info') { this.send({ t: 'note', m, c }); }
-  snapshot() { const c = this.c; if (this.z && !this.z.inst) { c.map = this.z.map; c.x = this.x; c.y = this.y; } else if (this.z) Object.assign(c, this.z.stage && this.stageBack ? this.stageBack : this.z.home && this.homeBack ? this.homeBack : { map: 'vael', x: 32.5, y: 22.5 }); c.hp = this.dead ? 1 : this.hp; c.sp = this.sp; if (this.dead) Object.assign(c, { map: c.save.map, x: c.save.x, y: c.save.y, hp: Math.floor(this.hpMax * 0.5) }); return c; }
+  snapshot() { const c = this.c; if (this.z && !this.z.inst) { c.map = this.z.map; c.x = this.x; c.y = this.y; } else if (this.z) { const b = this.z.stage && this.stageBack ? this.stageBack : (this.z.home || this.z.vil) && this.homeBack ? this.homeBack : { map: 'vael', x: 32.5, y: 22.5 }; Object.assign(c, { map: b.map, x: b.x, y: b.y }); } c.hp = this.dead ? 1 : this.hp; c.sp = this.sp; if (this.dead) Object.assign(c, { map: c.save.map, x: c.save.x, y: c.save.y, hp: Math.floor(this.hpMax * 0.5) }); return c; }
   recompute(tell) {
     const g = { statusp: [] }, c = this.c;
     for (const k in c.skills) { const s = SKILLS[k]; if (s && s.type === 'passive') { const m = {}; for (const q in s.mods) m[q] = lv(s.mods[q], c.skills[k]); addMods(g, m); } }
@@ -507,8 +509,8 @@ export class Player {
   enter(map, x, y) {
     let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || (z.def.pvp && !z.keep))) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
     duelOff(this, 'left'); if (this.z && this.z.map === 'derby') leaveDerby(this.w, this); if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
-    Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); const fresh = !z.inst && !this.c.visited.includes(map); if (fresh) { this.c.visited.push(map); if (this.arrivals !== false) this.grace = this.w.now + 20; }
-    this.glide = null; this.padOff = null; this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; if ((this.runBoons || this.fare) && !z.stage) { this.runBoons = this.fare = null; this.recompute(); } this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
+    Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.stale.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); const fresh = !z.inst && !this.c.visited.includes(map); if (fresh) { this.c.visited.push(map); if (this.arrivals !== false) this.grace = this.w.now + 20; }
+    this.glide = null; this.padOff = null; this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; if ((this.runBoons || this.fare) && !z.stage) { this.runBoons = this.fare = null; this.recompute(); } this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(z.vil ? { vil: z.vil.c.x2.vil } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
     for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
   }
   heal(a, quiet) { if (this.dead) return; a = Math.floor(a); const before = this.hp; this.hp = Math.min(this.hpMax, this.hp + a); if (!quiet || this.hp > before) this.z.near(this, { t: 'heal', i: this.id, a, hp: Math.ceil(this.hp), q: quiet ? 1 : 0 }); if (this.hp !== before) this.meHp(); }
@@ -580,7 +582,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

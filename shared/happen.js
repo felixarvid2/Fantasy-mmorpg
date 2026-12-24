@@ -34,7 +34,7 @@ export class Happening {
   drop(e) { if (e && this.z.ents.has(e.id)) this.z.remove(e, 0); this.bits.delete(e); this.actors.delete(e); }
   ring(id, x, y, r, c = 'gold', o = {}) { const m = x == null ? { t: 'sc', a: 'ring', id } : { t: 'sc', a: 'ring', id, x: +x.toFixed(2), y: +y.toFixed(2), r, c, ...o }; if (x == null) this.rings.delete(id); else this.rings.set(id, m); this.send(m); }
   beam(id, a, b, c = 'red', o = {}) { Stage.prototype.beam.call(this, id, a, b, c, o); }
-  use(e, m, f) { e.use = m; e.on = (p) => { if (p && !this.done) f(p, e); }; for (const p of this.z.players) p.known.delete(e.id); return e; }
+  use(e, m, f) { e.use = m; e.on = (p) => { if (p && !this.done) f(p, e); }; for (const p of this.z.players) p.anew(e); return e; }
   hold(p, k) { p.carry = k || ''; this.w.halt(p); this.send({ t: 'sc', a: 'carry', i: p.id, k: k || '' }); }
   *talk(who, m, s) { const sec = s || 1.8 + m.length * 0.052; if (who.id) who.say(m, sec); this.radio(who, m, sec); yield this.sec(sec); }
   // stand where you agree

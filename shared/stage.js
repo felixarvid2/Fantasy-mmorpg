@@ -7,6 +7,7 @@ import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
 import { paneOpen, panePaid } from './panes.js';
+import { villageOpen, villagePaid, goVillage, useStart, wantsTimber, crowd, islandMap } from './village.js';
 import { QUESTS } from './quests.js';
 import { tallies, count, rank } from './systems.js';
 import { meetFellow } from './fellows.js';
@@ -29,7 +30,7 @@ class Actor {
   say(m, sec = 0) { this.S.near(this, { t: 'sc', a: 'bub', i: this.id, m, s: sec || 2 + m.length * 0.05 }); return this; }
   emote(e) { this.S.near(this, { t: 'em', i: this.id, e }); return this; }
   play(an, sec = 0.6) { this.S.near(this, { t: 'sc', a: 'anim', i: this.id, n: an, s: sec }); if (an === 'dead') this.down = true; return this; }
-  look(o) { Object.assign(this, o); for (const p of this.S.z.players) p.known.delete(this.id); return this; } // shown again with its new looks
+  look(o) { Object.assign(this, o); for (const p of this.S.z.players) p.anew(this); return this; } // shown again with its new looks
   leave() { if (this.z) this.S.z.remove(this, 0); this.left = true; }
 }
 
@@ -37,11 +38,11 @@ export class Stage {
   constructor(w, hero, id, o = null) { // `o` belongs to a play that is dealt anew every time: where it is set, how deep, how late
     this.opt = 0; if (TALES[id].deal) o = TALES[id].deal(hero, o || {}); this.o = o || {};
     this.w = w; this.id = id; this.T = o && o.map ? { ...TALES[id], ...o } : TALES[id]; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(80, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
-    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); if (this.T.strict) this.lv = hero.c.level; this.z.stage = this; const base = this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
+    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); if (this.T.strict) this.lv = hero.c.level; this.z.stage = this; if (this.T.vl && this.T.map === 'village') this.vil = structuredClone(hero.c.x2.vil || (this.T.vl.folk || this.T.vl.need || this.T.vl.n ? crowd(12) : { n: 0, h: {}, in: {} })); const base = this.vil ? islandMap(this.z.m, this.vil, true) : this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
   }
   // ---- opening and closing
   open(folk) {
-    for (const p of folk) { if (!p.z.inst) p.stageBack = { map: p.z.map, x: p.x, y: p.y }; p.enter(this.z, ...this.spot(this.T.at)); p.lock = false; } this.start();
+    for (const p of folk) { if (!p.z.inst) p.stageBack = { map: p.z.map, x: p.x, y: p.y }; else if (p.z.vil === p) p.stageBack = { ...(p.homeBack || { map: 'haven', x: 30.5, y: 36.5 }), vil: [p.x, p.y] }; p.enter(this.z, ...this.spot(this.T.at)); p.lock = false; } this.start();
   }
   spot(a) { return this.z.freeSpot(a[0], a[1], 0.8); }
   start() {
@@ -50,9 +51,9 @@ export class Stage {
     if (this.hero.morph || this.hero.meek) this.morph(''); this.boost(1); for (const p of z.players) { p.lock = false; p.carry = ''; p.st = {}; if (p.dead) p.rise(1); p.hp = p.hpMax; p.sp = p.D.spMax; p.grace = 0; p.meHp(); this.w.warpTo(p, ...this.spot((this.cp && this.cpAt) || this.T.at)); }
     z.hold = false; this.gen = this.T.run(this); this.pull();
   }
-  look() { const T = this.T; return { hour: T.hour, name: T.name, music: opening(this.id, T.music), wx: T.wx, clear: T.clear, amb: T.amb, air: T.air, dim: T.dim, cp: this.cp }; }
+  look() { const T = this.T; return { hour: T.hour, name: T.name, music: opening(this.id, T.music), wx: T.wx, clear: T.clear, amb: T.amb, air: T.air, dim: T.dim, cp: this.cp, ...(this.vil ? { vil: this.vil } : {}) }; }
   close() { // everybody goes back to where they were
-    if (this.closed) return; this.closed = true; const c = this.hero.c; if (this.T.once && c.quests[this.T.q]) { delete c.quests[this.T.q]; c.done.push(this.T.q); this.hero.me(); } this.gen = null; for (const p of [...this.z.players]) { p.lock = false; p.carry = ''; if (p.dead) p.rise(1); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.stageBack = null; p.enter(b.map, b.x, b.y); } this.w.dropInstance(this.z);
+    if (this.closed) return; this.closed = true; const c = this.hero.c; if (this.T.once && c.quests[this.T.q]) { delete c.quests[this.T.q]; c.done.push(this.T.q); this.hero.me(); } this.gen = null; for (const p of [...this.z.players]) { p.lock = false; p.carry = ''; if (p.dead) p.rise(1); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.stageBack = null; if (b.vil && p.c.x2.vil) goVillage(p, b.vil); else p.enter(b.map, b.x, b.y); } this.w.dropInstance(this.z);
   }
   // ---- messages
   send(m) { for (const p of this.z.players) p.send(m); }
@@ -99,7 +100,7 @@ export class Stage {
   wave(list, o = {}) { return list.map(([mob, x, y, q]) => { const m = this.foe(mob, x, y, { tgt: true, ...o, ...q }); this.fx('poof', x, y); return m; }); }
   prop(s, x, y, o = {}) { const e = this.z.add({ id: this.w.nextId(), k: 'g', st1: 1, s, x, y, ...o }); if (o.name) { e.face1 = 1; e.label ??= o.name; for (const k of ['say', 'emote', 'look']) e[k] = Actor.prototype[k]; e.S = this; } if (o.solid) this.block(x, y, 1, o.solid === true ? 0 : o.solid); return e; }
   block(x, y, v = 1, r = 0) { const m = this.z.m; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const k = ((y | 0) + b) * m.n + (x | 0) + a; m.block[k] = v || this.base[k] ? 1 : 0; if (!v) m.block[k] = 0; } }
-  redo(e, o) { Object.assign(e, o); for (const p of this.z.players) p.known.delete(e.id); } // a prop that changed its looks
+  redo(e, o) { Object.assign(e, o); for (const p of this.z.players) p.anew(e); } // a prop that changed its looks
   drop(e) { if (!e || !this.z.ents.has(e.id)) return; if (e.solid) this.block(e.x, e.y, 0); this.z.remove(e, 0); this.actors.delete(e); }
   // someone who fights at your side
   fighter(a, { hit = 0.05, every = 1.1, reach = 1.6, range = 8 } = {}) {
@@ -172,26 +173,28 @@ export class Stage {
   }
 }
 function reward(p, S, E, lead) {
-  const x = p.c.x2, T = S.T, was = (x.tale[S.id] = x.tale[S.id] || {}), fresh = !was[E[0]], first = !Object.keys(was).length; was[E[0]] = (was[E[0]] || 0) + 1; if (!T.job && !T.story && !T.pane) tallies(p);
-  if (T.pane) { if (first) panePaid(p, S.id, count); } else if (first) p.finishTale(S.id, E); else if (fresh && !T.job) { p.gain(T.xp * 0.4 * p.w.xpRate, T.xp * 0.3 * p.w.xpRate); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.finishTale(S.id, null); } else p.finishTale(S.id, null);
+  const x = p.c.x2, T = S.T, was = (x.tale[S.id] = x.tale[S.id] || {}), fresh = !was[E[0]], first = !Object.keys(was).length; was[E[0]] = (was[E[0]] || 0) + 1; if (!T.job && !T.story && !T.pane && !T.vl) tallies(p);
+  if (T.vl) villagePaid(p, S.id, E[0], first, S, count); else if (T.pane) { if (first) panePaid(p, S.id, count); } else if (first) p.finishTale(S.id, E); else if (fresh && !T.job) { p.gain(T.xp * 0.4 * p.w.xpRate, T.xp * 0.3 * p.w.xpRate); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.finishTale(S.id, null); } else p.finishTale(S.id, null);
+  if (first && !T.vl && !T.pane && wantsTimber(p.c)) { p.give({ id: 'timber', n: 2 }); p.send({ t: 'got', it: 'timber', n: 2 }); }
   if (T.fellow && lead) meetFellow(p, T.fellow, E[0]);
   if (fresh && E[3]) for (const [it, n] of E[3]) if (p.give({ id: it, n })) p.send({ t: 'got', it, n }); p.bag(); return fresh;
 }
 
 // ---- how a tale begins
-export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (T.pane && paneOpen(p, id)) || (T.train && p.c.level >= T.lv) || (!T.job && !T.pane && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
+export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (T.pane && paneOpen(p, id)) || (T.vl && villageOpen(p, id)) || (T.train && p.c.level >= T.lv) || (!T.job && !T.pane && !T.vl && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
 export function beginTale(p, id, opt = 0) {
-  const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); const sp = T.spot, here = sp && sp[0] === p.z.map && Math.hypot(sp[1] + 0.5 - p.x, sp[2] + 0.5 - p.y) < 3; if (!here && w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
+  const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home && !p.z.vil) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); const sp = T.spot, here = sp && sp[0] === p.z.map && Math.hypot(sp[1] + 0.5 - p.x, sp[2] + 0.5 - p.y) < 3; if (!here && w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
   const folk = [p]; if (p.party && p.party.lead === p && !T.alone) for (const q of p.party.m) if (q !== p && q.z === p.z && !q.dead && !q.trade && !q.shop && D2(p, q) < 14) folk.push(q); const S = new Stage(w, p, id); S.opt = opt; S.open(folk); return S;
 }
 // quests that begin at a place in the world: walk there and you are asked
 export function taleSpots(p, now) { p.calm = false; if (p.z.inst || p.lock || p.dead) return; for (const q in p.c.quests) { const Q = has(QUESTS, q) ? QUESTS[q] : null, id = Q && Q.goals[0].scene; if (!id || p.c.quests[q][0]) continue; const s = TALES[id].spot; if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 5.5) p.calm = true; /* nothing picks a fight next to a waiting scene */ if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 2.2) { if (p.spotAt !== id) { p.spotAt = id; p.send({ t: 'sc', a: 'offer', id }); } return; } } p.spotAt = ''; }
 
+useStart((p, id) => beginTale(p, id), count);
 const S0 = (N, p, e) => N.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y));
 export const STAGE_OPS = {
   scene(p, m) {
     if (m.a === 'use' && p.z && !p.z.stage) { const e = p.z.ents.get(m.id); if (e && e.odd) return void lookOdd(p, e); }
-    if (m.a === 'prologue') { const c = p.c; if (c.level === 1 && !c.done.length && !Object.keys(c.quests).length) { c.quests.p0 = [0]; if (!beginTale(p, 'p0')) delete c.quests.p0; } return; } if (m.a === 'start') return void beginTale(p, m.id, Number.isInteger(m.n) ? m.n : 0); const N = p.z && p.z.happen; if (N && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (e.k !== 'n' && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S0(N, p, e); } N.w.halt(p); return e.on(p); } const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
+    if (m.a === 'prologue') { const c = p.c; if (c.level === 1 && !c.done.length && !Object.keys(c.quests).length) { c.quests.p0 = [0]; if (!beginTale(p, 'p0')) delete c.quests.p0; } return; } if (m.a === 'start') return void beginTale(p, m.id, Number.isInteger(m.n) ? m.n : 0); const V = p.z && p.z.vil; if (V && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (D2(p, e) > 2.8) { p.tgt = null; p.intent = null; return void p.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); } p.w.halt(p); return e.on(p); } const N = p.z && p.z.happen; if (N && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (e.k !== 'n' && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S0(N, p, e); } N.w.halt(p); return e.on(p); } const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
     if (p !== S.hero && S.T.coop && m.a === 'use' && !p.lock && !p.dead) { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on) return; if (!e.far && D2(p, e) > 2.6) return S.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); return e.on(e, p); }
     if (p !== S.hero) return; const q = S.wait; if (m.a === 'done' && S.over && S.after && S.w.now < S.over - 60) { S.over = S.w.now; return; } if (S.over || !q) return;
     if (m.a === 'next' && q.kind === 'line' && m.k === q.k) S.pull(true); else if (m.a === 'perf' && q.kind === 'perf' && m.k === q.k) S.pull(clamp(Math.round(+m.n) || 0, 0, 100)); else if (m.a === 'pick' && q.kind === 'ask' && m.k === q.k && Number.isInteger(m.n) && m.n >= 0 && m.n < q.o.length) S.pull(m.n);

@@ -38,6 +38,6 @@ export function mug(look, sheet, k = 1.9, ready = null) {
   }; show(); c.mood = (m) => { mood = MOOD[m] === undefined ? 'calm' : m; }; c.say = (ms, text) => { talk = performance.now() + ms; if (text) said = { t: text, at: performance.now(), n: 0, ms }; }; c.voice = () => voiceOf(name, F && F.v, look.sx, look.b); return c;
 }
 // somebody of the world, saying something in a window
-export function bust(s, text = '') { const c = mug({ s }, () => npcSheet(s)), t = typeof text === 'string' ? text : ''; c.mood(moodOf(t)); c.say(Math.min(2400, t.length * 26), t); return c; }
+export function bust(s, text = '') { const b = s && s.startsWith('b:') ? s.slice(2) : '', c = b ? mug({ b }, () => monsterSheet(b)) : mug({ s }, () => npcSheet(s)), t = typeof text === 'string' ? text : ''; c.mood(moodOf(t)); c.say(Math.min(2400, t.length * 26), t); return c; }
 export const heroMug = (l) => mug({ l: l.l, tr: l.tr, sx: l.sx, h: l.h, dy: l.dy }, () => heroSheet(l.l, l.tr, l.sx, l.h, l.dy), 1.9, (c, f) => { if (f.m) c.style.setProperty('--up', `${Math.min(0, 62 - f.m[1] - f.m[3])}px`); }); // however tall the hat is, the face is in the frame
 export const beastMug = (b, k) => mug({ b }, () => monsterSheet(b), k);

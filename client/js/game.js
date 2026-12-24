@@ -35,6 +35,8 @@ import { reactGame } from './reactions.js';
 import { setGame } from './sets.js';
 import { fellowGame } from './fellows.js';
 import { homeGame } from './home.js';
+import { isleGame } from './village.js';
+import { islandMap } from '../shared/tales/island.js';
 import { stageGame, stageMap } from './stage.js';
 import { afterGame } from './after.js';
 
@@ -47,7 +49,7 @@ export class Game {
 
   // ---- messages
   batch(list) { for (const m of list) { const f = this[`on_${m.t}`]; if (f) f.call(this, m); } }
-  on_map(m) { setSeason(m.s); this.ents.clear(); this.pets.clear(); this.target = 0; this.want = null; this.aim = null; this.id = m.i; const M = m.st ? stageMap(buildMap(m.id), m.st) : buildMap(m.id); this.leaveStage(); this.r.setMap(M); if (m.c != null) this.r.clock = m.c; this.mapId = m.id; this.pos = { x: m.x, y: m.y }; this.playing = true; this.dead = null; this.ui.dead(null); m.st && m.st.music ? play(m.st.music) : area(MAPS[m.id].music); sfx('portal'); if (m.st) { this.stage = {}; if (m.st.wx) this.r.wxSet = { k: m.st.wx, p: 1 }; } this.newsSoon(); if (m.nw) this.arrive(m.id); if (this.prologue && !m.st) { this.prologue = false; this.ui.curtain({ to: 1, ms: 0 }); setTimeout(() => this.send({ t: 'scene', a: 'prologue' }), 250); setTimeout(() => { if (!this.stage) this.ui.curtain({ to: 0, ms: 500 }); }, 2500); } this.ui.map(m.st ? { ...M.def, tale: 1 } : MAPS[m.id]); this.guests(); if (this.dawnNews && !m.st) { const d = this.dawnNews; this.dawnNews = null; setTimeout(() => { this.ui.closeAll(); this.ui.banner('Level 1', `${'★'.repeat(d.n)} ${formName(d.l, 1)}. ${GIFTS[d.g][0]}, for good`); setTimeout(() => this.ui.open('char'), 3400); }, 1200); } }
+  on_map(m) { setSeason(m.s); this.ents.clear(); this.pets.clear(); this.target = 0; this.want = null; this.aim = null; this.id = m.i; const v = m.vil || (m.st && m.st.vil), B = v ? islandMap(buildMap(m.id), v, !!m.st) : buildMap(m.id), M = m.st ? stageMap(B, m.st) : B; this.leaveStage(); this.r.setMap(M); if (m.c != null) this.r.clock = m.c; this.mapId = m.id; this.pos = { x: m.x, y: m.y }; this.playing = true; this.dead = null; this.ui.dead(null); m.st && m.st.music ? play(m.st.music) : area(MAPS[m.id].music); sfx('portal'); if (m.st) { this.stage = {}; if (m.st.wx) this.r.wxSet = { k: m.st.wx, p: 1 }; } this.newsSoon(); if (m.nw) this.arrive(m.id); if (this.prologue && !m.st) { this.prologue = false; this.ui.curtain({ to: 1, ms: 0 }); setTimeout(() => this.send({ t: 'scene', a: 'prologue' }), 250); setTimeout(() => { if (!this.stage) this.ui.curtain({ to: 0, ms: 500 }); }, 2500); } this.ui.map(m.st ? { ...M.def, tale: 1 } : v ? M.def : MAPS[m.id]); this.guests(); if (this.dawnNews && !m.st) { const d = this.dawnNews; this.dawnNews = null; setTimeout(() => { this.ui.closeAll(); this.ui.banner('Level 1', `${'★'.repeat(d.n)} ${formName(d.l, 1)}. ${GIFTS[d.g][0]}, for good`); setTimeout(() => this.ui.open('char'), 3400); }, 1200); } }
   on_me(m) { const old = this.me; this.me = m; for (const [k, ms] of m.bf) this.buffs[k] = { end: performance.now() + ms, ms: Math.max(ms, this.buffs[k]?.ms || 0) }; for (const k in this.buffs) if (!m.bf.some((b) => b[0] === k)) delete this.buffs[k]; if (this.my && m.D) { this.my.mx = m.D.hpMax; if (m.hp != null) this.my.hp = m.hp; } this.ui.me(old); }
   on_hs(m) { if (!this.me) return; this.me.hp = m.hp; this.me.sp = m.sp; const e = this.ents.get(this.id); if (e) { e.hp = m.hp; e.mx = this.me.D.hpMax; } this.ui.vitals(); }
   on_inv(m) { this.inv = m.inv; this.eq = m.eq; if (this.me) this.me.cr = m.cr; this.ui.bag(); }
@@ -179,5 +181,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame);
+Object.assign(Game.prototype, gameMixin, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame);
 export { D as dist, A };

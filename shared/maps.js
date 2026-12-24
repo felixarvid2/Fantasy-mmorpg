@@ -14,6 +14,7 @@ import './tales/fellowsets.js';
 import './tales/cornersets.js';
 import './tales/casesets.js';
 import './tales/panesets.js';
+import './tales/island.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
@@ -26,7 +27,9 @@ export const MAPS = {
   haven: {
     name: 'Hollowstar Haven', kind: 'town', size: 58, seed: 7, base: 'meadow', safe: true, spawn: [30, 35], ambient: [0.92, 0.94, 1.0], music: 'town', air: 'motes',
     portals: [{ x: 50, y: 32, to: 'meadow' }, { x: 9, y: 34, to: 'crucible' }, { x: 20, y: 18, to: 'hall8' }],
+    fix: [['vi_office', 44.5, 43.5]],
     npcs: [
+      { id: 'vl_penny', name: 'Clementine Halfpenny, Registrar', sprite: 'vl_penny', x: 43, y: 45, d: 1, role: 'registrar', late: 1 },
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
       { id: 'oracle', name: 'Oracle Unit Seren', sprite: 'oracle', x: 26, y: 24, d: 2, role: 'evolve' },

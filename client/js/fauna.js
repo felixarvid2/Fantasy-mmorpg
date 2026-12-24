@@ -55,6 +55,6 @@ export class Fauna {
     const car = e.s.startsWith('car'), edge = e.m === 'fly' ? Math.min(1, e.t * 1.5, (e.die - e.t) * 1.5) : Math.min(1, e.t * 2, e.m === 'away' ? (3.6 - e.t) * 1.4 : 1);
     if (car) { const [bx, by] = iso(-e.vx, -e.vy), L = Math.hypot(bx, by), c = { car_a: '#ff5fa0', car_b: '#4fe8ff', car_c: '#ffc84a' }[e.s]; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { g.globalAlpha = 0.3 * (1 - i / 9) * edge; g.fillStyle = c; g.fillRect(Math.round(X + (bx / L) * (20 + i * 9)) - 4, Math.round(Y - 14 + (by / L) * (20 + i * 9)), 9, 3); } g.globalCompositeOperation = 'source-over'; r.lights.push([X, Y - 8, 70, c]); }
     // something huge overhead should never hide the fight below it
-    g.globalAlpha = Math.max(0, edge) * (e.s === 'whale' ? 0.82 : car ? 0.92 : 1); g.drawImage(A.faunaImg, f[0], f[1], f[2], f[3], X + f[4], Y + f[5], f[2], f[3]); g.globalAlpha = 1;
+    g.globalAlpha = Math.max(0, edge) * (e.s === 'whale' ? 0.16 + 0.66 * Math.min(1, Math.max(0, Math.hypot(X - r.W / 2, (Y - r.H / 2) * 1.5) - 70) / 90) : car ? 0.92 : 1); g.drawImage(A.faunaImg, f[0], f[1], f[2], f[3], X + f[4], Y + f[5], f[2], f[3]); g.globalAlpha = 1;
   }
 }
