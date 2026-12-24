@@ -23,7 +23,8 @@ function message(m) {
   else if (m.t === 'enter') { front.hidden = true; game.reset(); ui.show(true); } else if (m.t === 'err') { sfx('bad'); say(m.m); if (view === 'select' && playingAs) playingAs = null; }
 }
 const say = (t) => { const e = front.querySelector('.err'); if (e) { e.textContent = t; } };
-function enter(name) { playingAs = name; game.send({ t: 'enter', name }); }
+let fresh = '';
+function enter(name) { playingAs = name; game.prologue = !!fresh && fresh.toLowerCase() === name.toLowerCase(); fresh = ''; game.send({ t: 'enter', name }); }
 ui.onLogout = () => { playingAs = null; game.send({ t: 'logout' }); game.reset(); ui.show(false); backdrop(); };
 
 function show(v) { view = v; front.hidden = false; front.replaceChildren(...[SCREENS[v]()].flat()); front.dataset.v = v; }
@@ -40,7 +41,7 @@ const SCREENS = {
   create() {
     const L = LINES[make.line], redo = () => show('create'), look = (t) => () => heroSheet(make.line, t, make.sex, make.hair, make.dye), name = h('input', { value: make.name, maxLength: 16, placeholder: 'Name', 'aria-label': 'Character name', autocomplete: 'off', required: true, oninput: (e) => { make.name = e.target.value; } });
     const sw = (k, cols, names) => h('div', { class: 'sws', role: 'group', 'aria-label': k }, cols.map((c, i) => h('button', { type: 'button', class: make[k] === i ? 'on' : '', style: `--c:${c || L.color}`, title: names[i], 'aria-label': names[i], onclick: () => { make[k] = i; sfx('click'); redo(); } })));
-    return [h('form', { class: 'panel create', onsubmit: (e) => { e.preventDefault(); unlock(); say(''); game.send({ t: 'create', ...make, name: make.name.trim() }); make.sent = true; } }, h('h2', {}, 'Choose your calling'), h('div', { class: 'classes' }, LINE_IDS.map((l) => h('button', { type: 'button', class: l === make.line ? 'on' : '', style: `--c:${LINES[l].color}`, onclick: () => { make.line = l; unlock(); sfx('click'); redo(); } }, figure(() => heroSheet(l, 1, make.sex, l === make.line ? make.hair : LINE_IDS.indexOf(l) % 8, l === make.line ? make.dye : 0), 'idle1', 84, 1, 0.92), h('b', {}, LINES[l].forms[0])))),
+    return [h('form', { class: 'panel create', onsubmit: (e) => { e.preventDefault(); unlock(); say(''); game.send({ t: 'create', ...make, name: make.name.trim() }); make.sent = true; fresh = make.name.trim(); } }, h('h2', {}, 'Choose your calling'), h('div', { class: 'classes' }, LINE_IDS.map((l) => h('button', { type: 'button', class: l === make.line ? 'on' : '', style: `--c:${LINES[l].color}`, onclick: () => { make.line = l; unlock(); sfx('click'); redo(); } }, figure(() => heroSheet(l, 1, make.sex, l === make.line ? make.hair : LINE_IDS.indexOf(l) % 8, l === make.line ? make.dye : 0), 'idle1', 84, 1, 0.92), h('b', {}, LINES[l].forms[0])))),
       h('div', { class: 'evo' }, [1, 2, 3].map((t) => h('div', {}, figure(look(t), 'idle1', 150, 1.7, 0.94), h('b', {}, L.forms[t - 1]), h('small', {}, L.lore[t - 1])))), h('p', { class: 'blurb' }, L.blurb), h('div', { class: 'opts2' }, h('div', { class: 'tabs' }, [['m', 'Body A'], ['f', 'Body B']].map(([k, t]) => h('button', { type: 'button', class: make.sex === k ? 'on' : '', onclick: () => { make.sex = k; sfx('click'); redo(); } }, t))), h('label', {}, 'Hair', sw('hair', HAIRC, HAIR_COLORS)), h('label', {}, 'Outfit', sw('dye', DYEC, DYE_COLORS))), h('div', { class: 'row' }, name, h('button', { class: 'btn pri' }, 'Begin'), chars.length > 0 && h('button', { class: 'btn', type: 'button', onclick: () => show('select') }, 'Back')), h('p', { class: 'err', role: 'alert' }))];
   },
 };

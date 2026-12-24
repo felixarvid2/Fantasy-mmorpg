@@ -465,7 +465,7 @@ export class Player {
   quest(a, id) {
     const q = has(QUESTS, id) ? QUESTS[id] : null, c = this.c; if (!q) return;
     if (a === 'drop') { delete c.quests[id]; return this.me(); } if (!this.nearNpc((n) => n.id === q.npc)) return;
-    if (a === 'take') { if (c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || (q.tier && (q.tier !== c.tier || c.job < q.job)) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit) ? 1 : 0)); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
+    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || (q.tier && (q.tier !== c.tier || c.job < q.job)) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit) ? 1 : 0)); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
     if (a === 'turnin' && this.questReady(id)) {
       if (q.evolve && c.tier !== q.evolve - 1) return; this.payQuest(id);
     }
