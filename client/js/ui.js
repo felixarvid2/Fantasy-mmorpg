@@ -35,7 +35,7 @@ import { chartUi } from './charts.js';
 import { derbyUi } from './derby.js';
 import { expressUi } from './express.js';
 import { sfx, cheer, setVoices, setVolume, volume, playing, TUNE_NAME } from './audio.js';
-import { store } from './net.js'; import { canMeet, togetherUi } from './together.js';
+import { armGlow, armSparks } from './arms.js'; import { store } from './net.js'; import { canMeet, togetherUi } from './together.js';
 import { LINES, BASE_CAP, JOB_CAP, formName, formLore } from '../shared/classes.js';
 import { SKILLS, lv, skillSp, skillCd, skillCast, STATUS } from '../shared/skills.js';
 import { ITEMS, SLOTS, SLOT_NAME, SHOPS, TIER_COLOR, describeMods, sellPrice, canWear, dropsOf } from '../shared/items.js';
@@ -62,9 +62,10 @@ const put = (el, ...kids) => { el.replaceChildren(...kids.flat(3).filter((c) => 
 const fmt = (n) => Math.floor(n).toLocaleString('en-US'), short = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1000)}k` : fmt(n)), pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0);
 const btn = (t, f, c = '') => h('button', { class: `btn ${c}`, type: 'button', onclick: (e) => { sfx('click'); f(e); } }, t);
 const elName = (e) => h('span', { class: 'el', style: `--el:${EL_COLOR[e]}` }, e);
-export function figure(getSheet, key, size = 96, k = 1.5, base = 0.9, hat = '') { // animated idle sprite
+export function figure(getSheet, key, size = 96, k = 1.5, base = 0.9, hat = '', arm = null) { // arm: { l, tr, wg }, for a weapon that shines
+  // animated idle sprite
   const c = canvas(size, size), g = c.getContext('2d'); g.imageSmoothingEnabled = false; c.className = 'figure'; let gone = 0;
-  const draw = () => { if (!c.isConnected) { if (++gone > 40) return; } else gone = 0; const s = getSheet(); g.clearRect(0, 0, size, size); if (s) { const q = typeof key === 'function' ? key(s) : `${key}${Math.floor(performance.now() / 260) % (s.meta.anims.idle || 1)}`; drawFrame(g, s, q, size / 2, size * base, k); if (hat) drawHat(g, s, q, hat, size / 2, size * base, k); } setTimeout(draw, 130); }; draw(); return c;
+  const draw = () => { if (!c.isConnected) { if (++gone > 40) return; } else gone = 0; const s = getSheet(); g.clearRect(0, 0, size, size); if (s) { const q = typeof key === 'function' ? key(s) : `${key}${Math.floor(performance.now() / 260) % (s.meta.anims.idle || 1)}`; const lit = (f) => { if (!arm || !arm.wg) return; g.save(); g.translate(size / 2, size * base); g.scale(k, k); f({ g, t: performance.now() / 1000, lights: [], calm: false }, { ...arm, i: 0 }, q, 0, 0); g.restore(); }; lit(armGlow); drawFrame(g, s, q, size / 2, size * base, k); if (hat) drawHat(g, s, q, hat, size / 2, size * base, k); lit(armSparks); } setTimeout(draw, 130); }; draw(); return c;
 }
 const itemName = (it) => `${it.r ? `+${it.r} ` : ''}${ITEMS[it.id].name}`, colorOf = (I) => (I.kind === 'gear' ? (I.uq ? '#c2461c' : I.unique ? '#b7791f' : TIER_COLOR[I.tier]) : I.kind === 'card' ? '#d59bff' : '#c9c4b6');
 
@@ -231,7 +232,7 @@ export class UI {
   }
   w_refine() {
     const g = this.g, list = [...Object.values(g.eq), ...g.inv].filter((i) => i && i.u && ITEMS[i.id].slot !== 'acc'), sel = this.ref && list.find((i) => i.u === this.ref), I = sel && ITEMS[sel.id], ore = I && (I.slot === 'weapon' ? 'staralloy' : 'aetherore'), fee = I && 100 * (I.tier + 1) * (sel.r + 1), rate = sel ? refineRate(sel.r) : 0;
-    return [h('p', { class: 'mut' }, 'Each step adds power. Up to +4 never fails. A failed step costs one level, or two from +6 and up.'), h('div', { class: 'grid scroll' }, list.map((it) => this.cell(it, { on: sel === it, f: (q) => { this.ref = q.u; this.refresh('refine'); } }))), sel ? h('div', { class: 'detail' }, h('h3', {}, itemName(sel), sel.r < 10 && h('span', {}, `to +${sel.r + 1}`)), sel.r < 10 ? [h('p', {}, `${Math.round(rate * 100)}% chance. Next: ${describeMods(refineBonus(I.slot, sel.r + 1)).join(', ')}.`), h('p', { class: g.inv.length && this.count(ore) ? 'mut' : 'bad' }, `Costs 1 ${ITEMS[ore].name} (you have ${this.count(ore)}) and ${fmt(fee)} credits.`), h('div', { class: 'row' }, btn('Strike', () => this.send({ t: 'refine', u: sel.u }), 'pri'))] : h('p', {}, 'This is as good as it gets.')) : h('p', { class: 'mut' }, 'Pick a piece of gear.')];
+    return [h('p', { class: 'mut' }, 'Each step adds power. Up to +4 never fails. A failed step costs one level, or two from +6 and up. From +4 a weapon begins to shine, and everybody can see it.'), h('div', { class: 'grid scroll' }, list.map((it) => this.cell(it, { on: sel === it, f: (q) => { this.ref = q.u; this.refresh('refine'); } }))), sel ? h('div', { class: 'detail' }, h('h3', {}, itemName(sel), sel.r < 10 && h('span', {}, `to +${sel.r + 1}`)), sel.r < 10 ? [h('p', {}, `${Math.round(rate * 100)}% chance. Next: ${describeMods(refineBonus(I.slot, sel.r + 1)).join(', ')}.`), h('p', { class: g.inv.length && this.count(ore) ? 'mut' : 'bad' }, `Costs 1 ${ITEMS[ore].name} (you have ${this.count(ore)}) and ${fmt(fee)} credits.`), h('div', { class: 'row' }, btn('Strike', () => this.send({ t: 'refine', u: sel.u }), 'pri'))] : h('p', {}, 'This is as good as it gets.')) : h('p', { class: 'mut' }, 'Pick a piece of gear.')];
   }
   refined(m) { sfx(m.ok ? 'good' : 'bad'); this.toast(m.ok ? `Success. ${ITEMS[m.it].name} is now +${m.r}.` : `It cracked. ${ITEMS[m.it].name} fell to +${m.r}.`, m.ok ? 'good' : 'warn'); }
   storage() { this.refresh('store'); }

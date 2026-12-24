@@ -9,7 +9,7 @@ import { useReactCount } from './react.js'; import { useSignCount } from './sign
 import { ITEMS, NODES, TRADES, TRADE_CAP, tradeNeed, FISH, PETS, MOUNTS, MOUNT_SPEED, BOND_CAP, bondNeed, petMods, TOKEN_SHOP } from './items.js';
 import { MAPS, findPath, walkable } from './maps.js';
 import { RECIPES, craftXp } from './craft.js';
-import { FEATS, FEAT } from './feats.js';
+import { FEATS, FEAT } from './feats.js'; import { gleam } from './gleam.js';
 import { trOf } from './classes.js';
 import { makeContract, QUESTS } from './quests.js';
 import { STORY_IDS, TALES, TALE_IDS } from './tales/index.js';
@@ -33,7 +33,7 @@ export const GUILD_COST = 20000, GUILD_MAX = 40, guildNeed = (l) => 400 * l * l;
 export function ext(c) {
   const x = (c.x2 = c.x2 || {}); if (x.v2 !== 3) { x.v2 = 3; for (const k of [...STORY_IDS, ...Object.keys(QUESTS).filter((q) => q.startsWith('b_'))]) if (c.quests && c.quests[k]) c.quests[k] = QUESTS[k].goals.map(() => 0); } if (c.quests) for (let t = 1; t < 5; t++) { const q = c.quests[`evo${t}`]; if (q && c.tier <= t) { if (q[0] && c.tier === t) x.tried = t; delete c.quests[`evo${t}`]; } else if (q) q.length = 1; } /* the Oracle's old trials: the guilds count what was done */ if (!x.sk3) { x.sk3 = 1; c.skp = (c.skp || 0) + 2 * ((c.tier || 1) - 1); } /* two points more for every form since the third shelf of skills was put up, also for those who grew before that */ x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.mounts = x.mounts || []; x.ride = x.ride || ''; x.spire = x.spire || 0; x.alb = x.alb || {}; x.tale = x.tale || {}; return x;
 }
-export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', rl: wp ? wp.el : (p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].glow) || '', sh: p.shop ? p.shop.title : '', re: x.re || 0 }; };
+export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', wg: gleam(p.c.equip), rl: wp ? wp.el : (p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].glow) || '', sh: p.shop ? p.shop.title : '', re: x.re || 0 }; };
 export const tellLook = (p) => { if (p.z) p.z.near(p, { t: 'look', i: p.id, ...look(p) }); };
 
 // ---- counters and achievements

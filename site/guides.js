@@ -114,6 +114,7 @@ ${table(['Tier', 'Level', 'A sword, for example', 'ATK', 'Price'], tiers)}
 <p>Borun in Haven and Artificer Nell in Vael can refine weapons, armour, circlets, boots, cloaks and off-hand items up to +10. A weapon takes one ${item('staralloy')} per attempt, everything else one ${item('aetherore')}.</p>
 ${table(['From', 'To', 'Chance', 'If it fails', 'Weapon bonus afterwards'], refine)}
 <p><b>Nothing ever breaks.</b> A failure only costs you levels. +4 is certain, so take everything you wear that far. Beyond +6 a weapon gains more per step, but a failure costs two.</p>
+<p><b>It shows.</b> From +4 a weapon begins to shine, more at +7, and a +10 lights up the street. Unique weapons look like the thing that they do: one that throws fire burns, one that steals life drips.</p>
 <p>The fee is 100 credits, times the tier, times the refine level you are trying for.</p>
 <h2>Cards</h2>
 <p>Every monster has its own card. An ordinary monster drops it about once in a hundred, a boss about once in eight. Open your bag, choose the card, and put it into a piece of gear of the right kind. It stays there. Weapons from tier three have two slots, everything else has one.</p>

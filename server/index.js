@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { World, newChar } from '../shared/world.js';
 import { dropPost } from '../shared/post.js';
-import { seasonOf } from '../shared/maps.js';
+import { seasonOf } from '../shared/maps.js'; import { gleam } from '../shared/gleam.js';
 import { trOf } from '../shared/classes.js';
 import { addBots } from '../shared/bots.js';
 import { openDb } from './db.js';
@@ -16,7 +16,7 @@ import { openDb } from './db.js';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const TICK = 100, SLOTS = 4;
-const brief = (c) => ({ name: c.name, line: c.line, tier: c.tier, tr: trOf(c), sex: c.sex, hair: c.hair, dye: c.dye, level: c.level, job: c.job, map: c.map });
+const brief = (c) => ({ name: c.name, line: c.line, tier: c.tier, tr: trOf(c), sex: c.sex, hair: c.hair, dye: c.dye, level: c.level, job: c.job, map: c.map, wg: gleam(c.equip || {}) });
 
 // everything that belongs to the game, for the copy that an installed client keeps
 let files = null, filesAt = 0;

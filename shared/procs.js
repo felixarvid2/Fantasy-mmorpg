@@ -54,7 +54,7 @@ export function trip(w, p, why, b, x = {}) {
     z.later.push({ t: now + 0.1, f: () => { if (p.gone || p.dead || p.z !== z) return; for (const [k, ...a] of f.do) ACT[k](w, p, b && !b.gone ? b : null, { at, x, E, g: grow(E.aw), aw: E.aw, dur: (s) => s }, ...a); } });
   }
 }
-const elOf = (f) => { for (const d of f.do) { if (d[0] === 'cast') return SKILLS[d[1]].el || 'neutral'; if (['burst', 'nova', 'bolt', 'chain', 'rain', 'pool'].includes(d[0])) return d[1]; } return 'neutral'; };
+export const elOf = (f) => { for (const d of f.do) { if (d[0] === 'cast') return SKILLS[d[1]].el || 'neutral'; if (['burst', 'nova', 'bolt', 'chain', 'rain', 'pool'].includes(d[0])) return d[1]; } return 'neutral'; };
 const live = (w, p, b) => b && !b.dead && b.hp > 0 && w.hostile(p, b), hitOpt = (p, el, mult, C, more) => ({ mult: mult * C.g * FORCE, mag: strongOf(p).mag, el: el === 'neutral' ? undefined : el, sure: true, relic: true, k: 'uq', ...more });
 const show = (p, k, C, o) => p.z.near(p, { t: 'fx', k: `uq_${k}`, i: p.id, b: 0, x: r2(C.at.x), y: r2(C.at.y), trig: 1, ...o });
 const someone = (w, p, b, r = 9) => (live(w, p, b) ? b : live(w, p, p.tgt) && dist(p, p.tgt) < 12 ? p.tgt : w.targets(p, p.x, p.y, r).filter((e) => e.k !== 'm' || e.tgt).sort((a, c) => dist(a, p) - dist(c, p))[0]);

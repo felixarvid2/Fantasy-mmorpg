@@ -27,3 +27,10 @@ test('relics answer in battle, stay with their owner, and only their own line ma
     const other = Object.keys(LINES).find((k) => k !== l); p.nearNpc = () => true; p.recv({ t: 'quest', a: 'take', id: `rt_${other}1` }); assert.ok(!p.c.quests[`rt_${other}1`]); p.recv({ t: 'quest', a: 'take', id: `rt_${l}1` }); assert.ok(p.c.quests[`rt_${l}1`]);
   }
 });
+
+test('a weapon shows how well it is refined, and what it does', async () => {
+  const { gleam, nature } = await import('../shared/gleam.js'), { readFileSync } = await import('node:fs'), { ITEMS } = await import('../shared/items.js'), g = (id, r) => gleam({ weapon: { id, r } });
+  assert.equal(gleam({}), ''); assert.equal(g('w_sword_3', 3), ''); assert.equal(g('w_sword_3', 4), 'steel1'); assert.equal(g('w_sword_3', 10), 'steel3'); assert.equal(g('w_sword_toaster', 0), 'fire1'); assert.equal(g('w_sword_icicle', 10), 'frost4');
+  const src = readFileSync(new URL('../client/js/arms.js', import.meta.url), 'utf8'), kinds = new Set(); for (const [id, I] of Object.entries(ITEMS)) if (I.slot === 'weapon') { const k = nature(id); kinds.add(k); assert.ok(src.includes(` ${k}: [`), k); } assert.ok(kinds.size >= 8, [...kinds].join());
+  const { a, anims } = JSON.parse(readFileSync(new URL('../client/assets/heroes/arms.json', import.meta.url))), { LINE_IDS, formsOf } = await import('../shared/classes.js'), n = Object.values(anims).reduce((s, k) => s + k, 0) * 8 * 5; assert.ok(LINE_IDS.length && formsOf); assert.equal(Object.keys(a).length, 95); for (const k in a) assert.equal(atob(a[k][1]).length, n * (a[k][0] ? 2 : 1), k);
+});

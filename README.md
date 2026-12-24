@@ -94,6 +94,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **After level 80**
 - **Lastlight**, a town at the edge of the map, and three areas behind it. Eight more chapters of the story
+- **Weapons that show what they are**: from +4 they shine, a +10 lights up the street, and unique ones burn, crackle, drip or snow according to what they do. The light follows the blade through every frame of all 95 hero forms, and a swing leaves a stroke in the air
 - **250 unique weapons and pieces of armour**, each with an effect of its own: a toaster that casts Fire Bolt when it hits, a doorbell that casts Cold Hand, boots that leave a trail of fire. Ten sets, a cabinet that remembers every one you have held, and five steps of waking them
 - **Star ranks**: 140 of them, and a map of ten constellations to spend them on
 - **Unspent Days**: eight minutes in a day that never happened, with random errands, a boss, and more wrong with it on every page
@@ -143,7 +144,7 @@ Every sprite is sculpted and rendered in code with [PixelForge](https://github.c
 ```
 cd art
 pip install -r requirements.txt
-python heroes.py && python headgear.py && python mounts.py && python folk.py && python props.py && python terrain.py && python icons.py
+python heroes.py && python arms.py && python headgear.py && python mounts.py && python folk.py && python props.py && python terrain.py && python icons.py
 for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk fellows weather sleuths kin tenants; do python $book.py; done
 node ../tools/unique-art.js && python icons.py
 ```
