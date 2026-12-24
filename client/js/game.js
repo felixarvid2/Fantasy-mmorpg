@@ -18,6 +18,7 @@ import { formName } from '../shared/classes.js';
 import { derbyGame } from './derby.js';
 import { guideGame } from './guide.js';
 import { wantedGame } from './wanted.js';
+import { pressGame } from './press.js';
 import { photoGame } from './photo.js';
 import { gameMixin } from './more.js';
 import { homeGame } from './home.js';
@@ -150,5 +151,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame);
+Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame);
 export { D as dist, A };

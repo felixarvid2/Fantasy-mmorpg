@@ -367,6 +367,14 @@ def hat(m, n):
         for q in range(5):
             a = math.pi / 2 + q * math.pi * 2 / 5
             m.capsule((0.208, 0.29, 0), (0.212, 0.29 + 0.065 * math.sin(a), 0.065 * math.cos(a)), 0.02, 0.008, "gold")
+    elif n == "press":                                   # grey felt, dented by thinking, with a card stuck in the band
+        m.cyl((-0.02, 0.2, 0), (-0.04, 0.37, 0), 0.215, "steel", r2=0.185)
+        m.ellipsoid((-0.04, 0.385, 0.07), (0.175, 0.05, 0.085), "steel", k=0.03)
+        m.ellipsoid((-0.04, 0.385, -0.07), (0.175, 0.05, 0.085), "steel", k=0.03)
+        m.ellipsoid((0.01, 0.195, 0), (0.33, 0.024, 0.29), "steel", k=0.02)
+        m.torus((-0.022, 0.235, 0), 0.212, 0.026, "navy")
+        m.box((0.07, 0.31, 0.2), (0.055, 0.075, 0.008), "white", r=0.006)
+        m.box((0.075, 0.31, 0.211), (0.036, 0.012, 0.004), "rose", r=0.002)
     elif n == "railcap":                                 # the guard's cap: flat on top, brass on the front, peak like a small shelf
         m.cyl((-0.01, 0.2, 0), (-0.02, 0.33, 0), 0.235, "rose", r2=0.27)
         m.cyl((-0.02, 0.33, 0), (-0.03, 0.365, 0), 0.28, "rose", r2=0.25)
@@ -417,7 +425,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

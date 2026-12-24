@@ -330,6 +330,7 @@ NEW_HU = {
 }
 M.HUMANOID.update(NEW_HU)
 NEW_NPC = {
+    "editor": dict(style="none", outfit="coat", c1=(265, (0.2, 0.5), 0.05), c2=(90, (0.62, 0.98), 0.05), glow=90, hat="cap", trim="c2", skirt="c1", strap="leather", sex="m", bare=True, hair=(265, (0.6, 0.96), 0.01)),
     "railguard": dict(style="none", outfit="coat", c1=(20, (0.26, 0.64), 0.16), c2=(85, (0.55, 0.96), 0.13), glow=85, hat="cap", trim="c2", skirt="c1", strap="leather", sex="f", bare=True, hair=(255, (0.55, 0.95), 0.015)),
 }
 M.NPCS.update(NEW_NPC)

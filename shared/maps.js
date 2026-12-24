@@ -25,6 +25,7 @@ export const MAPS = {
       { id: 'smith', name: 'Smith Borun', sprite: 'smith', x: 40, y: 24, d: 1, role: 'shop', shop: 'smith', refine: true },
       { id: 'armorer', name: 'Armorer Tilda Voss', sprite: 'armorer', x: 40, y: 38, d: 3, role: 'shop', shop: 'armorer' },
       { id: 'alchemist', name: 'Alchemist Pip Quillon', sprite: 'alchemist', x: 26, y: 41, d: 1, role: 'shop', shop: 'alchemist' },
+      { id: 'editor', name: 'Editor Quillfeather', sprite: 'editor', x: 38, y: 33, d: 2, role: 'press' },
     ],
   },
   meadow: { name: 'Glimmer Meadows', kind: 'field', size: 84, seed: 11, lv: [1, 10], base: 'meadow', patch: ['moss', 'dirt'], liquid: ['water', 0.7], path: 'path', ambient: [1, 1, 0.98], music: 'field', air: 'motes', trees: [['tree_a', 5], ['tree_b', 4], ['tree_c', 5], ['shroom_a', 1]], solid: [['rock_a', 2], ['rock_b', 1], ['cry_c', 1], ['bush_a', 4]], clutter: [['grass_a', 9], ['flower_c', 3], ['flower_r', 3], ['flower_v', 2], ['reed', 1]], wood: 0.5,

@@ -1,6 +1,7 @@
 // HUD and windows. Plain DOM; every string from other players goes in as text, never as markup.
 import { guideUi } from './guide.js';
 import { wantedUi } from './wanted.js';
+import { pressUi } from './press.js';
 import { photoUi } from './photo.js';
 import { gossipFor } from '../shared/tales/after.js';
 import { icon, heroSheet, npcSheet, monsterSheet, drawFrame, drawHat, canvas } from './assets.js';
@@ -202,4 +203,4 @@ export class UI {
   trade(m) { if (m.s === 'end') { this.trading = false; this.close('trade', true); this.toast(m.m, m.m.includes('complete') ? 'good' : 'info'); return; } this.tr = m; if (!this.wins.trade) this.open('trade', `Trade with ${m.w}`); else this.refresh('trade'); this.trading = true; }
   w_trade() { const t = this.tr, g = this.g, side = (s, mine) => h('div', { class: `side ${s.ok ? 'ok' : ''}` }, h('h4', {}, mine ? 'You give' : `${t.w} gives`, s.ok && ' ✓'), h('div', { class: 'grid' }, s.items.map((it, i) => this.cell(it, { f: () => mine && this.send({ t: 'trade', a: 'del', n: i }) }))), mine ? h('label', { class: 'range' }, 'Credits', h('input', { type: 'number', min: 0, max: g.me.cr, value: s.cr, onchange: (e) => this.send({ t: 'trade', a: 'cr', n: +e.target.value }) })) : h('p', {}, `${fmt(s.cr)} credits`)); return [h('div', { class: 'two' }, side(t.me, true), side(t.them, false)), h('h4', {}, 'Your bag'), h('div', { class: 'grid scroll' }, g.inv.map((it) => this.cell(it, { f: (q) => this.send({ t: 'trade', a: 'add', i: q.id, u: q.u, n: q.n }) }))), h('div', { class: 'row' }, btn(t.me.ok ? 'Waiting for them' : 'Accept trade', () => this.send({ t: 'trade', a: 'ok' }), 'pri'), btn('Cancel', () => this.close('trade')))]; }
 }
-Object.assign(UI.prototype, uiMixin({ h, put, btn, figure }), expressUi({ h, put, btn, figure }), homeUi({ h, put, btn, figure }), stageUi({ h, put, btn, figure }), buskUi({ h, put, btn }), ninesUi({ h, put, btn, figure }), chartUi({ h, btn, figure }), derbyUi({ h, put, btn, figure }), photoUi({ h, put, btn }), guideUi({ h, btn, store }), wantedUi({ h, btn }));
+Object.assign(UI.prototype, uiMixin({ h, put, btn, figure }), expressUi({ h, put, btn, figure }), homeUi({ h, put, btn, figure }), stageUi({ h, put, btn, figure }), buskUi({ h, put, btn }), ninesUi({ h, put, btn, figure }), chartUi({ h, btn, figure }), derbyUi({ h, put, btn, figure }), photoUi({ h, put, btn }), guideUi({ h, btn, store }), wantedUi({ h, btn }), pressUi({ h, btn, figure }));
