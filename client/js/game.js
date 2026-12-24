@@ -1,6 +1,6 @@
 // Client state: applies server messages, animates entities, turns input into messages.
 import { Renderer } from './render.js';
-import { sfx, play, weather, thunder } from './audio.js';
+import { sfx, play, heat, weather, thunder } from './audio.js';
 import { A } from './assets.js';
 import { buildMap, setSeason, MAPS } from '../shared/maps.js';
 import { MOBS } from '../shared/monsters.js';
@@ -37,7 +37,7 @@ export class Game {
   on_atk(m) { const a = this.ents.get(m.a), b = this.ents.get(m.b); if (!a) return; if (b) a.d = dirOf(b.x - a.x, b.y - a.y); this.anim(a, 'attack', m.ms / 1000); setTimeout(() => { const A2 = this.ents.get(m.a), B = this.ents.get(m.b); if (A2 && B) this.r.fx.basic(A2, B, m.rg, m.el, a.l); }, m.ms * 0.3); if (this.near(a)) sfx(m.rg ? 'shot' : 'swing'); }
   on_dmg(m) {
     const b = this.ents.get(m.b), a = this.ents.get(m.a); if (!b) return; const mine = m.b === this.id, el = m.el, col = mine ? '#ff6b78' : m.c ? '#ffd83d' : el !== 'neutral' ? EL_COLOR[el] : '#ffffff', delay = a && m.k === 0 ? 170 : 0; b.hp = m.hp;
-    m.d.forEach((d, i) => setTimeout(() => { if (!d) { this.r.num(b, 'MISS', '#b9c4e0'); if (this.near(b)) sfx('miss'); return; } this.r.num(b, m.c ? `${d}!` : d, col, m.c || (m.d.length === 1 && d > 999)); b.flash = 0.09; b.shakeT = 0.18; if (this.near(b)) { this.r.fx.impact(b, el, m.c); sfx(mine ? 'hurt' : m.c ? 'crit' : 'hit'); } if (b.anim === 'idle') this.anim(b, 'hurt', 0.2); }, delay + i * 90)); if (mine && m.c) this.r.fx.jolt(4); if (m.b === this.target) this.ui.target();
+    m.d.forEach((d, i) => setTimeout(() => { if (!d) { this.r.num(b, 'MISS', '#b9c4e0'); if (this.near(b)) sfx('miss'); return; } this.r.num(b, m.c ? `${d}!` : d, col, m.c || (m.d.length === 1 && d > 999)); b.flash = 0.09; b.shakeT = 0.18; if (this.near(b)) { this.r.fx.impact(b, el, m.c); sfx(mine ? 'hurt' : m.c ? 'crit' : 'hit'); if (mine || m.a === this.id || b.i === this.target) heat(); } if (b.anim === 'idle') this.anim(b, 'hurt', 0.2); }, delay + i * 90)); if (mine && m.c) this.r.fx.jolt(4); if (m.b === this.target) this.ui.target();
     if (mine && a && a.k === 'm' && !this.target) { this.lastFoe = a.i; }
   }
   on_hp(m) { const e = this.ents.get(m.i); if (e) { e.hp = m.hp; if (m.mx) e.mx = m.mx; if (this.target === m.i) this.ui.target(); } }

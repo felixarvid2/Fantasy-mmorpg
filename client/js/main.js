@@ -65,6 +65,6 @@ function loop(now) {
 
 async function start() {
   root.append(front); show('loading'); await Promise.all([loadWorld((f) => { const b = $('#loadbar'); if (b) b.style.width = `${f * 100}%`; }), document.fonts ? Promise.race([document.fonts.load('700 14px "Chakra Petch"'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : 0]);
-  game = new Game({ send() {} }, $('#scene'), $('#over')); ui.attach(game); front.remove(); root.append(fade, front); backdrop(); play('town'); addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); requestAnimationFrame(loop); if (!solo) show('login'); game.net = solo ? new Solo(message) : new Online(message); window.HS = { game, ui, A, MOBS, tour: (k) => backdrop(k ?? (stop + 1) % TOUR.length) };
+  game = new Game({ send() {} }, $('#scene'), $('#over')); ui.attach(game); front.remove(); root.append(fade, front); backdrop(); play('title'); addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); requestAnimationFrame(loop); if (!solo) show('login'); game.net = solo ? new Solo(message) : new Online(message); window.HS = { game, ui, A, MOBS, tour: (k) => backdrop(k ?? (stop + 1) % TOUR.length) };
 }
 start().catch((e) => { console.error(e); front.replaceChildren(title(), h('p', { class: 'panel' }, 'The game could not load. Reload the page to try again.')); });

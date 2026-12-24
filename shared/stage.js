@@ -1,5 +1,6 @@
 // The director. A tale is a small play: a generator that yields what it is waiting for, run in its own copy of a map.
 // `yield S.say(captain, 'Quiet.')` holds until the line is read, `yield S.slay(wolves)` until they are down, and so on.
+import { opening, tuneFor } from './tales/tunes.js';
 import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
@@ -43,7 +44,7 @@ export class Stage {
     if (this.hero.morph || this.hero.meek) this.morph(''); this.boost(1); for (const p of z.players) { p.lock = false; p.carry = ''; p.st = {}; if (p.dead) p.rise(1); p.hp = p.hpMax; p.sp = p.D.spMax; p.grace = 0; p.meHp(); this.w.warpTo(p, ...this.spot((this.cp && this.cpAt) || this.T.at)); }
     z.hold = false; this.gen = this.T.run(this); this.pull();
   }
-  look() { const T = this.T; return { hour: T.hour, name: T.name, music: T.music, wx: T.wx, clear: T.clear, amb: T.amb, air: T.air, dim: T.dim, cp: this.cp }; }
+  look() { const T = this.T; return { hour: T.hour, name: T.name, music: opening(this.id, T.music), wx: T.wx, clear: T.clear, amb: T.amb, air: T.air, dim: T.dim, cp: this.cp }; }
   close() { // everybody goes back to where they were
     if (this.closed) return; this.closed = true; const c = this.hero.c; if (this.T.once && c.quests[this.T.q]) { delete c.quests[this.T.q]; c.done.push(this.T.q); this.hero.me(); } this.gen = null; for (const p of [...this.z.players]) { p.lock = false; p.carry = ''; if (p.dead) p.rise(1); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.stageBack = null; p.enter(b.map, b.x, b.y); } this.w.dropInstance(this.z);
   }
@@ -98,7 +99,7 @@ export class Stage {
   cam(x, y, ms = 900) { if (x == null) this.send({ t: 'sc', a: 'cam' }); else if (typeof x === 'object') this.send({ t: 'sc', a: 'cam', i: x.id, x: r2(x.x), y: r2(x.y), ms: y || 900 }); else this.send({ t: 'sc', a: 'cam', x, y, ms }); }
   goal(m, o = {}) { const e = o.on; this.goalMsg = m ? { t: 'sc', a: 'goal', m, ...(e ? { i: e.id, x: r2(e.x), y: r2(e.y) } : {}), ...(o.x != null ? { x: o.x, y: o.y } : {}), ...(o.n != null ? { n: o.n, of: o.of } : {}), ...(o.time ? { ms: o.time * 1000 } : {}), ...(o.bar != null ? { bar: o.bar } : {}), ...(o.q ? { q: 1 } : {}), ...(o.keep ? { keep: 1 } : {}) } : { t: 'sc', a: 'goal' }; this.send(this.goalMsg); }
   sky(o) { this.send({ t: 'sc', a: 'sky', ...o }); }
-  music(k) { this.send({ t: 'sc', a: 'mus', k }); }
+  music(k) { this.send({ t: 'sc', a: 'mus', k: tuneFor(this.id, k) }); }
   sfx(k) { this.send({ t: 'sc', a: 'sfx', k }); }
   shake(n = 8) { this.send({ t: 'sc', a: 'shake', n }); }
   flash(c = '#fff', ms = 400) { this.send({ t: 'sc', a: 'flash', c, ms }); }
