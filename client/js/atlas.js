@@ -37,6 +37,6 @@ export const atlasUi = ({ h, btn }) => ({
     return [h('div', { class: 'fits' }, h('span', {}, `For level ${me.level}`), fit.map((k) => h('button', { type: 'button', class: k === sel ? 'on' : '', onclick: () => pick(k) }, MAPS[k].name))), box,
       h('div', { class: 'area' }, h('div', {}, h('h3', {}, M.name, sel === g.mapId && h('span', {}, 'You are here')), h('p', { class: 'mut' }, M.lv ? `Level ${M.lv[0]} to ${M.lv[1]}. ` : '', M.portals.length ? `Roads to ${M.portals.filter((p) => MAP_POS[p.to]).map((p) => MAPS[p.to].name).join(', ')}.` : 'No road leads here.'), sel !== g.mapId && M.portals.length > 0 && btn('Show me the way', () => this.showPlace(sel), 'sm pri')),
         here.length > 0 && h('ul', { class: 'wants' }, here.slice(0, 5).map((id) => h('li', {}, h('button', { type: 'button', title: 'Show me the way', onclick: () => { this.showWay(id); this.close('world', true); } }, h('em', { class: me.quests[id] ? 'act' : '' }, me.quests[id] ? '?' : '!'), QUESTS[id].name, h('small', {}, `Lv ${QUESTS[id].lv}`)))), here.length > 5 && h('li', { class: 'mut' }, `and ${here.length - 5} more`)),
-        this.oddRow(sel), mobs.length > 0 && h('div', { class: 'mobrow' }, mobs.map((k) => this.mobTile(k))))];
+        this.oddRow(sel), this.strayRow(sel), mobs.length > 0 && h('div', { class: 'mobrow' }, mobs.map((k) => this.mobTile(k))))];
   },
 });

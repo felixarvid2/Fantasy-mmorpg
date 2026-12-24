@@ -74,7 +74,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 261 **tales** with 481 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 266 **tales** with 491 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The house with twelve windows**, on the square in Haven. The lamplighter lights one of them each evening, you climb up, and behind every window there is somebody with a small story and a small game of its own. Then there is the door
 - **An island that is not on the map**, because nobody lives there. Give it a name, build twelve houses where you like, and see who moves in: a baker who cannot sleep, a watchman who is afraid of the dark, a ghost who asks if you have eaten. They like it better in the right place and next to the right neighbour, they quarrel, they leave you breakfast, and the mayor is a goat

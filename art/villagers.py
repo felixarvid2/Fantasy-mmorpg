@@ -25,6 +25,9 @@ NEW = {
     "cw_magda": one((20, (0.32, 0.74), 0.13), (86, (0.6, 0.98), 0.12), SNOW, hat="bowler", outfit="gown", fhair="bun", back="speakers"),
     "cw_reeve0": one((245, (0.3, 0.72), 0.13), (90, (0.62, 0.98), 0.08), GREY, sex="m", hat="tallcook", outfit="coat", back="scarf"),
     "cw_reeve1": one((25, (0.32, 0.72), 0.15), (90, (0.62, 0.98), 0.08), GREY, sex="m", hat="tallcook", outfit="coat", back="scarf"),
+    # and two who look into holes: one from above, and one who holds the rope
+    "va_odile": one((70, (0.3, 0.72), 0.1), (200, (0.36, 0.8), 0.12), SNOW, hat="goggles", outfit="coat", fhair="bun", back="scrolls"),
+    "va_gull": one((235, (0.36, 0.8), 0.1), (62, (0.5, 0.94), 0.13), STRAW, sex="m", hat="beanie", outfit="tunic", back="scarf"),
 }
 M.NPCS.update(NEW)
 

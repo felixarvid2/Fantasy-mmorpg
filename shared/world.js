@@ -9,7 +9,7 @@ import { QUESTS, lacking, unmet, tierFits } from './quests.js';
 import { joinQuest } from './craft/index.js';
 import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
 import { signTick, signOff } from './signs.js';
-import { plantOdd } from './odd.js';
+import { plantOdd } from './odd.js'; import { plantStray } from './vault/stray.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
 import { spend, outgrown } from './fit.js';
@@ -32,6 +32,7 @@ import { tickGlide } from './glide.js';
 import { REBIRTH, DAWNS, dawnXp, reborn } from './dawn.js';
 import { NINE_OPS, tickNines } from './nines.js';
 import { DERBY_OPS, setupDerby, tickDerby, leaveDerby } from './derby.js';
+import { VAULT_OPS, heartsOf } from './vault/dig.js';
 import { STAGE_OPS, Stage, taleSpots, lockedOut } from './stage.js';
 import { starMods, starBoons, starXp } from './stars.js';
 import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue, OVER_OPS } from './over.js';
@@ -74,7 +75,7 @@ class Zone {
     for (const n of this.m.npcs) this.add({ id: EID++, k: 'n', npc: n, x: n.x + 0.5, y: n.y + 0.5, d: n.d });
     for (const [mob, n] of Object.entries(this.def.mobs || {})) for (let i = 0; i < n; i++) this.spawnMob(mob);
     if (this.m.bossAt) this.spawnMob(this.m.bossAt.mob, this.m.bossAt.x + 0.5, this.m.bossAt.y + 0.5);
-    plantNodes(this); plantOdd(this);
+    plantNodes(this); plantOdd(this); plantStray(this);
   }
   add(e) { e.z = this; this.ents.set(e.id, e); return e; }
   remove(e, why = 0) {
@@ -171,7 +172,7 @@ export class World {
     if (e.k === 'd') return { ...o, it: e.item.id, n: e.item.n || 1, r: e.item.r || 0, cr: e.cr || 0 };
     if (e.actor) return { ...o, act: 1, n: e.name, d: e.d, p: e.path || null, v: +this.speedOf(e).toFixed(2), hp: Math.ceil(e.hp), mx: e.hpMax, ...(e.sprite ? { s: e.sprite } : {}), ...(e.mob ? { b: e.mob } : {}), ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.ghost === true ? { gh: 1 } : {}), ...(e.ride ? { mo: e.ride } : {}), ...(e.bar ? { br: 1 } : {}), ...(e.down ? { dead: 1 } : {}), ...(e.tint ? { ti2: e.tint } : {}), ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.mute ? { q: 1 } : {}), ...(e.wears ? { cy: e.wears } : {}), ...(e.glow ? { gw: e.glow } : {}) };
     if (e.k === 'n') return { ...o, npc: e.npc.id, n: e.npc.name, s: e.npc.sprite, d: e.npc.d, role: e.npc.role };
-    if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.st1 ? { st1: 1, ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.glow ? { gw: e.glow } : {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.lift ? { lf: e.lift } : {}), ...(e.lit ? { lt: 1 } : {}), ...(e.odd ? { od: e.odd } : {}), ...(e.label ? { lb: e.label } : {}) } : {}), ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
+    if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.st1 ? { st1: 1, ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.glow ? { gw: e.glow } : {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.lift ? { lf: e.lift } : {}), ...(e.lit ? { lt: 1 } : {}), ...(e.odd ? { od: e.odd } : {}), ...(e.stray ? { sy: e.stray } : {}), ...(e.label ? { lb: e.label } : {}) } : {}), ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
     if (e.k === 'm') return { ...o, m: e.mob, ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.wanted ? { wn: 1 } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
     if (e.k === 's') return { ...o, n: e.fel ? e.nm : `${e.owner.c.name}'s ${e.nm}`, ...(e.fel ? { fe: e.fel, ...(e.scale !== 1 ? { sc: e.scale } : {}) } : {}), ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id, ...(e.like || {}) };
@@ -501,7 +502,7 @@ export class Player {
     for (const [slot, it] of Object.entries(c.equip)) if (it) { const I = ITEMS[it.id]; addMods(g, gearMods(I, c.level)); addMods(g, refineBonus(I.slot, it.r || 0)); for (const cd of it.c || []) addMods(g, ITEMS[cd].mods); }
     for (const m of setMods(c)) addMods(g, m); for (const m of starMods(c.x2)) addMods(g, m); for (const m of overMods(c)) addMods(g, m); gather(this, g, this.runBoons ? [...starBoons(c.x2), ...this.runBoons] : starBoons(c.x2));
     for (const k in this.buffs) addMods(g, this.buffs[k].mods); for (const m of modsOf(this)) addMods(g, m);
-    this.D = derive(c, g); convert(this); this.D.xpp = g.xpp || 0; this.D.dropp = g.dropp || 0; this.statusp = g.statusp; if (!this.D.wall && !this.wallEnd) this.wall = 0; this.hpMax = this.D.hpMax; if (this.hp > this.hpMax) this.hp = this.hpMax; if (this.sp > this.D.spMax) this.sp = this.D.spMax;
+    this.D = derive(c, g); { const n = heartsOf(c).length; if (n) { this.D.hpMax = Math.round(this.D.hpMax * (1 + n * 0.005)); this.D.spMax = Math.round(this.D.spMax * (1 + n * 0.005)); } } convert(this); this.D.xpp = g.xpp || 0; this.D.dropp = g.dropp || 0; this.statusp = g.statusp; if (!this.D.wall && !this.wallEnd) this.wall = 0; this.hpMax = this.D.hpMax; if (this.hp > this.hpMax) this.hp = this.hpMax; if (this.sp > this.D.spMax) this.sp = this.D.spMax;
     if (tell) this.me();
   }
   me() {
@@ -586,7 +587,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...STAGE_OPS, ...VAULT_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

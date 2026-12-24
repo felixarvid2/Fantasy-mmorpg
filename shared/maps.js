@@ -16,6 +16,7 @@ import './tales/casesets.js';
 import './tales/panesets.js';
 import './tales/island.js';
 import './cheesefield.js';
+import './vault/rooms.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
@@ -32,6 +33,8 @@ export const MAPS = {
     npcs: [
       { id: 'vl_penny', name: 'Clementine Halfpenny, Registrar', sprite: 'vl_penny', x: 43, y: 45, d: 1, role: 'registrar', late: 1 },
       { id: 'magda', name: 'Old Magda, Commentator', sprite: 'cw_magda', x: 31, y: 41, d: 1, late: 1 },
+      { id: 'odile', name: 'Odile Underhay, Surveyor of Holes', sprite: 'va_odile', x: 21, y: 43, d: 1, late: 1 },
+      { id: 'gull', name: 'Gull, Rope-Holder', sprite: 'va_gull', x: 23, y: 44, d: 5, late: 1 },
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
       { id: 'oracle', name: 'Oracle Unit Seren', sprite: 'oracle', x: 26, y: 24, d: 2, role: 'evolve' },
@@ -318,7 +321,7 @@ export function buildMap(id, fresh = false) {
   seen[st[0]] = 1;
   while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } if (pads) for (const p of pads) if (at(p.x, p.y) === k) { const q = at(pads[p.to].x, pads[p.to].y); if (!seen[q]) { seen[q] = 1; st.push(q); } } }
   const free = [], perch = (k) => pads && PERCH.some(([x, y, r]) => Math.hypot((k % n) - x, ((k / n) | 0) - y) < r + 2); // nothing hunts on the small islands
-  for (let k = 0; k < n * n; k++) { if (!seen[k]) block[k] = 1; else if (!perch(k)) free.push(k); }
+  for (let k = 0; k < n * n; k++) { if (!seen[k] && !M.apart) block[k] = 1; else if (!perch(k)) free.push(k); }
   if (id === 'haven' && season === 'winter') { // the Festival of Lanterns
     for (let k = 0; k < n * n; k++) if (['meadow', 'moss', 'dirt'].includes(TERRAIN[g[k]])) g[k] = tid('snow');
     for (let i = props.length - 1; i >= 0; i--) { const w = WINTER[props[i].k]; if (w) props[i].k = w; else if (w === 0) props.splice(i, 1); }

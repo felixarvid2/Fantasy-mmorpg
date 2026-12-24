@@ -1,6 +1,6 @@
 // The director. A tale is a small play: a generator that yields what it is waiting for, run in its own copy of a map.
 // `yield S.say(captain, 'Quiet.')` holds until the line is read, `yield S.slay(wolves)` until they are down, and so on.
-import { lookOdd } from './odd.js';
+import { lookOdd } from './odd.js'; import { openStray } from './vault/stray.js';
 import { opening, tuneFor } from './tales/tunes.js';
 import { trOf } from './classes.js';
 import { MAPS, walkable, findPath, sight, pave } from './maps.js';
@@ -193,7 +193,7 @@ useStart((p, id) => beginTale(p, id), count);
 const S0 = (N, p, e) => N.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y));
 export const STAGE_OPS = {
   scene(p, m) {
-    if (m.a === 'use' && p.z && !p.z.stage) { const e = p.z.ents.get(m.id); if (e && e.odd) return void lookOdd(p, e); }
+    if (m.a === 'use' && p.z && !p.z.stage) { const e = p.z.ents.get(m.id); if (e && e.odd) return void lookOdd(p, e); if (e && e.stray) return void openStray(p, e, count); }
     if (m.a === 'prologue') { const c = p.c; if (c.level === 1 && !c.done.length && !Object.keys(c.quests).length) { c.quests.p0 = [0]; if (!beginTale(p, 'p0')) delete c.quests.p0; } return; } if (m.a === 'start') return void beginTale(p, m.id, Number.isInteger(m.n) ? m.n : 0); const V = p.z && p.z.vil; if (V && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (D2(p, e) > 2.8) { p.tgt = null; p.intent = null; return void p.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); } p.w.halt(p); return e.on(p); } const N = p.z && p.z.happen; if (N && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (e.k !== 'n' && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S0(N, p, e); } N.w.halt(p); return e.on(p); } const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
     if (p !== S.hero && S.T.coop && m.a === 'use' && !p.lock && !p.dead) { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on) return; if (!e.far && D2(p, e) > 2.6) return S.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); return e.on(e, p); }
     if (p !== S.hero) return; const q = S.wait; if (m.a === 'done' && S.over && S.after && S.w.now < S.over - 60) { S.over = S.w.now; return; } if (S.over || !q) return;

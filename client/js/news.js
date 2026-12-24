@@ -3,7 +3,7 @@ import { MAPS } from '../shared/maps.js';
 import { QUESTS } from '../shared/quests.js';
 import { sfx } from './audio.js';
 
-const EDITION = 4, NEW = ['frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
+const EDITION = 5, NEW = ['frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
 
 export const newsGame = {
   // wait until nothing else is going on. Somebody who starts today has nothing to catch up with
@@ -19,6 +19,7 @@ export const newsUi = ({ h, btn, store }) => ({
     const g = this.g, me = g.me, go = (f) => () => { this.close('news', true); f(); }, way = (k) => btn('Show me the way', go(() => this.showPlace(k)), 'sm'), quest = (id) => h('li', {}, h('button', { type: 'button', class: 'lnk', onclick: go(() => { sfx('good'); this.showWay(id); }) }, QUESTS[id].name), h('small', {}, ` level ${QUESTS[id].lv}`)), row = (t, m, ...b) => h('article', {}, h('h4', {}, t), h('p', {}, m), b.some(Boolean) ? h('div', { class: 'row' }, b) : null);
     const open = (L) => L.filter((id) => QUESTS[id] && this.qstate(id)).sort((a, b) => QUESTS[b].lv - QUESTS[a].lv), T = open(NEW).slice(0, 5), F = open(COMPANY).slice(0, 3), n = Object.keys((g.ext && g.ext.fel) || {}).length;
     return [h('div', { class: 'scroll news' },
+      row('Presents under the ground', `Odile Underhay in Haven has looked into holes all her life, for something that she heard under the stairs when she was seven. Five vaults full of doors, keys, blocks, lamps and mirrors, a new tool in each, and something big at the end.${me.level < 12 ? ' From level 12.' : ''}`, me.level >= 12 && this.qstate('t_present1') && btn('Show me the way', go(() => { sfx('good'); this.showWay('t_present1'); }), 'sm'), btn('The five presents', go(() => this.open('vaults', 'Presents Under the Ground')), 'sm')),
       row('The Cheese War', `Five against five, one road, and one very large cheese. Stand close to it, and it rolls. Old Magda in Haven takes names, and villagers fill the empty places.${me.level < 8 ? ' From level 8.' : ''}`, me.level >= 8 && !(g.war || g.stage) && btn('Sign up', go(() => this.send({ t: 'cw', a: 'join' })), 'sm'), btn('How it works', go(() => this.open('war', 'The Cheese War')), 'sm')),
       row('An island that is not on the map', `Nobody lives there, so it is not there. Clementine Halfpenny, by the south road in Haven, would very much like somebody to. Give it a name, build twelve houses where you like, and see who moves in.${me.level < 10 ? ' From level 10.' : ''}`, btn('The island', go(() => { this.vilAt = this.vilWho = null; this.open('village', g.vilName()); }), 'sm')),
       row('Postcards', 'Every tale leaves you a picture of how it looked when it ended. Collect them, read the backs, and put the best ones on an easel at home.', btn('The shoebox', go(() => { this.viewAt = this.views = this.easelAt = null; this.open('shoebox', 'Postcards'); }), 'sm')),

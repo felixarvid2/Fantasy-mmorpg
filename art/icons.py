@@ -701,8 +701,77 @@ SKILL = dict(
     astralform=lambda m: (m.ellipsoid((0, -0.25, 0), (0.3, 0.42, 0.36), "cyan"), star(m, 0.2, "amber", (0.35, -0.15, 0), 4), [(m.capsule((0, 0.1, 0.18 * z), (0, 0.55, 0.46 * z), 0.07, None, "gold"), m.capsule((0, 0.5, 0.43 * z), (0, 0.9, 0.34 * z), 0.06, 0.02, "gold"), m.capsule((0, 0.45, 0.42 * z), (0, 0.68, 0.76 * z), 0.06, 0.02, "gold")) for z in (-1, 1)]),
 )
 GEAR = dict(lute=g_lute, bell=g_bell, sword=g_sword, staff=g_staff, bow=g_bow, dagger=g_dagger, mace=g_mace, hammer=g_hammer, plate=g_plate, leather=g_leather, robe=g_robe, helm=g_helm, boots=g_boots, cloak=g_cloak, shield=g_shield, book=g_book, bracer=g_bracer, gear=g_gear, ring=g_ring)
-STUFF = dict(potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, chart=g_chart, card=g_card, herb=g_herb, fish=fish, dish=dish, egg=egg, cog=cog, silk=silk, plank=plank, cheese=cheese)
-TINTS = "cheese:amber chart:amber plank:amber potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet badge:rose shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
+
+
+def v_lamp(m, c):  # a night-light in the shape of a snail
+    m.ellipsoid((0, -0.5, 0.05), (0.2, 0.16, 0.75), "gold")
+    m.capsule((0, -0.45, -0.6), (0, 0.05, -0.72), 0.14, 0.1, "gold")
+    for z in (-0.12, 0.1):
+        m.capsule((0.05, 0.1, -0.72), (0.05, 0.38, -0.72 + z), 0.035, None, "gold")
+        m.sphere((0.05, 0.4, -0.72 + z), 0.07, "dark")
+    m.sphere((0, 0.02, 0.15), 0.52, c)
+    m.torus((0.36, 0.02, 0.15), 0.3, 0.05, "gold", axis=(1, 0, 0))
+    m.torus((0.46, 0.02, 0.15), 0.12, 0.045, "gold", axis=(1, 0, 0))
+
+
+def v_magnet(m, c):  # a child's glove, of red iron
+    m.box((0, -0.62, 0), (0.24, 0.16, 0.4), "steel", r=0.06)
+    m.ellipsoid((0, -0.12, 0), (0.26, 0.42, 0.44), c)
+    for i, (z, l) in enumerate(((-0.33, 0.3), (-0.11, 0.42), (0.11, 0.42), (0.33, 0.3))):
+        m.capsule((0, 0.15, z), (0, 0.3 + l * 0.9, z * 1.15), 0.115, None, c)
+        m.sphere((0, 0.34 + l * 0.95, z * 1.17), 0.115, "steel")
+    m.capsule((0, -0.2, 0.4), (0.02, 0.1, 0.74), 0.13, 0.12, c)
+    g_bolt(m, "cyan", 0.42)
+
+
+def v_mirror(m, c):
+    m.capsule((0, -0.25, -0.25), (0, -0.85, -0.85), 0.1, 0.13, "gold")
+    m.torus((0, 0.18, 0.18), 0.55, 0.1, "gold", axis=(1, 0, 0))
+    m.ellipsoid((0, 0.18, 0.18), (0.06, 0.52, 0.52), c)
+    m.box((0.07, 0.3, 0.1), (0.02, 0.05, 0.3), "white", R=roll(0.8), r=0.01)
+    m.sphere((0, 0.72, 0.72), 0.1, "gold")
+
+
+def v_watch(m, c):
+    m.cyl((-0.08, -0.12, 0), (0.1, -0.12, 0), 0.68, "gold")
+    m.cyl((0, -0.12, 0), (0.14, -0.12, 0), 0.54, c)
+    for a in range(4):
+        m.sphere((0.16, -0.12 + 0.42 * math.sin(a * 1.571), 0.42 * math.cos(a * 1.571)), 0.05, "dark")
+    m.capsule((0.18, -0.12, 0), (0.18, -0.12, -0.32), 0.045, None, "dark")
+    m.capsule((0.18, -0.12, 0), (0.18, 0.1, 0.1), 0.05, None, "rose")
+    m.cyl((0, 0.56, 0), (0, 0.7, 0), 0.1, "gold")
+    m.torus((0, 0.82, 0), 0.14, 0.045, "gold", axis=(1, 0, 0))
+
+
+def v_key(m, c):  # small and plain, or big and with a face
+    big = c == "gold"
+    m.torus((0, 0.4, 0.4), 0.3, 0.11, "gold" if big else "steel", axis=(1, 0, 0))
+    if big:
+        m.cyl((-0.05, 0.4, 0.4), (0.06, 0.4, 0.4), 0.3, "gold")
+        for z in (-0.1, 0.1):
+            m.sphere((0.1, 0.46, 0.4 + z), 0.055, "dark")
+        for t in (-2.4, -1.9, -1.57, -1.2, -0.7):
+            m.sphere((0.1, 0.4 + 0.17 * math.sin(t), 0.4 + 0.17 * math.cos(t)), 0.035, "dark")
+    k = "gold" if big else "steel"
+    m.capsule((0, 0.18, 0.18), (0, -0.72, -0.72), 0.095, None, k)
+    for t in (0.62, 0.36):
+        m.capsule((0, -t, -t), (0, -t - 0.24, -t + 0.24), 0.085, None, k)
+    if not big:
+        m.torus((0.05, 0.18, 0.18), 0.12, 0.05, "rose", axis=(0, 1, 1))
+
+
+def v_turn(m, c):  # a wind-up key, with a heart in the middle
+    m.capsule((0, -0.75, 0), (0, 0.0, 0), 0.11, None, "gold")
+    for z in (-1, 1):
+        m.torus((0, 0.32, 0.4 * z), 0.32, 0.11, "gold", axis=(1, 0, 0))
+    m.sphere((0.05, 0.12, 0), 0.24, c)
+    for z in (-0.12, 0.12):
+        m.sphere((0.12, 0.16, z), 0.15, c)
+    m.cyl((0.12, 0.08, 0), (0.12, -0.14, 0), 0.17, c, r2=0.02)
+
+
+STUFF = dict(vlamp=v_lamp, vmagnet=v_magnet, vmirror=v_mirror, vwatch=v_watch, vkey=v_key, vturn=v_turn, potion=g_potion, cell=g_cell, chip=g_chip, ration=g_ration, orb=g_orb, hide=g_hide, plate=g_scrap, leaf=g_leaf, dust=g_dust, rock=g_rock, badge=g_badge, scale=g_scale, ingot=g_ingot, shard=g_shard, chart=g_chart, card=g_card, herb=g_herb, fish=fish, dish=dish, egg=egg, cog=cog, silk=silk, plank=plank, cheese=cheese)
+TINTS = "vlamp:amber vmagnet:rose vmirror:cyan vwatch:white vkey:white vkey:gold vturn:rose cheese:amber chart:amber plank:amber potion:fire potion:cyan potion:gold rock:amber rock:lime2 rock:cyan2 rock:violet herb:amber herb:cyan herb:violet fish:white fish:amber fish:cyan fish:violet orb:white cog:amber silk:violet badge:cyan badge:violet badge:rose shard:violet dish:amber dish:rose dish:lime dish:cyan dish:violet egg:neutral egg:fire egg:frost egg:volt egg:terra egg:light egg:void egg:toxic potion:rose potion:amber potion:white potion:lime potion:violet cell:cyan cell:violet cell:amber cell:lime chip:violet chip:cyan ration:amber orb:lime orb:violet hide:amber plate:white leaf:lime dust:violet rock:cyan rock:lime badge:amber badge:white scale:rose ingot:amber shard:cyan shard:amber card:mob card:boss".split()
 
 
 RELIC = dict(sword=("gold", "white"), staff=("dark", "violet"), bow=("white", "amber"), dagger=("dark", "violet"), mace=("gold", "amber"), hammer=("gold", "lime"), lute=("violet", "amber"), bell=("white", "lime"), gun=("gold", "dark"), tome=("dark", "gold"))
