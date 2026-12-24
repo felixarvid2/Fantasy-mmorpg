@@ -161,3 +161,5 @@ body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .rad
 /* first sight of a new place */
 .arriving .radio { top: auto !important; bottom: calc(9.5vh + 14px); width: min(680px, calc(100vw - 28px)); font-size: 17px; line-height: 1.4; padding: 8px 20px 8px 6px; margin-top: 0 !important; } .arriving .tcardbig { top: 24%; }
 .arriving .stagebox::after { content: 'Click to go on · Esc to skip'; position: absolute; right: 16px; bottom: 12px; font-size: 13px; opacity: .6; } @media (max-width: 760px) { .arriving .stagebox::after { content: 'Tap to go on'; } .arriving .radio { font-size: 15px; } }
+
+.songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 5px; max-height: min(52vh, 420px); } .songs .opt.on { background: var(--ink); color: #fff; } .songs .opt:disabled { opacity: .5; }

@@ -1,7 +1,7 @@
 // The songbook. One character is an eighth note: a-g low, 1-7 middle, A-G high (all scale degrees), "-" holds, "." rests, "|" is a bar line.
-// `ch` is one chord per bar, as scale degrees. Sections are played in the order given by `form`.
+// `ch` is one chord per bar, as scale degrees. Sections are played in the order given by `form`; C is A again, quietly, with the tune in other hands.
 const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], DOR = [0, 2, 3, 5, 7, 9, 10], LYD = [0, 2, 4, 6, 7, 9, 11], PHR = [0, 1, 3, 5, 7, 8, 10];
-const s = (name, bpm, root, sc, band, A, B, o = {}) => ({ name, bpm, root, sc, ...band, A: { ch: A[0], mel: A[1] }, B: { ch: B[0], mel: B[1] }, form: 'AABA', beats: 4, ...o });
+const s = (name, bpm, root, sc, band, A, B, o = {}) => ({ name, bpm, root, sc, ...band, A: { ch: A[0], mel: A[1] }, B: { ch: B[0], mel: B[1] }, form: 'AABACBA', beats: 4, ...o });
 export const SONGS = {
   title: s('Hollowstar', 84, 62, MAJ, { lead: 'horn', lead2: 'violin', pad: 'strings', comp: 'harp', style: 'arp', bass: 'cello', drums: 'none' }, ['14651425', '1---5---|6-5-4-6-|5---3-1-|2-------|1---5---|A-B-C-A-|B-A-6-4-|5-------'], ['64156455', 'C---B-A-|A---6-4-|5-A-C-B-|B-------|C-D-E-C-|A-C-A-6-|7-B-D-B-|5-------']),
   town: s('Hollowstar Haven', 96, 60, MAJ, { lead: 'flute', lead2: 'oboe', pad: 'strings', comp: 'harp', style: 'arp', bass: 'round', drums: 'folk' }, ['15634125', '5-3-5-A-|7-5-2---|6-5-6-A-|7---5-3-|4-6-A-6-|5-3-1-3-|2-4-6-5-|5-4-2---'], ['45362511', 'A-B-A-6-|7-B-7-5-|5-7-B-7-|A---6---|6-4-6-A-|7-6-5-4-|3---1-2-|1-------']),
@@ -51,11 +51,18 @@ const midi = (S, d, oct) => S.root + 12 * (Math.floor(d / 7) + oct) + S.sc[((d %
 // Turns a song into a list of notes: { p: part, t: beats, d: beats, m: midi, v: 0-1 }
 export function compose(S) {
   const N = [], per = S.beats * 2, add = (p, t, d, m, v = 0.7) => N.push({ p, t: (t + (S.swing && Math.round(t * 2) % 2 ? S.swing : 0)) / 2, d: d / 2, m, v }); let at = 0; const raise = (deg, c) => (S.hd && c === 4 && deg % 7 === 6 ? 1 : 0); // the leading note
-  S.form.split('').forEach((f, k) => {
-    const X = S[f], bars = X.mel.split('|'), two = f === 'B', full = k > 0, last = k === S.form.length - 1; bars.forEach((bar, b) => {
-      const c = +X.ch[b] - 1, tri = [0, 2, 4].map((q) => midi(S, c + q, 0) + raise(c + q, c)), t0 = at + b * per, low = midi(S, c, -1) + (S.root > 57 ? -12 : 0), end = b === bars.length - 1; let i = 0;
-      while (i < bar.length) { const ch = bar[i]; let n = 1; while (bar[i + n] === '-') n++; let d = MID.indexOf(ch), o = 0; if (d < 0) { d = LOW.indexOf(ch); o = -1; } if (d < 0) { d = HIGH.indexOf(ch); o = 1; } if (d >= 0) { const m = midi(S, d, o + (S.root < 56 ? 1 : 0)) + raise(d, c); add(two ? 'lead2' : 'lead', t0 + i, n * 0.96, m, i % 4 === 0 ? 0.82 : 0.68); if (last && !two) add('lead2', t0 + i, n * 0.96, m - 12, 0.34); else if (k === 1 && n > 1) { let q = 0; for (const x of tri) for (const y of [x, x + 12, x - 12]) if (y < m && y > m - 10 && y > q) q = y; if (q) add('lead2', t0 + i, n * 0.9, q, 0.26); } } i += n; }
-      for (const x of tri) add('pad', t0, per * 1.02, x + (x < 52 ? 12 : 0), full ? 0.55 : 0.4); accompany(S, add, t0, per, tri, low, b, full, end); beat(S, add, t0, per, full, end, two);
+  const seen = {}; S.form.split('').forEach((f, k) => {
+    const calm = f === 'C', X = S[calm ? 'A' : f], bars = X.mel.split('|'), two = f === 'B', again = (seen[f] = (seen[f] || 0) + 1) > 1, full = k > 0 && !calm, last = k === S.form.length - 1, tutti = last || (two && again); bars.forEach((bar, b) => {
+      const c = +X.ch[b] - 1, tri = [0, 2, 4].map((q) => midi(S, c + q, 0) + raise(c + q, c)), t0 = at + b * per, low = midi(S, c, -1) + (S.root > 57 ? -12 : 0), end = b === bars.length - 1; let i = 0; const near = (m) => { let q = 0; for (const x of tri) for (const y of [x, x + 12, x - 12]) if (y < m && y > m - 10 && y > q) q = y; return q; };
+      while (i < bar.length) {
+        const ch = bar[i]; let n = 1; while (bar[i + n] === '-') n++; let d = MID.indexOf(ch), o = 0; if (d < 0) { d = LOW.indexOf(ch); o = -1; } if (d < 0) { d = HIGH.indexOf(ch); o = 1; }
+        if (d >= 0) {
+          const up = S.root < 56 ? 1 : 0, m = midi(S, d, o + up) + raise(d, c), v = i % 4 === 0 ? 0.82 : 0.68, who = calm || two ? 'lead2' : 'lead', turn = n >= 4 && (calm || (again && k > 1)); // long notes get a turn at the end the second time around
+          add(who, t0 + i, (turn ? n - 1 : n) * 0.96, m, calm ? v * 0.72 : v); if (turn) { const e = m + (raise(d, c) ? 1 : midi(S, d + 1, o + up) - midi(S, d, o + up)); add(who, t0 + i + n - 1, 0.5, e, v * 0.55); add(who, t0 + i + n - 0.5, 0.5, m, v * 0.5); }
+          if (tutti) add(two ? 'lead' : 'lead2', t0 + i, n * 0.96, two && near(m) ? near(m) : m - 12, 0.38); else if (k === 1 && n > 1 && near(m)) add('lead2', t0 + i, n * 0.9, near(m), 0.26);
+        } i += n;
+      }
+      for (const x of tri) add('pad', t0, per * 1.02, x + (x < 52 ? 12 : 0), full ? 0.55 : 0.42); accompany(calm ? { ...S, style: S.beats === 3 ? 'waltz' : 'sparse' } : S, add, t0, per, tri, low, b, full, end); if (!calm) beat(S, add, t0, per, full, end, two); else if (b === 7 && S.drums !== 'none') for (let q = per / 2; q < per; q += 0.5) add('drum', t0 + q, 1, 't', 0.1 + (q / per) * 0.35);
     }); at += bars.length * per;
   });
   return { notes: N, beats: at / 2, bpm: S.bpm };
@@ -85,3 +92,12 @@ export const FIGHT = ['K..kK.k.', '..s...S.', 'rRrRrRrR', 'T..t..tt'];
 function beat(S, add, t, per, full, end, two) { const B = BEAT[S.drums] || []; B.slice(0, full ? 9 : 2).forEach((row) => [...row].slice(0, per).forEach((c, i) => { if (c !== '.') add('drum', t + i, 1, c.toLowerCase(), c === c.toLowerCase() ? 0.45 : 0.85); })); if (end && B.length > 2 && per === 8) for (const i of [5, 6, 6.5, 7, 7.5]) add('drum', t + i, 1, S.drums === 'house' ? 'x' : 't', 0.3 + i * 0.05); if (two && B.length > 2) add('drum', t, 1, 'c', 0.3); }
 // what comes in when somebody draws a sword: eight bars of drums over the root of the key
 export function clash(S) { const N = [], per = S.beats * 2, low = S.root - (S.root > 57 ? 24 : 12); for (let b = 0; b < 8; b++) { FIGHT.forEach((row) => [...row].slice(0, per).forEach((c, i) => { if (c !== '.') N.push({ p: 'drum', t: (b * per + i) / 2, d: 0.5, m: c.toLowerCase(), v: c === c.toLowerCase() ? 0.4 : 0.75 }); })); for (let i = 0; i < per; i++) N.push({ p: 'bass', t: (b * per + i) / 2, d: 0.36, m: low + (i === per - 1 && b % 2 ? 7 : 0), v: i % 2 ? 0.45 : 0.75 }); if (b === 7) for (let i = 4; i < per; i += 0.5) N.push({ p: 'drum', t: (b * per + i) / 2, d: 0.5, m: 't', v: 0.3 + i * 0.05 }); } return { notes: N, beats: 4 * per, bpm: S.bpm }; }
+
+// the same song after dark: no drums, everything a little slower, and the tune on something small
+const HUSH = { flute: 'celesta', whistle: 'ocarina', oboe: 'reed', accordion: 'musicbox', violin: 'cello2', ocarina: 'celesta', trumpet: 'horn', horn: 'reed', synlead: 'vibes', oud: 'ney', reed: 'glass', harpsi: 'celesta', surf: 'guitar', pan: 'ocarina' };
+export const nightly = (S) => ({ ...S, name: `${S.name}, by night`, bpm: Math.round(S.bpm * 0.86), lead: HUSH[S.lead] || S.lead, style: { strum: 'arp', oom: 'arp', pulse: 'arp', drive: 'pulse', stab: 'sparse', ost: 'arp2' }[S.style] || S.style, comp: { guitar: 'harp', brass: 'harp', spicc: 'pizz' }[S.comp] || S.comp, drums: 'none', form: 'ACBACA', night: 1 });
+// fanfares, in scale degrees of whatever is being played: [degree, start, length] in eighths, always at the same pace
+export const FANFARE = {
+  quest: [[4, 0, 1], [4, 1, 0.6], [6, 1.6, 0.6], [7, 2.2, 4]], level: [[0, 0, 0.7], [2, 0.7, 0.7], [4, 1.4, 0.7], [7, 2.1, 1.2], [4, 3.3, 0.7], [7, 4, 5]], evolve: [[0, 0, 1], [4, 1, 1], [7, 2, 1.5], [6, 3.5, 0.5], [7, 4, 1], [9, 5, 1], [11, 6, 2], [9, 8, 1], [11, 9, 1], [14, 10, 8]], boss: [[7, 0, 0.7], [7, 0.7, 0.7], [7, 1.4, 0.7], [9, 2.1, 2], [7, 4.1, 1], [9, 5.1, 1], [11, 6.1, 6]], tale: [[4, 0, 2], [7, 2, 2], [8, 4, 1], [9, 5, 3], [8, 8, 1], [7, 9, 1], [4, 10, 2], [7, 12, 6]], fail: [[4, 0, 1.4], [3, 1.4, 1.4], [2, 2.8, 1.4], [0, 4.2, 5]], find: [[4, 0, 0.5], [7, 0.5, 0.5], [9, 1, 3]],
+};
+export function fanfare(S, k) { const sc = k === 'fail' ? MIN : MAJ, r = S.root - 12 * Math.floor((S.root - 55) / 12), at = (d, o = 0) => r + 12 * (Math.floor(d / 7) + o) + sc[d % 7], out = [], F = FANFARE[k]; for (const [d, t, n] of F) { out.push(['a', at(d), t, n, 0.8]); if (n >= 1.5) for (const q of [-3, -5]) out.push(['b', at(d + 7 + q, -1), t, n, 0.5]); } const [, t, n] = F[F.length - 1]; for (const d of [0, 2, 4]) out.push(['c', at(d), t, n, 0.5]); out.push(['d', at(0, -2), t, n, 0.8]); return out.map(([p, m, a, d, v]) => ({ p, m, t: a, d, v })); }

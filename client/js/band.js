@@ -1,5 +1,5 @@
 // The band. Tone.js plays every instrument once, off-line, into samples; the songs are then played from those, which is light work even for a phone.
-import { SONGS, compose, clash } from './score.js';
+import { SONGS, compose, clash, nightly, fanfare } from './score.js';
 const mtof = (m) => 440 * 2 ** ((m - 69) / 12), RATE = 32000;
 let Tone = null, loading = null; const load = () => (loading ||= (globalThis.TONE_SILENCE_LOGGING = true, import('../vendor/Tone.js').then(() => { Tone = globalThis.Tone; Tone.setContext(new Tone.OfflineContext(1, 0.1, RATE)); })));
 
@@ -53,14 +53,14 @@ export async function record(ac, name, notes) {
 }
 async function hit(ac, k) { if (bank.has(`drum:${k}`)) return; await load(); const [len, , , ...m] = D[k], buf = await Tone.Offline(({ destination }) => m.forEach((f) => f(destination)), len, 1, RATE), a = buf.getChannelData(0).slice(); let top = 0; for (const v of a) top = Math.max(top, Math.abs(v)); for (let i = 0; i < a.length; i++) a[i] *= 0.8 / (top || 1); bank.set(`drum:${k}`, keep(ac, a)); buf.dispose(); }
 const grid = (m) => Math.round(m / 5) * 5; // a sample every five semitones
-const HOLD = 16; const used = [];
+const HOLD = 20, STAY = new Set(['trumpet', 'brass2', 'celesta', 'vibes', 'strings', 'sub']); const used = [];
 
 const MIX = { lead: [0.5, 0.08, 0.34, 0.16], lead2: [0.44, -0.22, 0.4, 0.16], pad: [0.23, 0, 0.5, 0], comp: [0.38, 0.26, 0.3, 0.1], bass: [0.52, 0, 0.05, 0], drum: [0.33, 0, 0.12, 0] }; // level, pan, hall, echo
 const TRIM = { strings: 1.1, choir: 1.3, dark: 1.5, organ: 0.75, drone: 0.8, synpad: 1, theremin: 0.8, whistle: 0.7, celesta: 0.9, musicbox: 0.8, glass: 0.8, trumpet: 0.75, synlead: 0.9, vibes: 1.25, harpsi: 0.75, sub: 1.25, synbass: 0.8, tuba: 0.95, accordion: 0.72, oboe: 0.75, spicc: 0.85, brass: 0.8, pizzbass: 1.2, upright: 1.15, surf: 0.85, choirlead: 1.05, marimba: 1.05, harp: 1.1 };
 
 export async function rehearse(ac, id, ready) { // everything that this song needs; `ready` is called as soon as there is enough to begin with
-  const S = SONGS[id], C = compose(S), F = clash(S), need = new Map(), hits = new Set(); for (const p of ['pad', 'lead', 'bass', 'comp', 'lead2']) if (!need.has(S[p])) need.set(S[p], new Set()); for (const n of [...C.notes, ...F.notes]) if (n.p === 'drum') hits.add(n.m); else need.get(S[n.p]).add(grid(n.m));
-  for (const n of [C, F]) n.notes.sort((a, b) => a.t - b.t); const R = { S, C, F }; let i = 0; for (const name of need.keys()) { const k = used.indexOf(name); if (k >= 0) used.splice(k, 1); used.push(name); }
+  const S = id.endsWith('*') ? nightly(SONGS[id.slice(0, -1)]) : SONGS[id], C = compose(S), F = clash(S), need = new Map(), hits = new Set(); for (const p of ['pad', 'lead', 'bass', 'comp', 'lead2']) if (!need.has(S[p])) need.set(S[p], new Set()); for (const n of [...C.notes, ...F.notes]) if (n.p === 'drum') hits.add(n.m); else need.get(S[n.p]).add(grid(n.m));
+  for (const n of [C, F]) n.notes.sort((a, b) => a.t - b.t); const R = { S, C, F }; let i = 0; for (const name of need.keys()) { const k = used.indexOf(name); if (k >= 0) used.splice(k, 1); if (!STAY.has(name)) used.push(name); }
   for (const [name, g] of need) { await queue(() => record(ac, name, [...g])); if (++i === 3 && ready) ready(R); } for (const k of hits) await queue(() => hit(ac, k)); while (used.length > HOLD) { const old = used.shift(); for (const k of [...bank.keys()]) if (k.startsWith(`${old}:`)) bank.delete(k); } return R;
 }
 export function hall(ac, sec = 2.4) { const n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const t = i / n; l += ((Math.random() * 2 - 1) - l) * (0.75 - 0.6 * t); d[i] = l * (1 - t) ** 3.2 * Math.min(1, i / 300); } } const v = ac.createConvolver(); v.buffer = b; return v; }
@@ -82,4 +82,10 @@ export class Deck { // one song, playing
   }
   skip() { const t = this.ac.currentTime - this.t0, f = (N, L) => { const b = t / this.spb, r = Math.floor(b / L), i = N.findIndex((n) => n.t >= b - r * L); return (i < 0 ? r + 1 : r) * N.length + Math.max(0, i); }; this.i = f(this.C.notes, this.C.beats); this.j = f(this.F.notes, this.F.beats); } // the tab slept
   warm(v) { if (v === this.heat) return; this.heat = v; this.hot.gain.cancelScheduledValues(this.ac.currentTime); this.hot.gain.setTargetAtTime(v * 0.3, this.ac.currentTime, v ? 0.5 : 1.6); }
+}
+const BRASS = { a: ['trumpet', 0.26], b: ['brass2', 0.2], c: ['strings', 0.13], d: ['sub', 0.4] }, SOFT = { a: ['celesta', 0.3], b: ['vibes', 0.2], c: ['strings', 0.13], d: ['sub', 0.4] };
+export async function warmup(ac, id) { for (const k of ['quest', 'level', 'evolve', 'boss', 'find', 'tale', 'fail']) await flourish(ac, null, null, id, k); } // so that a fanfare is never late
+export async function flourish(ac, out, room, id, k) { // a few bars over the top, in the same key
+  const S = SONGS[(id || 'town').replace('*', '')] || SONGS.town, N = fanfare(S, k), W = k === 'find' || k === 'tale' || k === 'fail' ? SOFT : BRASS, need = {}; for (const n of N) (need[W[n.p][0]] ||= new Set()).add(grid(n.m)); for (const [name, g] of Object.entries(need)) await queue(() => record(ac, name, [...g])); if (!out) return; const t0 = ac.currentTime + 0.03, u = 0.15;
+  for (const n of N) { const [name, v] = W[n.p], g = grid(n.m), s = ac.createBufferSource(), a = ac.createGain(), w = ac.createGain(), t = t0 + n.t * u, e = t + n.d * u; s.buffer = bank.get(`${name}:${g}`); if (!s.buffer) continue; s.playbackRate.value = 2 ** ((n.m - g) / 12); a.gain.setValueAtTime(v * n.v, t); a.gain.setValueAtTime(v * n.v, e); a.gain.exponentialRampToValueAtTime(0.0006, e + 0.4); w.gain.value = 0.5; s.connect(a); a.connect(out); a.connect(w); w.connect(room); s.start(t); s.stop(e + 0.45); }
 }

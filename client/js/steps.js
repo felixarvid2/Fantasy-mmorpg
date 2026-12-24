@@ -2,6 +2,8 @@
 import { TERRAIN } from '../shared/maps.js';
 import { MOBS } from '../shared/monsters.js';
 import { iso } from './vfx.js';
+import { foot } from './audio.js';
+const LAWN = new Set(['meadow', 'moss', 'rustgrass', 'azure', 'litter', 'gloamgrass', 'field']);
 
 // ground: [print colour, lit rim, strength, dust particle ramp]
 const SOFT = {
@@ -19,6 +21,7 @@ export class Steps {
     for (const e of ents) {
       if (e.k === 'd' || e.k === 'g' || e.k === 'n' || e.mo || e.anim !== 'walk') continue; const M = e.k === 'm' ? MOBS[e.m] : null; if (M && (M.fly || M.race === 'spirit')) continue; const big = M ? (M.boss ? 2.2 : { S: 0.7, M: 1, L: 1.5 }[M.size] || 1) : 1, gap = 0.36 * Math.max(0.8, big); if (e.fs == null || e.dist < e.fs) e.fs = e.dist; if (e.dist - e.fs < gap) continue; e.fs = e.dist; e.ft = !e.ft;
       const x = e.x | 0, y = e.y | 0, k = m.g[y * m.n + x], S = BY[k], a = (e.d - 1) * Math.PI / 4, fx = Math.cos(a), fy = Math.sin(a), o = (e.ft ? 1 : -1) * 0.075 * big, px = e.x - fy * o, py = e.y + fx * o; // direction 1 runs along world +x
+      if (e.k === 'p' && e.i === r.own) foot(TERRAIN[k], LAWN.has(TERRAIN[k]), wet);
       if (S && !(M && M.race === 'slime')) this.all.push({ x: px, y: py, c: S[0], l: S[1], a: S[2], s: big, w: M && PAWS.has(M.race) ? 1 : 0, t: 0 });
       if (S && S[3] && Math.random() < 0.7) for (let i = 0; i < 2; i++) r.fx.part(px, py, 1, { vx: -fx * 0.5 + (Math.random() - 0.5) * 0.5, vy: -fy * 0.5 + (Math.random() - 0.5) * 0.5, vz: 9 + Math.random() * 9, g: 42, life: 0.38, s: 2, c: S[3] === 'dust' ? [S[1], S[0]] : ['#ffffff', S[0]] });
       else if (wet && HARD.has(k)) { r.fx.add('ring', { x: px, y: py, r: 0.2, c: ['#d8ecff', '#a8c8f0', '#7fa0d8'], life: 0.3 }); for (let i = 0; i < 2; i++) r.fx.part(px, py, 1, { vx: (Math.random() - 0.5) * 1.1, vy: (Math.random() - 0.5) * 1.1, vz: 16 + Math.random() * 14, g: 90, life: 0.3, s: 1, c: ['#ffffff', '#bcd8ff'] }); }

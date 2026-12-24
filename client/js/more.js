@@ -1,6 +1,6 @@
 // Windows, HUD pieces and message handlers for companions, trades, rifts, the Spire, guilds and achievements.
 import { icon, heroSheet, monsterSheet, npcSheet, drawFrame, drawHat, canvas } from './assets.js';
-import { sfx, play } from './audio.js';
+import { sfx, cheer, play, area, songbook, pinned, TUNE_NAME, THEMES } from './audio.js';
 import { MOBS } from '../shared/monsters.js';
 import { MAPS } from '../shared/maps.js';
 import { ITEMS, MOUNTS, TRADES, TRADE_CAP, tradeNeed, PETS, BOND_CAP, bondNeed, petMods, TOKEN_SHOP, describeMods } from '../shared/items.js';
@@ -22,7 +22,7 @@ export const gameMixin = {
   on_look(m) { const e = this.ents.get(m.i); if (!e) return; const { t, i, ...o } = m; Object.assign(e, o); if (m.i === this.id) { this.ui.look = ''; if (this.me) this.ui.me(this.me); } },
   on_con(m) { const c = this.ext && this.ext.con[m.i]; if (c) { c.p = m.p; this.ui.quests(); } },
   on_work(m) { const e = this.ents.get(m.i); if (!e) return; if (!m.k) { e.work = null; if (!e.dead && e.anim === 'attack') this.anim(e, 'idle'); return; } e.path = null; e.d = m.d; e.work = { k: m.k, x: m.x, y: m.y, t: this.r.t, ms: m.ms }; if (m.i === this.id) sfx(m.k === 'fish' ? 'dash' : 'swing'); },
-  on_bite(m) { const e = this.ents.get(m.i); if (e && e.work) { e.work.bite = this.r.t; if (m.i === this.id) sfx('level'); } },
+  on_bite(m) { const e = this.ents.get(m.i); if (e && e.work) { e.work.bite = this.r.t; if (m.i === this.id) sfx('bell'); } },
   on_fetch(m) { const p = this.pets.get(m.i), d = this.ents.get(m.d); if (p && d) p.go = { x: d.x, y: d.y, t: this.r.t + 1 }; },
   on_hap(m) { if (!m.on && !this.hap) return; this.hap = m.on ? m : null; if (m.on) { this.ui.banner(m.n, 'Something is happening nearby'); sfx('bell1'); } else if (m.won) { this.ui.banner('Well done', 'Rewards are in your bag'); sfx('evolve'); } this.ui.quests(); },
   on_rift(m) { const was = this.rift; this.rift = m.on ? { ...m, end: performance.now() + m.ms } : null; if (m.on && m.w && (!was || was.w !== m.w)) this.ui.banner(m.w === 4 ? 'The rift spits out a champion' : `Rift wave ${m.w} of 4`); if (!m.on && m.won) { this.ui.banner('Rift closed', 'Rewards are in your bag'); sfx('evolve'); } this.ui.quests(); },
@@ -45,6 +45,9 @@ export function uiMixin({ h, put, btn, figure }) {
   const bar = (a, b, t) => h('div', { class: 'meter' }, h('i', { style: `width:${Math.min(100, (a / b) * 100)}%` }), h('span', {}, t)), tabs = (ui, key, list, win) => h('div', { class: 'tabs' }, list.map(([k, t]) => h('button', { type: 'button', class: (ui[key] || list[0][0]) === k ? 'on' : '', onclick: () => { ui[key] = k; sfx('click'); ui.refresh(win); } }, t)));
   return {
     ext() { const x = this.g.ext; this.quests(); for (const k of ['pets', 'feats', 'craft', 'contracts', 'tokens', 'spire']) this.refresh(k); this.seen = this.seen || new Set(x.ach); },
+    w_songs() { // every song that you have heard, to be heard again
+      const { heard, pin } = songbook(), n = THEMES.filter((k) => heard.has(k)).length; return [h('p', { class: 'mut' }, pin ? 'Your song plays wherever you go. Bosses and tales still bring their own.' : `Pick a song to take with you. You have heard ${n} of ${THEMES.length}.`), h('div', { class: 'songs scroll' }, [...THEMES].sort((a, b) => heard.has(b) - heard.has(a)).map((k) => h('button', { type: 'button', class: `opt ${pin === k ? 'on' : ''}`, disabled: !heard.has(k), onclick: () => { sfx('click'); pinned(k); this.refresh('songs'); } }, h('i', {}, pin === k ? '♪' : heard.has(k) ? '▸' : '·'), heard.has(k) ? TUNE_NAME(k) : 'Not heard yet')))];
+    },
     extra() { // rows above the quest tracker: rift, contracts
       const g = this.g, out = [], r = g.rift; if (g.hap) out.push(h('div', { class: 'rift hap' }, h('b', {}, g.hap.n), this.hapT = h('span', {}, ''))); if (r) out.push(h('div', { class: 'rift' }, h('b', {}, r.w ? `Rift, wave ${r.w} of 4` : 'A rift is opening'), this.riftT = h('span', {}, '')));
       if (g.ext) for (const c of g.ext.con) if (c.on) out.push(h('div', { class: c.p >= c.n ? 'ready' : '' }, h('b', {}, 'Contract'), h('span', { class: c.p >= c.n ? 'ok' : '' }, c.p >= c.n ? 'Report to Vael or Haven' : `${MOBS[c.mob].name} ${c.p}/${c.n}`))); return out;
@@ -52,10 +55,10 @@ export function uiMixin({ h, put, btn, figure }) {
     // the boss plate: a wide bar with the damage of the last moment trailing behind it, and an entrance the first time it turns on you
     bossTick(now) {
       const g = this.g, me = g.my; let b = this.boss && g.ents.get(this.boss.i);
-      if (b && this.boss && !this.boss.down && b.hp <= 0 && (b.dead || b.gone)) { this.boss.down = now; this.bossBox.classList.add('down'); this.bHp.style.width = '0'; this.bLag.style.width = '0'; g.slow = 1.1; g.r.fx.jolt(12); for (let i = 0; i < 5; i++) g.r.fx.ring(b.x, b.y, 2 + i * 1.3, i % 2 ? 'gold' : 'light', 0.7, { delay: i * 0.09 }); g.r.fx.burst(b.x, b.y, 30, 'gold', 70, 5, { vz: 60 }); g.r.fx.rise(b.x, b.y, 1.6, 'light', 40); g.r.white = 1; }
+      if (b && this.boss && !this.boss.down && b.hp <= 0 && (b.dead || b.gone)) { this.boss.down = now; cheer('boss'); this.bossBox.classList.add('down'); this.bHp.style.width = '0'; this.bLag.style.width = '0'; g.slow = 1.1; g.r.fx.jolt(12); for (let i = 0; i < 5; i++) g.r.fx.ring(b.x, b.y, 2 + i * 1.3, i % 2 ? 'gold' : 'light', 0.7, { delay: i * 0.09 }); g.r.fx.burst(b.x, b.y, 30, 'gold', 70, 5, { vz: 60 }); g.r.fx.rise(b.x, b.y, 1.6, 'light', 40); g.r.white = 1; }
       if (this.boss && this.boss.down) { if (now - this.boss.down < 1700) return; b = null; }
       if (b && (b.gone || !me || D(b, me) > 19)) b = null; if (!b && me) for (const e of g.ents.values()) if (e.k === 'm' && !e.gone && !e.dead && MOBS[e.m].boss && !MOBS[e.m].still && D(e, me) < 13 && (e.hp < e.mx || g.target === e.i || e.anim === 'attack')) { b = e; break; }
-      const B = this.bossBox || (this.bossBox = h('section', { class: 'bossbar', hidden: true, 'aria-label': 'Boss' }), this.hud.append(this.bossBox), this.bossBox); if (!b) { if (this.boss) { this.boss = null; B.hidden = true; if (!g.stage && g.r.m) play(g.r.m.def.music); this.tgKey = 0; this.target(); } return; }
+      const B = this.bossBox || (this.bossBox = h('section', { class: 'bossbar', hidden: true, 'aria-label': 'Boss' }), this.hud.append(this.bossBox), this.bossBox); if (!b) { if (this.boss) { this.boss = null; B.hidden = true; if (!g.stage && g.r.m) area(g.r.m.def.music); this.tgKey = 0; this.target(); } return; }
       if (!this.boss || this.boss.i !== b.i) { const M = MOBS[b.m]; this.boss = { i: b.i, lag: b.hp / b.mx, hp: b.hp, at: now }; put(B, h('div', { class: 'bn' }, h('b', {}, M.name), h('span', {}, `Lv ${b.lv || M.level}`)), h('div', { class: 'bb' }, this.bLag = h('i', { class: 'lag' }), this.bHp = h('i', { class: 'hp' }), h('u', { style: 'left:50%' }), h('u', { style: 'left:35%' })), h('small', {}, BOSS_LINE[b.m] || M.race)); B.hidden = false; B.classList.remove('rage', 'down'); this.targetBox.hidden = true; if (this.met !== b.i) { this.met = b.i; B.classList.remove('enter'); void B.offsetWidth; B.classList.add('enter'); sfx('boss'); g.r.fx.jolt(5); } if (!g.stage) play(M.level >= 60 ? 'finale' : 'boss'); }
       const S = this.boss, v = Math.max(0, b.hp / b.mx); if (b.hp !== S.hp) { if (b.hp < S.hp) S.at = now; S.hp = b.hp; } if (now - S.at > 450) S.lag += (v - S.lag) * 0.09; if (S.lag < v) S.lag = v; this.bHp.style.width = `${v * 100}%`; this.bLag.style.width = `${S.lag * 100}%`; B.classList.toggle('rage', v < 0.35 && v > 0);
     },
