@@ -320,6 +320,29 @@ def teapot():
     return m
 
 
+def piano():
+    """A grand piano on three brass wheels. It has opinions about cobbles."""
+    m, R, q = turned(0.4)
+    m.box(q((-0.12, 0.62, 0)), (0.5, 0.15, 0.62), "dark", R=R, r=0.05)
+    m.ellipsoid(q((0.42, 0.62, -0.2)), (0.46, 0.15, 0.42), "dark", R=R, k=0.05)
+    m.box(q((0.1, 0.72, 0)), (0.62, 0.03, 0.5), "gold", R=R, r=0.02)
+    m.box(q((-0.66, 0.6, 0)), (0.17, 0.06, 0.6), "dark", R=R, r=0.03)
+    m.box(q((-0.67, 0.675, 0)), (0.12, 0.025, 0.52), "marble", R=R, r=0.01)
+    for i in range(11):
+        if i % 7 not in (2, 6):
+            m.box(q((-0.63, 0.705, -0.45 + 0.09 * i)), (0.075, 0.018, 0.022), "dark", R=R)
+    m.box(q((-0.42, 0.92, 0)), (0.025, 0.14, 0.36), "dark", R=R, r=0.02)
+    m.box(q((-0.455, 0.95, 0.02)), (0.012, 0.11, 0.17), "paper", R=R)
+    L = R @ rot(roll=0.72)                                 # the lid, propped open
+    m.box(q((0.16, 1.02, -0.3)), (0.54, 0.02, 0.44), "dark", R=L, r=0.02)
+    m.capsule(q((0.3, 0.72, 0.38)), q((0.3, 1.2, 0.02)), 0.02, 0.02, "gold")
+    for x, z in ((-0.5, 0.48), (-0.5, -0.48), (0.6, -0.15)):
+        m.cyl(q((x, 0.12, z)), q((x, 0.5, z)), 0.05, "dark", r2=0.085)
+        m.torus(q((x, 0.44, z)), 0.07, 0.02, "gold")
+        m.cyl(q((x - 0.03, 0.09, z)), q((x + 0.03, 0.09, z)), 0.09, "brass")
+    return m
+
+
 def goodpot():
     m = KModel()
     m.sphere((0, 0.24, 0), 0.27, "dark")
@@ -333,7 +356,7 @@ def goodpot():
 STAGE = {
     "st_bell": (standbell, 120, 140, 38), "st_duck": (duck, 60, 60, 20), "st_boot": (boot, 56, 60, 18), "st_tophat": (tophat, 60, 64, 20), "st_teapot": (teapot, 64, 60, 20), "st_pot": (goodpot, 64, 64, 22),
     "st_letter": (letter, 60, 60, 20),
-    "st_tram": (tram, 260, 250, 74), "st_skiff": (skiff, 190, 210, 56), "st_skiff2": (L(skiff, "cyan", "straw"), 190, 210, 56), "st_skiff3": (L(skiff, "violet", "rose"), 190, 210, 56), "st_skiff4": (L(skiff, "dark", "stone"), 190, 210, 56),
+    "st_piano": (piano, 140, 130, 40), "st_tram": (tram, 260, 250, 74), "st_skiff": (skiff, 190, 210, 56), "st_skiff2": (L(skiff, "cyan", "straw"), 190, 210, 56), "st_skiff3": (L(skiff, "violet", "rose"), 190, 210, 56), "st_skiff4": (L(skiff, "dark", "stone"), 190, 210, 56),
     "st_watch0": (L(watcher, 0), 110, 130, 34), "st_watch1": (L(watcher, 1), 110, 130, 34), "st_watch2": (L(watcher, 2), 110, 130, 34), "st_ctable": (candletable, 100, 100, 36), "st_beacon": (beacon, 50, 60, 18), "st_plate": (plate, 100, 70, 34),
     "st_egg": (egg, 140, 160, 44),
     "st_lectern": (lectern, 80, 110, 26), "st_cot": (cot, 130, 90, 36), "st_chime1": (L(chime, "rose", 1.0), 70, 120, 24), "st_chime2": (L(chime, "gold", 0.75), 70, 120, 24), "st_chime3": (L(chime, "lime", 0.5), 70, 120, 24), "st_chime4": (L(chime, "cyan", 0.25), 70, 120, 24),

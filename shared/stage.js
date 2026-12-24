@@ -59,6 +59,7 @@ export class Stage {
     const q = this.wait; if (!q) return; let v = null; if (q.done) v = q.done(now); if (v == null && q.until && now >= q.until) v = q.late ?? false; if (v != null) this.pull(v);
   }
   pull(v) {
+    const w = this.wait; if (w && w.k && (w.kind === 'line' || w.kind === 'ask') && this.z && this.z.players.size > 1) this.send({ t: 'sc', a: 'lx', k: w.k }); // read by one, gone for all
     while (this.gen && !this.over) { const n = this.gen.next(v); if (n.done) { if (!this.closed && !this.over) this.finish(this.ending || this.T.ends[0][0]); return; } v = undefined; const q = n.value; if (!q) continue; this.wait = q; if (q.begin) q.begin(); return; }
   }
   later(sec, f) { this.z.later.push({ t: this.w.now + sec, f: () => { if (!this.closed && !this.over) f(); } }); }

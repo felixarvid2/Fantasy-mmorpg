@@ -24,7 +24,7 @@ export const stageGame = {
     if (m.a === 'reset') { this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
     else if (m.a === 'cut') { S.cut = !!m.on; this.holding = false; this.keys.clear(); this.aim = null; if (m.on) this.target = 0; U.target(); document.body.classList.toggle('cine', S.cut); if (m.on) U.closeAll?.(); }
     else if (m.a === 'cam') this.camAt = m.x == null ? null : { i: m.i, x: m.x, y: m.y, ms: m.ms };
-    else if (m.a === 'line') U.line(m); else if (m.a === 'chat') U.radio(m);
+    else if (m.a === 'line') U.line(m); else if (m.a === 'lx') { if (U.lineOn && U.lineOn.k === m.k) U.hush(); } else if (m.a === 'chat') U.radio(m);
     else if (m.a === 'goal') { this.goal = m.m ? { ...m, at: performance.now() } : null; U.goalBox(); if (m.m && m.m !== S.lastGoal && !m.q) sfx('job'); S.lastGoal = m.m; }
     else if (m.a === 'fade') U.curtain(m); else if (m.a === 'card') U.titleCard(m); else if (m.a === 'end') U.endCard(m);
     else if (m.a === 'sky') { const def = { ...r.m.def }; if (m.hour != null) def.hour = m.hour; if (m.amb) def.ambient = m.amb; if (m.air !== undefined) def.air = m.air; if (m.dim != null) def.dim = !!m.dim; r.m.def = def; if (m.wx !== undefined) r.wxSet = m.wx ? { k: m.wx, p: m.p ?? 1 } : { k: 'rain', p: 0 }; }
@@ -34,7 +34,7 @@ export const stageGame = {
     else if (m.a === 'ring') { if (!this.rings) this.rings = new Map(); if (m.x == null) this.rings.delete(m.id); else this.rings.set(m.id, { ...m, at: r.t }); }
     else if (m.a === 'beam') { if (!this.beams) this.beams = new Map(); if (!m.p) this.beams.delete(m.id); else this.beams.set(m.id, m); }
     else if (m.a === 'fall') { const i = this.fallN = (this.fallN || -5000) - 1; this.ents.set(i, { i, k: 'x', x: m.x, y: m.y, icon: m.ic, at: r.t, sec: m.s, st: [] }); setTimeout(() => this.ents.delete(i), m.s * 1000); }
-    else if (e) { if (m.a === 'slide') { e.ox = m.x - e.x; e.oy = m.y - e.y; e.dist = 0; } else if (m.a === 'face') e.d = m.d; else if (m.a === 'bub') e.say = { m: m.m, t: r.t + m.s }; else if (m.a === 'anim') { e.dead = m.n === 'dead' ? 1 : 0; this.anim(e, m.n, m.n === 'dead' ? 99 : m.s); } else if (m.a === 'cone' && !m.r) e.cn = null; else if (m.a === 'cone') { const c = e.cn || (e.cn = { f: m.f }); c.to = m.f; c.r = m.r; c.w = m.w; c.h = m.h; c.at = r.t; } else if (m.a === 'carry') { e.cy = m.k; if (m.k) sfx('pickup'); } }
+    else if (e) { if (m.a === 'slide') { e.ox = m.j ? 0 : m.x - e.x; e.oy = m.j ? 0 : m.y - e.y; e.dist = 0; } else if (m.a === 'face') e.d = m.d; else if (m.a === 'bub') e.say = { m: m.m, t: r.t + m.s }; else if (m.a === 'anim') { e.dead = m.n === 'dead' ? 1 : 0; this.anim(e, m.n, m.n === 'dead' ? 99 : m.s); } else if (m.a === 'cone' && !m.r) e.cn = null; else if (m.a === 'cone') { const c = e.cn || (e.cn = { f: m.f }); c.to = m.f; c.r = m.r; c.w = m.w; c.h = m.h; c.at = r.t; } else if (m.a === 'carry') { e.cy = m.k; if (m.k) sfx('pickup'); } }
   },
   stageKey(e) { // true when a dialogue swallowed the key
     const S = this.stage; if (S && this.arriving) { if (!e.repeat && ['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); if (e.code === 'Escape') this.endSights(); else this.nextSight(); } return true; } if (!S || !this.ui.lineOn) return false; if (['Space', 'Enter', 'KeyE'].includes(e.code)) { e.preventDefault(); if (!e.repeat) this.ui.advance(); return true; } if (e.code.startsWith('Digit')) { e.preventDefault(); this.ui.choose(+e.code[5] - 1); return true; } return !!S.cut;
