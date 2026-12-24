@@ -39,9 +39,11 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 
 ## What is in it
 
-**Everybody starts as a Wakeling**, who uses any weapon and knows four small skills. At base level 8 and job level 8 the Oracle opens a hall with eight doors, and behind each stands you, if you had chosen that class. Take one, or take none and stay on the Wakeling's own path.
+**Everybody starts as a Wakeling**, who uses any weapon and knows four small skills. In Haven there is a gate to the Hall of Eight Doors, and behind each door is the guild of one class. At base level 8 and job level 8 its master will let you try. Pass the trial and you are in, or take none of them and walk the Ninth Road, the Wakeling's own.
 
-**Every class divides into two roads** at level 20, and each road has four evolutions, at levels 20, 40, 55 and 70. The choice is for good. Each step is a trial, a new look and four new skills: 20 on each road, first form included.
+**Every class divides into two roads** at level 20, and each road has four evolutions, at levels 20, 40, 55 and 70. The choice is for good. Each step brings a new look and four new skills: 20 on each road, first form included.
+
+**Every single form is earned in a scripted quest of its own**, 76 of them, each written for that one form and played in a place made for it. A Vanguard holds a gate, a Minstrel plays for an inn that hates music, a Grifter runs a con, a Homunculist raises something in a pot. Each guild has a master for the way in and a teacher for each road.
 
 | Class | First road | Second road |
 | --- | --- | --- |
@@ -60,11 +62,11 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **A world**
 - **180 kinds of monster**, 19 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
-- **24 areas**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream. Day and night, weather, townsfolk with somewhere to be
+- **24 areas and nine guild halls**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 141 **tales** with 270 endings: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 141 **tales** with 270 endings, besides the 76 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map

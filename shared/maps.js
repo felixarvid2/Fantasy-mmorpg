@@ -5,6 +5,8 @@ import { EDITS } from './edits.js';
 import './tales/rooms.js';
 import './downs.js';
 import './tales/way.js';
+import './craft/guilds.js';
+import './craft/sets.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
@@ -16,7 +18,7 @@ const tid = (n) => { const i = TERRAIN.indexOf(n); return i >= 0 ? i : LIQ0 + LI
 export const MAPS = {
   haven: {
     name: 'Hollowstar Haven', kind: 'town', size: 58, seed: 7, base: 'meadow', safe: true, spawn: [30, 35], ambient: [0.92, 0.94, 1.0], music: 'town', air: 'motes',
-    portals: [{ x: 50, y: 32, to: 'meadow' }, { x: 9, y: 34, to: 'crucible' }],
+    portals: [{ x: 50, y: 32, to: 'meadow' }, { x: 9, y: 34, to: 'crucible' }, { x: 20, y: 18, to: 'hall8' }],
     npcs: [
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
@@ -106,7 +108,7 @@ export const MAPS = {
 };
 Object.assign(MAPS, PLANS);
 export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
-export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, isles: 2000, derby: 700, yule: 1200, keep: 0 };
+export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, isles: 2000, derby: 700, yule: 1200, keep: 0, hall8: 0 };
 
 // ---- integer hash noise
 const h2 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };

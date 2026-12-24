@@ -42,8 +42,8 @@ mat('m_dragon', 'Drake Scale', 60, 'Warm to the touch.', 'scale:rose');
 mat('m_alien', 'Void Tissue', 55, 'It is not dead. It is not alive.', 'orb:violet');
 mat('aetherore', 'Aether Ore', 400, 'Refines armour.', 'rock:lime');
 mat('staralloy', 'Star Alloy', 700, 'Refines weapons.', 'ingot:amber');
-mat('runeshard', 'Rune Shard', 40, 'Hums near the Core. Needed for the first evolution.', 'shard:cyan');
-mat('starcore', 'Star Core', 200, 'A sliver of the Hollowstar\'s engine. Needed for the second evolution.', 'shard:amber');
+mat('runeshard', 'Rune Shard', 40, 'Hums near the Core. It is not doing it for you.', 'shard:cyan');
+mat('starcore', 'Star Core', 200, 'A sliver of the Hollowstar\'s engine. It still thinks that it is flying.', 'shard:amber');
 export const RACE_MAT = { slime: 'm_slime', beast: 'm_beast', machine: 'm_machine', plant: 'm_plant', spirit: 'm_spirit', golem: 'm_golem', humanoid: 'm_humanoid', undead: 'm_undead', dragon: 'm_dragon', alien: 'm_alien' };
 
 // gathered with a pick, a knife or a rod

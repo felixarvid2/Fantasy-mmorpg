@@ -94,7 +94,7 @@ export class Game {
   on_store(m) { this.stored = m.s; this.ui.storage(); }
   on_cd(m) { this.cds[m.k] = { end: performance.now() + m.ms, ms: m.ms }; }
   on_qp(m) { if (this.me.quests[m.q]) this.me.quests[m.q][m.i] = m.n; this.ui.quests(m); }
-  on_qdone(m) { if (!m.q.startsWith('evo')) this.ui.questDone(m.q); }
+  on_qdone(m) { if (!/^[ej]_/.test(m.q)) this.ui.questDone(m.q); }
   on_used(m) { const e = this.ents.get(m.i); if (e) this.r.fx.rise(e.x, e.y, 0.4, { rose: 'blood', amber: 'gold', cyan: 'cyan', violet: 'void', lime: 'heal', white: 'light' }[ITEMS[m.it].icon.split(':')[1]] || 'light', 12); }
 
   near(e) { return !this.my || D(e, this.my) < 14; }

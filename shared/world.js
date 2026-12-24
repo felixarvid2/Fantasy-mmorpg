@@ -5,6 +5,7 @@ import { SKILLS, STATUS, lv, skillSp, skillCd, skillCast, canLearn } from './ski
 import { MOBS } from './monsters.js';
 import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, canWear, addMods } from './items.js';
 import { QUESTS, tierFits } from './quests.js';
+import { joinQuest } from './craft/index.js';
 import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
@@ -485,7 +486,7 @@ export class Player {
     while (c.job < JOB_CAP && c.jxp >= needJob(c.tier, c.job)) { c.jxp -= needJob(c.tier, c.job); c.job++; c.skp++; jup = true; } if (c.job >= JOB_CAP) c.jxp = 0;
     this.send({ t: 'xp', a: xp, j: jx }); if (up) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; } if (up || jup) { this.z.near(this, { t: 'lvup', i: this.id, b: up ? c.level : 0, j: jup ? c.job : 0 }); this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
     if (up) { count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
-    if (up && c.level === EVOLVE_BASE[c.tier] && c.tier < TIERS) this.note(`You can evolve. Speak with Oracle Unit Seren in Haven.`, 'good'); if ((up || jup) && c.line === 'novice' && c.tier === 1 && c.level >= CALL.lv && c.job >= CALL.job && (c.level === CALL.lv || c.job === CALL.job)) this.note('Eight doors have opened. Oracle Unit Seren in Haven knows where they are.', 'good'); if (REBIRTH && up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
+    if ((up || jup) && c.tier < TIERS && c.level >= EVOLVE_BASE[c.tier] && c.job >= JOB_CAP && (c.level === EVOLVE_BASE[c.tier] || c.job === JOB_CAP)) this.note(`You are ready for your next form. ${c.line === 'novice' ? 'Jo Sundry has got a job for you, on the Ninth Road.' : 'Your guild has got a trial for you.'} Take the gate in Haven to the Hall of Eight Doors.`, 'good'); if ((up || jup) && c.line === 'novice' && c.tier === 1 && c.level >= CALL.lv && c.job >= CALL.job && (c.level === CALL.lv || c.job === CALL.job)) this.note('Eight doors have opened. Take the gate in Haven to the Hall of Eight Doors: every guild has got a trial for you, and you may choose which.', 'good'); if (REBIRTH && up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
   }
   // ---- quests
   questKill(mob, map) { for (const id in this.c.quests) { const q = QUESTS[id], p = this.c.quests[id]; if (!q) continue; q.goals.forEach((g, i) => { if ((g.kill === mob || g.zone === map) && p[i] < g.n) { p[i]++; this.send({ t: 'qp', q: id, i, n: p[i] }); } }); } }
@@ -494,27 +495,27 @@ export class Player {
   quest(a, id, m = {}) {
     const q = has(QUESTS, id) ? QUESTS[id] : null, c = this.c; if (!q) return;
     if (a === 'drop') { delete c.quests[id]; return this.me(); } if (!this.nearNpc((n) => n.id === q.npc)) return;
-    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.rebirth && (!REBIRTH || (c.x2.re || 0) >= DAWNS)) || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || !tierFits(q, c) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit) ? 1 : 0)); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
+    if (a === 'take') { if (q.auto || c.quests[id] || (c.done.includes(id) && !q.repeat) || c.level < q.lv || (q.rebirth && (!REBIRTH || (c.x2.re || 0) >= DAWNS)) || (q.after && !c.done.includes(q.after)) || (q.line && q.line !== c.line) || !tierFits(q, c) || Object.keys(c.quests).length >= 12) return; c.quests[id] = q.goals.map((g) => (g.visit && c.visited.includes(g.visit)) || (q.evolve && c.x2.tried === q.tier) ? 1 : 0); this.note(`Quest accepted: ${q.name}`, 'good'); return this.me(); }
     if (a === 'turnin' && this.questReady(id)) {
-      if (q.evolve && c.tier !== q.evolve - 1) return; if (q.evolve === 2 && c.line !== 'novice') { if (m.br !== 0 && m.br !== 1) return; c.br = m.br; } this.payQuest(id);
+      if (q.evolve || q.join) { if (q.line !== c.line || !tierFits(q, c) || c.level < q.lv) return; for (const k in c.quests) { const o = QUESTS[k]; if (k !== id && o && (o.join || (o.evolve && o.tier === q.tier))) delete c.quests[k]; } if (q.evolve === 2 && c.line !== 'novice') c.br = q.br; delete c.x2.tried; } this.payQuest(id);
     }
   }
   // a tale has been played to an end: whatever quest was waiting for it is done on the spot
   finishTale(id) {
-    const c = this.c; for (const k in c.quests) { const q = QUESTS[k]; if (!q) continue; q.goals.forEach((g, i) => { if (g.scene === id) { c.quests[k][i] = 1; this.send({ t: 'qp', q: k, i, n: 1 }); } }); if (!q.evolve && q.goals.some((g) => g.scene === id) && this.questReady(k)) this.payQuest(k); }
-    if (c.x2.call) { const l = c.x2.call; c.x2.call = null; this.answer(l); }
+    const c = this.c; for (const k in c.quests) { const q = QUESTS[k]; if (!q) continue; q.goals.forEach((g, i) => { if (g.scene === id) { c.quests[k][i] = 1; this.send({ t: 'qp', q: k, i, n: 1 }); } }); if (!q.evolve && !q.join && q.goals.some((g) => g.scene === id) && this.questReady(k)) this.payQuest(k); }
+    if (c.x2.call) { const j = joinQuest(c.x2.call), q = QUESTS[j]; c.x2.call = null; if (!c.quests[j] && !c.done.includes(j) && c.line === 'novice' && tierFits(q, c) && c.level >= q.lv && Object.keys(c.quests).length < 12) { c.quests[j] = q.goals.map(() => 0); this.note(`Quest accepted: ${q.name}`, 'good'); this.me(); } }
   }
   payQuest(id) {
     const q = QUESTS[id], c = this.c; for (const g of q.goals) if (g.item) this.take(g.item, g.n); delete c.quests[id]; if (!c.done.includes(id)) c.done.push(id); c.cr += q.cr || 0; for (const [it, n] of q.items || []) this.give({ id: it, n });
-    if (q.evolve) this.evolve(q.evolve); if (q.rebirth && !reborn(this, count)) return this.me(); this.send({ t: 'qdone', q: id }); this.gain(q.xp * this.w.xpRate, q.xp * 0.8 * this.w.xpRate); census(this); this.bag();
+    if (q.evolve) this.evolve(q.evolve); if (q.join) this.answer(q.join); if (q.rebirth && !reborn(this, count)) return this.me(); this.send({ t: 'qdone', q: id }); this.gain(q.xp * this.w.xpRate, q.xp * 0.8 * this.w.xpRate); census(this); this.bag();
   }
-  // a Wakeling walks through one of the eight doors: the class starts from its first form, and every point comes back
+  // a Wakeling is taken in by one of the eight guilds: the class starts from its first form, and every point comes back
   answer(line) {
     const c = this.c; if (c.line !== 'novice' || c.tier !== 1 || !LINE_IDS.includes(line) || c.level < CALL.lv || c.job < CALL.job) return false; const L = LINES[line]; delete c.quests.call; this.unlearn();
     Object.assign(c, { line, job: 1, jxp: 0, stats: { ...L.start } }); c.skp += 1; const old = [];
     for (const s of Object.keys(c.equip)) if (c.equip[s] && !canWear(ITEMS[c.equip[s].id], c)) { old.push(c.equip[s]); delete c.equip[s]; } c.inv.push(...old); // even into a full bag: nothing may be lost here
     if (!c.equip.weapon) c.equip.weapon = { id: `w_${L.weapon}_2`, u: uid(), r: 0, c: [] }; if (!c.equip.armor) c.equip.armor = { id: `a_${L.armor}_2`, u: uid(), r: 0, c: [] };
-    this.shape(`${c.name} has answered a calling: ${L.forms[0]}!`); count(this, 'called', 1, true); return true;
+    this.shape(`${c.name} has been taken in by a guild: ${L.forms[0]}!`); count(this, 'called', 1, true); return true;
   }
   unlearn() { // every stat and skill point back in the hand
     const c = this.c, st = LINES[c.line].start; for (const k of STATS) for (let v = st[k]; v < c.stats[k]; v++) c.pts += statCost(v); c.stats = { ...st }; for (const k in c.skills) c.skp += c.skills[k]; c.skills = {}; c.hot = c.hot.map((h) => (h && h.startsWith('i:') ? h : null)); this.shed();
@@ -571,6 +572,7 @@ const OPS = {
   },
   npc(p, m) { const n = p.z.m.npcs.find((q) => q.id === m.id); if (!n) return; if (Math.hypot(n.x + 0.5 - p.x, n.y + 0.5 - p.y) > 3.2) { p.tgt = null; p.w.walk(p, findPath(p.z.m, p.x, p.y, n.x + 0.5, n.y + 0.5)); return; } p.w.halt(p); p.send({ t: 'npc', id: n.id }); },
   quest(p, m) { p.quest(m.a, m.id, m); },
+  doors(p) { if (p.nearNpc((q) => q.role === 'evolve') && !p.lock && !p.dead) p.enter('hall8'); },
   // heroes who evolved before the roads forked may look down the other one, once
   road(p, m) { const c = p.c; if (!p.nearNpc((q) => q.role === 'evolve') || c.tier < 2 || c.br != null || c.line === 'novice' || (m.br !== 0 && m.br !== 1)) return; c.br = m.br; if (m.br) { for (const k in c.skills) if (SKILLS[k].tier > 1) { c.skp += c.skills[k]; delete c.skills[k]; } c.hot = c.hot.map((h) => (h && !h.startsWith('i:') && !c.skills[h] ? null : h)); p.shed(); p.shape(`${c.name} has taken the other road: ${formName(c.line, trOf(c))}!`); } else p.me(); },
   buy(p, m) {
