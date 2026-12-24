@@ -3,6 +3,7 @@
 import { MAPS, walkable, findPath, sight } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
+import { QUESTS } from './quests.js';
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => +v.toFixed(2);
 const dirOf = (dx, dy) => { const sx = dx - dy, sy = (dx + dy) / 2; return (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8; };
@@ -157,13 +158,13 @@ function reward(p, S, E, lead) {
 }
 
 // ---- how a tale begins
-export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[`t_${id}`] || Object.keys(p.c.x2.tale[id] || {}).length > 0); };
+export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || Object.keys(p.c.x2.tale[id] || {}).length > 0); };
 export function beginTale(p, id) {
   const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); if (w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
   const folk = [p]; if (p.party && p.party.lead === p && !T.alone) for (const q of p.party.m) if (q !== p && q.z === p.z && !q.dead && !q.trade && !q.shop && D2(p, q) < 14) folk.push(q); const S = new Stage(w, p, id); S.open(folk); return S;
 }
 // quests that begin at a place in the world: walk there and you are asked
-export function taleSpots(p, now) { if (p.z.inst || p.lock || p.dead) return; for (const q in p.c.quests) { if (q[1] !== '_' || q[0] !== 't') continue; const id = q.slice(2), T = has(TALES, id) ? TALES[id] : null, s = T && T.spot; if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 2.2) { if (p.spotAt !== id) { p.spotAt = id; p.send({ t: 'sc', a: 'offer', id }); } return; } } p.spotAt = ''; }
+export function taleSpots(p, now) { if (p.z.inst || p.lock || p.dead) return; for (const q in p.c.quests) { const Q = has(QUESTS, q) ? QUESTS[q] : null, id = Q && Q.goals[0].scene; if (!id || p.c.quests[q][0]) continue; const s = TALES[id].spot; if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 2.2) { if (p.spotAt !== id) { p.spotAt = id; p.send({ t: 'sc', a: 'offer', id }); } return; } } p.spotAt = ''; }
 
 const S0 = (N, p, e) => N.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y));
 export const STAGE_OPS = {

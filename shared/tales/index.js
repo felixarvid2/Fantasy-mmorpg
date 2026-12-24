@@ -8,5 +8,9 @@ import { SAGA } from './saga.js';
 import { ODD } from './odd.js';
 import { NIGHT } from './night.js';
 import { NIGHT2 } from './night2.js';
-export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2 };
-export const TALE_IDS = Object.keys(TALES).sort((a, b) => TALES[a].lv - TALES[b].lv);
+import { STORY as CHAPTERS } from './story.js';
+import { KEEPSAKES } from './keepsakes.js';
+const STORY = { ...CHAPTERS, ...KEEPSAKES };
+export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...STORY };
+export const STORY_IDS = Object.keys(STORY); // chapters of the ordinary quests; name, npc and pay come from shared/quests.js
+export const TALE_IDS = Object.keys(TALES).filter((id) => !STORY[id]).sort((a, b) => TALES[a].lv - TALES[b].lv);

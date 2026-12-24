@@ -130,7 +130,7 @@ export class World {
   pub(e) {
     const o = { i: e.id, k: e.k, x: +e.x.toFixed(2), y: +e.y.toFixed(2) };
     if (e.k === 'd') return { ...o, it: e.item.id, n: e.item.n || 1, r: e.item.r || 0, cr: e.cr || 0 };
-    if (e.actor) return { ...o, act: 1, n: e.name, d: e.d, p: e.path || null, v: +this.speedOf(e).toFixed(2), hp: Math.ceil(e.hp), mx: e.hpMax, ...(e.sprite ? { s: e.sprite } : {}), ...(e.mob ? { b: e.mob } : {}), ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.ghost === true ? { gh: 1 } : {}), ...(e.ride ? { mo: e.ride } : {}), ...(e.bar ? { br: 1 } : {}), ...(e.down ? { dead: 1 } : {}), ...(e.tint ? { ti2: e.tint } : {}), ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.mute ? { q: 1 } : {}), ...(e.glow ? { gw: e.glow } : {}) };
+    if (e.actor) return { ...o, act: 1, n: e.name, d: e.d, p: e.path || null, v: +this.speedOf(e).toFixed(2), hp: Math.ceil(e.hp), mx: e.hpMax, ...(e.sprite ? { s: e.sprite } : {}), ...(e.mob ? { b: e.mob } : {}), ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.ghost === true ? { gh: 1 } : {}), ...(e.ride ? { mo: e.ride } : {}), ...(e.bar ? { br: 1 } : {}), ...(e.down ? { dead: 1 } : {}), ...(e.tint ? { ti2: e.tint } : {}), ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.mute ? { q: 1 } : {}), ...(e.wears ? { cy: e.wears } : {}), ...(e.glow ? { gw: e.glow } : {}) };
     if (e.k === 'n') return { ...o, npc: e.npc.id, n: e.npc.name, s: e.npc.sprite, d: e.npc.d, role: e.npc.role };
     if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.st1 ? { st1: 1, ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.glow ? { gw: e.glow } : {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.lift ? { lf: e.lift } : {}), ...(e.lit ? { lt: 1 } : {}), ...(e.label ? { lb: e.label } : {}) } : {}), ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
@@ -466,7 +466,7 @@ export class Player {
   }
   // a tale has been played to an end: whatever quest was waiting for it is done on the spot
   finishTale(id) {
-    const c = this.c; for (const k in c.quests) { const q = QUESTS[k]; if (!q) continue; q.goals.forEach((g, i) => { if (g.scene === id) { c.quests[k][i] = 1; this.send({ t: 'qp', q: k, i, n: 1 }); } }); if (q.goals.some((g) => g.scene === id) && this.questReady(k)) this.payQuest(k); }
+    const c = this.c; for (const k in c.quests) { const q = QUESTS[k]; if (!q) continue; q.goals.forEach((g, i) => { if (g.scene === id) { c.quests[k][i] = 1; this.send({ t: 'qp', q: k, i, n: 1 }); } }); if (!q.evolve && q.goals.some((g) => g.scene === id) && this.questReady(k)) this.payQuest(k); }
   }
   payQuest(id) {
     const q = QUESTS[id], c = this.c; for (const g of q.goals) if (g.item) this.take(g.item, g.n); delete c.quests[id]; if (!c.done.includes(id)) c.done.push(id); c.cr += q.cr || 0; for (const [it, n] of q.items || []) this.give({ id: it, n });

@@ -10,7 +10,7 @@ for (const line of LINE_IDS) test(`every ${line} skill does its job`, () => {
 });
 test('a hero evolves twice, and only when the trial is met', () => {
   const w = new World(), p = hero(w, 'Evo', 'tinker'); near(p, 'oracle'); p.recv({ t: 'quest', a: 'take', id: 'evo1' }); assert.ok(!p.c.quests.evo1);
-  for (const [t, id, item, mob] of [[2, 'evo1', 'runeshard', 'mossgolem'], [3, 'evo2', 'starcore', 'trooper']]) { p.c.level = t * 20 - 20; p.c.job = 20; near(p, 'oracle'); p.recv({ t: 'quest', a: 'take', id }); assert.ok(p.c.quests[id]); p.recv({ t: 'quest', a: 'turnin', id }); assert.equal(p.c.tier, t - 1); p.give({ id: item, n: 20 }); for (let i = 0; i < 20; i++) p.questKill(mob, 'x'); p.recv({ t: 'quest', a: 'turnin', id }); assert.equal(p.c.tier, t); assert.ok(p.c.job < 20); }
+  for (const [t, id, item] of [[2, 'evo1', 'runeshard'], [3, 'evo2', 'starcore']]) { p.c.level = t * 20 - 20; p.c.job = 20; near(p, 'oracle'); p.recv({ t: 'quest', a: 'take', id }); assert.ok(p.c.quests[id]); p.recv({ t: 'quest', a: 'turnin', id }); assert.equal(p.c.tier, t - 1); p.give({ id: item, n: 20 }); p.recv({ t: 'quest', a: 'turnin', id }); assert.equal(p.c.tier, t - 1, 'the scene has to be played'); p.finishTale(id); assert.equal(p.c.tier, t - 1, 'the Oracle does it, not the scene'); p.recv({ t: 'quest', a: 'turnin', id }); assert.equal(p.c.tier, t); assert.ok(p.c.job < 20); }
 });
 test('hostile clients get nothing for free', () => {
   const w = new World(), p = hero(w, 'Mallory', 'vanguard'), z = p.z; near(p, 'smith'); const cr = p.c.cr;

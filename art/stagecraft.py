@@ -261,7 +261,77 @@ def letter():
     return m
 
 
+def standbell():
+    """The watch bell, on its frame."""
+    m = KModel()
+    for q in (-0.62, 0.62):
+        m.box((q, 0.75, 0), (0.075, 0.75, 0.075), "wood")
+        m.box((q, 0.05, 0), (0.12, 0.05, 0.34), "wood")
+        m.capsule((q, 0.12, 0.28), (q, 0.62, 0), 0.045, 0.045, "wood")
+    m.box((0, 1.52, 0), (0.8, 0.075, 0.1), "wood")
+    m.cyl((0, 1.38, 0), (0, 1.46, 0), 0.05, "metal")
+    m.sphere((0, 1.22, 0), 0.2, "gold")
+    for q in range(5):
+        m.cyl((0, 1.2 - q * 0.1, 0), (0, 1.1 - q * 0.1, 0), 0.2 + 0.018 * q * q * 0.7, "gold")
+    m.torus((0, 0.74, 0), 0.4, 0.045, "brass")
+    m.sphere((0, 0.68, 0), 0.075, "metal")
+    m.capsule((0, 0.66, 0), (0.05, 0.36, 0), 0.018, 0.018, "straw")
+    return m
+
+
+def duck():
+    """A wooden duck. It has done nothing to deserve any of this."""
+    m, R, q = turned(0.75)
+    m.sphere(q((0, 0.2, 0)), 0.2, "amber")
+    m.sphere(q((0.12, 0.2, 0)), 0.16, "amber")
+    m.sphere(q((-0.17, 0.27, 0)), 0.09, "amber")
+    m.sphere(q((0.17, 0.44, 0)), 0.135, "amber")
+    m.capsule(q((0.28, 0.42, 0)), q((0.36, 0.41, 0)), 0.045, 0.045, "roof")
+    for z in (-0.08, 0.08):
+        m.sphere(q((0.26, 0.49, z)), 0.026, "dark")
+    return m
+
+
+def boot():
+    m, R, q = turned(0.75)
+    m.cyl(q((-0.05, 0.08, 0)), q((-0.05, 0.42, 0)), 0.13, "bark")
+    m.torus(q((-0.05, 0.42, 0)), 0.125, 0.035, "straw")
+    m.capsule(q((-0.04, 0.09, 0)), q((0.2, 0.08, 0)), 0.1, 0.1, "bark")
+    m.capsule(q((-0.08, 0.015, 0)), q((0.22, 0.015, 0)), 0.055, 0.055, "dark")
+    return m
+
+
+def tophat():
+    m = KModel()
+    m.cyl((0, 0, 0), (0, 0.035, 0), 0.3, "dark")
+    m.cyl((0, 0.03, 0), (0, 0.36, 0), 0.19, "dark")
+    m.cyl((0, 0.05, 0), (0, 0.11, 0), 0.198, "rose")
+    m.capsule((0.16, 0.08, 0.1), (0.24, 0.42, 0.14), 0.025, 0.025, "cyan")
+    return m
+
+
+def teapot():
+    m, R, q = turned(0.75)
+    m.sphere(q((0, 0.2, 0)), 0.2, "cyan")
+    m.sphere(q((0, 0.37, 0)), 0.07, "gold")
+    m.capsule(q((0.17, 0.18, 0)), q((0.34, 0.33, 0)), 0.04, 0.04, "cyan")
+    m.torus(q((-0.22, 0.22, 0)), 0.1, 0.028, "gold", axis=tuple(q((0, 0, 1))))
+    m.cyl((0, 0, 0), (0, 0.04, 0), 0.13, "gold")
+    return m
+
+
+def goodpot():
+    m = KModel()
+    m.sphere((0, 0.24, 0), 0.27, "dark")
+    m.cyl((0, 0.36, 0), (0, 0.46, 0), 0.27, "dark")
+    m.torus((0, 0.46, 0), 0.26, 0.03, "metal")
+    for a in (-0.32, 0.32):
+        m.torus((a, 0.4, 0), 0.07, 0.022, "metal", axis=(0, 0, 1))
+    return m
+
+
 STAGE = {
+    "st_bell": (standbell, 120, 140, 38), "st_duck": (duck, 60, 60, 20), "st_boot": (boot, 56, 60, 18), "st_tophat": (tophat, 60, 64, 20), "st_teapot": (teapot, 64, 60, 20), "st_pot": (goodpot, 64, 64, 22),
     "st_letter": (letter, 60, 60, 20),
     "st_tram": (tram, 260, 250, 74), "st_skiff": (skiff, 190, 210, 56), "st_skiff2": (L(skiff, "cyan", "straw"), 190, 210, 56), "st_skiff3": (L(skiff, "violet", "rose"), 190, 210, 56), "st_skiff4": (L(skiff, "dark", "stone"), 190, 210, 56),
     "st_watch0": (L(watcher, 0), 110, 130, 34), "st_watch1": (L(watcher, 1), 110, 130, 34), "st_watch2": (L(watcher, 2), 110, 130, 34), "st_ctable": (candletable, 100, 100, 36), "st_beacon": (beacon, 50, 60, 18), "st_plate": (plate, 100, 70, 34),
