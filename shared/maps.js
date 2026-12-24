@@ -336,6 +336,7 @@ export function sight(m, x0, y0, x1, y1) { // every tile the line passes through
   return true;
 }
 // A* over tiles (8 directions, no corner cutting), then string-pulled. Returns [[x, y], ...] without the start.
+const PF = { size: 0, id: 0 };
 export function findPath(m, sx, sy, tx, ty, max = 1600) {
   const n = m.n, ox = sx, oy = sy; sx = Math.max(0, Math.min(n - 1, sx | 0)); sy = Math.max(0, Math.min(n - 1, sy | 0));
   const ex = tx, ey = ty; tx |= 0; ty |= 0;
@@ -347,25 +348,24 @@ export function findPath(m, sx, sy, tx, ty, max = 1600) {
     [tx, ty] = best;
   }
   if (sx === tx && sy === ty) return [[walkable(m, ex, ey) ? ex : tx + 0.5, walkable(m, ex, ey) ? ey : ty + 0.5]];
-  const s = sy * n + sx, e = ty * n + tx, G = new Map([[s, 0]]), from = new Map(), heap = [[0, s]], closed = new Set();
-  const H = (k) => { const dx = Math.abs((k % n) - tx), dy = Math.abs(((k / n) | 0) - ty); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
-  let it = 0, bestK = s, bestH = H(s);
-  while (heap.length && it++ < max) {
-    const top = heap[0], last = heap.pop();
-    if (heap.length) { heap[0] = last; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[i][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } }
-    const k = top[1]; if (closed.has(k)) continue; closed.add(k);
-    if (k === e) { bestK = e; break; }
+  // the open list and the costs live in arrays that are used again for every search: a stamp says which search a value belongs to
+  if (n * n > PF.size) { PF.size = n * n; PF.g = new Float32Array(PF.size); PF.from = new Int32Array(PF.size); PF.seen = new Uint32Array(PF.size); PF.shut = new Uint32Array(PF.size); PF.hk = new Int32Array(PF.size * 8 + 8); PF.hf = new Float32Array(PF.size * 8 + 8); PF.id = 0; } if (++PF.id > 4e9) { PF.seen.fill(0); PF.shut.fill(0); PF.id = 1; }
+  const s = sy * n + sx, e = ty * n + tx, { g: G, from, seen, shut, id, hk, hf } = PF, B = m.block; let len = 1, it = 0, bestK = s;
+  const H = (k) => { const dx = Math.abs((k % n) - tx), dy = Math.abs(((k / n) | 0) - ty); return dx > dy ? dx + 0.414 * dy : dy + 0.414 * dx; };
+  let bestH = H(s); hk[0] = s; hf[0] = 0; G[s] = 0; seen[s] = id; from[s] = -1;
+  while (len && it++ < max) {
+    const k = hk[0]; if (--len) { const f = hf[len], v = hk[len]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= len) break; if (c + 1 < len && hf[c + 1] < hf[c]) c++; if (hf[c] >= f) break; hf[i] = hf[c]; hk[i] = hk[c]; i = c; } hf[i] = f; hk[i] = v; }
+    if (shut[k] === id) continue; shut[k] = id; if (k === e) { bestK = e; break; }
     const hh = H(k); if (hh < bestH) { bestH = hh; bestK = k; }
-    const x = k % n, y = (k / n) | 0, gk = G.get(k);
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      if (!dx && !dy) continue;
-      if (!walkable(m, x + dx, y + dy) || (dx && dy && (!walkable(m, x + dx, y) || !walkable(m, x, y + dy)))) continue;
-      const q = (y + dy) * n + x + dx, c = gk + (dx && dy ? 1.414 : 1);
-      if (c < (G.get(q) ?? 1e9)) { G.set(q, c); from.set(q, k); heap.push([c + H(q), q]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }
+    const x = k % n, y = (k / n) | 0, gk = G[k], W = x > 0 && !B[k - 1], E = x < n - 1 && !B[k + 1], N = y > 0 && !B[k - n], Z = y < n - 1 && !B[k + n];
+    for (let a = 0; a < 8; a++) {
+      const q = a === 0 ? (N && W && !B[k - n - 1] ? k - n - 1 : -1) : a === 1 ? (N ? k - n : -1) : a === 2 ? (N && E && !B[k - n + 1] ? k - n + 1 : -1) : a === 3 ? (W ? k - 1 : -1) : a === 4 ? (E ? k + 1 : -1) : a === 5 ? (Z && W && !B[k + n - 1] ? k + n - 1 : -1) : a === 6 ? (Z ? k + n : -1) : Z && E && !B[k + n + 1] ? k + n + 1 : -1; // no corner is cut
+      if (q < 0 || shut[q] === id) continue; const c = gk + (a === 0 || a === 2 || a === 5 || a === 7 ? 1.414 : 1); if (seen[q] === id && c >= G[q]) continue;
+      G[q] = c; seen[q] = id; from[q] = k; const f = c + H(q); let i = len++; while (i) { const p = (i - 1) >> 1; if (hf[p] <= f) break; hf[i] = hf[p]; hk[i] = hk[p]; i = p; } hf[i] = f; hk[i] = q;
     }
   }
   const pts = []; let k = bestK;
-  while (k !== s && k != null) { pts.push([(k % n) + 0.5, ((k / n) | 0) + 0.5]); k = from.get(k); }
+  while (k !== s && k >= 0) { pts.push([(k % n) + 0.5, ((k / n) | 0) + 0.5]); k = from[k]; }
   pts.reverse();
   if (bestK === e && pts.length && walkable(m, ex, ey) && (ex | 0) === tx && (ey | 0) === ty) pts[pts.length - 1] = [ex, ey];
   const out = []; let cx = sx + 0.5, cy = sy + 0.5, i = 0;
