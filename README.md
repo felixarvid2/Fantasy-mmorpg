@@ -60,7 +60,7 @@ At level 70 a hero can be reborn and climb again, with a gift that stays.
 - Six stats, HIT and FLEE, seven elements, base and job levels to 70 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- More than 100 **tales**: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 137 **tales** with 263 endings: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
@@ -68,6 +68,7 @@ At level 70 a hero can be reborn and climb again, with a gift that stays.
 - **The Long Watch**, a tower-defence night at the lighthouse for one to six people, with five kinds of machine and ten higher tides
 - **The Post**: people whom you have helped write to you afterwards, and you can write to other players, awake or asleep, with something in the envelope
 - **Duels**: ask any hero, also the computer-run ones. Nobody dies, everything is put back, and a level 8 can fight a level 60
+- **The Little Cup**: a knockout for eight in the square in Haven. Ask Warmaster Sigrun; computer-run heroes fill the empty places
 - Treasure charts, races at Cloudline Downs, and the card game Nines against people in the world or other players
 
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena

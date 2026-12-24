@@ -7,6 +7,7 @@ import { ext } from './systems.js';
 import { MOBS } from './monsters.js';
 import { statPointsAt } from './formulas.js';
 import { duelThink } from './duel.js';
+import { cupIdle } from './cup.js';
 
 const NAMES = ['Mira', 'Tovo', 'Ashka', 'Pell', 'Runa', 'Dax', 'Ilse', 'Korin', 'Vesh', 'Lumi', 'Orrin', 'Sable', 'Quill', 'Bex', 'Yara', 'Fenn', 'Zuri', 'Halden', 'Nim', 'Cass', 'Ezri', 'Wren', 'Toma', 'Isk'];
 const FOCUS = { vanguard: ['str', 'vit', 'agi'], arcanist: ['int', 'dex'], strider: ['dex', 'agi'], shade: ['str', 'agi', 'luk'], acolyte: ['int', 'vit', 'dex'], tinker: ['str', 'vit', 'dex'], minstrel: ['dex', 'agi', 'int'], caller: ['int', 'dex', 'vit'] };
@@ -20,7 +21,7 @@ export function addBots(world, count, { map = null, level = null } = {}) {
     c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); c.skp = c.job; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
     for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= lv) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `bot${i}${it.slot}`, r: 0, c: [] }; }
     if (i % 3 !== 1) { const k = Object.keys(COSTUMES)[(i * 7 + 2) % 28]; c.equip.costume = { id: `cos_${k}`, u: `b${i}`, r: 0 }; } if (i % 2) { const k = Object.keys(PETS)[(i * 5) % 18]; Object.assign(ext(c), { pets: [{ id: k, n: PETS[k][0], b: 2, x: 0 }], pet: 0 }); }
-    const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.bot = true; p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' || home === 'vael', pedlar: home === 'haven' && i % 8 === 2 });
+    const p = world.join(c, () => {}); const [x, y] = p.z.def.spawn && i % 2 ? p.z.freeSpot(30, 34, 7) : p.z.randomSpot(3); p.bot = true; p.homeMap = home; p.pedlar = home === 'haven' && i % 8 === 2; p.enter(home, x, y); bots.push({ p, next: Math.random() * 3, home, idle: home === 'haven' || home === 'vael', pedlar: home === 'haven' && i % 8 === 2 });
   }
   return () => { for (const b of bots) think(world, b); };
 }
@@ -39,6 +40,7 @@ function think(w, b) {
   if (c.pts > 1) for (const k of FOCUS[c.line]) p.recv({ t: 'stat', k, n: 3 }); if (c.skp > 0) { const L = LINE_SKILLS[c.line].slice(0, 4 * c.tier); p.recv({ t: 'learn', k: L[Math.floor(Math.random() * L.length)] }); } if (c.level > 24) c.xp = 0;
   if (Math.random() < 0.002) p.recv({ t: 'chat', c: Math.random() < 0.3 ? 'all' : 'say', m: LINESAY[Math.floor(Math.random() * LINESAY.length)] }); if (Math.random() < 0.004) p.recv({ t: 'emote', e: Math.floor(Math.random() * 12) });
   const foe = p.duel && duelThink(w, p); if (foe) { if (foe !== true) cast(p, foe); return; } if ((p.duelRest || 0) > w.now + 15 || p.dinv) { w.halt(p); return; }
+  if (p.cup) { cupIdle(p); return; }
   if (b.pedlar) { if (p.shop) { b.next = w.now + 3; if (w.now > b.until) { p.recv({ t: 'vend', a: 'close' }); b.next = w.now + 2; } return; } const s = SPOTS[(b.seat = b.seat ?? bseat++) % SPOTS.length]; if (Math.hypot(p.x - s[0] - 0.5, p.y - s[1] - 0.5) > 1) { if (!p.path) p.recv({ t: 'move', x: s[0] + 0.5, y: s[1] + 0.5 }); return; } b.until = w.now + 500 + Math.random() * 300; return stock(w, b); }
   if (b.idle) { if (!p.path && Math.random() < 0.1) { if (Math.random() < 0.3) p.recv({ t: 'sit' }); else { const [x, y] = p.z.freeSpot(30, 34, 9); p.recv({ t: 'move', x, y }); } } return; }
   if (p.hp < p.hpMax * 0.45) p.recv({ t: 'use', i: 'potion_s' }); if (p.count('potion_s') < 10) p.give({ id: 'potion_s', n: 50 }); if (p.c.inv.length > 60) p.c.inv.splice(20);
