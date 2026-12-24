@@ -30,6 +30,8 @@ export function drawBit(g, e, X, Y, f) {
 const bits = (X, what, x, y, r, c, n, o = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; X.add('bit', { what, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, c: X.ramp(c), life: rnd(0.8, 1.3), h: rnd(40, 80), w: rnd(3, 6), s: Math.random() * 9, delay: Math.random() * 0.25, ...o }); } };
 const flock = (X, x, y, c, end, o = {}) => { const s = Math.random() < 0.5 ? -1 : 1; X.shot({ x: x - 3.4 * s - 1.6, y: y + 3.4 * s - 1.6 }, { x, y }, c, { pic: 'bird', z: 24, speed: 13, arc: 46, ...o, end }); };
 
+// the words that throw something. If the skill has thrown its own picture already, they are left out
+export const FLIES = /^(orbs?|arrows|cards|note|stone|bullets|shell|ink|flask|bird|fall|chain|stars|fan)\d*(:|$)/;
 export function cook(X, v, m, a, b, P, el, ang) {
   const L = words(v), x = m.x, y = m.y, r = m.r || 1.5, dx = x - P.x, dy = y - P.y, far = Math.hypot(dx, dy) || 1;
   const go = (i) => {
