@@ -161,7 +161,7 @@ export class Game {
   }
   foes() { return [...this.ents.values()].filter((e) => !e.gone && !e.dead && e.i !== this.id && this.isFoe(e) && D(e, this.my) < 13).sort((a, b) => D(a, this.my) - D(b, this.my)); }
   reel(any) { const w = this.my && this.my.work; if (!w || w.k !== 'fish' || !(any || (w.bite && this.r.t - w.bite < 1.5))) return false; this.send({ t: 'reel' }); return true; }
-  attackNearest() { const f = this.foes(); const e = this.ents.get(this.target); if (e && f.includes(e)) this.attack(e); else if (f[0]) this.attack(f[0]); else if (this.usable()) this.useIt(this.usable()); else this.ui.toast('No enemy nearby.', 'info'); }
+  attackNearest() { const f = this.foes(); const e = this.ents.get(this.target); if (e && f.includes(e)) this.attack(e); else if (f[0]) this.attack(f[0]); else if (this.usable()) this.useIt(this.usable()); else if (!this.stage) this.ui.toast('No enemy nearby.', 'info'); }
   loot() { const u = this.usable(); if (u) return this.useIt(u); const d = [...this.ents.values()].filter((e) => e.k === 'd' && D(e, this.my) < 12).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (d) { this.want = d.i; this.wantT = 0; this.send({ t: 'pick', id: d.i }); } else { const n = [...this.ents.values()].filter((e) => (e.k === 'n' || (e.k === 'g' && e.nd)) && D(e, this.my) < 7).sort((a, b) => D(a, this.my) - D(b, this.my))[0]; if (n && n.k === 'g') this.send({ t: 'gather', id: n.i }); else if (n) { this.want = n.i; this.send({ t: 'npc', id: n.npc }); } } }
   pressSlot(i, code) { this.held = [i, code, performance.now() + 420]; this.slot(i); }
   // a key that is held down uses the skill again as soon as it is ready
