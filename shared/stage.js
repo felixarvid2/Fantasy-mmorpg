@@ -107,7 +107,7 @@ export class Stage {
   fx(k, x, y, o = {}) { this.send({ t: 'sc', a: 'fx', k, x: r2(x), y: r2(y), ...o }); }
   note(m, c = 'info') { this.send({ t: 'note', m, c }); }
   ring(id, x, y, r, c = 'gold', o = {}) { if (x == null) { this.rings.delete(id); return this.send({ t: 'sc', a: 'ring', id }); } this.rings.set(id, 1); this.send({ t: 'sc', a: 'ring', id, x: r2(x), y: r2(y), r, c, ...o }); }
-  beam(id, a, b, c = 'red', o = {}) { this.send(a ? { t: 'sc', a: 'beam', id, p: [r2(a[0]), r2(a[1]), r2(b[0]), r2(b[1])], c, ...o } : { t: 'sc', a: 'beam', id }); }
+  beam(id, a, b, c = 'red', o = {}) { if (b && b.id) { o = { ...o, to: b.id }; b = [b.x, b.y]; } this.send(a ? { t: 'sc', a: 'beam', id, p: [r2(a[0]), r2(a[1]), r2(b[0]), r2(b[1])], c, ...o } : { t: 'sc', a: 'beam', id }); }
   carry(k) { this.hero.carry = k || ''; this.w.halt(this.hero); this.near(this.hero, { t: 'sc', a: 'carry', i: this.hero.id, k: k || '' }); }
   morph(mob, meek = !!mob) { const h = this.hero; h.morph = mob; h.meek = meek; this.near(h, { t: 'sc', a: 'morph', i: h.id, m: mob }); this.fx('poof', h.x, h.y); } // the hero, wearing somebody else
   boost(v) { const h = this.hero; if ((h.boost || 1) === v) return; h.boost = v; if (h.path) this.near(h, { t: 'mv', i: h.id, x: r2(h.x), y: r2(h.y), p: h.path, v: r2(this.w.speedOf(h)) }); }

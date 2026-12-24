@@ -8,6 +8,7 @@ import { count } from './systems.js';
 import { ASKED } from './riddles.js';
 import { more } from './happen2.js';
 import { streets } from './happen3.js';
+import { skies } from './happen4.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), R = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], mix = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
 export const NEAR = 21, TOWNS = ['haven', 'vael'];
@@ -156,7 +157,7 @@ export const HAPPENINGS = {
     },
   },
 };
-Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }));
+Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }), skies({ R, pick, walkable }));
 export const HAP_IDS = Object.keys(HAPPENINGS);
 
 // ---- the clock: one at a time, somewhere where there are people
