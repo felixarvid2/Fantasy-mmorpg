@@ -10,6 +10,7 @@ import { sky, weatherAt } from '../shared/sky.js';
 import { ITEMS, NODES } from '../shared/items.js';
 import { MOBS, ELITES } from '../shared/monsters.js';
 import { Vfx, iso, ell } from './vfx.js';
+import { drawGlint } from './odd.js';
 import { Fauna } from './fauna.js';
 import { Steps } from './steps.js';
 import { drawKite } from './glide.js';
@@ -282,7 +283,7 @@ export class Renderer {
       else if (e.act) { if (e.q || e.dead) continue; this.text(e.n, x, y + 17, '#ffe9a8', 12); if (e.br) this.bar(x, y + 22, 46, e.hp / e.mx, '#7dffa0', 5); if (e.u && !st.slowCam && this.my2 && Math.hypot(e.x - this.my2.x, e.y - this.my2.y) < 3.5 && !(e.gst && (e.say || this.talkTo !== e.i))) this.text(e.u, x, top - 6, '#ffffff', 13); }
       else if (e.k === 'n') { this.text(e.n, x, y + 17, '#ffe9a8', 12); const q = st.marks && st.marks[e.npc]; if (q) { const b = Math.sin(this.t * 4) * 3; this.text(q, x, top - 8 + b, q === '?' ? '#8dff9a' : '#ffd54a', 30); } }
       else if (e.k === 'p') { const own = e.i === st.me; if (e.ti) this.text(e.ti, x, y + (own ? 43 : 30), '#ffd97a', 11, 500); if (e.sh) this.sign(e.sh, x - 18, top - 26); if (e.i === st.me && e.work) { const w = e.work; if (w.bite && this.t - w.bite < 1.5) this.text('!', x, top - 8, '#ffe14d', 34); else if (w.k !== 'fish') this.bar(x, top - 8, 46, (this.t - w.t) / (w.ms / 1000), '#ffd36b', 5); } if (e.re) { this.text('★'.repeat(e.re), x, y + 4, '#ffd54a', 10); if (this.hq && !e.gone && Math.random() < 0.012 * e.re) this.fx.rise(e.x, e.y, 0.5, 'gold', 2, { life: 1.4 }); } this.text(e.gd ? `[${e.gd}] ${e.n}` : e.n, x, y + 17, own ? '#ffffff' : e.pt && e.pt === st.party ? '#9dffc4' : '#cfe8ff', 12); if (own || e.hp < e.mx || (e.pt && e.pt === st.party)) this.bar(x, y + 22, 40, e.hp / e.mx, own ? '#5fe08a' : '#7fd4ff'); if (own && st.sp != null) this.bar(x, y + 27, 40, st.sp, '#5f9bff', 3); }
-      else if (e.st1) { if (e.lb) this.text(e.lb, x, y + 17, '#ffe9a8', 12); if (e.u && !st.slowCam && (hov || (this.my2 && Math.hypot(e.x - this.my2.x, e.y - this.my2.y) < 3))) this.text(e.u, x, top - 6, '#ffffff', 13); }
+      else if (e.st1) { if (e.od && this.my2 && Math.hypot(e.x - this.my2.x, e.y - this.my2.y) < 9 && !(st.odd && st.odd.includes(e.od))) drawGlint(this, e, x, top); if (e.lb) this.text(e.lb, x, y + 17, '#ffe9a8', 12); if (e.u && !st.slowCam && (hov || (this.my2 && Math.hypot(e.x - this.my2.x, e.y - this.my2.y) < 3))) this.text(e.u, x, top - 6, '#ffffff', 13); }
       else if (e.k === 'g') { if (e.rf) this.text('Rift', x, top - 4, '#e2b0ff', 14); else if (hov) this.text(nodeName(e.s, e), x, top - 4, '#fff3c9', 12); }
       else if (e.k === 's') { if (e.fe) this.text(e.n, x, y + 17, e.o === st.me ? '#ffe9a8' : '#cfe8ff', 12); if (!e.w || e.hp < e.mx || hov) this.bar(x, y + (e.fe ? 22 : 8), 34, e.hp / e.mx, e.w ? '#7df0c8' : '#ffc04a', 3); } else if (e.k === 'd' && hov) this.text(e.label, x, y - 30 * this.k, e.rare || '#ffffff', 12);
       if (e.cast) { const f = (this.t - e.cast.t) / e.cast.d; if (f >= 1) e.cast = null; else { this.bar(x, top - 10, 54, f, e.cast.foe ? '#ff7a6b' : '#8dffb0', 5); this.text(e.cast.n, x, top - 15, e.cast.foe ? '#ffd9cf' : '#e9fff0', 11); } }

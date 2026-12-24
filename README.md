@@ -100,6 +100,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Reactions**: two elements on the same monster set something off. There are seventeen of them to find
 
+**Odd things**: ninety-nine of them, three in every area, for people who look about them. They glint when you come close, the map has a hint for each, and a few of them belong together
+
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench

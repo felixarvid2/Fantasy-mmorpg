@@ -9,6 +9,7 @@ import { QUESTS, lacking, tierFits } from './quests.js';
 import { joinQuest } from './craft/index.js';
 import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
 import { signTick, signOff } from './signs.js';
+import { plantOdd } from './odd.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
 import { spend, outgrown } from './fit.js';
@@ -69,7 +70,7 @@ class Zone {
     for (const n of this.m.npcs) this.add({ id: EID++, k: 'n', npc: n, x: n.x + 0.5, y: n.y + 0.5, d: n.d });
     for (const [mob, n] of Object.entries(this.def.mobs || {})) for (let i = 0; i < n; i++) this.spawnMob(mob);
     if (this.m.bossAt) this.spawnMob(this.m.bossAt.mob, this.m.bossAt.x + 0.5, this.m.bossAt.y + 0.5);
-    plantNodes(this);
+    plantNodes(this); plantOdd(this);
   }
   add(e) { e.z = this; this.ents.set(e.id, e); return e; }
   remove(e, why = 0) {
@@ -166,7 +167,7 @@ export class World {
     if (e.k === 'd') return { ...o, it: e.item.id, n: e.item.n || 1, r: e.item.r || 0, cr: e.cr || 0 };
     if (e.actor) return { ...o, act: 1, n: e.name, d: e.d, p: e.path || null, v: +this.speedOf(e).toFixed(2), hp: Math.ceil(e.hp), mx: e.hpMax, ...(e.sprite ? { s: e.sprite } : {}), ...(e.mob ? { b: e.mob } : {}), ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.ghost === true ? { gh: 1 } : {}), ...(e.ride ? { mo: e.ride } : {}), ...(e.bar ? { br: 1 } : {}), ...(e.down ? { dead: 1 } : {}), ...(e.tint ? { ti2: e.tint } : {}), ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.mute ? { q: 1 } : {}), ...(e.wears ? { cy: e.wears } : {}), ...(e.glow ? { gw: e.glow } : {}) };
     if (e.k === 'n') return { ...o, npc: e.npc.id, n: e.npc.name, s: e.npc.sprite, d: e.npc.d, role: e.npc.role };
-    if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.st1 ? { st1: 1, ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.glow ? { gw: e.glow } : {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.lift ? { lf: e.lift } : {}), ...(e.lit ? { lt: 1 } : {}), ...(e.label ? { lb: e.label } : {}) } : {}), ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
+    if (e.k === 'g') return { ...o, s: e.s, nd: e.node ? 1 : 0, rf: e.rift ? 1 : 0, ...(e.st1 ? { st1: 1, ...(e.use ? { u: e.use, ...(e.far ? { fr: 1 } : {}) } : {}), ...(e.glow ? { gw: e.glow } : {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.lift ? { lf: e.lift } : {}), ...(e.lit ? { lt: 1 } : {}), ...(e.odd ? { od: e.odd } : {}), ...(e.label ? { lb: e.label } : {}) } : {}), ...(e.hf != null ? { hf: 1, fl: e.fl, fg: e.fg, use: e.use } : {}) };
     Object.assign(o, { hp: Math.ceil(e.hp), mx: e.hpMax, d: e.d, st: Object.keys(e.st || {}), p: e.path || null, v: +this.speedOf(e).toFixed(2) });
     if (e.k === 'm') return { ...o, m: e.mob, ...(e.like || {}), ...(e.scale ? { sc: e.scale } : {}), ...(e.elite ? { el: e.elite } : {}), ...(e.level !== MOBS[e.mob].level ? { lv: e.level } : {}), ...(e.side ? { fr: e.tag } : {}), ...(e.wanted ? { wn: 1 } : {}), ...(e.M.name !== MOBS[e.mob].name && !e.elite ? { n: e.M.name } : {}) };
     if (e.k === 's') return { ...o, n: e.fel ? e.nm : `${e.owner.c.name}'s ${e.nm}`, ...(e.fel ? { fe: e.fel, ...(e.scale !== 1 ? { sc: e.scale } : {}) } : {}), ...(e.walk ? { w: 1 } : {}), s: e.sprite, o: e.owner.id, ...(e.like || {}) };

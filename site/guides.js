@@ -23,13 +23,16 @@ ${table(['Key', 'What it does'], [
     ['<kbd>I</kbd> <kbd>K</kbd> <kbd>P</kbd> <kbd>L</kbd> <kbd>M</kbd>', 'Bag, Skills, Hero, Quests, Map'], ['<kbd>O</kbd> <kbd>J</kbd> <kbd>N</kbd> <kbd>B</kbd>', 'Social, Pets, Feats, Bestiary'],
     ['<kbd>H</kbd>', 'Menu, with everything else'], ['<kbd>,</kbd>', 'Music: play an instrument yourself'], ['<kbd>F2</kbd>', 'Photo mode'],
   ])}
-<p>On a phone or tablet, tap instead of clicking. All the windows have buttons.</p>
+<p>On a phone or tablet, tap instead of clicking. All the windows have buttons. A gamepad works as well, and you can move the keys in the settings.</p>
 <h2>If you fall over</h2>
 <p>You get up at your save point with half your HP and SP. Below level 10 it costs nothing. From level 10 you lose 1% of the experience the next level needs, but never a level, and nothing from your bag. Kestrel operators move your save point: they stand in both cities and in many of the areas.</p>
 <h2>Small things worth knowing early</h2>
 <ul>
 <li>Buy a few of each: ${item('beacon')} takes you home, ${item('blinkchip')} throws you somewhere else on the same map, ${item('scrubber')} cures every harmful status.</li>
 <li>A Kestrel operator can send you to any area that you have already walked to, and stores up to ${d.STORE} things for you.</li>
+<li>Every boss has a trick of its own, with a rule: stand still, hide, catch the lights. The strip under its name tells you what to do. Follow the rule and it loses its balance, and then you hit much harder.</li>
+<li>Two different elements on the same monster often set something off. Try it: there are seventeen reactions.</li>
+<li>Something glints? Look closer. There are three odd things in every area, and the map has a hint for each of them.</li>
 <li>Sell what monsters drop, but keep a few ${item('runeshard')}s and ${item('starcore')}s for the workbench.</li>
 </ul>`,
   },
