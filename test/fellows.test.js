@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { World, newChar } from '../shared/world.js';
-import { FELLOWS, FELLOW_IDS, meetFellow, warm, traitOf, need, CLOSE, book } from '../shared/fellows.js';
+import { FELLOWS, FELLOW_IDS, meetFellow, warm, traitOf, need, CLOSE, book, fellowMods } from '../shared/fellows.js';
 import { TALES } from '../shared/tales/index.js';
 import { SKILLS } from '../shared/skills.js';
 import { ITEMS, describeMods } from '../shared/items.js';
@@ -34,3 +34,6 @@ test('one at a time, and not where they have no business', () => {
   const { w, p } = hero(); for (const id of ['bo', 'vex']) meetFellow(p, id); run(w, 1); p.recv({ t: 'fellow', a: 'call', id: 'bo' }); run(w, 1); assert.equal([...p.z.sums].filter((s) => s.fel).length, 1); assert.equal(p.fel.fel, 'bo'); p.enter('crucible', 22, 22); run(w, 2); assert.ok(!p.fel, 'not in the arena'); p.enter('haven', 30, 36); run(w, 2); assert.ok(p.fel && p.fel.z === p.z); p.c.quests.t_ajar = [0]; p.recv({ t: 'scene', a: 'start', id: 'ajar' }); assert.ok(p.z.stage); run(w, 2); assert.equal([...p.z.sums].length, 0, 'not on the stage'); p.recv({ t: 'scene', a: 'quit' }); run(w, 2); assert.ok(p.fel); w.leave(p); assert.equal([...w.zones.haven.sums].length, 0, 'leaves when you leave');
 });
 test('the save keeps them', () => { const { w, p } = hero(); meetFellow(p, 'morwen', 'stay'); warm(p, 60); const c = JSON.parse(JSON.stringify(p.snapshot())); w.leave(p); const w2 = new World(), q = w2.join(c, () => {}); for (let i = 0; i < 20; i++) w2.tick(0.1); assert.equal(q.c.x2.fel.morwen.e, 'stay'); assert.equal(q.fel && q.fel.fel, 'morwen'); });
+test('after supper, the others help a little from where they are', () => {
+  const { p } = hero('vanguard', 70); for (const id of FELLOW_IDS) meetFellow(p, id); p.recv({ t: 'fellow', a: 'call', id: 'bo' }); const one = fellowMods(p); assert.deepEqual(one, traitOf('bo', book(p.c).bo).mods); p.c.x2.tale.supper = { tenth: 1 }; const all = fellowMods(p); assert.equal(all.hpp, one.hpp); assert.ok(all.xpp > 0 || (all.vs && all.vs.boss > 0)); assert.ok(all.aspdp > 0 || all.critdmg > 0); for (const v of Object.values(all)) if (typeof v === 'number') assert.ok(v < 30); p.recv({ t: 'fellow', a: 'rest' }); assert.ok(fellowMods(p)); const T = TALES.supper; assert.equal([T.after].flat().length, 8); assert.ok(!T.fellow);
+});

@@ -56,7 +56,10 @@ export class Stage {
   send(m) { for (const p of this.z.players) p.send(m); }
   near(e, m) { this.send(m); }
   // ---- the clock
-  tick(dt, now) {
+  // a mistake in one scene must never stop the clock for everybody else: the scene goes back to its last quiet moment, and after three of them it lets you go
+  tick(dt, now) { this.safe(() => this.act(dt, now)); }
+  safe(f) { if (this.w.dev) return f(); try { f(); } catch (e) { console.error(`the tale ${this.id} tripped`, e); this.trips = (this.trips || 0) + 1; try { if (this.trips > 3) { this.hero.note('Something went wrong backstage. You can try again.', 'warn'); this.close(); } else { this.over = 0; this.fail('Something fell over backstage.'); } } catch (q) { console.error(q); this.closed = true; for (const p of [...this.z.players]) { p.lock = false; p.enter('haven', 30.5, 36.5); } } } }
+  act(dt, now) {
     if (this.closed) return; this.now = now; const h = this.hero; if (h.gone || h.z !== this.z || !this.z.players.size) return this.close();
     for (const a of this.actors) if (a.path && !this.w.stuck(a)) this.w.step(a, dt); if (this.z.hold) for (const m of this.z.mobs) if (m.path) this.w.step(m, dt);
     if (this.over) { if (now >= this.over) { const f = this.after; this.over = 0; f(); } return; }
@@ -67,7 +70,7 @@ export class Stage {
     const w = this.wait; if (w && w.k && (w.kind === 'line' || w.kind === 'ask') && this.z) this.send({ t: 'sc', a: 'lx', k: w.k }); // read by one, gone for all
     while (this.gen && !this.over) { const n = this.gen.next(v); if (n.done) { if (!this.closed && !this.over) this.finish(this.ending || this.T.ends[0][0]); return; } v = undefined; const q = n.value; if (!q) continue; this.wait = q; if (q.begin) q.begin(); return; }
   }
-  later(sec, f) { this.z.later.push({ t: this.w.now + sec, f: () => { if (!this.closed && !this.over) f(); } }); }
+  later(sec, f) { this.z.later.push({ t: this.w.now + sec, f: () => { if (!this.closed && !this.over) this.safe(f); } }); }
   tally(p, k, n, set) { count(p, k, n, set); }
   rank(k, v) { rank(this.w, k, this.hero, v); }
   fell(p) { // somebody dropped
@@ -89,7 +92,7 @@ export class Stage {
   double(x, y, o = {}) { const c = this.hero.c; return this.cast({ like: { l: c.line, tr: trOf(c), sx: c.sex, h: c.hair, dy: c.dye }, name: c.name, x, y, ...o }); }
   foe(mob, x, y, o = {}) {
     const { hp = 0.7, full, atk = 1, lvl = this.lv, name, tgt, still, ...rest } = o, m = this.z.spawnMob(mob, x, y, { lvl, once: true, xpk: 0.15, ...rest }); m.hp = m.hpMax = Math.max(1, Math.floor((full || m.hpMax * hp) * (1 - this.easy * 0.5))); m.atk *= atk * (1 - this.easy); m.matk *= atk * (1 - this.easy);
-    if (name || still) m.M = { ...m.M, ...(name ? { name } : {}), ...(still ? { still: true } : {}) }; if (tgt !== false && tgt) { m.tgt = tgt === true ? this.hero : tgt; } if (m.raid == null) m.raid = 1; return m;
+    if (name || still) m.M = { ...m.M, ...(name ? { name } : {}), ...(still ? { still: true } : {}) }; if (tgt !== false && tgt) { m.tgt = tgt === true ? this.hero : tgt; } if (m.raid == null) m.raid = 1; m.say = (t, sec = 0) => { this.near(m, { t: 'sc', a: 'bub', i: m.id, m: t, s: sec || 2 + t.length * 0.05 }); return m; }; return m;
   }
   wave(list, o = {}) { return list.map(([mob, x, y, q]) => { const m = this.foe(mob, x, y, { tgt: true, ...o, ...q }); this.fx('poof', x, y); return m; }); }
   prop(s, x, y, o = {}) { const e = this.z.add({ id: this.w.nextId(), k: 'g', st1: 1, s, x, y, ...o }); if (o.solid) this.block(x, y, 1, o.solid === true ? 0 : o.solid); return e; }

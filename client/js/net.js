@@ -18,7 +18,7 @@ export class Solo {
   async boot() {
     const [{ World, newChar }, { addBots }] = await Promise.all([import('../shared/world.js'), import('../shared/bots.js')]); this.newChar = newChar;
     this.world = new World({ season: seasonOf(), bossRespawn: 180, meta: store.get('hs.world'), onMeta: (m) => store.set('hs.world', m), known: (n) => (this.mem.find((c) => c.name.toLowerCase() === n.toLowerCase()) || {}).name || '', onSave: (c) => { if (this.mem.includes(c)) store.set('hs.chars', this.mem); } }); const bots = addBots(this.world, 12); let last = performance.now();
-    setInterval(() => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; bots(); this.world.tick(dt); for (const p of this.world.players.values()) p.flush(); }, 100);
+    setInterval(() => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; try { bots(); this.world.tick(dt); } catch (e) { console.error('tick failed', e); } for (const p of this.world.players.values()) p.flush(); }, 100);
     addEventListener('pagehide', () => this.world.saveAll()); this.list();
   }
   list() { this.on({ t: 'chars', c: this.mem, slots: 4 }); }

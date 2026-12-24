@@ -1,6 +1,7 @@
 // The authoritative world simulation. It has no I/O: a host (the Node server, or the page itself in
 // solo mode) feeds it messages through Player.recv and gets messages back through the send callback.
 import { LINES, ALL_LINES, LINE_IDS, EVOLVE_BASE, TIERS, CALL, JOB_CAP, BASE_CAP, HAIR_COLORS, DYE_COLORS, formName, traits, trOf } from './classes.js';
+import { touch, ail } from './react.js';
 import { SKILLS, STATUS, lv, skillSp, skillCd, skillCast, canLearn } from './skills.js';
 import { MOBS } from './monsters.js';
 import { ITEMS, SHOPS, SLOTS, dropsOf, gearDropPool, gearDropRate, sellPrice, canWear, addMods } from './items.js';
@@ -135,21 +136,22 @@ export class World {
     this.now += dt; const now = this.now;
     const scan = (this.scan += dt) >= 0.2; if (scan) this.scan = 0;
     const slow = (this.slow += dt) >= 1; if (slow) this.slow = 0;
-    for (const z of Object.values(this.zones)) {
-      for (let i = z.respawn.length - 1; i >= 0; i--) if (z.respawn[i].t <= now) { const r = z.respawn.splice(i, 1)[0]; z.spawnMob(r.id, r.x, r.y); if (MOBS[r.id].boss) this.all({ t: 'sys', c: 'boss', m: `${MOBS[r.id].name} has awakened in ${z.def.name}.` }); }
-      if (!z.players.size) continue;
-      for (let i = z.later.length - 1; i >= 0; i--) if (z.later[i].t <= now) z.later.splice(i, 1)[0].f();
-      for (const p of [...z.players]) this.tickPlayer(p, dt, now, slow);
-      if (z.stage) { z.stage.tick(dt, now); if (z.stage.closed) continue; }
-      if (z.happen) z.happen.tick(dt, now);
-      if (!z.hold) for (const m of [...z.mobs]) if (z.mobs.has(m)) this.tickMob(m, dt, now, slow, scan);
-      for (const s of [...z.sums]) this.tickSummon(s, now, dt);
-      for (const f of [...z.fields]) this.tickField(f, now);
-      for (const d of [...z.drops]) if (d.until < now) z.remove(d);
-      if (scan) for (const p of z.players) this.view(p);
-    }
+    for (const z of Object.values(this.zones)) { if (this.dev) { this.tickZone(z, dt, now, slow, scan); continue; } try { this.tickZone(z, dt, now, slow, scan); } catch (e) { console.error(`${z.map} tripped`, e); } } // one place at a time: what goes wrong in one does not stop the others
     tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickPost(this, now); overdue(this, now); tickDuels(this, now); tickCup(this, now); for (const p of this.players.values()) taleSpots(p, now); }
     if (slow) for (const pt of this.parties.values()) this.partySync(pt);
+  }
+  tickZone(z, dt, now, slow, scan) {
+    for (let i = z.respawn.length - 1; i >= 0; i--) if (z.respawn[i].t <= now) { const r = z.respawn.splice(i, 1)[0]; z.spawnMob(r.id, r.x, r.y); if (MOBS[r.id].boss) this.all({ t: 'sys', c: 'boss', m: `${MOBS[r.id].name} has awakened in ${z.def.name}.` }); }
+    if (!z.players.size) return;
+    for (let i = z.later.length - 1; i >= 0; i--) if (z.later[i].t <= now) z.later.splice(i, 1)[0].f();
+    for (const p of [...z.players]) this.tickPlayer(p, dt, now, slow);
+    if (z.stage) { z.stage.tick(dt, now); if (z.stage.closed) return; }
+    if (z.happen) z.happen.tick(dt, now);
+    if (!z.hold) for (const m of [...z.mobs]) if (z.mobs.has(m)) this.tickMob(m, dt, now, slow, scan);
+    for (const s of [...z.sums]) this.tickSummon(s, now, dt);
+    for (const f of [...z.fields]) this.tickField(f, now);
+    for (const d of [...z.drops]) if (d.until < now) z.remove(d);
+    if (scan) for (const p of z.players) this.view(p);
   }
   view(p) {
     for (const e of p.z.ents.values()) {
@@ -200,7 +202,7 @@ export class World {
   combat(e) { return e.k === 'p' ? e.D : e.k === 's' ? e.owner.D : e; }
   face(a, b) { a.d = dirOf(b.x - a.x, b.y - a.y); }
   strike(a, b, o = {}) { // one attack or skill on one target, possibly several hits
-    const A = this.combat(a), B = this.combat(b), hits = o.hits || 1, el = o.el || (a.k === 'm' ? a.el : A.endow) || 'neutral', list = [], slept = !!(b.st && b.st.sleep); if (slept) this.cure(b, 'sleep');
+    const A = this.combat(a), B = this.combat(b), hits = o.hits || 1, el = o.el || (a.k === 'm' ? a.el : A.endow) || 'neutral', list = [], frozen = !!(b.st && b.st.freeze), slept = !!(b.st && b.st.sleep); if (slept) this.cure(b, 'sleep');
     let crit = false, any = false;
     for (let i = 0; i < hits; i++) {
       const cr = !o.mag && Math.random() * 100 < (A.crit || 1) + (o.crit || 0); const blind = a.st && a.st.blind ? 30 : 0;
@@ -224,7 +226,7 @@ export class World {
       if (b.k === 'p' && a.k !== 's' && b.c.equip.weapon && ITEMS[b.c.equip.weapon.id].proc?.on === 'hurt') trigger(this, b, a, 'hurt', ITEMS[b.c.equip.weapon.id]);
       if (b.k === 'p' && B.reflect && a.k === 'm' && !o.mag && dist(a, b) < 3) this.hurt(b, a, Math.max(1, Math.floor(sum * B.reflect / 100)), true);
       if (a.leech && a.k === 'm') { a.hp = Math.min(a.hpMax, a.hp + sum * 2); a.z.near(a, { t: 'hp', i: a.id, hp: Math.ceil(a.hp) }); }
-      this.hurt(a, b, sum);
+      this.hurt(a, b, sum); if (b.k === 'm' && a.k !== 'm' && !this.reacting) touch(this, a, b, { el, mag: o.mag, k: o.k, frozen });
     } else { this.provoke(b, a); if (b.k === 'p' && b.fxOn) trip(this, b, 'dodge', a); }
     return sum;
   }
@@ -250,7 +252,7 @@ export class World {
     const A = a ? this.combat(a) : null, src = a && a.k === 's' ? a.owner : a;
     const fresh = !b.st[k]; b.st[k] = { until: this.now + sec, next: this.now + 1, src, dot: STATUS[k].dot ? Math.max(1, Math.floor(b.k === 'p' ? b.hpMax * STATUS[k].dot : Math.max(A ? Math.max(A.atk, A.matk) * 0.3 : 1, 1))) : 0 };
     if (STATUS[k].stop || STATUS[k].root) { this.halt(b); if (STATUS[k].stop) { b.castNow = null; } }
-    if (fresh) b.z.near(b, { t: 'st', i: b.id, k, on: 1, ms: sec * 1000 });
+    if (fresh) b.z.near(b, { t: 'st', i: b.id, k, on: 1, ms: sec * 1000 }); if (b.k === 'm' && a && a.k !== 'm') ail(this, a, b, k);
   }
   cure(b, k) { if (b.st[k]) { delete b.st[k]; b.z.near(b, { t: 'st', i: b.id, k, on: 0 }); } }
   tickStatus(e, now) {
