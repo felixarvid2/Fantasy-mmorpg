@@ -27,7 +27,7 @@ import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
 
-const VIEW = 21, BAG = 120, STORE = 300, PARTY_MAX = 6;
+export const VIEW = 21, BAG = 120, STORE = 300, PARTY_MAX = 6;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const int = (v, lo, hi) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);

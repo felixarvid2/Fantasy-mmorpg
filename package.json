@@ -11,6 +11,7 @@
     "test": "node --test test/*.test.js",
     "bots": "node tools/bots.js",
     "solo": "node tools/build-solo.js",
+    "site": "node tools/build-site.js",
     "tiled": "node tools/tiled.js"
   },
   "dependencies": { "ws": "^8.18.0" }
