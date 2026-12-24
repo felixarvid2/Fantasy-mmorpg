@@ -1,3 +1,4 @@
+import { buildMap, sight, walkable } from '../shared/maps.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { World, newChar } from '../shared/world.js'; import { SKILLS, LINE_SKILLS } from '../shared/skills.js'; import { LINE_IDS } from '../shared/classes.js'; import { ITEMS } from '../shared/items.js'; import { addBots } from '../shared/bots.js';
 const hero = (w, name, line, over = {}) => { const c = newChar({ name, line, sex: 'm', hair: 0, dye: 0 }), box = []; Object.assign(c, over); const p = w.join(c, (b) => box.push(...b)); p.box = box; return p; };
