@@ -18,17 +18,17 @@ export function stageMap(m, st) {
 }
 
 export const stageGame = {
-  leaveStage() { clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
+  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
   on_sc(m) {
     const U = this.ui, r = this.r, e = m.i ? this.ents.get(m.i) : null; if (m.a === 'offer') return U.offer(m.id); const S = this.stage || (this.stage = {});
-    if (m.a === 'reset') { this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
+    if (m.a === 'reset') { if (this.enc) this.encEnd(true); this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
     else if (m.a === 'cut') { S.cut = !!m.on; this.holding = false; this.keys.clear(); this.aim = null; if (m.on) this.target = 0; U.target(); document.body.classList.toggle('cine', S.cut); if (m.on) U.closeAll?.(); }
     else if (m.a === 'cam') this.camAt = m.x == null ? null : { i: m.i, x: m.x, y: m.y, ms: m.ms };
     else if (m.a === 'line') U.line(m); else if (m.a === 'lx') { if (U.lineOn && U.lineOn.k === m.k) U.hush(); } else if (m.a === 'chat') U.radio(m);
     else if (m.a === 'goal') { this.goal = m.m ? { ...m, at: performance.now() } : null; U.goalBox(); if (m.m && m.m !== S.lastGoal && !m.q) sfx('job'); S.lastGoal = m.m; }
     else if (m.a === 'fade') U.curtain(m); else if (m.a === 'card') U.titleCard(m); else if (m.a === 'end') U.endCard(m);
     else if (m.a === 'sky') { const def = { ...r.m.def }; if (m.hour != null) def.hour = m.hour; if (m.amb) def.ambient = m.amb; if (m.air !== undefined) def.air = m.air; if (m.dim != null) def.dim = !!m.dim; r.m.def = def; if (m.wx !== undefined) r.wxSet = m.wx ? { k: m.wx, p: m.p ?? 1 } : { k: 'rain', p: 0 }; }
-    else if (m.a === 'mus') play(m.k, true); else if (m.a === 'sfx') sfx(m.k); else if (m.a === 'shake') r.fx.jolt(m.n);
+    else if (m.a === 'perf') this.encoreFor(m); else if (m.a === 'inst') { if (e) e.plays = m.k; } else if (m.a === 'mus') play(m.k, true); else if (m.a === 'sfx') sfx(m.k); else if (m.a === 'shake') r.fx.jolt(m.n);
     else if (m.a === 'flash') U.flash(m.c, m.ms); else if (m.a === 'morph') { if (e) e.mf = m.m || ''; }
     else if (m.a === 'fx') { const f = r.fx, c = m.c || 'gold', { x, y } = m; if (m.k === 'poof') { f.puff(x, y, 4, 0.4); f.burst(x, y, 10, 'void', 14, 2); } else if (m.k === 'boom') { f.boom(x, y, m.r || 2, c); f.jolt(m.j ?? 6); sfx('boom'); } else if (m.k === 'burst') f.burst(x, y, m.z || 14, c, m.n || 24, m.sp || 3); else if (m.k === 'rise') f.rise(x, y, m.r || 0.6, c, m.n || 20); else if (m.k === 'ring') f.ring(x, y, m.r || 1.5, c, m.s || 0.6); else if (m.k === 'suck') f.suck(x, y, m.r || 2, c, m.n || 16); else if (m.k === 'bolt') { f.bolt(x, y, c); sfx('volt'); } else if (m.k === 'dust') f.puff(x, y, m.n || 5, m.r || 0.8); else f.skill({ k: m.k, x, y, r: m.r || 2, el: m.el }, null, null); }
     else if (m.a === 'ring') { if (!this.rings) this.rings = new Map(); if (m.x == null) this.rings.delete(m.id); else this.rings.set(m.id, { ...m, at: r.t }); }
