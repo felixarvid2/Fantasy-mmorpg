@@ -231,7 +231,7 @@ ${table(['Constellation', 'Last star', 'What it does'], stars)}
 ${uniques}`,
   },
   {
-    id: 'play', title: 'Playing alone, and running a server', lead: 'The game in this browser, or a world of your own for your friends.',
+    id: 'play', title: 'Alone, with friends, or on a server', lead: 'The game in this browser, a friend in your world, or a world of your own for many.',
     body: ({ d, table, link, repo }) => `
 <h2>Alone, right now</h2>
 <p>${link('play/', 'Open the single-player game')}. There is nothing to install and no account. The whole world runs in the page, with twelve computer-run adventurers for company.</p>
@@ -239,7 +239,20 @@ ${uniques}`,
 <li>Your heroes are saved in this browser, on this device. If you clear the browser's data, they are gone.</li>
 <li>To keep a hero safe, or to move one to another device, choose <b>Take along</b> under the hero in the list. You get a piece of text. Copy it, and paste it into the game in the other browser.</li>
 <li>There is room for four heroes.</li>
-<li>You cannot meet other players there. For that you need a server.</li>
+</ul>
+<h2>With a friend, browser to browser</h2>
+<p>Up to three friends can visit your world, without a server and without an account. Your browser runs the world, and theirs connect straight to it.</p>
+<ol>
+<li>Enter the game, open <b>Social</b> (<kbd>O</kbd>) and then <b>Friends over</b>. Choose <b>Write an invitation</b>, and send the link to one friend.</li>
+<li>Your friend opens the link, chooses a hero, and gets a piece of text to send back to you.</li>
+<li>Paste it, and choose <b>Let them in</b>. Write a new invitation for the next friend.</li>
+</ol>
+<ul>
+<li>A visiting hero keeps everything that they find. They are saved in their own browser the whole time.</li>
+<li>The world is open for as long as your page is. If you close it, everybody goes home.</li>
+<li>Invite one another to a party, and you share experience.</li>
+<li>Because your browsers talk straight to each other, each of them learns the other's internet address. If you are in different homes, they also ask Cloudflare or Google what their own address is. So invite people you know.</li>
+<li>A few networks, at offices and schools for example, do not let two browsers meet. Then you need a server, or a different network.</li>
 </ul>
 <h2>Together, on your own server</h2>
 <p>You need <a href="https://nodejs.org">Node</a> 22.13 or newer.</p>

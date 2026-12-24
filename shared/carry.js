@@ -5,8 +5,8 @@ import { MAPS } from './maps.js';
 
 const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), MAX = 4e6, NAME = /^[\p{L}\p{N}][\p{L}\p{N}_-]{2,15}$/u;
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o), int = (v, a, b, d = a) => (Number.isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : d);
-const pipe = async (bytes, T, cap = Infinity) => { const R = new Blob([bytes]).stream().pipeThrough(T).getReader(), L = []; let n = 0; for (;;) { const { done, value } = await R.read(); if (done) break; n += value.length; if (n > cap) { R.cancel().catch(() => {}); throw new Error('too long'); } L.push(value); } const out = new Uint8Array(n); let i = 0; for (const v of L) { out.set(v, i); i += v.length; } return out; };
-const to64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }, from64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+export const pipe = async (bytes, T, cap = Infinity) => { const R = new Blob([bytes]).stream().pipeThrough(T).getReader(), L = []; let n = 0; for (;;) { const { done, value } = await R.read(); if (done) break; n += value.length; if (n > cap) { R.cancel().catch(() => {}); throw new Error('too long'); } L.push(value); } const out = new Uint8Array(n); let i = 0; for (const v of L) { out.set(v, i); i += v.length; } return out; };
+export const to64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }, from64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 export async function packHero(c) { const raw = new TextEncoder().encode(JSON.stringify(c)); return `HOLLOWSTAR1.${to64(await pipe(raw, new CompressionStream('deflate')))}.`; }
 // gives a clean hero, or says in plain words what is wrong
@@ -23,4 +23,4 @@ export function cleanHero(c) {
   if (!own(MAPS, c.map) || !Number.isFinite(c.x) || !Number.isFinite(c.y)) Object.assign(c, { map: 'haven', x: 30.5, y: 35.5 }); if (!plain(c.save) || !own(MAPS, c.save.map)) c.save = { map: 'haven', x: 30.5, y: 35.5 }; return c;
 }
 // the last test: let the hero walk about in a world of their own for a moment
-export function tryHero(World, c) { const w = new World(), q = JSON.parse(JSON.stringify(c)); try { const p = w.join(q, () => {}); for (let i = 0; i < 30; i++) w.tick(0.1); p.flush(); w.leave(p); return q; } catch { throw new Error('This hero cannot be read.'); } }
+export function tryHero(World, c) { const w = new World({ unhurried: true }), q = JSON.parse(JSON.stringify(c)); try { const p = w.join(q, () => {}); for (let i = 0; i < 30; i++) w.tick(0.1); p.flush(); w.leave(p); return q; } catch { throw new Error('This hero cannot be read.'); } }

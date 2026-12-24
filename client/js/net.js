@@ -17,9 +17,9 @@ export class Solo {
   constructor(on) { this.on = on; this.solo = true; this.ping = 0; this.mem = store.get('hs.chars') || []; this.boot(); }
   async boot() {
     this.list(); await new Promise((r) => setTimeout(r, 60)); // the menu first
-    const [{ World, newChar }, { addBots }] = await Promise.all([import('../shared/world.js'), import('../shared/bots.js')]); this.newChar = newChar;
+    const [{ World, newChar }, { addBots }] = await Promise.all([import('../shared/world.js'), import('../shared/bots.js')]); this.newChar = newChar; this.World = World;
     this.world = new World({ unhurried: true, season: seasonOf(), bossRespawn: 180, meta: store.get('hs.world'), onMeta: (m) => store.set('hs.world', m), known: (n) => (this.mem.find((c) => c.name.toLowerCase() === n.toLowerCase()) || {}).name || '', onSave: (c) => { if (this.mem.includes(c)) store.set('hs.chars', this.mem); } }); let bots = () => {}, last = performance.now();
-    setInterval(() => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; try { bots(); this.world.tick(dt); } catch (e) { console.error('tick failed', e); } for (const p of this.world.players.values()) p.flush(); }, 100);
+    this.step = () => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); if (dt < 0.07) return; last = now; if (this.out) return; try { bots(); this.world.tick(dt); } catch (e) { console.error('tick failed', e); } for (const p of this.world.players.values()) p.flush(); }; setInterval(() => this.step(), 100);
     addEventListener('pagehide', () => this.world.saveAll()); if (this.eager) this.send(this.eager);
     const pause = () => new Promise((r) => setTimeout(r, 350)); await pause(); bots = addBots(this.world, 12); do await pause(); while (this.world.makeOne()); // the rest of the world, one area at a time
   }
@@ -29,6 +29,7 @@ export class Solo {
     const { unpackHero, tryHero } = await import('../shared/carry.js'), [c, { World }] = await Promise.all([unpackHero(text), import('../shared/world.js')]), old = this.mem.findIndex((q) => q.name.toLowerCase() === c.name.toLowerCase());
     if (old >= 0) throw new Error(`There is already a ${this.mem[old].name} here. Delete that one first, if this is the one that you want.`); if (this.mem.length >= 4) throw new Error('All four places are taken.'); tryHero(World, c); this.mem.push(c); store.set('hs.chars', this.mem); this.list(); return c.name;
   }
+  bring(c) { const i = this.mem.findIndex((q) => q.name === c.name); if (i >= 0) { this.mem[i] = c; store.set('hs.chars', this.mem); } } // a hero of ours, as they are by now, somewhere else
   list() { this.on({ t: 'chars', c: this.mem, slots: 4 }); }
   send(m) {
     m = JSON.parse(JSON.stringify(m)); if (this.player && m.t !== 'logout') return this.player.recv(m);

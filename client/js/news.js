@@ -1,4 +1,5 @@
 // What is new since you were last here: told once to a hero who has been away, and kept in the menu.
+import { canMeet } from './together.js';
 import { MAPS } from '../shared/maps.js';
 import { QUESTS } from '../shared/quests.js';
 import { sfx } from './audio.js';
@@ -21,6 +22,7 @@ export const newsUi = ({ h, btn, store }) => ({
     return [h('div', { class: 'scroll news' },
       row('Presents under the ground', `Odile Underhay in Haven has looked into holes all her life, for something that she heard under the stairs when she was seven. Five vaults full of doors, keys, blocks, lamps and mirrors, a new tool in each, and something big at the end.${me.level < 12 ? ' From level 12.' : ''}`, me.level >= 12 && this.qstate('t_present1') && btn('Show me the way', go(() => { sfx('good'); this.showWay('t_present1'); }), 'sm'), btn('The five presents', go(() => this.open('vaults', 'Presents Under the Ground')), 'sm')),
       row('The Cheese War', `Five against five, one road, and one very large cheese. Stand close to it, and it rolls. Old Magda in Haven takes names, and villagers fill the empty places.${me.level < 8 ? ' From level 8.' : ''}`, me.level >= 8 && !(g.war || g.stage) && btn('Sign up', go(() => this.send({ t: 'cw', a: 'join' })), 'sm'), btn('How it works', go(() => this.open('war', 'The Cheese War')), 'sm')),
+      canMeet() && row('Friends over', 'Up to three friends can visit your world, straight from browser to browser. No server and no accounts. Send them a link, and paste what you get back.', btn('Invite a friend', go(() => { this.socTab = 'visit'; this.open('party', 'Party and guild'); }), 'sm')),
       row('An island that is not on the map', `Nobody lives there, so it is not there. Clementine Halfpenny, by the south road in Haven, would very much like somebody to. Give it a name, build twelve houses where you like, and see who moves in.${me.level < 10 ? ' From level 10.' : ''}`, btn('The island', go(() => { this.vilAt = this.vilWho = null; this.open('village', g.vilName()); }), 'sm')),
       row('Postcards', 'Every tale leaves you a picture of how it looked when it ended. Collect them, read the backs, and put the best ones on an easel at home.', btn('The shoebox', go(() => { this.viewAt = this.views = this.easelAt = null; this.open('shoebox', 'Postcards'); }), 'sm')),
       row('A house with twelve windows', 'It stands on the square in Haven, and nobody has ever been seen going in. The lamplighter has oil for one window an evening. She lights it, you climb up, and look in.', g.mapId !== 'haven' && way('haven'), btn('The house', go(() => { this.paneAt = null; this.open('panes', 'The house with twelve windows'); }), 'sm')),
