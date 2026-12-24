@@ -33,6 +33,10 @@ import { EMOTES, NPC_TALK, BOSS_LINE, MAP_POS, STAT_HELP, TIPS } from './data.js
 
 export function h(tag, p = {}, ...kids) {
   const e = document.createElement(tag); for (const [k, v] of Object.entries(p || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'style') e.style.cssText = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); }
+  if (tag === 'form' && p.onsubmit && document.documentElement.dataset.mode === 'solo') { // a page shown inside another may not be allowed to submit forms at all, so clicks and Enter do the same job
+    const go = (ev) => { ev.preventDefault(); if (e.reportValidity()) p.onsubmit.call(e, ev); };
+    e.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && b.type === 'submit') go(ev); }); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.target.tagName === 'INPUT') go(ev); });
+  }
   for (const c of kids.flat(3)) if (c != null && c !== false) e.append(c.nodeType ? c : String(c)); return e;
 }
 const put = (el, ...kids) => { el.replaceChildren(...kids.flat(3).filter((c) => c != null && c !== false)); return el; };
