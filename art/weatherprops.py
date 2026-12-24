@@ -269,7 +269,20 @@ def f_row(green=True):
     return m
 
 
+def autumnleaf():
+    """One leaf, off a tree in the park: five points and a stalk, as big as a crab is afraid it is."""
+    m, up = KModel(), V(0, 1, 0)
+    side, c = V(1, 0, -1) / math.sqrt(2), V(0, 0.42, 0)
+    for a, r in ((0, 0.4), (1.05, 0.36), (-1.05, 0.36), (2.1, 0.25), (-2.1, 0.25)):
+        d = up * math.cos(a + 0.35) + side * math.sin(a + 0.35)
+        m.capsule(c, c + d * r, 0.105, 0.03, "leaf2", k=0.05)
+        m.capsule(c, c + d * r * 0.8 + V(0.075, 0.02, 0.075), 0.016, 0.012, "gold")
+    m.capsule(c, c - (up * math.cos(0.35) + side * math.sin(0.35)) * 0.36, 0.03, 0.022, "orbark")
+    return m
+
+
 WEATHER = {
+    "wo_leaf": (autumnleaf, 80, 90, 24),
     "wo_cloud": (cloudtree, 150, 170, 34), "wo_cloud2": (L(cloudtree, 5, 0.8, 0.58), 130, 140, 34), "wo_sun": (suntree, 140, 160, 34), "wo_sun2": (L(suntree, 8, 0.7), 140, 150, 34), "wo_storm": (stormtree, 150, 180, 34), "wo_snow": (snowtree, 140, 150, 34),
     "wo_bow": (rainbow, 240, 170, 50), "wo_works": (weatherworks, 200, 250, 62), "wo_sock": (windsock, 150, 150, 22), "wo_crate": (boltcrate, 90, 90, 28), "wo_crate2": (L(boltcrate, "sun"), 90, 90, 28), "wo_crate3": (L(boltcrate, "cloud"), 90, 90, 28),
     "wo_jar": (fogjar, 60, 70, 22), "wo_jar2": (L(fogjar, "nimbus"), 60, 70, 22), "wo_can": (wateringcan, 180, 140, 50), "wo_ladder": (ladder, 80, 130, 26), "wo_scare": (scarestorm, 110, 140, 24),
