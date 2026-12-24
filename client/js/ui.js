@@ -8,6 +8,7 @@ import { homeUi } from './home.js';
 import { buskUi } from './busk.js';
 import { ninesUi } from './nines.js';
 import { chartUi } from './charts.js';
+import { derbyUi } from './derby.js';
 import { sfx, cheer, setVolume, volume, playing, TUNE_NAME } from './audio.js';
 import { store } from './net.js';
 import { LINES, EVOLVE_BASE, JOB_CAP, BASE_CAP, formName } from '../shared/classes.js';
@@ -93,7 +94,7 @@ export class UI {
   dead(m) { this.deadBox.hidden = !m; if (m) { this.closeAll(); put(this.deadBox, h('h2', {}, 'You fell'), h('p', {}, `Defeated by ${m.by}.${m.lost ? ` You lost ${fmt(m.lost)} XP.` : ''}`), h('p', { class: 'mut' }, 'An Acolyte can still bring you back here.'), btn('Return to save point', () => this.send({ t: 'respawn' }), 'pri')); } }
   // ---- each 100 ms
   tick() {
-    const g = this.g; if (!g.playing || !g.me) return; const now = performance.now(); [...this.bar.children].forEach((s) => { const c = g.cds[s.dataset.v], l = c ? c.end - now : 0, i = s.querySelector('.cd'); i.style.height = l > 0 ? `${(l / c.ms) * 100}%` : '0'; i.textContent = l > 900 ? Math.ceil(l / 1000) : ''; const S = SKILLS[s.dataset.v]; s.classList.toggle('nosp', !!S && g.me.sp < skillSp(S, g.me.skills[S.id] || 1)); });
+    const g = this.g; if (!g.playing || !g.me) return; const now = performance.now(); if (g.derby) this.derbyTick(); [...this.bar.children].forEach((s) => { const c = g.cds[s.dataset.v], l = c ? c.end - now : 0, i = s.querySelector('.cd'); i.style.height = l > 0 ? `${(l / c.ms) * 100}%` : '0'; i.textContent = l > 900 ? Math.ceil(l / 1000) : ''; const S = SKILLS[s.dataset.v]; s.classList.toggle('nosp', !!S && g.me.sp < skillSp(S, g.me.skills[S.id] || 1)); });
     for (const b of this.buffRow.children) { const q = g.buffs[b.dataset.k]; if (q) b.style.opacity = q.end - now < 5000 ? 0.45 + 0.55 * Math.abs(Math.sin(now / 250)) : 1; } this.drawMini(); this.tickMore(now); this.stageTick(now); if (this.wins.world) this.worldPins?.();
   }
   drawMini() {
@@ -195,4 +196,4 @@ export class UI {
   trade(m) { if (m.s === 'end') { this.trading = false; this.close('trade', true); this.toast(m.m, m.m.includes('complete') ? 'good' : 'info'); return; } this.tr = m; if (!this.wins.trade) this.open('trade', `Trade with ${m.w}`); else this.refresh('trade'); this.trading = true; }
   w_trade() { const t = this.tr, g = this.g, side = (s, mine) => h('div', { class: `side ${s.ok ? 'ok' : ''}` }, h('h4', {}, mine ? 'You give' : `${t.w} gives`, s.ok && ' ✓'), h('div', { class: 'grid' }, s.items.map((it, i) => this.cell(it, { f: () => mine && this.send({ t: 'trade', a: 'del', n: i }) }))), mine ? h('label', { class: 'range' }, 'Credits', h('input', { type: 'number', min: 0, max: g.me.cr, value: s.cr, onchange: (e) => this.send({ t: 'trade', a: 'cr', n: +e.target.value }) })) : h('p', {}, `${fmt(s.cr)} credits`)); return [h('div', { class: 'two' }, side(t.me, true), side(t.them, false)), h('h4', {}, 'Your bag'), h('div', { class: 'grid scroll' }, g.inv.map((it) => this.cell(it, { f: (q) => this.send({ t: 'trade', a: 'add', i: q.id, u: q.u, n: q.n }) }))), h('div', { class: 'row' }, btn(t.me.ok ? 'Waiting for them' : 'Accept trade', () => this.send({ t: 'trade', a: 'ok' }), 'pri'), btn('Cancel', () => this.close('trade')))]; }
 }
-Object.assign(UI.prototype, uiMixin({ h, put, btn, figure }), homeUi({ h, put, btn, figure }), stageUi({ h, put, btn, figure }), buskUi({ h, put, btn }), ninesUi({ h, put, btn, figure }), chartUi({ h, btn, figure }));
+Object.assign(UI.prototype, uiMixin({ h, put, btn, figure }), homeUi({ h, put, btn, figure }), stageUi({ h, put, btn, figure }), buskUi({ h, put, btn }), ninesUi({ h, put, btn, figure }), chartUi({ h, btn, figure }), derbyUi({ h, put, btn, figure }));

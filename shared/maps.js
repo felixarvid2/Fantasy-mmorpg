@@ -3,6 +3,7 @@ import { PLANS, layPlan } from './plans.js';
 import { layIsles, PERCH } from './isles.js';
 import { EDITS } from './edits.js';
 import './tales/rooms.js';
+import './downs.js';
 export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds'];
 export const LIQ0 = 100;
@@ -77,7 +78,7 @@ export const MAPS = {
     npcs: [{ id: 'kitemaker', name: 'Kitemaker Suri Fell', sprite: 'kitemaker', x: 24, y: 51, d: 1, role: 'shop', shop: 'kitemaker' }, { id: 'aeronaut', name: 'Captain Obed Larkin', sprite: 'aeronaut', x: 19, y: 43, d: 1, role: 'quest' }, { id: 'kestrel_isles', name: 'Kestrel Unit K-31', sprite: 'robot', x: 27, y: 43, d: 2, role: 'operator' }],
     mobs: { kiteling: 13, stormgoat: 12, bellowbird: 11, balloonsquid: 11, weathercock: 10, draganchor: 9, thunderdrum: 10, skycorsair: 12, skygunner: 11 } },
   vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8',
-    portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }, { x: 49, y: 13, to: 'yule' }, { x: 15, y: 13, to: 'isles' }],
+    portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }, { x: 49, y: 13, to: 'yule' }, { x: 15, y: 13, to: 'isles' }, { x: 51, y: 41, to: 'derby' }],
     npcs: [
       { id: 'harbormaster', name: 'Harbormaster Isolde Crane', sprite: 'harbormaster', x: 35, y: 29, d: 1, role: 'quest' },
       { id: 'operator_vael', name: 'Kestrel Operator Brisk', sprite: 'operator', x: 29, y: 37, d: 1, role: 'operator' },
@@ -99,7 +100,7 @@ export const MAPS = {
 };
 Object.assign(MAPS, PLANS);
 export const MAP_IDS = Object.keys(MAPS).filter((k) => !MAPS[k].inst);
-export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, isles: 2000, yule: 1200, keep: 0 };
+export const WARP_COST = { haven: 0, meadow: 50, rustwood: 200, mire: 400, dunes: 700, underhull: 1100, frost: 1600, foundry: 2200, orbit: 2800, core: 3600, crucible: 0, coast: 150, glowcap: 350, vael: 600, reliquary: 900, dome: 1300, dream: 4200, choir: 500, warrens: 1700, gloam: 2600, isles: 2000, derby: 700, yule: 1200, keep: 0 };
 
 // ---- integer hash noise
 const h2 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };

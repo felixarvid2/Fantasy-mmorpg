@@ -181,7 +181,7 @@ export const COSTUMES = {
   jester: ['Jester\'s Bells', 0, { crit: 2 }, 'boss'], ram: ['Lull Horns', 0, { hp: 150 }, 'boss'], moth: ['Lumora\'s Feelers', 0, { sp: 40 }, 'boss'], fin: ['Tidemaw Fin', 0, { agi: 2 }, 'boss'], antler: ['Rootfather Antlers', 0, { vit: 2 }, 'boss'], moon: ['Pet Moon', 0, { castp: 2 }, 'boss'],
   mask: ['Chorister\'s Veil', 0, { sp: 40 }, 'boss'], neko: ['Lucky Cat Mask', 0, { luk: 3 }, 'boss'], pumpkin: ['Pumpkin Head', 0, { hp: 120, luk: 1 }, 'boss'], festive: ['Lanternfall Cap', 12000, { hp: 60, sp: 15 }, 'toymaker'], pudding: ['Steaming Pudding', 0, { hpp: 1, luk: 1 }, 'boss'], witch: ['Candler\'s Pointed Hat', 32000, { matkp: 1 }, 'candler'], neon: ['Neon Mohawk', 26000, { aspdp: 1 }, 'noodler'], crownk: ['Keepholder\'s Crown', 0, { hpp: 1, spp: 1 }, 'keep'],
   whale: ['Very Small Sky Whale', 0, { hp: 80, flee: 3 }, 'boss'],
-  goldbug: ['Gold Bug', 0, { dropp: 2 }, 'chart'],
+  goldbug: ['Gold Bug', 0, { dropp: 2 }, 'chart'], jockey: ['Racing Silks Cap', 0, { movep: 2 }, 'derby'],
   laurel: ['Laurels of the First Hundred', 0, { luk: 2 }, 'feat'], plushie: ['Plush Passenger', 0, { hp: 100 }, 'feat'], cat2: ['Hollow Cat Ears', 0, { agi: 2 }, 'feat'],
 };
 for (const [k, [name, price, mods, from]] of Object.entries(COSTUMES)) add(`cos_${k}`, { name, kind: 'gear', slot: 'costume', look: k, tier: 0, lvl: 1, price: price || 8000, mods, cards: 0, unique: true, from, icon: `hat:${k}`, desc: 'A costume. It shows over whatever you wear.' });

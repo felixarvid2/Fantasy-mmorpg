@@ -327,6 +327,13 @@ def hat(m, n):
         for s in (-1, 1):
             m.ellipsoid((-0.01, 0.51, 0.09 * s), (0.045, 0.018, 0.09), "moss", R=rot(roll=0.35 * s))
         m.sphere((0.0, 0.53, 0), 0.042, "rose")
+    elif n == "jockey":                                  # racing silks: quarters, a button and a long peak
+        for q in range(4):
+            a = q * math.pi / 2 + math.pi / 4
+            m.ellipsoid((0.0 + 0.085 * math.cos(a), 0.31, 0.085 * math.sin(a)), (0.2, 0.17, 0.2), "rose" if q % 2 else "white", k=0.0)
+        m.sphere((0.0, 0.49, 0), 0.035, "gold")
+        m.ellipsoid((0.27, 0.2, 0), (0.17, 0.025, 0.16), "gold")
+        m.torus((0, 0.2, 0), 0.235, 0.022, "gold")
     elif n == "goldbug":                                 # a beetle out of somebody's treasure chest; it will not say whose
         m.ellipsoid((-0.02, 0.29, 0), (0.17, 0.11, 0.135), "gold")
         m.capsule((-0.19, 0.4, 0), (0.1, 0.4, 0), 0.012, None, "dark")
@@ -365,7 +372,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

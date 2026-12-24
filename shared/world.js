@@ -13,6 +13,7 @@ import { BUSK_OPS } from './busk.js';
 import { CHART_OPS, readChart, tickDig, tellChart } from './charts.js';
 import { tickGlide } from './glide.js';
 import { NINE_OPS, tickNines } from './nines.js';
+import { DERBY_OPS, setupDerby, tickDerby, leaveDerby } from './derby.js';
 import { STAGE_OPS, taleSpots, lockedOut } from './stage.js';
 import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
@@ -87,7 +88,7 @@ export class World {
   constructor({ xpRate = 1, dropRate = 1, dev = false, onSave = () => {}, onMeta = () => {}, meta = null, bossRespawn = 360, season = '' } = {}) { setSeason(season); this.season = season;
     Object.assign(this, { xpRate, dropRate, dev, onSave, onMeta, bossRespawn, meta: { guilds: {}, board: {}, ...meta }, spires: new Map(), rift: null, nextRift: 240 });
     this.now = 0; this.players = new Map(); this.zones = {}; this.parties = new Map(); this.scan = 0; this.slow = 0;
-    for (const id of MAP_IDS) this.zones[id] = new Zone(this, id); setupKeep(this);
+    for (const id of MAP_IDS) this.zones[id] = new Zone(this, id); setupKeep(this); setupDerby(this);
   }
   nextId() { return EID++; }
   addInstance(id, map, bare) { return (this.zones[id] = new Zone(this, id, map, bare)); }
@@ -101,7 +102,7 @@ export class World {
     return p;
   }
   leave(p) {
-    if (p.gone) return; closeShop(p); p.gone = true;
+    if (p.gone) return; closeShop(p); if (p.z.map === 'derby') leaveDerby(this, p); p.gone = true;
     p.endTrade(); p.snapshot(); this.onSave(p.c);
     if (p.party) this.partyLeave(p);
     for (const s of [...p.z.sums]) if (s.owner === p) p.z.remove(s);
@@ -127,12 +128,12 @@ export class World {
       for (const d of [...z.drops]) if (d.until < now) z.remove(d);
       if (scan) for (const p of z.players) this.view(p);
     }
-    if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); for (const p of this.players.values()) taleSpots(p, now); }
+    tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); for (const p of this.players.values()) taleSpots(p, now); }
     if (slow) for (const pt of this.parties.values()) this.partySync(pt);
   }
   view(p) {
     for (const e of p.z.ents.values()) {
-      const v = e === p || (Math.abs(e.x - p.x) < VIEW && Math.abs(e.y - p.y) < VIEW && !(e.hidden && e !== p && !(p.party && p.party === e.party)));
+      const v = e === p || e.seen || (Math.abs(e.x - p.x) < VIEW && Math.abs(e.y - p.y) < VIEW && !(e.hidden && e !== p && !(p.party && p.party === e.party)));
       if (v && !p.known.has(e.id)) { p.known.add(e.id); p.send({ t: 'sp', e: this.pub(e) }); } else if (!v && p.known.delete(e.id)) p.send({ t: 'de', i: e.id, w: 0 });
     }
   }
@@ -446,7 +447,7 @@ export class Player {
   bag() { this.send({ t: 'inv', inv: this.c.inv, eq: this.c.equip, cr: this.c.cr }); }
   enter(map, x, y) {
     let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || (z.def.pvp && !z.keep))) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
-    if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
+    if (this.z && this.z.map === 'derby') leaveDerby(this.w, this); if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
     Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); const fresh = !z.inst && !this.c.visited.includes(map); if (fresh) { this.c.visited.push(map); if (this.arrivals !== false) this.grace = this.w.now + 20; }
     this.glide = null; this.padOff = null; this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
     for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
@@ -506,7 +507,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...DERBY_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
