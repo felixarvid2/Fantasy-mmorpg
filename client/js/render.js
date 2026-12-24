@@ -14,6 +14,7 @@ import { drawGlint } from './odd.js';
 import { Fauna } from './fauna.js';
 import { Steps } from './steps.js';
 import { drawKite } from './glide.js';
+import { drawAura } from './cutin.js';
 import { Folk } from './folk.js';
 import { drawRide } from './ride.js';
 
@@ -159,6 +160,7 @@ export class Renderer {
     if (e.sit && this.m.own && this.m.block[(e.y | 0) * this.m.n + (e.x | 0)]) Y -= 9; if (e.k === 'd') return this.drawDrop(e, X, Y); if (e.k === 'x') return this.drawFall(e, X, Y); if (e.k === 'g') return e.hf ? e.s[1] !== '_' && drawFurniture(this, e, X, Y) : e.st1 ? drawStageProp(this, e, X, Y - (e.perch || 0)) : this.drawNode(e, X, Y); const s = this.sheetOf(e), M = e.k === 'm' ? MOBS[e.m] : null, big = M ? (M.boss ? 34 : { S: 11, M: 15, L: 22 }[M.size] || 15) : 13; const alpha = (e.fade ?? 1) * (e.hid ? 0.4 : 1) * (e.gh ? 0.5 + 0.12 * Math.sin(this.t * 3 + e.i) : 1); if (e.sc && !e.scale) e.scale = e.sc;
     if (e.i === this.target) { g.strokeStyle = M ? '#ff5a72' : '#7fe8ff'; g.lineWidth = 2; const r = big + 7 + Math.sin(this.t * 6) * 1.5; ell(g, X, Y, r, r / 2); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.setLineDash([4, 6]); g.lineDashOffset = this.t * 14; g.stroke(); g.setLineDash([]); }
     { const sm = e.up ? 1 - e.up / 200 : 1; g.globalAlpha = (this.cast ? 0.24 : 0.36) * alpha * sm; g.fillStyle = '#0e0a28'; ell(g, X, Y, big * (this.cast ? 0.85 : 1) * sm, big * (this.cast ? 0.42 : 0.5) * sm); g.fill(); g.globalAlpha = alpha; } if (e.perch) Y -= e.perch; if (e.up) { Y -= Math.round(e.up); drawKite(g, X, Y, e, this.t); }
+    if (e.bf && e.bf.length) drawAura(this, e, X, Y);
     if (e.k === 'p' && e.pt && e.pt === this.party && e.i !== this.me) { g.strokeStyle = '#7df0b0'; g.lineWidth = 1; ell(g, X, Y, 15, 7.5); g.stroke(); }
     if (e.k === 'p' && e.sh) { const k = `ped_${'abcd'[e.i % 4]}`, q = A.props[k]; if (q) { g.drawImage(A.propImg, q[0], q[1], q[2], q[3], X + q[4] - 20, Y + q[5] - 11, q[2], q[3]); this.hits.push([e, X + q[4] - 20, Y + q[5] - 11, q[2], q[3]]); if (this.sky.night > 0.15) this.lights.push([X - 16, Y - 38, 80 * this.sky.night, '#ffc870']); } }
     if (e.m === 'heartstone' && !e.gone) this.stone(e, X, Y);
