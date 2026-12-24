@@ -107,17 +107,17 @@ const T = {
   ],
   caller: [
     ['spiritdart', 'Spirit Dart', { type: 'hit', aim: 'enemy', dmg: 'mag', max: 10, sp: [8, 1.3], cd: 0.7, cast: 0.6, range: 7, mult: [1.25, 0.18], el: 'terra', proj: true, desc: 'A small angry spirit, thrown.' }],
-    ['kinship', 'Kinship', P({ sump: [8, 7], spregen: [6, 6] }, 'Spirits hit harder. More SP recovery.')],
-    ['callwolf', 'Call Wolf', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [24, 3], cd: 8, dur: [90, 20], mult: [0.7, 0.1], spirit: 'spiritwolf', walk: 5.6, rate: 1, count: [1, 0.25], hpk: 0.7, el: 'terra', desc: 'A spirit wolf fights beside you. Two at level 5.' }],
+    ['kinship', 'Kinship', P({ sump: [6, 3], spregen: [6, 6] }, 'Spirits hit harder. More SP recovery.')],
+    ['callwolf', 'Call Wolf', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [24, 3], cd: 8, dur: [90, 20], mult: [0.44, 0.04], spirit: 'spiritwolf', walk: 5.6, rate: 1, count: [1, 0.25], hpk: 0.7, el: 'terra', desc: 'A spirit wolf fights beside you. Two at level 5.' }],
     ['bramblegrip', 'Bramble Grip', { type: 'hit', aim: 'enemy', dmg: 'mag', max: 5, sp: [14, 1.5], cd: 7, cast: 0.3, range: 7, mult: [1.1, 0.2], el: 'terra', status: ['root', [0.6, 0.1], 3], req: { spiritdart: 2 }, desc: 'Roots hold a target still.' }],
     ['callmoth', 'Call Moth', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [34, 3], cd: 12, dur: [90, 20], mult: [0.9, 0.2], spirit: 'spiritmoth', walk: 5.2, rate: 2.5, mends: true, hpk: 0.5, desc: 'A lamp moth that heals whoever needs it most.' }],
-    ['packhowl', 'Pack Howl', { type: 'buff', aim: 'party', max: 5, sp: [28, 3], cd: 8, dur: [60, 20], mods: { atkp: [4, 2], matkp: [4, 2], movep: [6, 2], sump: [10, 5] }, req: { callwolf: 2 }, desc: 'Party and spirits run and bite harder.' }],
+    ['packhowl', 'Pack Howl', { type: 'buff', aim: 'party', max: 5, sp: [28, 3], cd: 8, dur: [60, 20], mods: { atkp: [4, 2], matkp: [4, 2], movep: [6, 2], sump: [8, 2] }, req: { callwolf: 2 }, desc: 'Party and spirits run and bite harder.' }],
     ['sporecloud', 'Spore Cloud', { type: 'field', aim: 'ground', dmg: 'mag', max: 5, sp: [32, 3], cd: 8, cast: 1, range: 8, mult: [0.6, 0.1], r: 3, dur: [5, 0.6], tick: 0.6, el: 'terra', status: ['poison', [0.25, 0.08], 6], req: { bramblegrip: 2 }, desc: 'A drifting cloud that poisons.' }],
-    ['soulbond', 'Soul Bond', P({ matkp: [4, 3], hpp: [3, 2], sump: [6, 5] }, 'You and your spirits share strength.')],
-    ['callbear', 'Call Great Bear', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [64, 5], cd: 30, dur: [75, 15], mult: [1.5, 0.24], mega: true, spirit: 'spiritbear', walk: 5, rate: 1.7, aoe: 1.9, guards: true, hpk: 2.2, el: 'frost', req: { callwolf: 4 }, desc: 'A bear made of night sky. It steps between you and harm.' }],
+    ['soulbond', 'Soul Bond', P({ matkp: [4, 3], hpp: [3, 2], sump: [4, 2] }, 'You and your spirits share strength.')],
+    ['callbear', 'Call Great Bear', { type: 'summon', aim: 'self', dmg: 'mag', max: 5, sp: [64, 5], cd: 30, dur: [75, 15], mult: [0.85, 0.1], mega: true, spirit: 'spiritbear', walk: 5, rate: 2, aoe: 1.9, guards: true, hpk: 2.2, el: 'frost', req: { callwolf: 4 }, desc: 'A bear made of night sky. It steps between you and harm.' }],
     ['wildhunt', 'Wild Hunt', { type: 'field', aim: 'ground', dmg: 'mag', max: 5, sp: [60, 6], cd: 12, cast: 1.4, range: 9, mult: [1.0, 0.17], r: 3.6, dur: [3.6, 0.4], tick: 0.6, el: 'light', status: ['slow', [0.4, 0.1], 3], req: { sporecloud: 3 }, desc: 'Every spirit you ever met runs through at once.' }],
     ['communion', 'Communion', { type: 'heal', aim: 'party', max: 5, sp: [52, 6], cd: 9, cast: 0.8, mult: [1.5, 0.34], req: { callmoth: 3 }, desc: 'The wild gives back: heals the party and your spirits.' }],
-    ['astralform', 'Astral Form', { type: 'buff', aim: 'self', max: 5, sp: [55, 5], cd: 80, dur: [25, 5], mods: { matkp: [14, 5], castp: [15, 5], sump: [30, 10], endow: 'light' }, req: { packhowl: 3 }, desc: 'Walk with the herd between the stars.' }],
+    ['astralform', 'Astral Form', { type: 'buff', aim: 'self', max: 5, sp: [55, 5], cd: 80, dur: [25, 5], mods: { matkp: [14, 5], castp: [15, 5], sump: [16, 5], endow: 'light' }, req: { packhowl: 3 }, desc: 'Walk with the herd between the stars.' }],
   ],
 };
 
