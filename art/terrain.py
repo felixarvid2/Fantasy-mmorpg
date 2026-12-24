@@ -486,6 +486,7 @@ TEX = {
     "saltpan": lambda: saltpan(75), "mirrorpan": lambda: mirrorpan(76), "page": lambda: paperfloor(77), "inked": lambda: paperfloor(78, 0.46), "verdgrass": lambda: grass(158, 79, (0.3, 0.62), 0.12, dots=(255, 170, 120), dry=175), "patina": lambda: patina(80),
     "shipdeck": lambda: plates(235, 81, (0.62, 0.98), 0.02, 1.0, glow=(120, 214, 255)), "runner": lambda: runner(82),
     "partygrass": lambda: sprinkle(grass(140, 83, (0.42, 0.74), 0.13, dots=(255, 236, 150)), 84, 150, (10, 75, 200, 310)), "gingham": lambda: gingham(85), "nightglass": lambda: nightglass(86), "glassrime": lambda: nightglass(87, 0.5), "hushf": lambda: hushfloor(88), "chalkf": lambda: hushfloor(89, 1.0),
+    "dewgrass": lambda: grass(146, 90, (0.4, 0.76), 0.125, dots=(168, 208, 255), dry=118), "rainsoil": lambda: sprinkle(soil(40, 91, (0.24, 0.52), 0.05, 40, 0.3), 92, 110, (215, 230, 245), 1),
 }
 
 

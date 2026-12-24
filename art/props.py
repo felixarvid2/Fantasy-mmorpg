@@ -604,5 +604,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import cornerprops as village                                   # registers the later sets and renders everything
+    import weatherprops as village                                  # registers the later sets and renders everything
     village.base.main(sys.argv[1:])

@@ -213,6 +213,15 @@ const M = {
   dreamgolem: ['Sandcastle Titan', 69, 'golem', 'light', 'L', { hp: 2.5, def: 3, spd: 0.6, atk: 1.4, xp: 1.9 }, ['armor', { def: 28, hpp: 5 }]],
   mirrorknight: ['Mirror Knight', 70, 'undead', 'light', 'M', { ag: 1, as: 1, hp: 1.8, def: 2.2, atk: 1.45, xp: 1.7 }, ['weapon', { atkp: 6, reflect: 6 }]],
   oneiros: ['Oneiros, the Sleeping Sky', 73, 'spirit', 'light', 'L', { boss: 1, fly: 1, mg: 1, hp: 46, atk: 1.8, def: 2.8, spd: 0.9, rg: 5, xp: 62, slam: { every: 4.5, r: 5, mult: 2.1, el: 'light' }, adds: ['papercrane', 5] }, ['accessory', { atkp: 9, matkp: 9, spp: 12 }]],
+  // The Weather Orchard
+  cloudlamb: ['Cloudlamb', 4, 'spirit', 'frost', 'S', { spd: 0.9, hp: 1.05 }, ['armor', { hp: 45 }]],
+  hailhen: ['Hail Hen', 5, 'beast', 'frost', 'S', { rg: 5, spd: 0.9, hp: 0.9 }, ['head', { mdef: 3 }]],
+  puddling: ['Puddling', 6, 'slime', 'frost', 'S', { hp: 1.1 }, ['boots', { movep: 2, def: 2 }]],
+  sunpip: ['Sunpip', 7, 'plant', 'fire', 'S', { spd: 1.1, hp: 0.9 }, ['weapon', { atk: 4, matk: 4 }]],
+  bowworm: ['Bowworm', 8, 'beast', 'light', 'S', { spd: 1.05, xp: 1.15 }, ['accessory', { luk: 2, dropp: 2 }]],
+  gustling: ['Gustling', 9, 'spirit', 'neutral', 'M', { fly: 1, spd: 1.4, hp: 0.9 }, ['cloak', { flee: 4 }]],
+  rainpoacher: ['Rain Poacher', 10, 'humanoid', 'volt', 'M', { ag: 1, rg: 4.5, atk: 0.85 }, ['weapon', { crit: 3 }]],
+  thunderhead: ['Grumblecrown, the Late Storm', 14, 'spirit', 'volt', 'L', { boss: 1, fly: 1, hp: 18, atk: 1.35, def: 1.6, spd: 0.9, rg: 3, xp: 26, slam: { every: 6, r: 3.4, mult: 1.8, el: 'volt' }, adds: ['cloudlamb', 4] }, ['head', { atk: 9, matk: 9, res: { volt: 8 } }]],
   // Copperline Canyon
   tumblebur: ['Tumblebur', 15, 'plant', 'neutral', 'S', { ag: 1, spd: 1.5, hp: 0.8 }, ['boots', { movep: 2, agi: 1 }]],
   prickler: ['Prickler', 16, 'plant', 'terra', 'M', { ag: 1, rg: 6, spd: 0.5, atk: 1.1 }, ['armor', { reflect: 4 }]],

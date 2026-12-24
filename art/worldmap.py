@@ -5,7 +5,7 @@ ramps, with the real props of the game standing on it, rendered small. `python w
 import re
 
 import kit
-from overprops import base
+from weatherprops import base
 from terrain import ramp
 from kit import *
 from scipy import ndimage
@@ -26,6 +26,7 @@ LAND = {
     "coast": ((112, (0.52, 0.86), 0.09), [("palm", 0.16), ("shells", 0.2), ("palm_b", 0.16)], [("lighthouse", 0.2, 0, 0), ("shipwreck", 0.17, 20, 9)]),
     "choir": ((205, (0.44, 0.72), 0.07), [("coral_a", 0.2), ("kelp", 0.18)], [("seaarch", 0.24, 0, 0), ("coral_b", 0.24, 16, 5)]),
     "rustwood": ((48, (0.36, 0.7), 0.11), [("rust_a", G), ("rust_b", G), ("tree_b", G)], [("rust_a", 0.27, -4, 0), ("wreck", 0.22, 14, 6)]),
+    "orchard": ((146, (0.44, 0.82), 0.12), [("wo_cloud2", 0.17), ("wo_sun2", 0.16)], [("wo_works", 0.18, -4, 0), ("wo_bow", 0.17, 16, 7)]),
     "copper": ((42, (0.4, 0.76), 0.11), [("cp_cactus", 0.18), ("cp_mesa2", 0.16), ("rock_a", 0.18)], [("cp_mesa", 0.24, -8, -2), ("cp_tower", 0.2, 13, 4)]),
     "comb": ((72, (0.48, 0.82), 0.13), [("cb_pot", 0.18), ("cb_bloom", 0.2)], [("cb_pillar", 0.27, -4, 0), ("cb_bloom2", 0.26, 12, 5)]),
     "glowcap": ((268, (0.3, 0.6), 0.09), [("shroom_b", 0.16), ("stalag_g", 0.18), ("cry_c", 0.18)], [("shroom_b", 0.3, 0, 0), ("stalag", 0.24, 15, 5)]),

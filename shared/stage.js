@@ -160,7 +160,7 @@ export class Stage {
   // ---- sneaking. Guards look where they face; `seen` runs when one has stared long enough
   guard(a, route, { r = 5, half = 0.55, pause = 1.4, speed = 1.7, seen, stare = 0.55 } = {}) {
     a.speed = speed; a.cone = [r, half]; let i = 0, hold = 0, heat = 0, turn = 0; const base = a.d;
-    this.loop((dt, now) => {
+    return this.loop((dt, now) => {
       if (this.z.hold || a.down || a.left) return; const mv = !!a.path; if (mv) { const [x, y] = a.path[0]; if (Math.hypot(x - a.x, y - a.y) > 0.05) a.fa = Math.atan2(y - a.y, x - a.x); } else if (now > hold) { if (route.length > 1) { i = (i + 1) % route.length; a.walk(...route[i], speed); hold = now + pause + 0.2 + Math.hypot(route[i][0] - a.x, route[i][1] - a.y) / speed; } else { hold = now + pause + 1; turn = (turn + 1) % 4; a.d = (base + [0, 1, 0, 7][turn]) % 8; a.fa = dirAngle(a.d); this.near(a, { t: 'sc', a: 'face', i: a.id, d: a.d }); } }
       if (a.fa == null) a.fa = dirAngle(a.d); const h = this.hero, d = D2(a, h), an = Math.atan2(h.y - a.y, h.x - a.x); let q = Math.abs(((an - a.fa + 9.4248) % 6.2832) - 3.1416);
       const sees = !h.dead && !h.hidden && !h.cover && ((d < r && q < half) || d < 0.9) && sight(this.z.m, a.x, a.y, h.x, h.y); heat = clamp(heat + (sees ? dt / stare : -dt / 1.2), 0, 1.01); if (heat > 0 !== !!a.alert) { a.alert = heat > 0; if (a.alert) a.emote(0); }

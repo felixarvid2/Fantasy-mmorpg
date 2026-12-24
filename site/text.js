@@ -60,6 +60,7 @@ export const AREA_TEXT = {
   reliquary: 'The locked archive of Vael, where the librarians are made of brass and the books bite.',
   yule: 'A toy village where it is always the twenty-fourth of December. The toys were wound up a little too far.',
   underhull: 'The lower deck of the ship: still powered, still guarded, by a crew that nobody has relieved.',
+  orchard: 'Where the weather comes from. Clouds, suns and thunderstorms grow on trees here, somebody has to pick them, and one storm was never collected. A second place to begin, for levels 4 to 12.',
   copper: 'Red cliffs, one saloon and a railway that nothing has used for eighty years. The telegraph still writes every night, at ten past nine.',
   comb: 'A hive as big as a town, and a Queen with forty thousand children. The guards are very strict about the dance.',
   salt: 'The sea left four hundred years ago and forgot its things. The ground is a mirror here, and what looks back at you is not always in time.',

@@ -178,6 +178,7 @@ relic('r_regent', 'Regent\'s Crown of Thorns', 'head', 60, { def: 26, mdef: 20, 
 relic('r_grimbuck', 'The Other List', 'acc', 40, { atkp: 4, matkp: 4, critdmg: 10, luk: 5 }, 'book:5', 'Nobody has ever been crossed off it. Your name is written very neatly.');
 relic('r_windrose', 'Coat With Its Own Weather', 'cloak', 52, { def: 24, mdef: 20, movep: 6, flee: 16, hpp: 5 }, 'cloak:5', 'It billows. There does not have to be a wind.');
 relic('r_nineforty', 'Whistle of the Nine Forty', 'acc', 40, { atkp: 5, matkp: 5, movep: 5, aspdp: 3 }, 'ring:2', 'Blow it, and somewhere, something that has been waiting begins to move.');
+relic('r_crown', 'Somebody\'s Weather Vane', 'head', 13, { def: 8, atk: 9, matk: 9, luk: 2, res: { volt: 8 } }, 'helm:4', 'It points at whoever is about to be interesting.');
 relic('r_tenpast', 'Ticket to Somewhere', 'acc', 22, { movep: 6, agi: 3, vit: 3, hp: 120 }, 'ring:1', 'One way. The date is today. The date is always today.');
 relic('r_queen', 'Amber Coronet', 'head', 34, { def: 20, hpp: 6, matk: 20, atk: 20, res: { light: 12 } }, 'helm:4', 'It hums when you are about to be late.');
 relic('r_moon', 'The Other Moon', 'offhand', 44, { matk: 30, atk: 24, mdef: 16, spp: 6, res: { frost: 14 } }, 'cell:cyan', 'Quite small, close to. It is sorry about all of that.');
@@ -191,7 +192,7 @@ relic('r_doorman', 'The Right Shoes', 'boots', 74, { def: 36, movep: 13, flee: 1
 relic('r_twelve', 'The Second Hand', 'acc', 75, { aspdp: 10, castp: 10, cdp: 6, dex: 6 }, 'gear:5', 'It goes round quicker than the others, and it gets just as far.');
 relic('r_monday', 'A Clean Shirt', 'armor', 74, { def: 62, mdef: 40, hpp: 10, dmgred: 4 }, 'plate:4', 'Ironed. It will not last, but nobody will be able to say that you did not try.');
 relic('r_nevermind', 'Her Blanket', 'cloak', 78, { def: 46, mdef: 46, hpp: 10, atkp: 8, matkp: 8, hpregen: 1 }, 'cloak:0', 'She said that you might need it. She said that she was not cold any more.');
-export const BOSS_RELIC = { birthday: 'r_birthday', undertow: 'r_undertow', shush: 'r_shush', doorman: 'r_doorman', twelve: 'r_twelve', monday: 'r_monday', nevermind: 'r_nevermind',  tenpastnine: 'r_tenpast', queenbee: 'r_queen', drownedmoon: 'r_moon', fullstop: 'r_stop', quetzalcoil: 'r_coil', autopilot: 'r_autopilot', nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
+export const BOSS_RELIC = { thunderhead: 'r_crown', birthday: 'r_birthday', undertow: 'r_undertow', shush: 'r_shush', doorman: 'r_doorman', twelve: 'r_twelve', monday: 'r_monday', nevermind: 'r_nevermind',  tenpastnine: 'r_tenpast', queenbee: 'r_queen', drownedmoon: 'r_moon', fullstop: 'r_stop', quetzalcoil: 'r_coil', autopilot: 'r_autopilot', nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
 
 // ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.
 export const COSTUMES = {
@@ -217,6 +218,7 @@ export const PETS = {
   magmop: ['Magmop', { atkp: 0.55 }, 0], starwing: ['Starwing', { dropp: 1.2 }, 0], dartfrog: ['Dart Frog', { luk: 1.2 }, 0], lullsheep: ['Lullsheep', { xpp: 0.8 }, 0], plushling: ['Plushling', { hpp: 0.7, vit: 0.4 }, 0], papercrane: ['Paper Crane', { atkp: 0.4, matkp: 0.4 }, 0],
   brineprancer: ['Brine Prancer', { sp: 12, spp: 0.4 }, 0], glitchcat: ['Glitchcat', { crit: 0.5, luk: 0.6 }, 0], spambot: ['Spambot', { dropp: 1, xpp: 0.3 }, 0], snowling: ['Snowling', { mdef: 2, spp: 0.4 }, 0], giftmimic: ['Unwrapped', { dropp: 1.2, luk: 0.4 }, 0], pumpling: ['Pumpling', { hpp: 0.4, luk: 0.8 }, 0], lampghost: ['Lamplight Ghost', { matkp: 0.35, spp: 0.5 }, 0],
   kiteling: ['Loose Kite', { movep: 0.5, flee: 0.8 }, 0], balloonsquid: ['Balloon Squid', { hpp: 0.5, sp: 8 }, 0],
+  cloudlamb: ['Cloudlamb', { mdef: 2, hpp: 0.3 }, 0], puddling: ['Puddling', { hp: 30, movep: 0.4 }, 0], bowworm: ['Bowworm', { luk: 0.8, dropp: 0.6 }, 0],
   tumblebur: ['Tumblebur', { movep: 0.5, agi: 0.4 }, 0], royalgrub: ['Royal Grub', { hpp: 0.4, spp: 0.4 }, 0], quickhare: ['Quicksilver Hare', { agi: 0.6, crit: 0.4 }, 0], inkblot: ['Inkblot', { matkp: 0.4, sp: 8 }, 0], cymbalmonkey: ['Cymbal Monkey', { aspdp: 0.6, luk: 0.5 }, 0], polisher: ['Corridor Polisher', { def: 2, movep: 0.4 }, 0],
   goose: ['Goose', { atkp: 0.45, hpp: 0.3 }, 0], hen: ['Hen', { hpregen: 0.08, luk: 0.6 }, 0], cat: ['Cat', { flee: 1, crit: 0.4 }, 0], magpie: ['Magpie', { dropp: 1, luk: 0.6 }, 0],
 };
@@ -274,6 +276,7 @@ export const SHOPS = {
   kitemaker: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy', 'mnt_basket'],
   candler: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'beacon', 'stim', 'aetherore', 'staralloy', 'cos_witch'],
   noodler: ['nd_miso', 'nd_volt', 'nd_void', 'potion_l', 'potion_x', 'ether_m', 'ether_l', 'stim', 'scrubber', 'beacon', 'cos_neon'],
+  weatherman: ['potion_s', 'potion_m', 'ether_s', 'tonic', 'beacon', 'blinkchip', ...upTo(2, (i) => i.tier === 1 || i.tier === 2 && i.slot === 'weapon')],
   barkeep: ['potion_s', 'potion_m', 'ether_s', 'ether_m', 'tonic', 'stim', 'scrubber', 'blinkchip', 'beacon', 'ration', ...upTo(3, (i) => i.tier === 2 && i.slot === 'weapon')],
   veteran: ['potion_m', 'potion_l', 'ether_m', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore'],
   salter: ['potion_m', 'potion_l', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],

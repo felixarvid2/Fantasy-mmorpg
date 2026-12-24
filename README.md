@@ -69,12 +69,12 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 ![Every form: the Wakeling on top, then the ten classes with their two roads](docs/forms.png)
 
 **A world**
-- **247 kinds of monster**, 31 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
-- **34 areas and eleven guild halls**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
+- **255 kinds of monster**, 32 of them bosses that draw every attack on the ground first. Each has its own card, habits of its own in a fight, and eight-direction animation
+- **35 areas and eleven guild halls**: two cities, fields, an orchard where weather grows on trees, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 191 **tales** with 342 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 213 **tales** with 385 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
@@ -96,17 +96,21 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - **The Overdue**: every half an hour or so something enormous turns up, for everybody
 - An almanac with goals for the day and the week, and a lamp that all of it feeds
 
+**Fellows**: eight people with a tale each, who then travel with you, fight beside you, and talk to each other about it
+
+**Reactions**: two elements on the same monster set something off. There are seventeen of them to find
+
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
 
-**Comfort**: the game turns its own graphics down on a slow device, and there is a setting for less shaking and flashing.
+**Comfort**: a painted world map, keys that you can move, a gamepad, four sets of gear to change between, and advice on what suits your class. The game turns its own graphics down on a slow device, and there is a setting for less shaking and flashing.
 
 **Music**: every piece is written in code and played by [Tone.js](https://tonejs.github.io). You can play the instruments yourself, alone or in a band
 
 The game can be installed from the browser, and the solo game then works offline. Maps open in the Tiled editor, and there is a Capacitor configuration for a phone app: see [docs/APPS.md](docs/APPS.md).
 
-Controls: click or WASD to move, click a monster to attack, `Space` nearest target, `1`-`9` and `Q E R F G X C T Y` hotbar, `Z` pick up or talk, `V` sit, `Enter` chat, `F2` photo mode. In the quest log, **Show me the way** points an arrow at the next step. The menu lists the rest.
+Controls: click or WASD to move, click a monster to attack, `Space` nearest target, `1`-`9` and `Q E R F G X C T Y` hotbar, `Z` pick up or talk, `V` sit, `Enter` chat, `F2` photo mode. In the quest log, **Show me the way** points an arrow at the next step. With a gamepad: left stick to walk, right stick to pick a target, and the menu shows the rest. Every key can be moved in the menu.
 
 ## How it is built
 
@@ -131,7 +135,7 @@ Every sprite is sculpted and rendered in code with [PixelForge](https://github.c
 cd art
 pip install -r requirements.txt
 python heroes.py && python headgear.py && python mounts.py && python folk.py && python props.py && python terrain.py && python icons.py
-for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk; do python $book.py; done
+for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk fellows weather; do python $book.py; done
 node ../tools/unique-art.js && python icons.py
 ```
 
