@@ -13,9 +13,10 @@ import { Fauna } from './fauna.js';
 import { Steps } from './steps.js';
 import { drawKite } from './glide.js';
 import { Folk } from './folk.js';
+import { drawRide } from './ride.js';
 
 const CW = 256, CH = 128, TAU = Math.PI * 2;
-const NONE = new Set(), HARDS = new Set(['deck', 'deckrust', 'flag', 'plaza', 'chrome', 'grate', 'voidtile', 'marble', 'brickf', 'boards', 'asphalt', 'tilework', 'mosaic', 'keepstone'].map((n) => TERRAIN.indexOf(n)));
+const NONE = new Set(), HARDS = new Set(['deck', 'deckrust', 'flag', 'plaza', 'chrome', 'grate', 'voidtile', 'marble', 'brickf', 'boards', 'asphalt', 'tilework', 'mosaic', 'keepstone', 'carpet', 'coachroof'].map((n) => TERRAIN.indexOf(n)));
 const GRASSY = new Set(['meadow', 'moss', 'rustgrass', 'bog', 'azure', 'litter', 'gloamgrass', 'skygrass'].map((n) => TERRAIN.indexOf(n)));
 // light sources: [colour, radius, height, only at night]
 const GLOW = {
@@ -31,13 +32,14 @@ const GLOW = {
   is_house: ['#ffc060', 120, 40, 1], is_house2: ['#ffc060', 120, 40, 1], is_balloon: ['#ffb050', 110, 60, 1], is_balloon2: ['#ffb050', 110, 60, 1], is_mill: ['#7fe8ff', 60, 60, 1], is_post: ['#ffc060', 40, 26, 1], is_hulk: ['#ffb050', 80, 40, 1], f_gust: ['#7fe8ff', 80, 0],
   wall_c1: ['#7fe8ff', 60, 40], wall_c2: ['#ffd890', 60, 44], pipes: ['#8fe0ff', 90, 60], bell: ['#ffe090', 60, 40], kelp: ['#7dffc4', 26, 20], kelp_b: ['#b0a0ff', 28, 20], seaarch: ['#7fe8ff', 80, 50], shell_a: ['#ffc8e8', 34, 10], wall_k2: ['#ffb050', 80, 44], ped_a: ['#ffc870', 60, 30, 1], ped_b: ['#ffc870', 60, 30, 1], ped_c: ['#ffc870', 60, 30, 1], ped_d: ['#ffc870', 60, 30, 1],
 };
-const TALL = new Set(('yl_tree yl_house yl_house2 yl_pine yl_pine2 tree_a tree_b tree_c rust_a rust_b pine_a pine_b shroom_a shroom_b house_a house_b house_c house_d house_e tower_a tower_b lighthouse observatory greenhouse airship clock arch statue obelisk obelisk_v monolith stall_a stall_b hull wall_a wall_b wall_c wall_v wall_r wall_r2 wall_r3 wall_g wall_g2 wall_g3 wall_d wall_d2 wreck shipwreck spire cry_big tent core pillar pillar_v dead palm palm_b jungle_a jungle_b blossom_a blossom_b dream_a door_a door_b stairs tank tank_v rack gears antenna wall_n wall_n2 wall_n3 wall_c1 wall_c2 wall_c3 wall_k wall_k2 wall_k3 sign_r sign_c sign_l billboard noodles cablepole pipes bell seaarch vend_a vend_b vend_c kelp kelp_b gl_house gl_house2 gl_house3 gl_mill gl_chapel gl_tree gl_tree2 gl_tree3 is_tree is_tree2 is_house is_house2 is_balloon is_balloon2 is_mill is_crag2 is_pin is_hulk').split(' '));
+const TALL = new Set(('yl_tree yl_house yl_house2 yl_pine yl_pine2 tree_a tree_b tree_c rust_a rust_b pine_a pine_b shroom_a shroom_b house_a house_b house_c house_d house_e tower_a tower_b lighthouse observatory greenhouse airship clock arch statue obelisk obelisk_v monolith stall_a stall_b hull wall_a wall_b wall_c wall_v wall_r wall_r2 wall_r3 wall_g wall_g2 wall_g3 wall_d wall_d2 wreck shipwreck spire cry_big tent core pillar pillar_v dead palm palm_b jungle_a jungle_b blossom_a blossom_b dream_a door_a door_b stairs tank tank_v rack gears antenna wall_n wall_n2 wall_n3 wall_c1 wall_c2 wall_c3 wall_k wall_k2 wall_k3 sign_r sign_c sign_l billboard noodles cablepole pipes bell seaarch vend_a vend_b vend_c kelp kelp_b gl_house gl_house2 gl_house3 gl_mill gl_chapel gl_tree gl_tree2 gl_tree3 is_tree is_tree2 is_house is_house2 is_balloon is_balloon2 is_mill is_crag2 is_pin is_hulk ex_wall ex_wallp ex_wallr ex_end ex_endd ex_shelf ex_bunk ex_heap ex_clock ex_sign').split(' '));
 const SWAY = { tree_a: 1, tree_b: 1, tree_c: 1, rust_a: 1, rust_b: 1, pine_a: 0.7, pine_b: 0.7, palm: 1.4, palm_b: 1.4, jungle_a: 0.6, jungle_b: 0.6, blossom_a: 1.1, blossom_b: 1.1, dream_a: 1.2, dead: 0.5, gl_tree: 0.6, gl_tree2: 0.4, gl_tree3: 0.6, grass_a: 7, grass_b: 7, reed: 8, dry: 7, flower_c: 5, flower_r: 5, flower_v: 5, fern: 4, fern_g: 4, bigleaf: 3, bush_a: 1.6, bush_b: 1.6, herb_a: 4, herb_b: 4, herb_c: 4, banner: 1.5, kelp: 2.4, is_tree: 1.2, is_tree2: 1.3, is_flags: 0.7, is_balloon: 0.35, is_balloon2: 0.35, is_sock: 0.8, kelp_b: 2.4, coral_a: 0.5 };
 // how land meets each liquid: cliff height in px, cliff colours top to bottom, foam colour, whether it mirrors
 const SHORE = {
   water: [9, [140, 104, 74], [70, 52, 58], '255,255,255', 1], swamp: [6, [92, 84, 52], [44, 46, 40], '190,230,150', 1], lava: [15, [92, 66, 62], [150, 44, 26], '255,214,120', 0], coolant: [10, [120, 128, 150], [50, 64, 92], '220,255,250', 1],
   void: [44, [112, 88, 150], [34, 20, 66], '200,140,255', 0], sea: [10, [190, 160, 112], [98, 82, 80], '255,255,255', 1], clouds: [58, [176, 164, 172], [96, 104, 150], '255,255,255', 0],
 };
+const TRAIN = [20, [58, 48, 72], [16, 12, 30], '0,0,0', 0]; // the frame under a carriage
 const vn = (x, y, s) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; return (hash(a, b, s) * (1 - u) + hash(a + 1, b, s) * u) * (1 - v) + (hash(a, b + 1, s) * (1 - u) + hash(a + 1, b + 1, s) * u) * v; };
 
 const nodeName = (s, e) => (e && e.hf ? piece(e.fg ? `st:${e.fg}` : s)[0] :  (s === 'fish' ? 'Fishing spot' : ITEMS[NODES[s][0]].name.replace(/ Ore$/, ' vein')));
@@ -54,7 +56,7 @@ export class Renderer {
     this.cv.style.width = `${(this.W * this.z) / dpr}px`; this.cv.style.height = `${(this.H * this.z) / dpr}px`; this.cssW = w; this.cssH = h;
   }
   setMap(m) {
-    this.m = m; this.chunks.clear(); this.fx.clear(); this.nums = []; this.air = []; this.snapCam = true; const D = m.def; this.liq = LIQUIDS.indexOf(D.sea || (D.kind === 'dungeon' || D.kind === 'city' ? 'void' : D.kind === 'arena' ? 'lava' : D.edge || (D.liquid ? D.liquid[0] : 'water'))); this.shore = SHORE[LIQUIDS[this.liq]];
+    this.m = m; this.chunks.clear(); this.fx.clear(); this.nums = []; this.air = []; this.snapCam = true; const D = m.def; this.liq = LIQUIDS.indexOf(D.sea || (D.kind === 'dungeon' || D.kind === 'city' ? 'void' : D.kind === 'arena' ? 'lava' : D.edge || (D.liquid ? D.liquid[0] : 'water'))); this.shore = D.ride != null ? TRAIN : SHORE[LIQUIDS[this.liq]];
     this.grid = new Map(); for (const p of m.props) { const k = ((p.y / 6) | 0) * 100 + ((p.x / 6) | 0); (this.grid.get(k) || this.grid.set(k, []).get(k)).push(p); } this.mini = null; this.wetAt = (x, y) => { const n = m.n; for (let i = 0; i < 4; i++) for (const [a, b] of [[i, i], [i, i + 1], [i + 1, i]]) { const X = (x + a) | 0, Y = (y + b) | 0; if (X >= 0 && Y >= 0 && X < n && Y < n && m.g[Y * n + X] >= LIQ0) return true; } return false; }; for (const p of m.props) { p.wet = this.wetAt(p.x, p.y); p.a = 1; }
   }
   toScreen(x, y, z = 0) { const [a, b] = iso(x, y); return [(a - this.cx) * this.k, (b - this.cy - z) * this.k]; } // css px
@@ -104,8 +106,8 @@ export class Renderer {
     const g = this.g, L = A.liq, N = A.ter.frames || 4, fr = Math.floor(this.t * 7) % N, drift = this.liq === 6 ? this.t * 6 : 0; const ox = (((this.cx + drift) % 256) + 256) % 256, oy = ((this.cy % 128) + 128) % 128; const x0 = Math.floor(this.cx / CW), y0 = Math.floor(this.cy / CH), x1 = Math.floor((this.cx + this.W) / CW), y1 = Math.floor((this.cy + this.H) / CH);
     this.budget = this.snapCam ? 99 : 2; const cs = []; let wet = !this.chunks.size; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = this.chunk(x, y); if (c) { cs.push([c, x * CW - this.cx, y * CH - this.cy]); wet = wet || c.wet; } else wet = true; }
     if (wet) {
-      if (this.liq === 6 && A.props.cl_a) this.cloudsea(g); else for (let y = -oy; y < this.H; y += 128) for (let x = -ox; x < this.W; x += 256) g.drawImage(L, fr * 256, this.liq * 128, 256, 128, x, y, 256, 128);
-      if (this.liq === 4 && !['dungeon', 'city'].includes(this.m.def.kind)) this.stars(g);
+      if (this.m.def.ride != null) drawRide(this, g, A); else if (this.liq === 6 && A.props.cl_a) this.cloudsea(g); else for (let y = -oy; y < this.H; y += 128) for (let x = -ox; x < this.W; x += 256) g.drawImage(L, fr * 256, this.liq * 128, 256, 128, x, y, 256, 128);
+      if (this.liq === 4 && this.m.def.ride == null && !['dungeon', 'city'].includes(this.m.def.kind)) this.stars(g);
       if (this.shore[4] && this.hq) this.mirror(list);
     }
     for (const [c, x, y] of cs) g.drawImage(c.cv, x, y);

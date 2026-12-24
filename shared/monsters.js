@@ -162,6 +162,15 @@ const M = {
   thunderdrum: ['Thunderdrum', 51, 'spirit', 'volt', 'M', { ag: 1, rg: 4, mg: 1, atk: 1.25, hp: 1.3, spd: 0.8, st: ['stun', 0.1, 1.2] }, ['armor', { mdef: 14, res: { volt: 14 } }]],
   draganchor: ['Loose Anchor', 52, 'golem', 'terra', 'L', { hp: 2, def: 2.4, spd: 0.7, atk: 1.4, xp: 1.7 }, ['armor', { def: 15, vit: 4 }]],
   windrose: ['Old Mother Windrose', 55, 'beast', 'neutral', 'L', { boss: 1, fly: 1, hp: 33, atk: 1.65, def: 2.4, spd: 0.9, rg: 3, xp: 41, slam: { every: 5.2, r: 4.6, mult: 2.05, el: 'neutral' }, adds: ['kiteling', 5] }, ['cloak', { movep: 8, flee: 14, hpp: 5 }]],
+  // The Nine Forty
+  trunkmimic: ['Lost Luggage', 30, 'beast', 'neutral', 'M', { ag: 1, atk: 1.3, spd: 1.2, hp: 1.1 }, ['accessory', { dropp: 3, hp: 60 }]],
+  teatrolley: ['Runaway Trolley', 31, 'machine', 'fire', 'M', { ag: 1, as: 1, spd: 1.35, atk: 1.15, st: ['burn', 0.15, 4] }, ['boots', { movep: 3, hpregen: 0.2 }]],
+  umbrellabat: ['Forgotten Umbrella', 32, 'spirit', 'frost', 'M', { fly: 1, ag: 1, spd: 1.4, hp: 0.85 }, ['cloak', { flee: 7, res: { fire: 6 } }]],
+  ticketpunch: ['Ticket Punch', 33, 'machine', 'neutral', 'S', { ag: 1, as: 1, spd: 1.4, hp: 0.8, atk: 1.15 }, ['weapon', { crit: 4, critdmg: 4 }]],
+  signaleye: ['Stop Signal', 34, 'machine', 'light', 'M', { ag: 1, rg: 6, mg: 1, spd: 0.8, hp: 1.1, st: ['stun', 0.08, 1] }, ['head', { mdef: 8, hit: 5 }]],
+  nightrider: ['Sleepless Passenger', 35, 'undead', 'void', 'M', { ag: 1, as: 1, atk: 1.2, hp: 1.15 }, ['armor', { sp: 40, castp: 1 }]],
+  inspector: ['The Inspector', 37, 'undead', 'neutral', 'M', { ag: 1, atk: 1.35, def: 1.7, hp: 1.4, xp: 1.4 }, ['weapon', { atk: 14, vs: { undead: 10, humanoid: 5 } }]],
+  nineforty: ['The Nine Forty', 40, 'machine', 'fire', 'L', { boss: 1, hp: 32, atk: 1.55, def: 2.3, spd: 0.9, rg: 3, xp: 38, slam: { every: 6, r: 4, mult: 1.9, el: 'fire' }, adds: ['ticketpunch', 3] }, ['armor', { atkp: 3, matkp: 3, movep: 3 }]],
   // Lanternfall
   snowling: ['Snowling', 32, 'spirit', 'frost', 'M', { spd: 1.05, st: ['freeze', 0.12, 1.5] }, ['armor', { res: { frost: 8 }, hp: 60 }]],
   bauble: ['Bauble', 33, 'spirit', 'light', 'S', { spd: 1.35, hp: 0.85, ag: 1 }, ['accessory', { luk: 3, flee: 5 }]],

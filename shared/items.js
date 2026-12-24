@@ -169,7 +169,8 @@ for (const [id, R] of Object.entries(RELICS)) add(id, { name: R.name, kind: 'gea
 relic('r_regent', 'Regent\'s Crown of Thorns', 'head', 60, { def: 26, mdef: 20, atkp: 6, matkp: 6, hpp: 5, res: { fire: 12 } }, 'helm:7', 'It fits everybody. That is the worrying part.');
 relic('r_grimbuck', 'The Other List', 'acc', 40, { atkp: 4, matkp: 4, critdmg: 10, luk: 5 }, 'book:5', 'Nobody has ever been crossed off it. Your name is written very neatly.');
 relic('r_windrose', 'Coat With Its Own Weather', 'cloak', 52, { def: 24, mdef: 20, movep: 6, flee: 16, hpp: 5 }, 'cloak:5', 'It billows. There does not have to be a wind.');
-export const BOSS_RELIC = { bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
+relic('r_nineforty', 'Whistle of the Nine Forty', 'acc', 40, { atkp: 5, matkp: 5, movep: 5, aspdp: 3 }, 'ring:2', 'Blow it, and somewhere, something that has been waiting begins to move.');
+export const BOSS_RELIC = { nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
 
 // ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.
 export const COSTUMES = {
@@ -180,12 +181,13 @@ export const COSTUMES = {
   devil: ['Imp Horns', 0, { atk: 5 }, 'spire'], halo: ['Borrowed Halo', 0, { mdef: 4 }, 'spire'], crown: ['Paper Crown', 0, { hpp: 1 }, 'spire'], starhat: ['Star Tiara', 0, { matkp: 1, atkp: 1 }, 'spire'], visor: ['Void Diver Helm', 0, { def: 4, mdef: 4 }, 'spire'],
   jester: ['Jester\'s Bells', 0, { crit: 2 }, 'boss'], ram: ['Lull Horns', 0, { hp: 150 }, 'boss'], moth: ['Lumora\'s Feelers', 0, { sp: 40 }, 'boss'], fin: ['Tidemaw Fin', 0, { agi: 2 }, 'boss'], antler: ['Rootfather Antlers', 0, { vit: 2 }, 'boss'], moon: ['Pet Moon', 0, { castp: 2 }, 'boss'],
   mask: ['Chorister\'s Veil', 0, { sp: 40 }, 'boss'], neko: ['Lucky Cat Mask', 0, { luk: 3 }, 'boss'], pumpkin: ['Pumpkin Head', 0, { hp: 120, luk: 1 }, 'boss'], festive: ['Lanternfall Cap', 12000, { hp: 60, sp: 15 }, 'toymaker'], pudding: ['Steaming Pudding', 0, { hpp: 1, luk: 1 }, 'boss'], witch: ['Candler\'s Pointed Hat', 32000, { matkp: 1 }, 'candler'], neon: ['Neon Mohawk', 26000, { aspdp: 1 }, 'noodler'], crownk: ['Keepholder\'s Crown', 0, { hpp: 1, spp: 1 }, 'keep'],
+  loco: ['Branch Line', 0, { movep: 1, hp: 60 }, 'boss'], railcap: ['Guard\'s Cap', 0, { hpp: 1 }, 'express'],
   whale: ['Very Small Sky Whale', 0, { hp: 80, flee: 3 }, 'boss'],
   goldbug: ['Gold Bug', 0, { dropp: 2 }, 'chart'], dawn: ['First Light', 0, { xpp: 5 }, 'rebirth'], jockey: ['Racing Silks Cap', 0, { movep: 2 }, 'derby'],
   laurel: ['Laurels of the First Hundred', 0, { luk: 2 }, 'feat'], plushie: ['Plush Passenger', 0, { hp: 100 }, 'feat'], cat2: ['Hollow Cat Ears', 0, { agi: 2 }, 'feat'],
 };
 for (const [k, [name, price, mods, from]] of Object.entries(COSTUMES)) add(`cos_${k}`, { name, kind: 'gear', slot: 'costume', look: k, tier: 0, lvl: 1, price: price || 8000, mods, cards: 0, unique: true, from, icon: `hat:${k}`, desc: 'A costume. It shows over whatever you wear.' });
-export const BOSS_COSTUME = { tidemaw: 'cos_fin', lumora: 'cos_moth', orrery: 'cos_cogs', rootfather: 'cos_antler', oneiros: 'cos_moon', nhalzur: 'cos_cat2', dreamjester: 'cos_jester', lullsheep: 'cos_ram', basso: 'cos_mask', manekitron: 'cos_neko', pumpkinregent: 'cos_pumpkin', grimbuck: 'cos_pudding', windrose: 'cos_whale' };
+export const BOSS_COSTUME = { nineforty: 'cos_loco', tidemaw: 'cos_fin', lumora: 'cos_moth', orrery: 'cos_cogs', rootfather: 'cos_antler', oneiros: 'cos_moon', nhalzur: 'cos_cat2', dreamjester: 'cos_jester', lullsheep: 'cos_ram', basso: 'cos_mask', manekitron: 'cos_neko', pumpkinregent: 'cos_pumpkin', grimbuck: 'cos_pudding', windrose: 'cos_whale' };
 
 // ---- companions: a hatched egg follows its owner and shares a gift that grows with the bond
 export const PETS = {

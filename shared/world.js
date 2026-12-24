@@ -209,7 +209,7 @@ export class World {
   hurt(a, b, d, show = false) {
     if (b.dead || b.hp <= 0 || b.glide) return;
     if (b.low && (b.ward || b.hp - d < b.low)) { d = b.ward ? 0 : Math.max(0, b.hp - b.low); b.z.near(b, { t: 'hp', i: b.id, hp: Math.ceil(b.hp - d) }); } // the big one of a scene, between rounds
-    b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
+    if (b.soft) d = Math.round(d * 1.6); b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
     if (show) b.z.near(b, { t: 'dmg', a: 0, b: b.id, d: [d], c: 0, el: 'neutral', k: 'dot', hp: Math.max(0, Math.ceil(b.hp)) });
     if (b.st && b.st.freeze && !show && Math.random() < 0.35) this.cure(b, 'freeze');
     if (b.k === 'm') {

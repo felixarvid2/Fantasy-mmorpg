@@ -5,7 +5,7 @@ import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
 import { QUESTS } from './quests.js';
-import { tallies } from './systems.js';
+import { tallies, count, rank } from './systems.js';
 import { openTable, closeTable, liveNines, rivalDeck } from './nines.js';
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => +v.toFixed(2);
@@ -31,6 +31,7 @@ class Actor {
 
 export class Stage {
   constructor(w, hero, id, quest) {
+    this.opt = 0;
     this.w = w; this.id = id; this.T = TALES[id]; this.quest = quest; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(75, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
     this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); this.z.stage = this; const base = this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
   }
@@ -61,11 +62,14 @@ export class Stage {
     const q = this.wait; if (!q) return; let v = null; if (q.done) v = q.done(now); if (v == null && q.until && now >= q.until) v = q.late ?? false; if (v != null) this.pull(v);
   }
   pull(v) {
-    const w = this.wait; if (w && w.k && (w.kind === 'line' || w.kind === 'ask') && this.z && this.z.players.size > 1) this.send({ t: 'sc', a: 'lx', k: w.k }); // read by one, gone for all
+    const w = this.wait; if (w && w.k && (w.kind === 'line' || w.kind === 'ask') && this.z) this.send({ t: 'sc', a: 'lx', k: w.k }); // read by one, gone for all
     while (this.gen && !this.over) { const n = this.gen.next(v); if (n.done) { if (!this.closed && !this.over) this.finish(this.ending || this.T.ends[0][0]); return; } v = undefined; const q = n.value; if (!q) continue; this.wait = q; if (q.begin) q.begin(); return; }
   }
   later(sec, f) { this.z.later.push({ t: this.w.now + sec, f: () => { if (!this.closed && !this.over) f(); } }); }
+  tally(p, k, n, set) { count(p, k, n, set); }
+  rank(k, v) { rank(this.w, k, this.hero, v); }
   fell(p) { // somebody dropped
+    if (this.rescue && this.rescue(p)) return;
     if (p === this.hero) this.fail(p.lastWords || 'You fell.'); else this.later(5, () => { if (p.z === this.z && p.dead) p.rise(0.6); });
   }
   fail(why = 'Not like this.') { if (this.over || this.closed) return; this.fails++; this.cut(true); this.send({ t: 'sc', a: 'fade', to: 1, ms: 900, m: why, sub: this.cp ? 'Back to the last quiet moment' : 'Once more, from the beginning' }); this.over = this.w.now + 2.8; this.after = () => { this.start(); this.send({ t: 'sc', a: 'fade', to: 0, ms: 700 }); }; }
@@ -113,8 +117,8 @@ export class Stage {
   carry(k) { this.hero.carry = k || ''; this.w.halt(this.hero); this.near(this.hero, { t: 'sc', a: 'carry', i: this.hero.id, k: k || '' }); }
   morph(mob, meek = !!mob) { const h = this.hero; h.morph = mob; h.meek = meek; this.near(h, { t: 'sc', a: 'morph', i: h.id, m: mob }); this.fx('poof', h.x, h.y); } // the hero, wearing somebody else
   boost(v) { const h = this.hero; if ((h.boost || 1) === v) return; h.boost = v; if (h.path) this.near(h, { t: 'mv', i: h.id, x: r2(h.x), y: r2(h.y), p: h.path, v: r2(this.w.speedOf(h)) }); }
-  wage(k = 1) { // small daily pay for a tale that is new every day
-    const p = this.hero, d = Math.floor(Date.now() / 864e5), x = (p.c.x2.wage = p.c.x2.wage || {}); if (x[this.id] === d) { p.note('You have been paid for today. The rest was for love.', 'info'); return false; } x[this.id] = d; const l = p.c.level; p.gain(l * l * 24 * k * this.w.xpRate, l * l * 18 * k * this.w.xpRate); p.c.cr += Math.round(l * 60 * k); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.bag(); return true;
+  wage(k = 1, p = this.hero) { // small daily pay for a tale that is new every day
+    const d = Math.floor(Date.now() / 864e5), x = (p.c.x2.wage = p.c.x2.wage || {}); if (x[this.id] === d) { p.note('You have been paid for today. The rest was for love.', 'info'); return false; } x[this.id] = d; const l = p.c.level; p.gain(l * l * 24 * k * this.w.xpRate, l * l * 18 * k * this.w.xpRate); p.c.cr += Math.round(l * 60 * k); p.give({ id: 'seal', n: 3 }); p.send({ t: 'got', it: 'seal', n: 3 }); p.bag(); return true;
   }
   loop(f) { this.loops.add(f); return f; }
   unloop(f) { this.loops.delete(f); }
@@ -166,10 +170,10 @@ function reward(p, S, E, lead) {
 }
 
 // ---- how a tale begins
-export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (!T.job && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
-export function beginTale(p, id) {
+export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (T.train && p.c.level >= T.lv) || (!T.job && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
+export function beginTale(p, id, opt = 0) {
   const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); const sp = T.spot, here = sp && sp[0] === p.z.map && Math.hypot(sp[1] + 0.5 - p.x, sp[2] + 0.5 - p.y) < 3; if (!here && w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
-  const folk = [p]; if (p.party && p.party.lead === p && !T.alone) for (const q of p.party.m) if (q !== p && q.z === p.z && !q.dead && !q.trade && !q.shop && D2(p, q) < 14) folk.push(q); const S = new Stage(w, p, id); S.open(folk); return S;
+  const folk = [p]; if (p.party && p.party.lead === p && !T.alone) for (const q of p.party.m) if (q !== p && q.z === p.z && !q.dead && !q.trade && !q.shop && D2(p, q) < 14) folk.push(q); const S = new Stage(w, p, id); S.opt = opt; S.open(folk); return S;
 }
 // quests that begin at a place in the world: walk there and you are asked
 export function taleSpots(p, now) { p.calm = false; if (p.z.inst || p.lock || p.dead) return; for (const q in p.c.quests) { const Q = has(QUESTS, q) ? QUESTS[q] : null, id = Q && Q.goals[0].scene; if (!id || p.c.quests[q][0]) continue; const s = TALES[id].spot; if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 5.5) p.calm = true; /* nothing picks a fight next to a waiting scene */ if (s && s[0] === p.z.map && Math.hypot(s[1] + 0.5 - p.x, s[2] + 0.5 - p.y) < 2.2) { if (p.spotAt !== id) { p.spotAt = id; p.send({ t: 'sc', a: 'offer', id }); } return; } } p.spotAt = ''; }
@@ -177,7 +181,7 @@ export function taleSpots(p, now) { p.calm = false; if (p.z.inst || p.lock || p.
 const S0 = (N, p, e) => N.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y));
 export const STAGE_OPS = {
   scene(p, m) {
-    if (m.a === 'prologue') { const c = p.c; if (c.level === 1 && !c.done.length && !Object.keys(c.quests).length) { c.quests.p0 = [0]; if (!beginTale(p, 'p0')) delete c.quests.p0; } return; } if (m.a === 'start') return void beginTale(p, m.id); const N = p.z && p.z.happen; if (N && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (e.k !== 'n' && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S0(N, p, e); } N.w.halt(p); return e.on(p); } const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
+    if (m.a === 'prologue') { const c = p.c; if (c.level === 1 && !c.done.length && !Object.keys(c.quests).length) { c.quests.p0 = [0]; if (!beginTale(p, 'p0')) delete c.quests.p0; } return; } if (m.a === 'start') return void beginTale(p, m.id, Number.isInteger(m.n) ? m.n : 0); const N = p.z && p.z.happen; if (N && m.a === 'use') { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on || p.dead || p.lock) return; if (e.k !== 'n' && D2(p, e) > 2.6) { p.tgt = null; p.intent = null; return S0(N, p, e); } N.w.halt(p); return e.on(p); } const S = p.z && p.z.stage; if (!S) return; if (m.a === 'quit') { if (p === S.hero) return S.close(); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.lock = false; p.stageBack = null; p.enter(b.map, b.x, b.y); return; }
     if (p !== S.hero && S.T.coop && m.a === 'use' && !p.lock && !p.dead) { const e = p.z.ents.get(m.id); if (!e || !e.use || !e.on) return; if (!e.far && D2(p, e) > 2.6) return S.w.walk(p, findPath(p.z.m, p.x, p.y, e.x, e.y)); return e.on(e, p); }
     if (p !== S.hero) return; const q = S.wait; if (m.a === 'done' && S.over && S.after && S.w.now < S.over - 60) { S.over = S.w.now; return; } if (S.over || !q) return;
     if (m.a === 'next' && q.kind === 'line' && m.k === q.k) S.pull(true); else if (m.a === 'perf' && q.kind === 'perf' && m.k === q.k) S.pull(clamp(Math.round(+m.n) || 0, 0, 100)); else if (m.a === 'pick' && q.kind === 'ask' && m.k === q.k && Number.isInteger(m.n) && m.n >= 0 && m.n < q.o.length) S.pull(m.n);

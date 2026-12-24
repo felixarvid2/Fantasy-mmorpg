@@ -43,6 +43,7 @@ export const SONGS = {
   reunion: s('Everybody Comes', 100, 65, MAJ, { lead: 'violin', lead2: 'flute', pad: 'strings', comp: 'guitar', style: 'strum', bass: 'round', drums: 'folk' }, ['15641564', '3-4-5-A-|7--5-2--|3-5-6-A-|6--4----|3-4-5-A-|B--A-7--|C-A-6-3-|4-6-5-4-'], ['45364511', 'A--B-C-A|B--7-5--|7-5-7-B-|A--6-3--|4-6-A-C-|B-A-7-2-|1-3-5-A-|A-------']),
   isles: s('Let Go of the String', 108, 64, LYD, { lead: 'whistle', lead2: 'accordion', pad: 'strings', comp: 'harp', style: 'arp', bass: 'round', drums: 'folk' }, ['12156251', '1-5---6-|7-6-4-2-|3-5---A-|B-A-7-5-|A--6-A-C|B---6---|A-6-4-2-|3-5-----'], ['65126325', 'C-E-C-A-|B---7-5-|A-C---E-|D---B-6-|C--A-6--|7-5-3---|4-6-A-B-|D---B---']),
   derby: s('They Are Off', 168, 62, MAJ, { lead: 'trumpet', lead2: 'accordion', pad: 'strings', comp: 'guitar', style: 'oom', bass: 'upright', drums: 'folk' }, ['11451145', '1.355.35|A.5.3.5.|6.646.4.|5.424.2.|1.355.35|A.B.C.A.|6.A.7.5.|1---1.g.'], ['44115525', '6.A.C.A.|6-4-6-A-|5.3.5.A.|5---3.1.|2.4.5.7.|B-7-5-4-|2.4.6.4.|5-6-7---']),
+  express: s('Nine Forty', 152, 57, DOR, { lead: 'reed', lead2: 'accordion', pad: 'strings', comp: 'pizz', style: 'pulse', bass: 'upright', drums: 'train' }, ['11441151', '1.1.5.5.|6-5-3---|4.4.6.6.|A-6-4---|1.3.5.A.|C-B-A-5-|7.5.2.5.|1---1.g.'], ['66447755', 'C-A-6---|A-6-3---|6.A.C.A.|B-A-6---|7.B.D.B.|A-7-5---|5.6.7.A.|B-7-5---']),
   duel: s('Two Paces', 92, 52, DOR, { lead: 'whistle', lead2: 'surf', pad: 'drone', comp: 'guitar', style: 'sparse', bass: 'upright', drums: 'hand' }, ['17171471', '5-----A-|7---4---|5---3-1-|2-------|5-----C-|A---6---|7-4-2-g-|1-------'], ['47114755', 'A-6-4-6-|B-7-4-7-|C---A-5-|5-------|A-C---A-|B-D---B-|7-5-7-B-|5-------']),
 };
 SONGS.haven = SONGS.town;
@@ -87,7 +88,7 @@ function accompany(S, add, t, per, C, low, b, full, end) {
 }
 // k kick, s snare, h hat, o open hat, t tom, w wood, c crash, b bells, r shaker, a anvil, x clap. One character is an eighth, a capital is loud.
 const BEAT = {
-  folk: ['k...k...', '..r...r.', 'r.rrr.rr'], soft: ['k.......', '....r...'], hand: ['T..t..t.', '..w..w.w', 'r.r.r.r.'], drip: ['w.....w.', '...w....'], metal: ['K..k..k.', '....a...', 'h.hhh.hh'], anvil: ['K..kK...', '..A...Aa', 'r.r.r.r.'], tribal: ['T.tT.tt.', 'r.r.r.r.', '..w...w.'], battle: ['K.kkK.k.', '..S...S.', 'hhhhhhhh', 't.....tt'], march: ['K...K...', 's.ssS.ss', '....x...'], bones: ['k.....', '..w.w.'], shaker: ['k..kk...', 'r.rRr.rR', '..x...x.'],
+  train: ['k..kk..k', 'r.rrr.rr', '....b...'], folk: ['k...k...', '..r...r.', 'r.rrr.rr'], soft: ['k.......', '....r...'], hand: ['T..t..t.', '..w..w.w', 'r.r.r.r.'], drip: ['w.....w.', '...w....'], metal: ['K..k..k.', '....a...', 'h.hhh.hh'], anvil: ['K..kK...', '..A...Aa', 'r.r.r.r.'], tribal: ['T.tT.tt.', 'r.r.r.r.', '..w...w.'], battle: ['K.kkK.k.', '..S...S.', 'hhhhhhhh', 't.....tt'], march: ['K...K...', 's.ssS.ss', '....x...'], bones: ['k.....', '..w.w.'], shaker: ['k..kk...', 'r.rRr.rR', '..x...x.'],
   house: ['K.K.K.K.', '..X...X.', '.o.o.o.o', 'hhhhhhhh'], clock: ['w.W.w.W.', 'k...k...', '......r.'], sleigh: ['b.b.b.b.', 'k...k...', '.b.b.bbb'], rock: ['K..kK.k.', '..S...S.', 'hhhhhhhh'], brush: ['k.......', '..r..rr.', 'h..hh..h'], brush3: ['k.....', '..r.r.'], none: [],
 };
 export const FIGHT = ['K..kK.k.', '..s...S.', 'rRrRrRrR', 'T..t..tt'];

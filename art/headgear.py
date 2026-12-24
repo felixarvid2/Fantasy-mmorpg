@@ -355,7 +355,32 @@ def hat(m, n):
             m.sphere((0.33, 0.44, 0.07 * s), 0.022, "gold")
             for a in (-0.12, 0.0, 0.11):
                 m.capsule((a, 0.24, 0.1 * s), (a + 0.03, 0.17, 0.25 * s), 0.018, None, "dark")
-    elif n == "whale":                                   # a very small sky whale goldbug that has decided this is its island
+    elif n == "railcap":                                 # the guard's cap: flat on top, brass on the front, peak like a small shelf
+        m.cyl((-0.01, 0.2, 0), (-0.02, 0.33, 0), 0.235, "rose", r2=0.27)
+        m.cyl((-0.02, 0.33, 0), (-0.03, 0.365, 0), 0.28, "rose", r2=0.25)
+        m.torus((-0.01, 0.215, 0), 0.24, 0.026, "navy")
+        m.torus((-0.02, 0.335, 0), 0.272, 0.014, "gold")
+        m.ellipsoid((0.25, 0.19, 0), (0.15, 0.022, 0.17), "dark")
+        m.sphere((0.235, 0.285, 0), 0.05, "gold")
+        for s in (-1, 1):
+            m.ellipsoid((0.225, 0.29, 0.075 * s), (0.02, 0.022, 0.045), "gold")
+    elif n == "loco":                                    # a branch line, running round one head, stopping nowhere
+        m.torus((-0.02, 0.23, 0), 0.265, 0.02, "steel")
+        m.torus((-0.02, 0.23, 0), 0.215, 0.016, "steel")
+        for q in range(12):
+            a = q * math.pi / 6
+            m.capsule((-0.02 + 0.2 * math.cos(a), 0.215, 0.2 * math.sin(a)), (-0.02 + 0.29 * math.cos(a), 0.215, 0.29 * math.sin(a)), 0.016, None, "wood")
+        m.capsule((0.12, 0.35, 0.12), (0.2, 0.35, -0.08), 0.075, None, "moss")
+        m.sphere((0.215, 0.35, -0.115), 0.066, "gold")
+        m.sphere((0.235, 0.36, -0.16), 0.026, "amber")
+        m.box((0.07, 0.39, 0.2), (0.065, 0.095, 0.065), "rose", r=0.015)
+        m.box((0.07, 0.49, 0.2), (0.085, 0.016, 0.085), "dark", r=0.01)
+        m.capsule((0.185, 0.42, -0.05), (0.185, 0.5, -0.05), 0.026, 0.036, "dark")
+        for q, (x, y, z, r) in enumerate(((0.17, 0.55, 0.0, 0.05), (0.13, 0.6, 0.06, 0.06), (0.06, 0.64, 0.1, 0.05))):
+            m.sphere((x, y, z), r, "white", k=0.02)
+        for a, c in ((1.9, "cyan"), (2.7, "amber")):
+            m.box((-0.02 + 0.24 * math.cos(a), 0.33, 0.24 * math.sin(a)), (0.1, 0.065, 0.055), c, R=rot(yaw=-a + 1.57), r=0.02)
+    elif n == "whale":                                   # a very small sky whale that has decided this is its island
         m.ellipsoid((0.02, 0.3, 0), (0.24, 0.15, 0.17), "cyan")
         m.ellipsoid((0.05, 0.25, 0), (0.2, 0.11, 0.15), "white", k=0.02)
         m.capsule((-0.15, 0.31, 0), (-0.32, 0.4, 0), 0.09, 0.045, "cyan", k=0.04)
@@ -380,7 +405,7 @@ def hat(m, n):
         m.sphere((0.135, 0.325, 0), 0.015, "rose")
 
 
-NAMES = "dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

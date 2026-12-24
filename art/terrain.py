@@ -361,7 +361,32 @@ TEX = {
     "gloamgrass": lambda: grass(318, 61, (0.24, 0.5), 0.055, dots=(255, 170, 80), dry=60), "gravesoil": lambda: soil(20, 62, (0.2, 0.42), 0.035, 46), "oldcobble": lambda: cobble(290, 63, (0.26, 0.62), 0.03, n=170, gap=0.05, tint=(110, 84, 60)),
     "field": lambda: soil(48, 43, (0.26, 0.52), 0.07, 20, 0.55),
     "skygrass": lambda: grass(118, 64, (0.44, 0.8), 0.115, dots=(255, 250, 235), dry=98), "skystone": lambda: paving(82, 65, (0.5, 0.88), 0.028, 0.5, (0.5, 0.5, 1.0), moss=128),
+    "carpet": lambda: carpet(66), "coachroof": lambda: coachroof(67),
 }
+
+
+def carpet(seed):
+    """What the first class walks on: woven stars and diamonds, a little worn in the middle of the night."""
+    cols = ramp(12, 9, (0.2, 0.58), 0.13)
+    au, av = np.abs((U % 1) - 0.5), np.abs((Vv % 1) - 0.5)
+    d = au + av
+    v = 0.36 + 0.12 * tnoise(48, 34, seed, 1) + 0.05 * np.sin((U + Vv) * 100) + np.where(d < 0.3, 0.2, 0) + np.where((d > 0.16) & (d < 0.2), -0.24, 0)
+    img = paint(v, cols)
+    gold = ramp(80, 5, (0.5, 0.86), 0.12)
+    img[(np.abs(d - 0.38) < 0.022)] = gold[2]
+    img[(np.maximum(au, av) < 0.05)] = gold[4]
+    img[(np.minimum(au, av) < 0.018) & (np.maximum(au, av) < 0.12)] = gold[3]
+    return img
+
+
+def coachroof(seed):
+    """The top of a carriage: green canvas on ribs, and eighty years of soot."""
+    cols = ramp(168, 9, (0.18, 0.52), 0.06)
+    u = U % 1
+    v = 0.4 + 0.16 * tnoise(9, 7, seed, 3) + 0.08 * tnoise(56, 40, seed + 1, 1) + np.where(u < 0.06, 0.3, 0) - np.where((u > 0.06) & (u < 0.12), 0.2, 0)
+    img = paint(v, cols)
+    img[(np.abs(u - 0.03) < 0.016) & (np.abs((Vv % 0.25) - 0.125) < 0.02)] = cols[-1]
+    return img
 
 
 def asphalt(seed):

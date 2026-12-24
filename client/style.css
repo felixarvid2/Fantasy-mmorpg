@@ -203,3 +203,10 @@ body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .rad
 .dstrip .btn:not(.pri) { color: #1b1838; } .dstrip .btn.pri { background: #ffd66b; color: #1b1838; }
 .drow { grid-template-columns: 26px 56px minmax(0, 1fr) auto; } .drow .who, .drow .who * { white-space: normal; } @media (pointer: coarse) { .cheer kbd { display: none; } } @media (max-width: 760px) { .drow { grid-template-columns: 22px 46px minmax(0, 1fr) auto; } }
 .dawnrow { border-left: 4px solid #e8a92c; background: #fff4d4; padding: 6px 10px; font-weight: 500; } .dawnrow b { color: #b97a06; letter-spacing: 1px; }
+
+/* The Nine Forty: how late tonight */
+.late { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 10px 0; }
+.late button { min-height: 40px; padding: 4px 0; border: 1px solid #6a5a3a; border-radius: 6px; background: linear-gradient(#fdf4dc, #ecdcb4); color: #4a3418; font: 700 13px/1 inherit; font-family: inherit; cursor: pointer; }
+.late button.on { background: linear-gradient(#b8324a, #8a1c38); color: #fff6dc; border-color: #ffd878; }
+.late button:disabled { opacity: .38; cursor: default; }
+@media (max-width: 560px) { .late { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

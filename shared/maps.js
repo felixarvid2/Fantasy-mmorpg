@@ -5,7 +5,8 @@ import { EDITS } from './edits.js';
 import './tales/rooms.js';
 import './downs.js';
 import './tales/way.js';
-export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone'];
+import './tales/coach.js';
+export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds'];
 export const LIQ0 = 100;
 const tid = (n) => { const i = TERRAIN.indexOf(n); return i >= 0 ? i : LIQ0 + LIQUIDS.indexOf(n); };
@@ -78,7 +79,7 @@ export const MAPS = {
     portals: [{ x: 13, y: 48, to: 'vael' }], nodes: { ore_c: 6, herb_a: 6, ore_d: 3, herb_c: 3 }, decals: [['f_feather', 4], ['f_stones', 2], ['f_rope', 0.7], ['f_leaves', 1]],
     npcs: [{ id: 'kitemaker', name: 'Kitemaker Suri Fell', sprite: 'kitemaker', x: 24, y: 51, d: 1, role: 'shop', shop: 'kitemaker' }, { id: 'aeronaut', name: 'Captain Obed Larkin', sprite: 'aeronaut', x: 19, y: 43, d: 1, role: 'quest' }, { id: 'kestrel_isles', name: 'Kestrel Unit K-31', sprite: 'robot', x: 27, y: 43, d: 2, role: 'operator' }],
     mobs: { kiteling: 13, stormgoat: 12, bellowbird: 11, balloonsquid: 11, weathercock: 10, draganchor: 9, thunderdrum: 10, skycorsair: 12, skygunner: 11 } },
-  vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8',
+  vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8', fix: [['ex_sign', 47.5, 32.5], ['ex_clock', 50.5, 34.5], ['ex_go', 46.5, 34.5], ['ex_case0', 49.5, 34.5], ['ex_seat', 45.5, 36.5]],
     portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }, { x: 49, y: 13, to: 'yule' }, { x: 15, y: 13, to: 'isles' }, { x: 51, y: 41, to: 'derby' }],
     npcs: [
       { id: 'harbormaster', name: 'Harbormaster Isolde Crane', sprite: 'harbormaster', x: 35, y: 29, d: 1, role: 'quest' },
@@ -87,6 +88,7 @@ export const MAPS = {
       { id: 'tailor', name: 'Tailor Perrin Lisle', sprite: 'tailor', x: 22, y: 26, d: 1, role: 'shop', shop: 'tailor' },
       { id: 'towerkeeper', name: 'Spirekeeper Aurelie', sprite: 'towerkeeper', x: 32, y: 20, d: 1, role: 'spire', shop: 'spire' },
       { id: 'trader', name: 'Skytrader Odo', sprite: 'nomad', x: 42, y: 40, d: 3, role: 'shop', shop: 'vael' },
+      { id: 'railguard', name: 'Guard Philippa', sprite: 'railguard', x: 48, y: 35, d: 1, role: 'train' },
       { id: 'beastkeeper', name: 'Beastkeeper Junia', sprite: 'beastkeeper', x: 21, y: 40, d: 1, role: 'shop', shop: 'pets' },
     ] },
   spire_a: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 301, base: 'marble', patch: ['brickf'], wall: 'pillar', ring: 'brazier', sea: 'clouds', ambient: [0.92, 0.88, 0.96], music: 'spire', air: 'motes', portals: [], npcs: [] },
@@ -285,6 +287,7 @@ export function buildMap(id, fresh = false) {
     for (const [i, t] of E.g) { if (g[i] >= LIQ0 && t < LIQ0) block[i] = 0; g[i] = t; if (t >= LIQ0) block[i] = 1; } for (const [k, x, y, solid, r] of E.add) { props.push({ k, x, y, ...(r ? { r } : {}) }); if (solid) foot(x, y, r || 0, 1); }
   }
   for (const p of portals) props.push({ k: 'gate', x: p.x + 0.5, y: p.y + 0.5, portal: p.to });
+  for (const [k, x, y, soft] of M.fix || []) { for (let i = props.length - 1; i >= 0; i--) { const p = props[i]; if (!p.portal && Math.abs(p.x - x) < 0.9 && Math.abs(p.y - y) < 0.9) props.splice(i, 1); } props.push({ k, x, y }); if (!soft) block[at(x | 0, y | 0)] = 1; } // things with a place of their own
   for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
   const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)];
