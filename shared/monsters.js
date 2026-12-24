@@ -261,6 +261,35 @@ const M = {
   sleepwalker: ['Sleepwalker', 75, 'humanoid', 'neutral', 'M', { ag: 1, hp: 1.4, spd: 0.85, atk: 1.25 }, ['armor', { hpregen: 0.6, hp: 400 }]],
   nightsteward: ['Night Steward', 76, 'humanoid', 'void', 'M', { ag: 1, as: 1, def: 1.8, hp: 1.3, spd: 1.15, atk: 1.25, xp: 1.2 }, ['weapon', { atk: 40, vs: { humanoid: 16 } }]],
   autopilot: ['The Autopilot', 80, 'machine', 'light', 'L', { boss: 1, fly: 1, hp: 50, atk: 1.85, def: 3, spd: 0.85, rg: 5, xp: 66, slam: { every: 4.4, r: 5.1, mult: 2.1, el: 'light' }, adds: ['nightsteward', 5] }, ['accessory', { atkp: 7, matkp: 7, hpp: 6 }]],
+  // ---- the Leftover Days
+  rsvp: ['Unanswered Invitation', 78, 'spirit', 'neutral', 'S', { ag: 1, spd: 1.35, hp: 2.6, atk: 1.25, xp: 1.6 }, ['cloak', { flee: 16, movep: 3, luk: 4 }]],
+  snapchair: ['Deckchair, Folded Badly', 79, 'machine', 'neutral', 'M', { ag: 1, as: 1, hp: 2.9, def: 2, atk: 1.45, spd: 1.1, st: ['stun', 0.1, 1], xp: 1.7 }, ['boots', { def: 20, vit: 6 }]],
+  candleimp: ['Birthday Candle', 80, 'spirit', 'fire', 'S', { ag: 1, mg: 1, rg: 5, hp: 2.5, atk: 1.3, st: ['burn', 0.3, 4], xp: 1.6 }, ['weapon', { matk: 46, endow: 'fire' }]],
+  pinata: ['Pinata, Unbroken', 81, 'golem', 'light', 'M', { ag: 1, hp: 4.4, def: 1.6, atk: 1.3, spd: 1.25, xp: 2.5 }, ['accessory', { luk: 9, dropp: 4 }]],
+  raincheck: ['Rain Check', 83, 'spirit', 'frost', 'M', { fly: 1, ag: 1, mg: 1, rg: 5.5, hp: 2.8, atk: 1.3, st: ['slow', 0.3, 3], xp: 1.7 }, ['cloak', { mdef: 22, res: { frost: 14 } }]],
+  sundaybest: ['Somebody in Their Sunday Best', 84, 'humanoid', 'void', 'M', { ag: 1, as: 1, hp: 3, def: 1.8, atk: 1.4, spd: 1.2, xp: 1.8 }, ['armor', { hpp: 6, critdmg: 8 }]],
+  birthday: ['The Birthday Nobody Came To', 86, 'golem', 'fire', 'L', { boss: 1, hp: 210, atk: 1.7, def: 2.6, spd: 0.85, rg: 3.6, xp: 90, slam: { every: 4.2, r: 5, mult: 2, el: 'fire' }, adds: ['candleimp', 6] }, ['head', { hpp: 8, atkp: 5, matkp: 5 }]],
+  // ---- the Nightglass Sea
+  glasscrab: ['Glass Crab', 84, 'beast', 'frost', 'M', { ag: 1, hp: 3.4, def: 2.8, atk: 1.35, spd: 0.9, xp: 1.8 }, ['armor', { def: 34, reflect: 8 }]],
+  lampfish: ['The Lamp Down There', 85, 'beast', 'light', 'M', { fly: 1, ag: 1, as: 1, hp: 2.8, atk: 1.45, spd: 1.2, st: ['blind', 0.2, 3], xp: 1.7 }, ['weapon', { atk: 50, hit: 14 }]],
+  bottlewraith: ['Message in a Bottle', 87, 'undead', 'void', 'M', { ag: 1, mg: 1, rg: 5, hp: 2.9, atk: 1.35, st: ['silence', 0.15, 3], xp: 1.8 }, ['head', { matk: 44, castp: 4 }]],
+  nightskate: ['Nightskate', 88, 'beast', 'void', 'M', { fly: 1, ag: 1, hp: 3, atk: 1.4, spd: 1.4, xp: 1.8 }, ['boots', { movep: 6, agi: 7 }]],
+  ableseaman: ['Able Seaman, Overboard', 89, 'undead', 'frost', 'M', { ag: 1, as: 1, hp: 3.2, def: 1.9, atk: 1.45, spd: 1.1, xp: 1.9 }, ['weapon', { vs: { undead: 20, spirit: 20 }, atk: 32 }]],
+  figurehead: ['Figurehead', 90, 'golem', 'neutral', 'M', { ag: 1, hp: 3.8, def: 2.4, atk: 1.55, spd: 1, xp: 2.1 }, ['accessory', { hpp: 5, str: 5, int: 5 }]],
+  undertow: ['The Undertow', 92, 'spirit', 'frost', 'L', { boss: 1, hp: 240, atk: 1.75, def: 2.8, spd: 0.8, rg: 3.8, xp: 105, slam: { every: 4, r: 5.4, mult: 2, el: 'frost' }, adds: ['ableseaman', 5] }, ['boots', { hpp: 6, movep: 7, res: { frost: 18 } }]],
+  // ---- the Hush
+  outline: ['Rough Outline', 90, 'spirit', 'neutral', 'M', { ag: 1, as: 1, hp: 2.9, atk: 1.45, spd: 1.3, xp: 1.8 }, ['weapon', { crit: 8, critdmg: 10 }]],
+  mutebell: ['Mute Bell', 91, 'machine', 'void', 'M', { fly: 1, ag: 1, mg: 1, rg: 4.5, hp: 3.2, def: 2.4, atk: 1.4, st: ['silence', 0.3, 3], xp: 1.9 }, ['head', { mdef: 30, res: { void: 14 } }]],
+  unmoth: ['Unmoth', 92, 'beast', 'light', 'M', { fly: 1, ag: 1, hp: 2.8, atk: 1.5, spd: 1.4, st: ['blind', 0.2, 3], xp: 1.8 }, ['cloak', { flee: 24, aspdp: 5 }]],
+  eraser: ['Eraser', 94, 'golem', 'neutral', 'L', { ag: 1, hp: 4.6, def: 2.8, atk: 1.6, spd: 0.8, xp: 2.4 }, ['armor', { dmgred: 6, hp: 700 }]],
+  statuehush: ['Statue, Listening', 95, 'golem', 'terra', 'L', { ag: 1, hp: 4.4, def: 3.4, atk: 1.55, spd: 0.75, st: ['stun', 0.12, 1.2], xp: 2.4 }, ['armor', { def: 40, mdef: 24 }]],
+  nobody: ['Nobody in Particular', 96, 'humanoid', 'void', 'M', { ag: 1, mg: 1, rg: 5.5, hp: 3.3, atk: 1.5, spd: 1.1, xp: 2 }, ['accessory', { matkp: 5, atkp: 5 }]],
+  shush: ['The Shush', 98, 'alien', 'void', 'L', { boss: 1, mg: 1, hp: 270, atk: 1.8, def: 3, spd: 0.8, rg: 5, xp: 120, slam: { every: 3.8, r: 5.6, mult: 2, el: 'void' }, adds: ['nobody', 5] }, ['weapon', { matkp: 8, atkp: 8, statusp: ['silence', 0.1, 3] }]],
+  // ---- the last minute, and the day after Sunday
+  doorman: ['The Doorman', 90, 'humanoid', 'terra', 'L', { boss: 1, hp: 230, atk: 1.7, def: 3.4, spd: 0.9, rg: 3.6, xp: 100, slam: { every: 4.2, r: 5, mult: 2, el: 'terra' }, adds: ['nightsteward', 4] }, ['armor', { dmgred: 9, def: 30 }]],
+  twelve: ['Twelve, and Thirteen', 94, 'machine', 'volt', 'L', { boss: 1, fly: 1, mg: 1, hp: 240, atk: 1.75, def: 2.8, spd: 0.85, rg: 5, xp: 110, slam: { every: 4, r: 5.2, mult: 2, el: 'volt' }, adds: ['tomorrowclock', 5] }, ['accessory', { aspdp: 8, castp: 8, movep: 5 }]],
+  monday: ['Monday', 95, 'humanoid', 'neutral', 'L', { boss: 1, hp: 260, atk: 1.7, def: 3, spd: 0.95, rg: 4, xp: 130, slam: { every: 4.2, r: 5.8, mult: 2, el: 'neutral' }, adds: ['raincheck', 5] }, ['cloak', { hpp: 7, atkp: 6, matkp: 6 }]],
+  nevermind: ['Nevermind, the Day That Did Not Want To', 99, 'spirit', 'void', 'L', { boss: 1, mg: 1, hp: 300, atk: 1.85, def: 3, spd: 0.75, rg: 5.5, xp: 160, slam: { every: 3.6, r: 5.8, mult: 2, el: 'void' }, adds: ['nobody', 6] }, ['armor', { hpp: 10, atkp: 8, matkp: 8, def: 30 }]],
 };
 // race -> common material, zone rank -> shared material
 export const MOBS = {};

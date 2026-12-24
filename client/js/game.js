@@ -25,6 +25,7 @@ import { duelGame } from './duel.js';
 import { cupGame } from './cup.js';
 import { photoGame } from './photo.js';
 import { gameMixin } from './more.js';
+import { overGame } from './over.js';
 import { homeGame } from './home.js';
 import { stageGame, stageMap } from './stage.js';
 import { afterGame } from './after.js';
@@ -44,7 +45,7 @@ export class Game {
   on_inv(m) { this.inv = m.inv; this.eq = m.eq; if (this.me) this.me.cr = m.cr; this.ui.bag(); }
   on_sp({ e }) {
     const o = this.ents.get(e.i); Object.assign(e, { fade: 0, at: this.r.t, dist: 0, ox: 0, oy: 0, anim: e.dead ? 'dead' : e.sit ? 'sit' : 'idle' }); if (o) this.ents.delete(e.i); e.pub = true;
-    if (e.k === 'd') { const it = ITEMS[e.it]; e.icon = e.cr ? 'credits:gold' : it.icon; e.label = e.cr ? `${e.cr} credits` : `${e.r ? `+${e.r} ` : ''}${it.name}${e.n > 1 ? ` x${e.n}` : ''}`; e.rare = it && (it.kind === 'card' ? '#e79bff' : it.unique ? '#ffd23d' : it.kind === 'gear' ? TIER_COLOR[it.tier] : ['aetherore', 'staralloy'].includes(it.id) ? '#8fffb0' : null); if (e.rare && it.kind !== 'mat') sfx('rare'); }
+    if (e.k === 'd') { const it = ITEMS[e.it]; e.icon = e.cr ? 'credits:gold' : it.icon; e.label = e.cr ? `${e.cr} credits` : `${e.r ? `+${e.r} ` : ''}${it.name}${e.n > 1 ? ` x${e.n}` : ''}`; e.rare = it && (it.kind === 'card' ? '#e79bff' : it.uq ? '#ff9a4a' : it.unique ? '#ffd23d' : it.kind === 'gear' ? TIER_COLOR[it.tier] : ['aetherore', 'staralloy'].includes(it.id) ? '#8fffb0' : null); if (e.rare && it.kind !== 'mat') sfx('rare'); }
     if (e.el) e.scale = MOBS[e.m].size === 'L' ? 1.2 : 1.35; if (e.p && e.p.length) e.path = e.p.map((q) => [...q]); this.ents.set(e.i, e); if (e.i === this.id) { this.my = e; if (this.me) this.ui.me(this.me); } if (e.k === 'm' && MOBS[e.m].boss) { sfx('boss', 2); }
   }
   on_de(m) { const e = this.ents.get(m.i); if (!e) return; if (m.w === 1 && e.k === 'g') { this.ents.delete(m.i); this.r.fx.burst(e.x, e.y, 14, e.s.startsWith('herb') ? 'heal' : e.rf ? 'void' : 'gold', 12, 1.8); return; } if (m.w === 1 && e.k !== 'd') { this.anim(e, 'dead'); e.gone = 1; e.path = null; e.hp = 0; if (e.k === 'm') this.r.fx.puff(e.x, e.y, MOBS[e.m].boss ? 10 : 3, MOBS[e.m].boss ? 1.3 : 0.35); if (e.k === 'm' && MOBS[e.m].boss) this.r.fx.boom(e.x, e.y, 3, MOBS[e.m].el); this.r.fx.burst(e.x, e.y, 14, e.k === 'm' ? (MOBS[e.m].el === 'neutral' ? 'neutral' : MOBS[e.m].el) : 'gold', e.k === 'm' && MOBS[e.m].boss ? 60 : 12, 2); sfx('kill'); if (e.k === 'm' && MOBS[e.m].boss) this.r.fx.jolt(10); } else this.ents.delete(m.i); if (this.target === m.i) { this.target = 0; this.ui.target(); } if (this.want === m.i) this.want = null; }
@@ -64,7 +65,7 @@ export class Game {
   on_castx(m) { const e = this.ents.get(m.i); if (e) { e.cast = null; if (e.rune) e.rune.t = e.rune.life; this.anim(e, 'idle'); } }
   on_fx(m) {
     const a = this.ents.get(m.i), b = this.ents.get(m.b), s = SKILLS[m.k]; if (a && s && !m.trig) { a.cast = null; if (m.d != null) a.d = m.d; this.anim(a, s.type === 'hit' || s.type === 'dash' ? 'attack' : 'cast', 0.42); if (a.i !== this.id) a.say = { m: `${s.name}!`, t: this.r.t + 1.1 }; }
-    this.r.fx.skill(m, a, b); if (m.cb && a) this.r.num(a, 'Combo!', '#ffd76a'); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', stone: 'boom', horn: 'boss', quake: 'terra', bomb: 'shot' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? s.line === 'summoner' ? 'paper' : 'equip' : said(s) || s.el || 'swing') : 'hit'));
+    this.r.fx.skill(m, a, b); if (m.cb && a) this.r.num(a, 'Combo!', '#ffd76a'); const at = { x: m.x, y: m.y }; if (this.near(at)) sfx({ refine_ok: 'good', refine_bad: 'bad', slam: 'boom', stone: 'boom', horn: 'boss', quake: 'terra', bomb: 'shot', uq_bolt: 'shot', uq_burst: 'fire', uq_nova: 'boom', uq_chain: 'volt', uq_fall: 'fire', uq_pool: 'terra', uq_shield: 'buff', uq_pull: 'void', uq_reap: 'crit' }[m.k] || (s ? (s.type === 'buff' ? 'buff' : s.type === 'heal' || s.type === 'res' || s.type === 'cleanse' ? 'heal' : s.type === 'dash' ? 'dash' : s.type === 'summon' ? s.line === 'summoner' ? 'paper' : 'equip' : said(s) || s.el || 'swing') : 'hit'));
   }
   on_fd(m) { this.r.fx.fields.set(m.i, { ...m, t: 0, life: m.ms / 1000 }); }
   on_fe(m) { const f = this.r.fx.fields.get(m.i); if (f) f.life = Math.min(f.life, f.t + 0.3); }
@@ -158,5 +159,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame);
+Object.assign(Game.prototype, gameMixin, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame);
 export { D as dist, A };

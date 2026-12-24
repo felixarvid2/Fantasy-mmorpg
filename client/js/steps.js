@@ -3,14 +3,15 @@ import { TERRAIN } from '../shared/maps.js';
 import { MOBS } from '../shared/monsters.js';
 import { iso } from './vfx.js';
 import { foot } from './audio.js';
-const LAWN = new Set(['meadow', 'moss', 'rustgrass', 'azure', 'litter', 'gloamgrass', 'skygrass', 'verdgrass', 'field']);
+const LAWN = new Set(['meadow', 'moss', 'rustgrass', 'azure', 'litter', 'gloamgrass', 'skygrass', 'verdgrass', 'partygrass', 'field']);
 
 // ground: [print colour, lit rim, strength, dust particle ramp]
 const SOFT = {
   snow: ['#7f97cc', '#ffffff', 0.84, 'frost'], sand: ['#8a6230', '#fff0c8', 0.68, 'dust'], redsand: ['#7a3622', '#f0b090', 0.61, 'dust'], wetsand: ['#5e4526', '#e8cfa0', 0.81, 0], mud: ['#2e1f1a', '#8a6a54', 0.81, 0], gravesoil: ['#1c1016', '#6e4a50', 0.81, 0],
+  glassrime: ['#24365c', '#d8f0ff', 0.5, 'light'],
   ash: ['#241a1c', '#7a6a68', 0.74, 'dust'], field: ['#4a3020', '#a08058', 0.68, 0], dirt: ['#3e2a18', '#b89468', 0.43, 0], path: ['#54401f', '#e0c898', 0.52, 0], cave: ['#1c2234', '#5a6890', 0.47, 0], dreamf: ['#8a6ac8', '#ffffff', 0.54, 'light'], reef: ['#1c5a5c', '#8fe0d0', 0.47, 0], bog: ['#1a2418', '#5a7048', 0.61, 0], strata: ['#6e3220', '#f0a878', 0.4, 'dust'], ballast: ['#2c2620', '#a89c8c', 0.36, 'dust'], waxf: ['#9a6420', '#fff0c0', 0.6, 0], saltpan: ['#8c98b8', '#ffffff', 0.6, 'frost'], inked: ['#141020', '#6a6088', 0.66, 0], page: ['#3a3450', '#ffffff', 0.4, 0],
 };
-const BY = TERRAIN.map((n) => SOFT[n] || null), HARD = new Set(['deck', 'deckrust', 'flag', 'plaza', 'chrome', 'grate', 'marble', 'cobble', 'asphalt', 'tilework', 'keepstone', 'oldcobble', 'patina', 'shipdeck', 'comb'].map((n) => TERRAIN.indexOf(n)));
+const BY = TERRAIN.map((n) => SOFT[n] || null), HARD = new Set(['deck', 'deckrust', 'flag', 'plaza', 'chrome', 'grate', 'marble', 'cobble', 'asphalt', 'tilework', 'keepstone', 'oldcobble', 'patina', 'shipdeck', 'comb', 'gingham', 'nightglass', 'hushf', 'chalkf'].map((n) => TERRAIN.indexOf(n)));
 const LIFE = 11, PAWS = new Set(['beast', 'dragon']);
 
 export class Steps {

@@ -9,9 +9,11 @@ const PAGE = {
   dunes: ['Page of Chrome', { hit: 6, dex: 1 }], reliquary: ['Page of Hours', { aspdp: 1.5, castp: 1.5 }], underhull: ['Page of Sparks', { def: 8, hpp: 1 }], dome: ['Page of Green', { hpp: 1.5, vit: 1 }], frost: ['Page of Glass', { mdef: 8, res: { frost: 4 } }], warrens: ['Page of Neon', { crit: 2, dropp: 3 }],
   set_express: ['Page of Timetables', { movep: 1.5, aspdp: 1 }], yule: ['Page of Lights', { dropp: 2, luk: 2 }],
   copper: ['Page of Departures', { movep: 1, dex: 1 }], comb: ['Page of Honey', { hpp: 1, hpregen: 0.3 }], salt: ['Page of Mirrors', { mdef: 8, agi: 1 }], inkwood: ['Blank Page', { castp: 1.5, int: 1 }], verdigris: ['Page of Patina', { def: 14, res: { volt: 4 } }], morrow: ['Page of Tomorrow', { hpp: 1.5, atkp: 1, matkp: 1 }],
+  leftover: ['Page of Invitations', { luk: 4, dropp: 3 }], nightglass: ['Page of the Tide Table', { hpp: 2, res: { frost: 5 } }], hush: ['The Last Page', { atkp: 2, matkp: 2 }],
+  tr_minute: ['Page of the Last Minute', { atkp: 1.5, matkp: 1.5, hpp: 2 }, ['doorman', 'twelve', 'monday', 'nevermind']],
   foundry: ['Page of Embers', { atkp: 1, res: { fire: 4 } }], orbit: ['Page of Orbits', { matkp: 1, movep: 2 }], isles: ['Page of Weather', { flee: 6, movep: 1.5 }], gloam: ['Page of Dusk', { luk: 3, xpp: 2 }], core: ['Page of the Hollow', { critdmg: 4, res: { void: 4 } }], dream: ['Page of Sleep', { atkp: 1.5, matkp: 1.5 }],
 };
-export const PAGES = Object.entries(PAGE).map(([map, [name, mods]]) => { const M = MAPS[map]; return { map, name, mods, mobs: [...Object.keys(M.mobs), ...[M.bossMob || (M.boss && M.boss[2])].filter(Boolean)].filter((k) => MOBS[k]) }; });
+export const PAGES = Object.entries(PAGE).map(([map, [name, mods, own]]) => { const M = MAPS[map]; return { map, name, mods, mobs: own || [...Object.keys(M.mobs), ...[M.bossMob || (M.boss && M.boss[2])].filter(Boolean)].filter((k) => MOBS[k]) }; });
 const KNOWN = new Set(PAGES.flatMap((p) => p.mobs));
 export const pageDone = (alb, p) => p.mobs.every((k) => alb[k]);
 export const albumMods = (alb) => { const n = Object.keys(alb || {}).length; return n ? [{ hp: PER_CARD.hp * n, sp: PER_CARD.sp * n }, ...PAGES.filter((p) => pageDone(alb, p)).map((p) => p.mods)] : []; };

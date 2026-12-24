@@ -1,5 +1,7 @@
 """Item and skill icons (40x40), sculpted with the same pipeline. z = right, y = up, x = towards the viewer."""
+import json
 import sys
+from pathlib import Path
 
 import kit
 import headgear
@@ -692,9 +694,12 @@ if __name__ == "__main__":  # sigils draws with the glyphs above, so it can only
     GEAR.update(gun=sigils.gun, tome=sigils.tome)  # the shop sells these as well
 
 
+UNIQUE = json.loads((Path(__file__).parent / "uniques.json").read_text())  # written by tools/unique-art.js from shared/uniques.js
+
+
 def names():
     out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)] + [f"relic:{g}" for g in RELIC]
-    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES] + [f"ins:{n}" for n in instruments.NAMES]))
+    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES] + [f"ins:{n}" for n in instruments.NAMES] + [f"u:{n}" for n in UNIQUE]))
 
 
 def build(name):
@@ -708,6 +713,8 @@ def build(name):
         instruments.make(m, b)
     elif a == "s":
         SKILL[b](m)
+    elif a == "u":
+        sigils.draw(m, UNIQUE[b])
     elif a == "credits":
         for y, z, x in ((-0.45, -0.3, 0), (-0.25, -0.3, 0), (-0.05, -0.3, 0), (-0.45, 0.4, 0.2), (-0.25, 0.4, 0.2)):
             m.cyl((x, y - 0.08, z), (x, y + 0.08, z), 0.42, "gold")

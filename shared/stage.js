@@ -31,10 +31,10 @@ class Actor {
 }
 
 export class Stage {
-  constructor(w, hero, id, quest) {
-    this.opt = 0;
-    this.w = w; this.id = id; this.T = TALES[id]; this.quest = quest; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(80, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
-    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); this.z.stage = this; const base = this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
+  constructor(w, hero, id, o = null) { // `o` belongs to a play that is dealt anew every time: where it is set, how deep, how late
+    this.opt = 0; if (TALES[id].deal) o = TALES[id].deal(hero, o || {}); this.o = o || {};
+    this.w = w; this.id = id; this.T = o && o.map ? { ...TALES[id], ...o } : TALES[id]; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(80, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
+    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); if (this.T.strict) this.lv = hero.c.level; this.z.stage = this; const base = this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
   }
   // ---- opening and closing
   open(folk) {
@@ -43,7 +43,7 @@ export class Stage {
   spot(a) { return this.z.freeSpot(a[0], a[1], 0.8); }
   start() {
     const z = this.z; for (const e of [...z.ents.values()]) if (e.k !== 'p') z.remove(e); z.respawn.length = z.later.length = 0; z.fields.clear(); z.m.block.set(this.base);
-    this.loops = new Set(); this.actors = new Set(); this.wait = null; this.over = 0; this.rings = new Map(); this.tag = 0; this.send({ t: 'sc', a: 'reset' }); this.goalMsg = null; this.easy = Math.min(0.5, this.fails * 0.14);
+    this.loops = new Set(); this.actors = new Set(); this.wait = null; this.over = 0; this.rings = new Map(); this.tag = 0; this.send({ t: 'sc', a: 'reset' }); this.goalMsg = null; this.easy = this.T.strict ? 0 : Math.min(0.5, this.fails * 0.14);
     if (this.hero.morph || this.hero.meek) this.morph(''); this.boost(1); for (const p of z.players) { p.lock = false; p.carry = ''; p.st = {}; if (p.dead) p.rise(1); p.hp = p.hpMax; p.sp = p.D.spMax; p.grace = 0; p.meHp(); this.w.warpTo(p, ...this.spot((this.cp && this.cpAt) || this.T.at)); }
     z.hold = false; this.gen = this.T.run(this); this.pull();
   }

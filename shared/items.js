@@ -2,8 +2,10 @@
 import { RELICS, growth } from './relics.js';
 import { MOBS } from './monsters.js';
 import { LINES } from './classes.js';
+import { UNIQUES } from './uniques.js';
 
 export const TIER_LV = [1, 8, 16, 26, 36, 46, 55, 64];
+const tierOf = (l) => { let t = 0; TIER_LV.forEach((x, i) => { if (l >= x) t = i; }); return t; };
 export const TIER_COST = [120, 700, 2600, 8000, 20000, 46000, 95000, 190000];
 export const TIER_COLOR = ['#c9d2de', '#8fe08a', '#6cc3ff', '#b78bff', '#ffb14d', '#ff6f91', '#fff08a', '#8ffbe6'];
 export const SLOTS = ['weapon', 'offhand', 'head', 'armor', 'cloak', 'boots', 'acc1', 'acc2', 'costume'];
@@ -65,6 +67,7 @@ mat('dreamsilk', 'Dream Silk', 420, 'Woven while everyone was asleep.', 'silk:vi
 mat('banner', 'Torn Banner', 0, 'Taken in battle at Starfall Keep. The Warmaster trades for them.', 'badge:rose');
 mat('seal', 'Harbor Seal', 0, 'Vael pays its contractors in these.', 'badge:cyan');
 mat('sigil', 'Spire Sigil', 0, 'Proof of a climb. The Spirekeeper trades for them.', 'badge:violet');
+mat('glass', 'Starglass', 0, 'Four hundred years of minutes that nobody used, gone hard. If you hold it up to your ear, somebody is just about to say something.', 'shard:cyan');
 mat('riftshard', 'Rift Shard', 0, 'The edge of somewhere else. Artificers can use it.', 'shard:violet');
 export const FISH = ['fs_minnow', 'fs_koi', 'fs_eel', 'fs_moon'];
 // node sprite -> [what it gives, trade, trade level needed, xp]
@@ -170,6 +173,7 @@ relic('r_spire3', 'Crown of the Hundredth Floor', 'head', 60, { def: 34, atkp: 6
 relic('r_rift', 'Riftwalker Treads', 'boots', 48, { def: 26, movep: 12, flee: 10, aspdp: 4 }, 'boots:7', 'One step here, one step elsewhere.');
 relic('r_hollow', 'Eye of the Hollow Star', 'acc', 60, { atkp: 10, matkp: 10, critdmg: 15, castp: 8 }, 'ring:6', 'It looks back.');
 for (const [id, R] of Object.entries(RELICS)) add(id, { name: R.name, kind: 'gear', slot: 'weapon', wtype: LINES[R.line].weapon, tier: 7, lvl: 46, lines: [R.line], price: 0, mods: growth({ wtype: LINES[R.line].weapon }, 46), cards: 2, icon: `relic:${LINES[R.line].weapon}`, desc: R.desc, unique: true, bound: true, grow: true, proc: R.proc, says: R.says });
+for (const [id, U] of Object.entries(UNIQUES)) add(id, { name: U.name, kind: 'gear', slot: U.slot, ...(U.wtype ? { wtype: U.wtype } : {}), tier: tierOf(U.lvl), lvl: U.lvl, lines: U.lines || (U.wtype ? lineOf('weapon', U.wtype) : U.weight ? lineOf('armor', U.weight) : undefined), price: 4000 + U.lvl * U.lvl * 22, mods: U.mods, cards: U.cards, icon: `u:${id}`, desc: U.desc, unique: true, uq: true, fx: U.fx, set: U.set, glow: U.glow });
 relic('r_regent', 'Regent\'s Crown of Thorns', 'head', 60, { def: 26, mdef: 20, atkp: 6, matkp: 6, hpp: 5, res: { fire: 12 } }, 'helm:7', 'It fits everybody. That is the worrying part.');
 relic('r_grimbuck', 'The Other List', 'acc', 40, { atkp: 4, matkp: 4, critdmg: 10, luk: 5 }, 'book:5', 'Nobody has ever been crossed off it. Your name is written very neatly.');
 relic('r_windrose', 'Coat With Its Own Weather', 'cloak', 52, { def: 24, mdef: 20, movep: 6, flee: 16, hpp: 5 }, 'cloak:5', 'It billows. There does not have to be a wind.');
@@ -180,7 +184,14 @@ relic('r_moon', 'The Other Moon', 'offhand', 44, { matk: 30, atk: 24, mdef: 16, 
 relic('r_stop', 'Last Word', 'acc', 52, { critdmg: 16, atkp: 5, matkp: 5 }, 'ring:6', 'You get it. Every time. People have begun to complain.');
 relic('r_coil', 'Feathers of the Live Wire', 'cloak', 64, { def: 32, mdef: 26, aspdp: 7, castp: 7, res: { volt: 25 } }, 'cloak:6', 'Do not wear it in the bath.');
 relic('r_autopilot', 'Captain\'s Second Hat', 'head', 70, { def: 40, mdef: 26, atkp: 8, matkp: 8, hpp: 8 }, 'helm:7', 'It knows the way. This time, it will ask you first.');
-export const BOSS_RELIC = { tenpastnine: 'r_tenpast', queenbee: 'r_queen', drownedmoon: 'r_moon', fullstop: 'r_stop', quetzalcoil: 'r_coil', autopilot: 'r_autopilot', nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
+relic('r_birthday', 'The Hat That Was Kept for You', 'head', 72, { def: 44, mdef: 30, hpp: 9, luk: 10, atkp: 6, matkp: 6 }, 'helm:5', 'Paper, with an elastic. It has survived four hundred years, which is more than most elastics do.');
+relic('r_undertow', 'Wrecker\'s Oilskin', 'cloak', 74, { def: 38, mdef: 38, dmgred: 5, movep: 5, res: { frost: 28 } }, 'cloak:2', 'It is still wet. It was never dry to begin with.');
+relic('r_shush', 'The Last Word but One', 'acc', 76, { matkp: 11, atkp: 11, castp: 8, critdmg: 12 }, 'ring:0', 'You could say it. But then there would only be one left.');
+relic('r_doorman', 'The Right Shoes', 'boots', 74, { def: 36, movep: 13, flee: 14, hpp: 6 }, 'boots:3', 'He let them go in the end. He said that they had never really been his.');
+relic('r_twelve', 'The Second Hand', 'acc', 75, { aspdp: 10, castp: 10, cdp: 6, dex: 6 }, 'gear:5', 'It goes round quicker than the others, and it gets just as far.');
+relic('r_monday', 'A Clean Shirt', 'armor', 74, { def: 62, mdef: 40, hpp: 10, dmgred: 4 }, 'plate:4', 'Ironed. It will not last, but nobody will be able to say that you did not try.');
+relic('r_nevermind', 'Her Blanket', 'cloak', 78, { def: 46, mdef: 46, hpp: 10, atkp: 8, matkp: 8, hpregen: 1 }, 'cloak:0', 'She said that you might need it. She said that she was not cold any more.');
+export const BOSS_RELIC = { birthday: 'r_birthday', undertow: 'r_undertow', shush: 'r_shush', doorman: 'r_doorman', twelve: 'r_twelve', monday: 'r_monday', nevermind: 'r_nevermind',  tenpastnine: 'r_tenpast', queenbee: 'r_queen', drownedmoon: 'r_moon', fullstop: 'r_stop', quetzalcoil: 'r_coil', autopilot: 'r_autopilot', nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
 
 // ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.
 export const COSTUMES = {
@@ -269,16 +280,21 @@ export const SHOPS = {
   librarian: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
   explorer: ['potion_l', 'potion_x', 'ether_l', 'tonic', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
   trolley: ['potion_x', 'ether_l', 'tonic', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
+  lastlight: ['potion_x', 'ether_l', 'tonic', 'elixir', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
+  umberto: ['potion_x', 'ether_l', 'tonic', 'clover', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'staralloy'],
+  stray: ['potion_x', 'ether_l', 'tonic', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
+  voice: ['potion_x', 'ether_l', 'tonic', 'elixir', 'ration', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy'],
   spire: [],
 };
 // priced in tokens instead of credits: item -> [token, amount]
 export const TOKEN_SHOP = {
+  glass: { elixir: ['glass', 3], tonic: ['glass', 2], clover: ['glass', 4], staralloy: ['glass', 3], runeshard: ['glass', 2], starcore: ['glass', 4], dreamsilk: ['glass', 8], pearl: ['glass', 6], riftshard: ['glass', 4], cos_starhat: ['glass', 120] },
   banner: { cos_crownk: ['banner', 30], egg_spambot: ['banner', 40], elixir: ['banner', 4], staralloy: ['banner', 2], aetherore: ['banner', 1], tonic: ['banner', 2], riftshard: ['banner', 3] },
   spire: { r_spire1: ['sigil', 40], r_spire2: ['sigil', 160], r_spire3: ['sigil', 420], cos_devil: ['sigil', 60], cos_halo: ['sigil', 60], cos_crown: ['sigil', 45], cos_starhat: ['sigil', 120], cos_visor: ['sigil', 120], egg_papercrane: ['sigil', 150], mnt_cloud: ['sigil', 140], elixir: ['sigil', 6], staralloy: ['sigil', 3], aetherore: ['sigil', 2] },
   seal: { tonic: ['seal', 3], clover: ['seal', 3], staralloy: ['seal', 3], aetherore: ['seal', 2], egg_petalwing: ['seal', 30], egg_cogbeetle: ['seal', 30], egg_starwing: ['seal', 60], cos_plushie: ['seal', 50], mnt_rug: ['seal', 45], starcore: ['seal', 1], runeshard: ['seal', 1] },
 };
 export const sellPrice = (it) => Math.max(1, Math.floor(it.price * (it.kind === 'gear' ? 0.25 : it.kind === 'mat' ? 1 : 0.4)));
-export const canWear = (it, c) => it.kind === 'gear' && c.level >= it.lvl && (!it.lines || it.lines.includes(c.line) || (c.line === 'novice' && !it.unique)); // somebody without a calling tries everything on
+export const canWear = (it, c) => it.kind === 'gear' && c.level >= it.lvl && (!it.lines || it.lines.includes(c.line) || (c.line === 'novice' && (!it.unique || it.uq))); // somebody without a calling tries everything on
 
 export const MOD_NAME = {
   str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK', atk: 'ATK', matk: 'MATK', def: 'DEF', mdef: 'MDEF', hp: 'Max HP', sp: 'Max SP', hpp: 'Max HP %', spp: 'Max SP %', atkp: 'ATK %', matkp: 'MATK %',

@@ -11,6 +11,7 @@ export const TOWNS = {
   haven: { c: [31, 32], r: 17, n: 13, who: ALL, pets: ['cat', 'hen', 'hen', 'hen', 'goose', 'cow'] }, vael: { c: [32, 34], r: 18, n: 13, who: ALL.filter((k) => k !== 'fk_gardener'), pets: ['cat', 'cat', 'goose'] },
   yule: { c: [45, 45], r: 10, n: 6, who: ['kid2', 'kid3', 'fk_baker', 'fk_elder', 'fk_weaver', 'fk_porter'], pets: ['cat', 'goose'] }, gloam: { c: [45, 45], r: 9, n: 5, who: ['fk_elder', 'fk_mystic', 'fk_star', 'fk_nurse', 'fk_student'], pets: ['cat', 'cat'], owls: 1 },
   derby: { c: [33, 22], r: 17, n: 16, look: 6, stands: 1, who: [...ALL], pets: ['hen', 'goose'] },
+  lastlight: { c: [31, 34], r: 11, n: 8, who: ['fk_sailor', 'fk_elder', 'fk_star', 'kid2', 'fk_mystic', 'fk_dandy', 'fk_nurse', 'kid3'], pets: ['cat', 'goose'] },
   copper: { c: [44, 45], r: 9, n: 6, who: ['fk_porter', 'fk_dandy', 'fk_elder', 'kid2', 'fk_welder', 'fk_baker'], pets: ['hen', 'goose'] }, salt: { c: [47, 47], r: 7, n: 3, who: ['fk_sailor', 'fk_elder', 'fk_star'], pets: ['cat'] }, inkwood: { c: [45, 46], r: 8, n: 4, who: ['fk_student', 'fk_mystic', 'fk_dandy', 'kid3'], pets: ['cat', 'cat'] },
   isles: { c: [22, 46], r: 8, n: 5, who: ['fk_sailor', 'fk_gardener', 'fk_weaver', 'kid3', 'fk_star'], pets: ['hen', 'cat'] },
 };
@@ -30,7 +31,7 @@ export class Folk {
   constructor() { this.all = []; this.m = null; }
   set(id, m) {
     if (this.m === m) return; this.m = m; this.all = []; const T = !m.stage && !m.own && TOWNS[id]; this.T = T || null; if (!T) return; this.doors = []; this.seats = []; this.t = 0; this.next = 4; this.quiet = 0;
-    const near = (x, y) => Math.hypot(x - T.c[0], y - T.c[1]) < T.r + 3, open = (x, y) => walkable(m, x, y); for (const p of m.props) if (near(p.x, p.y)) { if (/house|tower_|greenhouse|cp_saloon|cp_store|sl_mill|ik_book/.test(p.k)) { for (const [a, b] of [[0, 2], [2, 0], [0, 3], [3, 0], [1, 3], [3, 1], [-1, 3], [3, -1]]) if (open(p.x + a, p.y + b)) { this.doors.push([p.x + a, p.y + b]); break; } } else if (p.k === 'bench') { for (const [a, b] of [[0, 0.8], [0.8, 0], [0, -0.8], [-0.8, 0]]) if (open(p.x + a, p.y + b)) { this.seats.push({ x: p.x + a, y: p.y + b, px: p.x + 0.02, py: p.y, d: 1 }); break; } } }
+    const near = (x, y) => Math.hypot(x - T.c[0], y - T.c[1]) < T.r + 3, open = (x, y) => walkable(m, x, y); for (const p of m.props) if (near(p.x, p.y)) { if (/house|tower_|greenhouse|cp_saloon|cp_store|sl_mill|ik_book|ll_house/.test(p.k)) { for (const [a, b] of [[0, 2], [2, 0], [0, 3], [3, 0], [1, 3], [3, 1], [-1, 3], [3, -1]]) if (open(p.x + a, p.y + b)) { this.doors.push([p.x + a, p.y + b]); break; } } else if (p.k === 'bench') { for (const [a, b] of [[0, 0.8], [0.8, 0], [0, -0.8], [-0.8, 0]]) if (open(p.x + a, p.y + b)) { this.seats.push({ x: p.x + a, y: p.y + b, px: p.x + 0.02, py: p.y, d: 1 }); break; } } }
     if (T.stands) for (const p of m.props) if (p.k === 'dr_stand' || p.k === 'dr_seat') for (let q = 0; q < 2; q++) for (const u of [-0.62, 0, 0.62]) if (Math.random() < 0.72) this.fan(p.x + u + rnd(-0.08, 0.08), p.y + 0.5 - 0.42 * q, 11 + q * 11);
     const who = [...T.who].sort(() => Math.random() - 0.5); for (let i = 0; i < T.n; i++) this.join(who[i % who.length], i); for (const b of T.pets) this.join('', 0, b);
   }

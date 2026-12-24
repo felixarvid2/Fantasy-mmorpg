@@ -384,7 +384,7 @@ G = dict(card=card, cards=cards, fan=fan, petals=petals, mask=mask, flask=flask,
          bomb=I.bomb, wrench=I.wrench, quake=I.quake, up=I.arrows_up, meteor=I.meteor, ghosts=I.ghosts, drop=I.drop, scythe=I.scythe, fist=I.fist, exo=I.exo, skull=lambda m, c="white": I.skull(m, 0.6, mat=c), note=I.note, waves=I.waves, paw=I.paw, beast=I.beast,
          arrow=lambda m, c="steel": I.g_arrow(m, head=c), star=lambda m, c="amber", n=5: I.star(m, 0.9, c, n=int(n)), arc=lambda m, c="cyan": I.crescent(m, c, 0.8, -0.3, 2.6, 0.17), swirl=lambda m, c="cyan": (I.crescent(m, c, 0.78, 0, 2.4, 0.15), I.crescent(m, c, 0.5, 2.6, 5.4, 0.14)),
          wings=lambda m, c="white": (I.wing(m, 1, c), I.wing(m, -1, c)), orb=lambda m, c="cyan": m.sphere((0, 0, 0), 0.6, c), hoop=lambda m, c="cyan": m.torus((0, 0, 0), 0.82, 0.08, c, axis=(1, 0, 0)), blade=lambda m, a="steel", b="rose": I.blade(m, (-0.7, -0.7), (0.55, 0.55), 0.15, a, edge=b),
-         great=lambda m, a="steel", b="amber": (I.blade(m, (-0.25, -0.25), (0.62, 0.62), 0.25, a, edge=b), m.capsule((0.05, 0.02, -0.55), (0.05, -0.55, 0.02), 0.1, None, "gold"), m.capsule((0, -0.35, -0.35), (0, -0.88, -0.88), 0.08, None, "wood")), bell=bell, lute=I.g_lute)
+         great=lambda m, a="steel", b="amber": (I.blade(m, (-0.25, -0.25), (0.62, 0.62), 0.25, a, edge=b), m.capsule((0.05, 0.02, -0.55), (0.05, -0.55, 0.02), 0.1, None, "gold"), m.capsule((0, -0.35, -0.35), (0, -0.88, -0.88), 0.08, None, "wood")), bell=bell, lute=I.g_lute, leather=I.g_leather, robe=I.g_robe, bracer=I.g_bracer, leaf=lambda m, c="lime": I.g_leaf(m, c), fish=lambda m, c="cyan": I.fish(m, c), silk=lambda m, c="violet": I.silk(m, c), cell=lambda m, c="cyan": I.g_cell(m, c))
 
 
 def place(m, f, y=0.0, z=0.0, s=1.0, turn=0.0, x=0.0):

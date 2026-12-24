@@ -9,6 +9,7 @@ import { joinQuest } from './craft/index.js';
 import { MAPS, MAP_IDS, WARP_COST, setSeason, buildMap, walkable, findPath, sight } from './maps.js';
 import { ext, look, tellLook, count, census, sendExt, modsOf, onJoin, onKill, makeElite, tickPlayer2, tickWorld, plantNodes, endWork, rank, openRift, unmount, bossMove, guildOnline, sendGuild, OPS2 } from './systems.js';
 import { gearMods, trigger } from './relics.js';
+import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
 import { WATCH_OPS } from './tales/watch.js';
@@ -22,7 +23,10 @@ import { tickGlide } from './glide.js';
 import { REBIRTH, DAWNS, dawnXp, reborn } from './dawn.js';
 import { NINE_OPS, tickNines } from './nines.js';
 import { DERBY_OPS, setupDerby, tickDerby, leaveDerby } from './derby.js';
-import { STAGE_OPS, taleSpots, lockedOut } from './stage.js';
+import { STAGE_OPS, Stage, taleSpots, lockedOut } from './stage.js';
+import { starMods, starBoons, starXp } from './stars.js';
+import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue, OVER_OPS } from './over.js';
+import { UNIQUE_IDS } from './uniques.js';
 import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
@@ -111,6 +115,9 @@ export class World {
     this.all({ t: 'sys', m: `${c.name} enters the world.` }, p);
     return p;
   }
+  elite(m, k) { return makeElite(m, k); }
+  board(k, p, v) { rank(this, k, p, v); }
+  later1(z, sec, f) { z.later.push({ t: this.now + sec, f }); }
   leave(p) {
     if (p.gone) return; closeShop(p); duelOff(p, 'left'); if (p.z.map === 'derby') leaveDerby(this, p); p.gone = true;
     p.endTrade(); p.snapshot(); this.onSave(p.c);
@@ -138,7 +145,7 @@ export class World {
       for (const d of [...z.drops]) if (d.until < now) z.remove(d);
       if (scan) for (const p of z.players) this.view(p);
     }
-    tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickPost(this, now); tickDuels(this, now); tickCup(this, now); for (const p of this.players.values()) taleSpots(p, now); }
+    tickDerby(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickPost(this, now); overdue(this, now); tickDuels(this, now); tickCup(this, now); for (const p of this.players.values()) taleSpots(p, now); }
     if (slow) for (const pt of this.parties.values()) this.partySync(pt);
   }
   view(p) {
@@ -190,7 +197,7 @@ export class World {
   combat(e) { return e.k === 'p' ? e.D : e.k === 's' ? e.owner.D : e; }
   face(a, b) { a.d = dirOf(b.x - a.x, b.y - a.y); }
   strike(a, b, o = {}) { // one attack or skill on one target, possibly several hits
-    const A = this.combat(a), B = this.combat(b), hits = o.hits || 1, el = o.el || (a.k === 'm' ? a.el : A.endow) || 'neutral', list = []; if (b.st && b.st.sleep) this.cure(b, 'sleep');
+    const A = this.combat(a), B = this.combat(b), hits = o.hits || 1, el = o.el || (a.k === 'm' ? a.el : A.endow) || 'neutral', list = [], slept = !!(b.st && b.st.sleep); if (slept) this.cure(b, 'sleep');
     let crit = false, any = false;
     for (let i = 0; i < hits; i++) {
       const cr = !o.mag && Math.random() * 100 < (A.crit || 1) + (o.crit || 0); const blind = a.st && a.st.blind ? 30 : 0;
@@ -208,12 +215,14 @@ export class World {
         if (A.lifesteal && !o.mag) a.heal(sum * A.lifesteal / 100, true);
         const wp = !o.relic && a.c.equip.weapon, I = wp && ITEMS[wp.id]; if (I && I.proc) trigger(this, a, b, crit ? 'crit' : 'hit', I);
         for (const s of a.statusp) if (Math.random() < s[1]) this.afflict(b, s[0], s[2], a);
-      }
+        if (!o.relic && a.fxOn) { a.lastBlow = this.now; const x = { sum, el, k: o.k || 0, slept }; if (crit) trip(this, a, 'crit', b, x); trip(this, a, 'hit', b, x); }
+      } else if (a.k === 's' && a.owner.fxOn) trip(this, a.owner, 'pet', b, { sum, el });
+      if (b.k === 'p' && b.fxOn) trip(this, b, 'hurt', a, { sum, el });
       if (b.k === 'p' && a.k !== 's' && b.c.equip.weapon && ITEMS[b.c.equip.weapon.id].proc?.on === 'hurt') trigger(this, b, a, 'hurt', ITEMS[b.c.equip.weapon.id]);
       if (b.k === 'p' && B.reflect && a.k === 'm' && !o.mag && dist(a, b) < 3) this.hurt(b, a, Math.max(1, Math.floor(sum * B.reflect / 100)), true);
       if (a.leech && a.k === 'm') { a.hp = Math.min(a.hpMax, a.hp + sum * 2); a.z.near(a, { t: 'hp', i: a.id, hp: Math.ceil(a.hp) }); }
       this.hurt(a, b, sum);
-    } else this.provoke(b, a);
+    } else { this.provoke(b, a); if (b.k === 'p' && b.fxOn) trip(this, b, 'dodge', a); }
     return sum;
   }
   provoke(b, a) { const src = a.k === 's' ? a.owner : a; if (b.k === 'm' && !b.M.still && (!b.tgt || (b.raid && b.tgt.k === 'm' && Math.random() < 0.5)) && (src.k === 'p')) { b.tgt = src; b.path = null; b.back = false; if (b.M.as) for (const m of b.z.mobs) if (m.mob === b.mob && !m.tgt && dist(m, b) < 7) { m.tgt = src; m.back = false; } } }
@@ -230,7 +239,7 @@ export class World {
       if (b.side && src && src.k === 'm' && !b.stone && (!b.tgt || b.tgt.stone)) b.tgt = src;
       if (b.hp <= 0) this.killMob(b, src);
       else if (b.boss && b.M.adds && !b.called && b.hp < b.hpMax * 0.5) { b.called = true; for (let i = 0; i < b.M.adds[1]; i++) { const [x, y] = b.z.freeSpot(b.x, b.y, 4); b.z.spawnMob(b.M.adds[0], x, y, { tgt: b.tgt, once: true }); } b.z.at(b.x, b.y, { t: 'say', i: b.id, m: 'RISE!' }); }
-    } else if (b.k === 'p') { b.sit && b.setSit(false); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) { if (!b.duel || !duelBlow(this, b, src)) this.killPlayer(b, src); } else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
+    } else if (b.k === 'p') { b.sit && b.setSit(false); if (b.fxOn && b.fxOn.low && b.hp > 0 && b.hp < b.hpMax * 0.35 && b.hp + d >= b.hpMax * 0.35) trip(this, b, 'low', a && a.k !== 'p' && a.hp > 0 ? a : null); b.lastHit = this.now; if (b.mount) unmount(b); if (b.hidden) b.unhide(); if (b.hp <= 0) { if (!b.duel || !duelBlow(this, b, src)) this.killPlayer(b, src); } else b.meHp(); } else if (b.k === 's' && b.hp <= 0) b.z.remove(b, 1);
   }
   afflict(b, k, sec, a) {
     if (b.dead || b.hp <= 0 || (b.k === 's' && !b.walk)) return; if (b.boss) { if (Math.random() > 0.3) return; sec *= 0.5; }
@@ -258,7 +267,7 @@ export class World {
       const gap = p.c.level - m.level, k = gap > 8 ? Math.max(0.1, 1 - (gap - 8) * 0.08) : gap < -12 ? 0.6 : 1;
       const b = 1 + (p.D.xpp || 0) / 100; p.gain(xp * s * k * b, xp * s * k * 0.85 * b); p.questKill(m.mob, z.map);
     }
-    onKill(this, m, shares, killer); if (m.once && !m.loot) return;
+    onKill(this, m, shares, killer); if (killer && killer.k === 'p' && killer.fxOn) trip(this, killer, 'kill', m); if (m.once && !m.loot) return;
     let owner = killer && killer.k === 'p' ? killer : null, best = 0; for (const [n, d] of m.dmgBy) if (d > best) { best = d; owner = this.players.get(n.toLowerCase()) || owner; }
     if (m.boss && !z.inst) this.all({ t: 'sys', c: 'boss', m: `${m.M.name} was defeated by ${owner ? owner.c.name : 'someone'}.` });
     const luck = (1 + (owner ? owner.D.s.luk : 0) / 200) * (1 + ((owner && owner.D.dropp) || 0) / 100) * (z.inst ? (m.boss ? 0.4 : 0.35) : 1) * (m.elite ? 1.6 : 1), drop = (item, cr = 0) => { const [x, y] = z.freeSpot(m.x, m.y, m.boss ? 2.4 : 0.9); const e = z.add({ id: EID++, k: 'd', item, cr, x, y, owner: owner && owner.c.name, party: owner && owner.party, free: this.now + 10, until: this.now + 60 }); z.drops.add(e); };
@@ -274,7 +283,7 @@ export class World {
     endWork(p); count(p, 'deaths'); if (by && by.k === 'p') count(by, 'pvp');
     p.dead = true; p.hp = 0; p.path = null; p.carry = ''; p.tgt = null; p.intent = null; p.castNow = null; p.endTrade(); for (const k in p.st) this.cure(p, k); p.buffs = {}; p.recompute();
     p.hp = 0; let lost = 0; if (p.c.level >= 10 && !p.z.def.pvp && !p.z.inst) { lost = Math.min(p.c.xp, Math.floor(needBase(p.c.level) * 0.01)); p.c.xp -= lost; }
-    p.z.near(p, { t: 'die', i: p.id }); p.me(); if (p.z.stage) return p.z.stage.fell(p); if (p.carry) { p.carry = ''; p.z.near(p, { t: 'sc', a: 'carry', i: p.id, k: '' }); } p.send({ t: 'dead', by: by ? (by.k === 'p' ? by.c.name : by.M && by.M.name) : 'your wounds', lost });
+    onFell(p, by); p.z.near(p, { t: 'die', i: p.id }); p.me(); if (p.z.stage) return p.z.stage.fell(p); if (p.carry) { p.carry = ''; p.z.near(p, { t: 'sc', a: 'carry', i: p.id, k: '' }); } p.send({ t: 'dead', by: by ? (by.k === 'p' ? by.c.name : by.M && by.M.name) : 'your wounds', lost });
     if (by && by.k === 'p') this.all({ t: 'sys', c: 'pvp', m: `${by.c.name} defeated ${p.c.name} in ${p.z.def.name.replace(/^The /, 'the ')}.` });
     for (const m of p.z.mobs) if (m.tgt === p) { m.tgt = null; m.back = true; }
   }
@@ -288,7 +297,7 @@ export class World {
     if ((p.glide || p.z.m.pads) && tickGlide(this, p, now)) return;
     if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy) this.portal(p, now); }
     if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt) this.autoAttack(p, now);
-    tickPlayer2(this, p, now, slow);
+    tickPlayer2(this, p, now, slow); if (slow) { tickProcs(this, p, now); overTick(this, p, now); }
     if ((p.regen += dt) >= 2) {
       p.regen = 0; const k = p.sit ? 3.2 : now - p.lastHit < 5 ? 0.5 : 1;
       if (p.hp < p.hpMax || p.sp < p.D.spMax) { p.hp = Math.min(p.hpMax, p.hp + p.D.hpRegen * k * 2); p.sp = Math.min(p.D.spMax, p.sp + p.D.spRegen * k); p.meHp(); }
@@ -338,33 +347,34 @@ export class World {
     const cast = skillCast(s, l) * p.D.cast; p.gcd = now + 0.28;
     if (cast > 0.05) { p.castNow = { k, l, o: q, t: now + cast }; p.z.near(p, { t: 'cast', i: p.id, k, ms: Math.round(cast * 1000), x: q.x, y: q.y, b: q.id, r: s.r || s.aoe || 0 }); } else this.fire(p, k, l, q);
   }
-  fire(p, k, l, q) {
-    const s = SKILLS[k], now = this.now, z = p.z, sp = this.spOf(p, s, l); if (p.sp < sp) return;
+  fire(p, k, l, q, free) { // `free`: cast by something that the hero wears
+    const s = SKILLS[k], now = this.now, z = p.z, sp = this.spOf(p, s, l); if (!free && p.sp < sp) return;
     const t = q.id ? z.ents.get(q.id) : null; if (s.aim === 'enemy' && !this.hostile(p, t)) return;
     if (s.type === 'summon' && s.aim === 'ground' && !walkable(z.m, q.x, q.y)) return p.note('It needs solid ground.', 'warn');
-    p.sp -= sp; const cd = skillCd(s, l) * (1 - p.D.cdp / 100); p.cds[k] = now + cd; p.send({ t: 'cd', k, ms: cd * 1000 }); p.meHp(); p.nextAtk = Math.max(p.nextAtk, now + 0.35);
-    let mult = lv(s.mult || 1, l), cb = 0; if (s.combo && p.lastSk && s.combo[0].includes(p.lastSk[0]) && now - p.lastSk[1] < 4) { mult *= 1 + s.combo[1] / 100; cb = 1; } p.lastSk = [k, now]; if (s.far && t) mult *= 1 + s.far / 100 * Math.min(1, dist(p, t) / 9); if (s.still && now - (p.movedAt || 0) > 1 + (s.cast || 0) * 0.5) mult *= 1 + s.still / 100; if (s.hpc) { p.hp = Math.max(1, p.hp - p.hpMax * s.hpc / 100); p.meHp(); } const st = s.status ? [s.status[0], lv(s.status[1], l), s.status[2]] : null, mag = this.magic(p, s), crit = (s.crit || 0) + (p.hidden ? 100 : 0);
+    if (!free) { p.sp -= sp; const cd = skillCd(s, l) * (1 - p.D.cdp / 100); p.cds[k] = now + cd; p.send({ t: 'cd', k, ms: cd * 1000 }); p.meHp(); p.nextAtk = Math.max(p.nextAtk, now + 0.35); }
+    let mult = lv(s.mult || 1, l) * (free ? free.mult : 1), cb = 0; if (!free && s.combo && p.lastSk && s.combo[0].includes(p.lastSk[0]) && now - p.lastSk[1] < 4) { mult *= 1 + s.combo[1] / 100; cb = 1; } if (!free) p.lastSk = [k, now]; if (s.far && t) mult *= 1 + s.far / 100 * Math.min(1, dist(p, t) / 9); if (s.still && now - (p.movedAt || 0) > 1 + (s.cast || 0) * 0.5) mult *= 1 + s.still / 100; if (s.hpc && !free) { p.hp = Math.max(1, p.hp - p.hpMax * s.hpc / 100); p.meHp(); } const st = s.status ? [s.status[0], lv(s.status[1], l), s.status[2]] : null, mag = free ? strongOf(p).mag : this.magic(p, s), crit = (s.crit || 0) + (p.hidden ? 100 : 0);
     const X = s.aim === 'ground' ? q.x : t ? t.x : p.x, Y = s.aim === 'ground' ? q.y : t ? t.y : p.y;
     if (t && t !== p) this.face(p, t); else if (s.aim === 'ground') this.face(p, q);
-    if (p.hidden && k !== 'cloak') p.unhide();
+    if (p.hidden && k !== 'cloak' && !free) p.unhide();
     const chain = s.chain && t ? this.links(p, t, Math.floor(lv(s.chain, l) + 1e-6)) : null;
     z.near(p, { t: 'fx', k, l, i: p.id, b: q.id || 0, x: +X.toFixed(2), y: +Y.toFixed(2), d: p.d, r: s.aoe || s.r || 0, ...(cb ? { cb } : {}), ...(chain ? { to: chain.map((e) => [+e.x.toFixed(2), +e.y.toFixed(2)]) } : {}) });
-    const opts = { k, mult, mag, el: s.el, hits: s.hits, status: st, crit, execute: s.execute, bonus: s.bonus, sure: mag || s.type === 'field' };
+    const opts = { k, mult, mag, el: s.el, hits: s.hits, status: st, crit, execute: s.execute, bonus: s.bonus, sure: mag || !!free || s.type === 'field', relic: !!free };
     if (s.type === 'hit') {
       let list = chain || [t]; if (s.aoe) list = this.targets(p, X, Y, s.aoe); else if (s.pierce) list = this.targets(p, p.x, p.y, 12).filter((e) => { const dx = t.x - p.x, dy = t.y - p.y, L = Math.hypot(dx, dy) || 1, ex = e.x - p.x, ey = e.y - p.y, al = (ex * dx + ey * dy) / L; return al > 0 && Math.abs(ex * dy - ey * dx) / L < 0.9; });
       const go = () => { let sum = 0, first = null; for (const [i, e] of list.entries()) if (this.hostile(p, e)) { first = first || e; sum += this.strike(p, e, chain && i ? { ...opts, mult: mult * 0.85 ** i } : opts); if (s.kb && e.hp > 0) { if (s.kb < 0 && s.aim === 'ground') this.shove(e, X, Y, s.kb); else this.shove(e, p.x, p.y, s.kb); } } if (sum) this.reap(p, s, l, sum, first); if (s.sic || s.pop) this.friends(p, s, l, t, opts); };
       if (s.proj && dist(p, { x: X, y: Y }) > 1.5) z.later.push({ t: now + dist(p, { x: X, y: Y }) / 18, f: () => { if (s.aoe) list = this.targets(p, t && !t.dead ? t.x : X, t && !t.dead ? t.y : Y, s.aoe); go(); } }); else go();
     } else if (s.type === 'field') { const f = { id: EID++, k, l, own: p, z, x: X, y: Y, r: s.r, until: now + lv(s.dur, l), every: s.tick, next: now + (s.trap ? 0 : 0.25), s, opts }; z.fields.add(f); z.at(X, Y, { t: 'fd', i: f.id, k, x: X, y: Y, r: s.r, ms: (f.until - now) * 1000, o: p.id, fw: s.follow ? 1 : 0 }); } else if (s.type === 'heal') {
-      const amt = (q_) => (s.pct ? q_.hpMax * lv(s.pct, l) : (p.D.matk * mult + p.c.level * 4) * (1 + p.D.healp / 100));
+      const amt = (q_) => (s.pct ? q_.hpMax * lv(s.pct, l) : ((free ? Math.max(p.D.matk, p.D.atk * 0.8) : p.D.matk) * mult + p.c.level * 4) * (1 + p.D.healp / 100));
       const list = s.aim === 'party' ? this.allies(p) : [s.aim === 'self' ? p : t || p]; for (const a of list) a.heal(amt(a)); if (k === 'communion' || s.mend) for (const e of z.sums) if (e.owner === p) { e.hp = Math.min(e.hpMax, Math.ceil(e.hp + e.hpMax * (s.mend ? lv(s.mend, l) : 1))); z.near(e, { t: 'hp', i: e.id, hp: e.hp }); }
       if (s.aim === 'ally' && t && t.k === 'p') for (const m of z.mobs) if (m.tgt === t && !m.boss && Math.random() < 0.15) m.tgt = p;
     } else if (s.type === 'buff') { const mods = {}; for (const m in s.mods) mods[m] = m === 'statusp' ? s.mods[m] : Array.isArray(s.mods[m]) ? lv(s.mods[m], l) : s.mods[m]; for (const a of s.aim === 'party' ? this.allies(p) : [s.aim === 'ally' ? t || p : p]) a.buff(k, lv(s.dur, l), mods, s.stealth); if (s.pct) (s.aim === 'party' ? this.allies(p) : [p]).forEach((a) => a.heal(a.hpMax * lv(s.pct, l))); } else if (s.type === 'taunt') { for (const m of this.targets(p, p.x, p.y, lv(s.r, l))) if (m.k === 'm') { m.tgt = p; m.back = false; m.taunt = now + 5; } } else if (s.type === 'cleanse') { const a = t || p; for (const x in a.st) this.cure(a, x); a.heal(a.hpMax * 0.05); } else if (s.type === 'res') { if (t && t.dead) { t.rise(lv(s.pct, l)); t.note(`${p.c.name} brought you back.`, 'good'); } } else if (s.type === 'dash') this.dash(p, t, s, l, q, opts);
     else if (s.type === 'summon') {
-const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z.sums].filter((e) => e.owner === p && e.sk === k); for (let i = 0; i < Math.min(most, s.atonce || 1); i++) {
+const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z.sums].filter((e) => e.owner === p && e.sk === k && !e.free === !free); for (let i = 0; i < Math.min(most, s.atonce || 1); i++) {
       while (mine.length >= Math.max(1, most)) z.remove(mine.shift(), 1);
       const [x, y] = s.walk ? z.freeSpot(p.x, p.y, 1.6) : [q.x, q.y], hp = Math.floor(p.hpMax * (s.hpk || (s.mega ? 0.8 : 0.4)));
-      const one = z.add({ id: EID++, k: 's', owner: p, sk: k, x, y, d: p.d, hp, hpMax: hp, mega: !!s.mega, sprite: s.spirit || (s.mega ? 'siegeturret' : 'turret'), nm: s.nm || (s.spirit ? s.spirit.slice(6) : 'turret'), ...(s.self ? { like: { l: p.c.line, tr: trOf(p.c), sx: p.c.sex, h: p.c.hair, dy: p.c.dye } } : {}), until: now + lv(s.dur, l), mult, aoe: s.aoe, next: now + 0.6, st: {}, speed: s.walk || 0, walk: !!s.walk, sp: s, path: null }); z.sums.add(one); mine.push(one); }
+      const one = z.add({ id: EID++, k: 's', owner: p, sk: k, x, y, d: p.d, hp, hpMax: hp, mega: !!s.mega, sprite: s.spirit || (s.mega ? 'siegeturret' : 'turret'), nm: s.nm || (s.spirit ? s.spirit.slice(6) : 'turret'), ...(s.self ? { like: { l: p.c.line, tr: trOf(p.c), sx: p.c.sex, h: p.c.hair, dy: p.c.dye } } : {}), until: now + (free ? 15 : lv(s.dur, l)), ...(free ? { free: 1, best: mag } : {}), mult, aoe: s.aoe, next: now + 0.6, st: {}, speed: s.walk || 0, walk: !!s.walk, sp: s, path: null }); z.sums.add(one); mine.push(one); }
     }
+    if (!free && p.fxOn) trip(this, p, 'skill', t && t !== p ? t : null, { s, sk: k, k, l, q, t, el: s.el || 'neutral' });
   }
   // whoever walks with this hero lends a hand: they jump on the target, or they go off with a bang
   friends(p, s, l, t, opts) {
@@ -412,7 +422,7 @@ const most = Math.floor(lv(s.count || (s.mega ? 1 : 2), l) + 1e-6), mine = [...z
     if (!best) { let bd = 9; for (const m of z.mobs) if (m.tgt && (m.tgt === p || m.tgt === s || m.tgt.owner === p || (p.party && m.tgt.party === p.party)) && ok(m)) { const d = dist(s, m); if (d < bd) { bd = d; best = m; } } }
     s.tgt = best; if (!best) { heel(); return; }
     const arm = S.reach || 1.6; if (dist(s, best) > arm || (S.reach && !sight(z.m, s.x, s.y, best.x, best.y))) { this.chase(s, best, now, S.reach ? arm - 0.6 : 1.1); return; } this.halt(s); if (now < s.next) return; s.next = now + S.rate; this.face(s, best); z.near(s, { t: 'atk', a: s.id, b: best.id, ms: 420, rg: S.reach ? 1 : 0 });
-    for (const e of s.aoe ? this.targets(s, best.x, best.y, s.aoe) : [best]) { this.strike(s, e, { mult: s.mult * power, mag: this.magic(p, S), sure: true, status: S.status ? [S.status[0], lv(S.status[1], 1), S.status[2]] : null, k: s.aoe ? s.sk : 0, el: S.el }); if (S.guards && e.k === 'm' && !e.M.still && e.hp > 0 && (e.tgt === p || Math.random() < 0.5)) { e.tgt = s; e.back = false; } }
+    for (const e of s.aoe ? this.targets(s, best.x, best.y, s.aoe) : [best]) { this.strike(s, e, { mult: s.mult * power, mag: s.best ?? this.magic(p, S), sure: true, status: S.status ? [S.status[0], lv(S.status[1], 1), S.status[2]] : null, k: s.aoe ? s.sk : 0, el: S.el }); if (S.guards && e.k === 'm' && !e.M.still && e.hp > 0 && (e.tgt === p || Math.random() < 0.5)) { e.tgt = s; e.back = false; } }
   }
   tickSummon(s, now, dt) {
     if (s.until <= now || s.owner.gone || s.owner.z !== s.z) { s.z.remove(s, 1); return; } if (s.walk) { this.tickSpirit(s, now, dt); return; } if (now < s.next) return;
@@ -468,8 +478,9 @@ export class Player {
     const g = { statusp: [] }, c = this.c;
     for (const k in c.skills) { const s = SKILLS[k]; if (s && s.type === 'passive') { const m = {}; for (const q in s.mods) m[q] = lv(s.mods[q], c.skills[k]); addMods(g, m); } }
     for (const [slot, it] of Object.entries(c.equip)) if (it) { const I = ITEMS[it.id]; addMods(g, gearMods(I, c.level)); addMods(g, refineBonus(I.slot, it.r || 0)); for (const cd of it.c || []) addMods(g, ITEMS[cd].mods); }
+    for (const m of setMods(c)) addMods(g, m); for (const m of starMods(c.x2)) addMods(g, m); for (const m of overMods(c)) addMods(g, m); gather(this, g, this.runBoons ? [...starBoons(c.x2), ...this.runBoons] : starBoons(c.x2));
     for (const k in this.buffs) addMods(g, this.buffs[k].mods); for (const m of modsOf(this)) addMods(g, m);
-    this.D = derive(c, g); this.D.xpp = g.xpp || 0; this.D.dropp = g.dropp || 0; this.statusp = g.statusp; if (!this.D.wall) this.wall = 0; this.hpMax = this.D.hpMax; if (this.hp > this.hpMax) this.hp = this.hpMax; if (this.sp > this.D.spMax) this.sp = this.D.spMax;
+    this.D = derive(c, g); convert(this); this.D.xpp = g.xpp || 0; this.D.dropp = g.dropp || 0; this.statusp = g.statusp; if (!this.D.wall && !this.wallEnd) this.wall = 0; this.hpMax = this.D.hpMax; if (this.hp > this.hpMax) this.hp = this.hpMax; if (this.sp > this.D.spMax) this.sp = this.D.spMax;
     if (tell) this.me();
   }
   me() {
@@ -477,12 +488,12 @@ export class Player {
       D: { hpMax: D.hpMax, spMax: D.spMax, atk: D.atk, matk: D.matk, def: D.def, sdef: D.sdef, mdef: D.mdef, hit: D.hit, flee: D.flee, crit: +D.crit.toFixed(1), aps: +D.aps.toFixed(2), speed: +D.speed.toFixed(2), range: D.range, xpp: D.xpp, dropp: D.dropp, s: D.s }, bf: Object.entries(this.buffs).map(([k, b]) => [k, Math.round((b.until - this.w.now) * 1000)]) });
   }
   meHp() { this.send({ t: 'hs', hp: Math.ceil(this.hp), sp: Math.ceil(this.sp) }); if (this.z) this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
-  bag() { this.send({ t: 'inv', inv: this.c.inv, eq: this.c.equip, cr: this.c.cr }); }
+  bag() { for (const it of this.c.inv) if (it.u && ITEMS[it.id].uq) held(this, it); this.send({ t: 'inv', inv: this.c.inv, eq: this.c.equip, cr: this.c.cr }); }
   enter(map, x, y) {
     let z = typeof map === 'object' ? map : null; if (z) map = z.map; else { if (!has(MAPS, map) || MAPS[map].inst) map = 'haven'; z = this.w.zones[map]; } endWork(this); if (this.mount && (z.inst || (z.def.pvp && !z.keep))) unmount(this); if (!walkable(z.m, x, y)) { const s = MAPS[map].spawn || [z.m.portals[0].x + 1.5, z.m.portals[0].y + 1.5]; [x, y] = z.freeSpot(s[0] + 0.5, s[1] + 0.5, 1.5); }
     duelOff(this, 'left'); if (this.z && this.z.map === 'derby') leaveDerby(this.w, this); if (this.z) { for (const s of [...this.z.sums]) if (s.owner === this) this.z.remove(s); this.z.remove(this); this.endTrade(); }
     Object.assign(this, { x, y, path: null, tgt: null, intent: null, castNow: null, npcAt: null }); this.known.clear(); this.portalAt = this.w.now + 1; this.grace = this.w.now + 3; z.players.add(this); z.add(this); const fresh = !z.inst && !this.c.visited.includes(map); if (fresh) { this.c.visited.push(map); if (this.arrivals !== false) this.grace = this.w.now + 20; }
-    this.glide = null; this.padOff = null; this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
+    this.glide = null; this.padOff = null; this.lock = false; this.carry = ''; this.boost = 1; this.morph = ''; this.meek = false; if ((this.runBoons || this.fare) && !z.stage) { this.runBoons = this.fare = null; this.recompute(); } this.send({ t: 'map', ...(z.stage ? { st: z.stage.look() } : {}), ...(this.w.season ? { s: this.w.season } : {}), ...(fresh && this.w.arrivals !== false ? { nw: 1 } : {}), id: map, i: this.id, x, y, c: Math.round(this.w.now * 10) / 10 }); this.me(); this.bag(); census(this); sendExt(this); this.w.view(this); const R = this.w.rift; this.send(R && R.z === z ? { t: 'rift', on: 1, x: R.x, y: R.y, w: R.wave, ms: (R.until - this.w.now) * 1000 } : { t: 'rift', on: 0 }); if (z.happen) z.happen.tell(this); else this.send({ t: 'hap', on: 0 });
     for (const f of z.fields) this.send({ t: 'fd', i: f.id, k: f.k, x: f.x, y: f.y, r: f.r, ms: (f.until - this.w.now) * 1000, o: f.own.id }); this.questVisit(map); if (z.keep) this.send(keepState(this.w, this));
   }
   heal(a, quiet) { if (this.dead) return; a = Math.floor(a); const before = this.hp; this.hp = Math.min(this.hpMax, this.hp + a); if (!quiet || this.hp > before) this.z.near(this, { t: 'heal', i: this.id, a, hp: Math.ceil(this.hp), q: quiet ? 1 : 0 }); if (this.hp !== before) this.meHp(); }
@@ -492,9 +503,9 @@ export class Player {
   rise(pct) { this.dead = false; this.hp = Math.max(1, Math.floor(this.hpMax * pct)); this.sp = Math.max(this.sp, this.D.spMax * 0.2); this.grace = this.w.now + 4; this.z.near(this, { t: 'rise', i: this.id, hp: Math.ceil(this.hp) }); this.me(); }
   gain(xp, jx) {
     const c = this.c; if (c.level < BASE_CAP) { xp *= dawnXp(c.x2); jx *= dawnXp(c.x2); } xp = Math.round(xp); jx = Math.round(jx); let up = false, jup = false; if (c.level < BASE_CAP) c.xp += xp; if (c.job < JOB_CAP) c.jxp += jx;
-    while (c.level < BASE_CAP && c.xp >= needBase(c.level)) { c.xp -= needBase(c.level); c.level++; c.pts += statPointsAt(c.level); up = true; } if (c.level >= BASE_CAP) c.xp = 0;
+    while (c.level < BASE_CAP && c.xp >= needBase(c.level)) { c.xp -= needBase(c.level); c.level++; c.pts += statPointsAt(c.level); up = true; } if (c.level >= BASE_CAP) { c.xp = 0; const n = xp > 0 ? starXp(c.x2, xp) : 0, st = c.x2.star; if (n) { count(this, 'stars', n); count(this, 'starRank', st.r, true); rank(this.w, 'star', this, st.r); this.note(`Star rank ${st.r}. ${n > 1 ? `${n} points` : 'One point'} for the star map.`, 'good'); this.send({ t: 'star', r: st.r }); this.z.near(this, { t: 'fx', k: 'refine_ok', i: this.id, b: 0, x: this.x, y: this.y }); if (st.r % 10 === 0) { this.w.all({ t: 'sys', c: 'evo', m: `${c.name} has reached star rank ${st.r}.` }, this); this.dirty = true; } } }
     while (c.job < JOB_CAP && c.jxp >= needJob(c.tier, c.job)) { c.jxp -= needJob(c.tier, c.job); c.job++; c.skp++; jup = true; } if (c.job >= JOB_CAP) c.jxp = 0;
-    this.send({ t: 'xp', a: xp, j: jx }); if (up) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; } if (up || jup) { this.z.near(this, { t: 'lvup', i: this.id, b: up ? c.level : 0, j: jup ? c.job : 0 }); this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
+    this.send({ t: 'xp', a: xp, j: jx, ...(c.level >= BASE_CAP && c.x2.star ? { sr: [c.x2.star.r, Math.round(c.x2.star.xp)] } : {}) }); if (up) count(this, 'levels'); if (up) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; } if (up || jup) { this.z.near(this, { t: 'lvup', i: this.id, b: up ? c.level : 0, j: jup ? c.job : 0 }); this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
     if (up) { count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
     if ((up || jup) && c.tier < TIERS && c.level >= EVOLVE_BASE[c.tier] && c.job >= JOB_CAP && (c.level === EVOLVE_BASE[c.tier] || c.job === JOB_CAP)) this.note(`You are ready for your next form. ${c.line === 'novice' ? 'Jo Sundry has got a job for you, on the Eleventh Road.' : 'Your guild has got a trial for you.'} Take the gate in Haven to the Hall of Ten Doors.`, 'good'); if ((up || jup) && c.line === 'novice' && c.tier === 1 && c.level >= CALL.lv && c.job >= CALL.job && (c.level === CALL.lv || c.job === CALL.job)) this.note('Ten doors have opened. Take the gate in Haven to the Hall of Ten Doors: every guild has got a trial for you, and you may choose which.', 'good'); if (REBIRTH && up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
   }
@@ -554,7 +565,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...DERBY_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...STAGE_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...DERBY_OPS, ...OVER_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(p.z.m, p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
@@ -565,7 +576,7 @@ const OPS = {
   use(p, m, now) {
     const it = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!it || it.kind !== 'use' || p.count(it.id) < 1 || now < (p.useAt || 0)) return; if (p.c.level < it.lvl) return p.note(`Needs level ${it.lvl}.`, 'warn'); const e = it.effect; p.useAt = now + 0.45; if (p.duel) return p.note('Not in a duel. That would be cheating.', 'warn'); if (e.chart) return readChart(p.w, p);
     if (e.home && p.z.def.pvp && !p.z.keep) return p.note('Not in here.', 'warn'); p.take(it.id, 1); if (e.hp) p.heal(e.hp + (p.hpMax * (e.hpp || 0)) / 100); if (e.sp) { p.sp = Math.min(p.D.spMax, p.sp + e.sp + (p.D.spMax * (e.spp || 0)) / 100); p.meHp(); }
-    if (e.cleanse) for (const k in p.st) p.w.cure(p, k); if (e.buff) p.buff(e.buff, e.dur, e.mods); if (e.blink) { const [x, y] = p.z.randomSpot(0); p.tgt = null; p.intent = null; p.w.warpTo(p, x, y); } if (e.home) { const s = p.c.save; p.enter(s.map, s.x, s.y); } p.z.near(p, { t: 'used', i: p.id, it: it.id }); p.bag();
+    if (e.cleanse) for (const k in p.st) p.w.cure(p, k); if (e.buff) p.buff(e.buff, e.dur, e.mods); if (e.blink) { const [x, y] = p.z.randomSpot(0); p.tgt = null; p.intent = null; p.w.warpTo(p, x, y); } if (e.home) { const s = p.c.save; p.enter(s.map, s.x, s.y); } p.z.near(p, { t: 'used', i: p.id, it: it.id }); p.bag(); if (e.hp || e.sp || e.buff) trip(p.w, p, 'drink', p.tgt);
   },
   equip(p, m) {
     const it = p.gear(m.u); if (!it) return; const I = ITEMS[it.id]; if (!canWear(I, p.c)) return p.note('You cannot wear that.', 'warn'); let slot = I.slot; if (slot === 'acc') slot = m.slot === 'acc2' || (m.slot !== 'acc1' && p.c.equip.acc1 && !p.c.equip.acc2) ? 'acc2' : 'acc1';
@@ -616,5 +627,6 @@ const OPS = {
     }
   },
   drop(p, m) { const it = m.u ? p.gear(m.u) : null; if (it) p.c.inv.splice(p.c.inv.indexOf(it), 1); else if (has(ITEMS, m.i)) p.take(m.i, int(m.n || 1, 1, 9999)); p.bag(); },
-  dev(p, m) { if (!p.w.dev) return; const c = p.c; if (m.hap) { const [x, y] = p.z.freeSpot(p.x, p.y, 4); openHappening(p.w, p.z, m.hap, x, y); return; } if (m.lv) { c.level = int(m.lv, 1, BASE_CAP); c.pts += 200; } if (m.line && ALL_LINES.includes(m.line)) { c.line = m.line; delete c.br; c.skills = {}; c.equip = { weapon: { id: `w_${LINES[m.line].weapon}_1`, u: uid(), r: 0, c: [] } }; } if (m.br != null) c.br = int(m.br, 0, 1); if (m.tier) { c.tier = int(m.tier, 1, TIERS); tellLook(p); } if (m.job) { c.job = int(m.job, 1, JOB_CAP); c.skp += 60; } if (m.cr) c.cr += int(m.cr, 0, 1e9); if (m.give && has(ITEMS, m.give)) p.give(ITEMS[m.give].kind === 'gear' ? { id: m.give, u: uid(), r: int(m.r || 0, 0, 10), c: [] } : { id: m.give, n: int(m.n || 1, 1, 999) }); p.recompute(); if (m.heal) { p.hp = p.hpMax; p.sp = p.D.spMax; } if (m.map) { if (m.nw) c.visited = c.visited.filter((k) => k !== m.map); else if (has(MAPS, m.map) && !c.visited.includes(m.map)) c.visited.push(m.map); p.enter(m.map, num(m.x), num(m.y)); } if (m.raid) openRaid(p.w); if (m.rift) openRift(p.w, p.z, p.x + 3, p.y); if (m.spire) c.x2.spire = int(m.spire, 0, 999); if (m.elite) { const [x, y] = p.z.freeSpot(p.x, p.y, 4), e = p.z.spawnMob(m.elite, x, y); makeElite(e); } p.me(); p.bag(); },
+  dev(p, m) { if (!p.w.dev) return; const c = p.c; if (m.hap) { const [x, y] = p.z.freeSpot(p.x, p.y, 4); openHappening(p.w, p.z, m.hap, x, y); return; } if (m.lv) { c.level = int(m.lv, 1, BASE_CAP); c.pts += 200; } if (m.line && ALL_LINES.includes(m.line)) { c.line = m.line; delete c.br; c.skills = {}; c.equip = { weapon: { id: `w_${LINES[m.line].weapon}_1`, u: uid(), r: 0, c: [] } }; } if (m.br != null) c.br = int(m.br, 0, 1); if (m.tier) { c.tier = int(m.tier, 1, TIERS); tellLook(p); } if (m.job) { c.job = int(m.job, 1, JOB_CAP); c.skp += 60; } if (m.cr) c.cr += int(m.cr, 0, 1e9); if (m.give && has(ITEMS, m.give)) p.give(ITEMS[m.give].kind === 'gear' ? { id: m.give, u: uid(), r: int(m.r || 0, 0, 10), c: [] } : { id: m.give, n: int(m.n || 1, 1, 999) }); p.recompute(); if (m.heal) { p.hp = p.hpMax; p.sp = p.D.spMax; } if (m.map) { if (m.nw) c.visited = c.visited.filter((k) => k !== m.map); else if (has(MAPS, m.map) && !c.visited.includes(m.map)) c.visited.push(m.map); p.enter(m.map, num(m.x), num(m.y)); } if (m.raid) openRaid(p.w); if (m.rift) openRift(p.w, p.z, p.x + 3, p.y); if (m.spire) c.x2.spire = int(m.spire, 0, 999); if (m.star) { c.x2.star = { r: int(m.star, 0, 140), xp: 0, n: [] }; } if (m.uq) { c.x2.ov.cab = Object.fromEntries(UNIQUE_IDS.slice(0, int(m.uq, 0, 250)).map((k, i) => [k, i % 6])); } if (m.big) summonOverdue(p.w, m.big, p.z, 8); if (m.play) play(p, m.play, m.o); if (m.elite) { const [x, y] = p.z.freeSpot(p.x, p.y, 4), e = p.z.spawnMob(m.elite, x, y); makeElite(e); } p.dirty = true; p.me(); p.bag(); },
 };
+useOver({ count, makeElite, rank, Stage, sendExt });

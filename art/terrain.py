@@ -485,6 +485,7 @@ TEX = {
     "strata": lambda: strata(71), "ballast": lambda: cobble(50, 72, (0.3, 0.64), 0.03, n=230, gap=0.03), "comb": lambda: hexes_(73, 72, (0.46, 0.9), 0.13, 85, ramp(58, 6, (0.5, 0.82), 0.16)), "waxf": lambda: soil(80, 74, (0.62, 0.92), 0.095, 12, 0.3),
     "saltpan": lambda: saltpan(75), "mirrorpan": lambda: mirrorpan(76), "page": lambda: paperfloor(77), "inked": lambda: paperfloor(78, 0.46), "verdgrass": lambda: grass(158, 79, (0.3, 0.62), 0.12, dots=(255, 170, 120), dry=175), "patina": lambda: patina(80),
     "shipdeck": lambda: plates(235, 81, (0.62, 0.98), 0.02, 1.0, glow=(120, 214, 255)), "runner": lambda: runner(82),
+    "partygrass": lambda: sprinkle(grass(140, 83, (0.42, 0.74), 0.13, dots=(255, 236, 150)), 84, 150, (10, 75, 200, 310)), "gingham": lambda: gingham(85), "nightglass": lambda: nightglass(86), "glassrime": lambda: nightglass(87, 0.5), "hushf": lambda: hushfloor(88), "chalkf": lambda: hushfloor(89, 1.0),
 }
 
 
@@ -568,6 +569,75 @@ def ice_v(seed):
     e = f2 - f1
     img[e < 0.03] = cols[-1]
     img[(e >= 0.03) & (e < 0.055)] = cols[0]
+    return img
+
+
+def sprinkle(img, seed, n, hues, size=2):
+    """Somebody threw something in the air."""
+    g = np.random.default_rng(seed)
+    pal = [ramp(h, 4, (0.6, 0.92), 0.15) for h in hues]
+    for _ in range(n):
+        x, y, c = g.integers(W), g.integers(H), pal[g.integers(len(pal))]
+        for q in range(size):
+            img[y, (x + q) % W] = c[2]
+        img[(y + 1) % H, x] = c[0]
+    return img
+
+
+def gingham(seed):
+    """A picnic blanket, rather a large one."""
+    red, pale = ramp(18, 7, (0.46, 0.8), 0.16), ramp(80, 7, (0.7, 1.0), 0.03)
+    a, b = ((U * 2) % 1) < 0.5, ((Vv * 2) % 1) < 0.5
+    w = 0.42 + 0.2 * tnoise(6, 6, seed, 2) + 0.12 * (np.sin(U * 200) * np.sin(Vv * 200))
+    img = paint(w, pale)
+    both, one_ = a & b, a ^ b
+    img[both] = paint(w * 0.8, red)[both]
+    img[one_] = paint(np.clip(w * 0.7 + 0.36, 0, 0.99), red)[one_]
+    sprinkle(img, seed + 3, 60, (75,), 1)
+    return img
+
+
+def nightglass(seed, rime=0.0):
+    """The sea, on the night that it stopped. There are stars in it, and they are not reflections."""
+    cols = ramp(262, 9, (0.1, 0.44), 0.075)
+    f1, f2, cid = cells(16, seed)
+    e = f2 - f1
+    v = 0.16 + 0.26 * tnoise(3, 4, seed, 3) + 0.16 * np.random.default_rng(seed).random(16)[cid] + 0.2 * np.clip(np.sin((U + Vv * 0.6) * math.pi * 1.5 + 5 * tnoise(3, 3, seed + 8, 2)), 0, 1) ** 6
+    img = paint(v, cols)
+    ed = ramp(215, 6, (0.4, 0.92), 0.09)
+    img[e < 0.022] = ed[3]
+    img[(e >= 0.022) & (e < 0.045)] = cols[1]
+    g = np.random.default_rng(seed + 1)
+    for _ in range(130):
+        x, y, b = g.integers(W), g.integers(H), g.random()
+        img[y, x] = ed[5] if b > 0.4 else ed[3]
+        if b > 0.88:
+            for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                img[(y + c) % H, (x + a) % W] = ed[3]
+    if rime:
+        n = tnoise(5, 5, seed + 9, 3)
+        wh = ramp(225, 6, (0.56, 0.98), 0.04)
+        m = n > 1 - rime
+        img[m] = paint(np.clip(0.3 + tnoise(40, 30, seed + 5, 2) * 0.7, 0, 0.99), wh)[m]
+        img[(n > 1 - rime - 0.02) & ~m] = ed[4]
+    return img
+
+
+def hushfloor(seed, chalk=0.0):
+    """Nothing has ever happened here. One can tell."""
+    cols = ramp(265, 8, (0.74, 0.97), 0.01)
+    v = 0.5 + 0.2 * tnoise(3, 3, seed, 2) + 0.05 * tnoise(60, 44, seed + 1, 1)
+    img = paint(v, cols)
+    m = (np.minimum(U % 1, Vv % 1) < 0.012)
+    img[m] = cols[2]
+    if chalk:
+        g = np.random.default_rng(seed)
+        ln = ramp(262, 5, (0.5, 0.8), 0.03)
+        for _ in range(9):                                # what somebody meant to put here
+            cx, cy, r = g.uniform(0, 4), g.uniform(0, 4), g.uniform(0.18, 0.55)
+            d = np.hypot((U - cx + 2) % 4 - 2, (Vv - cy + 2) % 4 - 2)
+            img[(np.abs(d - r) < 0.014) & (tnoise(20, 20, seed + 2, 1) > 0.25)] = ln[1]
+            img[(np.abs((U - cx + 2) % 4 - 2) < 0.012) & (np.abs((Vv - cy + 2) % 4 - 2) < r)] = ln[2]
     return img
 
 

@@ -90,6 +90,16 @@ export class Vfx {
       case 'rw_aftershock': this.boom(x, y, r * 0.8, 'terra'); for (let i = 0; i < 3; i++) this.ring(x, y, r * (0.5 + i * 0.25), i % 2 ? 'gold' : 'terra', 0.55, { delay: i * 0.1 }); for (let i = 0; i < 9; i++) this.spike(x + rnd(-r, r) * 0.7, y + rnd(-r, r) * 0.7, 'terra'); this.puff(x, y, 7, r * 0.7); this.jolt(5); break;
       case 'rw_encore': { let p = { x: P.x, y: P.y }; (m.to || []).forEach(([u, v], i) => { this.shot(p, { x: u, y: v }, i % 2 ? 'gold' : 'volt', { note: true, s: 7, trail: 'volt', speed: 26, delay: i * 0.07, end: (q) => { this.bolt(q.x, q.y); this.ring(q.x, q.y, 0.9, 'volt'); } }); p = { x: u, y: v }; }); this.waves(P.x, P.y, 2, 'volt', 3); break; }
       case 'rw_ninetenth': this.boom(x, y, r, 'fire'); this.ring(x, y, r, 'gold', 0.4); this.puff(x, y, 7, 0.8); this.burst(x, y, 20, 'gold', 30, 4); this.jolt(4); break;
+      // what unique gear does by itself: m.el is its colour
+      case 'uq_bolt': if (b) this.shot(P, b, m.el, { s: 7, trail: m.el, arc: 18, speed: 20, end: (q) => { this.burst(q.x, q.y, 18, m.el, 14); this.ring(q.x, q.y, 0.9, m.el, 0.35); } }); break;
+      case 'uq_burst': this.boom(x, y, r, m.el); this.burst(x, y, 16, m.el, 22, 3); break;
+      case 'uq_nova': this.waves(P.x, P.y, r, m.el, 3); this.rune(P.x, P.y, r * 0.7, m.el, 0.6); for (let i = 0; i < 9; i++) { const t = i * 0.698; this.burst(P.x + Math.cos(t) * r * 0.75, P.y + Math.sin(t) * r * 0.75, 10, m.el, 4, 1.6); } break;
+      case 'uq_chain': { let p = { x: P.x, y: P.y }; (m.to || []).forEach(([u, v], i) => { this.shot(p, { x: u, y: v }, m.el, { s: 6, trail: m.el, speed: 28, delay: i * 0.06, end: (q) => { if (m.el === 'volt') this.bolt(q.x, q.y); this.ring(q.x, q.y, 0.8, m.el, 0.35); } }); p = { x: u, y: v }; }); break; }
+      case 'uq_fall': this.add('fall', { x, y, c: ramp(m.el), life: 0.26, arrow: true }); this.boom(x, y, r, m.el); this.burst(x, y, 12, m.el, 12); break;
+      case 'uq_pool': this.fields.set(`u${Math.random()}`, { k: '', el: m.el, x, y, r, ms: m.ms, t: 0, life: (m.ms || 3000) / 1000 }); this.rune(x, y, r, m.el, (m.ms || 3000) / 1000); this.rise(x, y, r * 0.8, m.el, 26); break;
+      case 'uq_shield': this.ring(P.x, P.y, 1.2, 'light', 0.5); this.rune(P.x, P.y, 1.5, 'light', 0.9); this.rise(P.x, P.y, 0.7, 'gold', 16); break;
+      case 'uq_pull': this.suck(x, y, r, 'void', 34); this.anim('vortex', x, y, 'void', 0.6, { floor: true, r: r * 0.5, loop: 0.5 }); break;
+      case 'uq_reap': this.slash(x, y, ang, 'void', { r: 54, life: 0.4 }); this.slash(x, y, ang + 2.6, 'light', { r: 50, life: 0.36, delay: 0.09 }); this.burst(x, y, 22, 'void', 30, 3.6); this.jolt(3); break;
       case 'rw_firstpage': cook(this, 'pages6:light puddle:void ring2:void', m, a, null, P, 'void', ang); break;
       case 'sic': if (a && b) { this.shot(a, b, 'void', { s: 5, trail: 'void', arc: 16, speed: 18, end: (q) => { this.anim('impact', q.x, q.y, 'gold', 0.3, { z: 20, s: 1 }); this.burst(q.x, q.y, 18, 'gold', 9); } }); } break;
       case 'pop': this.boom(x, y, 1.8, 'void'); this.burst(x, y, 12, 'void', 22, 3); this.ring(x, y, r, 'light', 0.4); break;
@@ -138,11 +148,11 @@ export class Vfx {
       case 'feedback': if (go(3)) this.waves(f.x, f.y, f.r, 'volt', 2); if (go(4)) this.bolt(...at(), 'volt'); if (go(6)) this.notes(...at(), 0.1, 'volt', 1); break;
       case 'sporecloud': if (go(12)) { const [x, y] = at(); this.puff(x, y, 1, 0.4, 'terra'); } if (go(26)) { const [x, y] = at(); this.part(x, y, rnd(2, 20), { vx: rnd(-0.3, 0.3), vy: rnd(-0.3, 0.3), vz: rnd(4, 14), c: Math.random() < 0.3 ? RAMP.void : RAMP.terra, life: 1.2 }); } break;
       case 'wildhunt': if (go(9)) { const o = rnd(-f.r, f.r) * 0.8, c = ['cyan', 'light', 'heal'][Math.floor(Math.random() * 3)], A_ = { x: f.x - f.r * 1.3, y: f.y + o }, B_ = { x: f.x + f.r * 1.3, y: f.y + o + rnd(-0.6, 0.6) }; this.shot(A_, B_, c, { hound: true, s: 9, trail: c, speed: 13, z: 8, light: 50, end: (q) => this.burst(q.x, q.y, 8, c, 10) }); } if (go(10)) this.puff(...at(), 1, 0.3); break;
-      default: if (go(8)) this.rise(...at(), 0.1, 'volt', 1);
+      default: if (go(8)) this.rise(...at(), 0.1, f.el || 'volt', 1);
     }
   }
   drawFloor(g, cx, cy) { // on the ground, under every sprite
-    for (const f of this.fields.values()) { const [sx, sy] = iso(f.x, f.y), X = Math.round(sx - cx), Y = Math.round(sy - cy), W = f.r * 45.25, c = RAMP[SKILLS[f.k]?.el] || RAMP.light, a = Math.min(1, f.t * 4, (f.life - f.t) * 3);
+    for (const f of this.fields.values()) { const [sx, sy] = iso(f.x, f.y), X = Math.round(sx - cx), Y = Math.round(sy - cy), W = f.r * 45.25, c = RAMP[f.el || SKILLS[f.k]?.el] || RAMP.light, a = Math.min(1, f.t * 4, (f.life - f.t) * 3);
       const v = SKILLS[f.k]?.v, pit = v && words(v).some((q) => q.w === 'suck' || q.w === 'vortex'), dark = f.k === 'blackhole' || f.k === 'eclipse' || pit, L = FIELD[f.k] || (dark ? 'vortex' : 'rune'), n = L === 'vortex' ? 112 : 104; const soft = f.fw && !dark ? 0.45 : 1; g.globalAlpha = 0.3 * a * soft; g.fillStyle = dark ? '#1a0a30' : c[1]; ell(g, X, Y, W, W / 2); g.fill(); g.globalAlpha = 0.85 * a * soft; if (f.k !== 'snare') drawFx(g, L, Math.floor(f.t * (L === 'vortex' ? 14 : 7)) % 8, c, X, Y, W / n); else { g.strokeStyle = c[1]; g.lineWidth = 2; ell(g, X, Y, W, W / 2); g.stroke(); }
       if (f.k === 'blackhole') { g.globalAlpha = a; g.fillStyle = '#07030f'; ell(g, X, Y - 16, 22 + Math.sin(f.t * 9) * 2, 20); g.fill(); g.lineWidth = 2; g.strokeStyle = c[1]; ell(g, X, Y - 16, 34, 11); g.stroke(); } if (f.k === 'snare') { g.fillStyle = c[1]; g.fillRect(X - 2, Y - 3, 4, 4); } }
     for (const e of this.e) if (e.k === 'anim' && e.floor && !(e.delay > 0) && A.fx) { const [sx, sy] = iso(e.x, e.y), f = e.t / e.life, n = A.fx.n[e.n], W = (e.r * 45.25) / (e.n === 'vortex' ? 112 : 104), k = W * (0.6 + 0.4 * Math.min(1, f * 5)); g.globalAlpha = Math.min(1, f * 8, (1 - f) * 4) * 0.9; drawFx(g, e.n, Math.floor((e.t / (e.loop || e.life)) * n) % n, e.c, Math.round(sx - cx), Math.round(sy - cy), k); }

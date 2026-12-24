@@ -69,12 +69,12 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 ![Every form: the Wakeling on top, then the ten classes with their two roads](docs/forms.png)
 
 **A world**
-- **230 kinds of monster**, 25 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
-- **30 areas and eleven guild halls**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, and a second ship. Day and night, weather, townsfolk with somewhere to be
+- **247 kinds of monster**, 31 of them bosses that draw every attack on the ground first. Each has its own card and eight-direction animation
+- **34 areas and eleven guild halls**: two cities, fields, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 173 **tales** with 315 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 191 **tales** with 342 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Happenings**: 22 small events that start by themselves out in the world, for whoever is there
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
@@ -84,6 +84,17 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - **Duels**: ask any hero, also the computer-run ones. Nobody dies, everything is put back, and a level 8 can fight a level 60
 - **The Little Cup**: a knockout for eight in the square in Haven. Ask Warmaster Sigrun; computer-run heroes fill the empty places
 - Treasure charts, races at Cloudline Downs, and the card game Nines against people in the world or other players
+
+**After level 80**
+- **Lastlight**, a town at the edge of the map, and three areas behind it. Eight more chapters of the story
+- **250 unique weapons and pieces of armour**, each with an effect of its own: a toaster that casts Fire Bolt when it hits, a doorbell that casts Cold Hand, boots that leave a trail of fire. Ten sets, a cabinet that remembers every one you have held, and five steps of waking them
+- **Star ranks**: 140 of them, and a map of ten constellations to spend them on
+- **Unspent Days**: eight minutes in a day that never happened, with random errands, a boss, and more wrong with it on every page
+- **Second Nights**: any boss you have beaten, on a stage, with notes in the margin
+- **The Last Minute**: a raid in four acts for one to six people
+- **Grudges**: a monster that beats you gets a name, remembers, and comes to find you
+- **The Overdue**: every half an hour or so something enormous turns up, for everybody
+- An almanac with goals for the day and the week, and a lamp that all of it feeds
 
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
@@ -120,7 +131,8 @@ Every sprite is sculpted and rendered in code with [PixelForge](https://github.c
 cd art
 pip install -r requirements.txt
 python heroes.py && python headgear.py && python mounts.py && python folk.py && python props.py && python terrain.py && python icons.py
-for book in monsters depths bestiary yule lantern gloam farm kites rails; do python $book.py; done
+for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk; do python $book.py; done
+node ../tools/unique-art.js && python icons.py
 ```
 
 `python monsters.py glimmop` renders one monster.

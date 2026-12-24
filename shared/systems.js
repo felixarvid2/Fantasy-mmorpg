@@ -16,6 +16,7 @@ import { mobXp } from './formulas.js';
 import { keepMods, tickKeep } from './realm.js';
 import { press, albumMods } from './album.js';
 import { tickGig, useCount } from './busk.js';
+import { onCount, overKill, tellOver } from './over.js';
 import { useMaps, useNineCount } from './nines.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
 
@@ -28,12 +29,12 @@ export const GUILD_COST = 20000, GUILD_MAX = 40, guildNeed = (l) => 400 * l * l;
 export function ext(c) {
   const x = (c.x2 = c.x2 || {}); if (x.v2 !== 3) { x.v2 = 3; for (const k of [...STORY_IDS, ...Object.keys(QUESTS).filter((q) => q.startsWith('b_'))]) if (c.quests && c.quests[k]) c.quests[k] = QUESTS[k].goals.map(() => 0); } if (c.quests) for (let t = 1; t < 5; t++) { const q = c.quests[`evo${t}`]; if (q && c.tier <= t) { if (q[0] && c.tier === t) x.tried = t; delete c.quests[`evo${t}`]; } else if (q) q.length = 1; } /* the Oracle's old trials: the guilds count what was done */ if (!x.sk3) { x.sk3 = 1; c.skp = (c.skp || 0) + 2 * ((c.tier || 1) - 1); } /* two points more for every form since the third shelf of skills was put up, also for those who grew before that */ x.cnt = x.cnt || {}; x.kb = x.kb || {}; x.ach = x.ach || []; x.title = x.title || ''; x.pets = x.pets || []; if (x.pet == null) x.pet = -1; x.trade = x.trade || {}; for (const k in TRADES) x.trade[k] = x.trade[k] || [1, 0]; x.con = x.con || []; x.mounts = x.mounts || []; x.ride = x.ride || ''; x.spire = x.spire || 0; x.alb = x.alb || {}; x.tale = x.tale || {}; return x;
 }
-export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', rl: wp ? wp.el : '', sh: p.shop ? p.shop.title : '', re: x.re || 0 }; };
+export const look = (p) => { const x = p.c.x2, c = p.c.equip.costume, wp = p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].proc, pet = x.pets[x.pet]; return { co: c ? ITEMS[c.id].look : '', ti: x.title ? FEAT[x.title]?.title || '' : '', pe: pet ? pet.id : '', pn: pet ? pet.n : '', gd: p.guild ? p.guild.tag : '', mo: p.mount || '', rl: wp ? wp.el : (p.c.equip.weapon && ITEMS[p.c.equip.weapon.id].glow) || '', sh: p.shop ? p.shop.title : '', re: x.re || 0 }; };
 export const tellLook = (p) => { if (p.z) p.z.near(p, { t: 'look', i: p.id, ...look(p) }); };
 
 // ---- counters and achievements
 export function count(p, k, n = 1, set = false) {
-  const x = p.c.x2; x.cnt[k] = set ? Math.max(x.cnt[k] || 0, n) : (x.cnt[k] || 0) + n; const v = x.cnt[k];
+  const x = p.c.x2; x.cnt[k] = set ? Math.max(x.cnt[k] || 0, n) : (x.cnt[k] || 0) + n; if (!set) onCount(p, k, n); const v = x.cnt[k];
   for (const f of FEATS) if (f.c === k && v >= f.n && !x.ach.includes(f.id)) { x.ach.push(f.id); for (const [id, q] of f.reward) p.give(ITEMS[id].kind === 'gear' ? p.w.roll(id, 0) : { id, n: q }); p.send({ t: 'feat', id: f.id }); p.bag(); if (f.title) p.w.all({ t: 'sys', c: 'evo', m: `${p.c.name} earned the title "${f.title}".` }, p); p.dirty = true; }
 }
 useCount(count); useNineCount(count); useMaps(MAPS);
@@ -41,7 +42,7 @@ export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter(
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.filter((k) => !MAPS[k]?.craft).length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
 }
-export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {} }); }
+export function sendExt(p) { p.dirty = false; const x = p.c.x2; p.send({ t: 'ext', cnt: x.cnt, kb: x.kb, ach: x.ach, title: x.title, pets: x.pets, pet: x.pet, trade: x.trade, con: x.con, spire: x.spire, mounts: x.mounts, ride: x.ride, alb: x.alb, tale: x.tale, ex: x.ex || null, vg: x.vg || null, re: x.re || 0, em: x.em || {}, ...tellOver(p) }); }
 export function modsOf(p) { // companion and guild
   const out = [], x = p.c.x2, pet = x.pets[x.pet]; if (pet && PETS[pet.id]) out.push(petMods(pet)); if (p.guild) out.push({ xpp: p.guild.lv, dropp: p.guild.lv }); if (p.mount) out.push({ movep: MOUNT_SPEED }); out.push(...keepMods(p), ...albumMods(x.alb), ...dawnMods(x)); if (p.fare && p.z && p.z.stage) out.push(...p.fare); return out;
 }
@@ -49,7 +50,7 @@ export function modsOf(p) { // companion and guild
 export function unmount(p) { if (!p.mount) return; p.mount = ''; p.recompute(true); tellLook(p); }
 
 // ---- boss attacks. Every one is drawn on the ground first; standing outside it is always safe.
-export const MOVES = { tenpastnine: ['charge', 'slam', 'ring'], queenbee: ['slam', 'nova', 'charge', 'rain'], drownedmoon: ['ring', 'rain', 'nova'], fullstop: ['slam', 'nova', 'cross', 'rain'], quetzalcoil: ['spin', 'charge', 'cross', 'rain', 'nova'], autopilot: ['cross', 'ring', 'slam', 'spin', 'rain', 'nova'], bramble: ['slam', 'roots'], mothergulp: ['slam', 'nova', 'rain'], sandmaw: ['slam', 'charge', 'ring'], warden: ['slam', 'cross', 'rain'], aurorawyrm: ['charge', 'rain', 'ring'], vulkar: ['slam', 'cross', 'nova', 'rain'], nhalzur: ['slam', 'ring', 'cross', 'rain', 'nova'], tidemaw: ['slam', 'charge'], lumora: ['rain', 'nova'], orrery: ['cross', 'ring', 'spin'], rootfather: ['slam', 'roots', 'charge'], oneiros: ['rain', 'ring', 'spin', 'charge', 'nova'], basso: ['ring', 'slam', 'nova', 'cross'], manekitron: ['slam', 'spin', 'rain', 'charge'], grimbuck: ['slam', 'charge', 'ring', 'rain'], pumpkinregent: ['slam', 'roots', 'spin', 'nova', 'rain'], nineforty: ['slam', 'ring', 'rain'], windrose: ['ring', 'charge', 'nova', 'slam', 'rain'] };
+export const MOVES = { birthday: ['slam', 'rain', 'spin', 'nova', 'charge'], undertow: ['charge', 'ring', 'slam', 'rain', 'nova'], shush: ['nova', 'cross', 'ring', 'rain', 'slam'], doorman: ['slam', 'charge', 'cross', 'ring'], twelve: ['spin', 'cross', 'ring', 'rain', 'nova'], monday: ['slam', 'rain', 'charge', 'cross', 'nova'], nevermind: ['ring', 'rain', 'nova', 'cross', 'spin', 'slam'], tenpastnine: ['charge', 'slam', 'ring'], queenbee: ['slam', 'nova', 'charge', 'rain'], drownedmoon: ['ring', 'rain', 'nova'], fullstop: ['slam', 'nova', 'cross', 'rain'], quetzalcoil: ['spin', 'charge', 'cross', 'rain', 'nova'], autopilot: ['cross', 'ring', 'slam', 'spin', 'rain', 'nova'], bramble: ['slam', 'roots'], mothergulp: ['slam', 'nova', 'rain'], sandmaw: ['slam', 'charge', 'ring'], warden: ['slam', 'cross', 'rain'], aurorawyrm: ['charge', 'rain', 'ring'], vulkar: ['slam', 'cross', 'nova', 'rain'], nhalzur: ['slam', 'ring', 'cross', 'rain', 'nova'], tidemaw: ['slam', 'charge'], lumora: ['rain', 'nova'], orrery: ['cross', 'ring', 'spin'], rootfather: ['slam', 'roots', 'charge'], oneiros: ['rain', 'ring', 'spin', 'charge', 'nova'], basso: ['ring', 'slam', 'nova', 'cross'], manekitron: ['slam', 'spin', 'rain', 'charge'], grimbuck: ['slam', 'charge', 'ring', 'rain'], pumpkinregent: ['slam', 'roots', 'spin', 'nova', 'rain'], nineforty: ['slam', 'ring', 'rain'], windrose: ['ring', 'charge', 'nova', 'slam', 'rain'] };
 const inLine = (e, x, y, a, len, w) => { const dx = e.x - x, dy = e.y - y, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a); return u > -0.4 && u < len && Math.abs(v) < w; };
 export function bossMove(w, m, t, now) {
   const s = m.M.slam, z = m.z, L = MOVES[m.mob] || ['slam'], k = L[(m.mv = (m.mv || 0) + 1) % L.length], rage = m.hp < m.hpMax * 0.35; m.nextSlam = now + s.every * (0.85 + Math.random() * 0.3) * (rage ? 0.7 : 1); if (rage && !m.raged) { m.raged = true; z.at(m.x, m.y, { t: 'say', i: m.id, m: 'ENOUGH!' }); }
@@ -73,10 +74,10 @@ export function onKill(w, m, shares, owner) {
     const pet = x.pets[x.pet]; if (pet && pet.b < BOND_CAP) { pet.x += m.boss ? 25 : m.elite ? 6 : 1; if (pet.x >= bondNeed(pet.b)) { pet.x = 0; pet.b++; count(p, 'bond', pet.b, true); p.note(`${pet.n} trusts you more. Bond ${pet.b}.`, 'good'); p.recompute(true); p.dirty = true; p.z.near(p, { t: 'fx', k: 'love', i: p.id, b: 0, x: p.x, y: p.y }); } }
     if (p.guild) { const g = p.guild, q = g.m.find((r) => r.n === p.c.name), n = m.boss ? 40 : m.elite ? 5 : 1; if (q) q.c += n; g.xp += n; if (g.lv < 10 && g.xp >= guildNeed(g.lv)) { g.xp = 0; g.lv++; guildAll(w, g, `The guild reached level ${g.lv}!`); for (const r of guildOnline(w, g)) r.recompute(true); } w.metaDirty = true; }
   }
-  if (m.rift && w.rift) w.rift.alive.delete(m); if (m.spire) m.spire.alive.delete(m);
+  overKill(w, m, shares); if (m.rift && w.rift) w.rift.alive.delete(m); if (m.spire) m.spire.alive.delete(m);
 }
-export function makeElite(e) {
-  const k = pick(Object.keys(ELITES)), E = ELITES[k], M = e.M, xh = 4.2 * (E.hp || 1); e.elite = k; e.hp = e.hpMax = Math.floor(e.hp * xh); e.atk *= 1.35 * (E.atk || 1); e.matk = e.atk; e.def *= E.def || 1; e.speed *= E.spd || 1.1; e.leech = E.leech; e.M = { ...M, ag: 1, xp: M.xp * 5, st: E.st || M.st, name: `${E.name} ${M.name}` }; return e;
+export function makeElite(e, kind) {
+  const k = kind || pick(Object.keys(ELITES)), E = ELITES[k], M = e.M, xh = 4.2 * (E.hp || 1); e.elite = k; e.hp = e.hpMax = Math.floor(e.hp * xh); e.atk *= 1.35 * (E.atk || 1); e.matk = e.atk; e.def *= E.def || 1; e.speed *= E.spd || 1.1; e.leech = E.leech; e.M = { ...M, ag: 1, xp: M.xp * 5, st: E.st || M.st, name: `${E.name} ${M.name}` }; return e;
 }
 export function tickPlayer2(w, p, now, slow) {
   if (p.work) work(w, p, now);
@@ -141,7 +142,7 @@ function spire(w, s, now) {
   const z = s.z, live = [...z.players].filter((p) => !p.dead); if (!z.players.size) { w.spires.delete(s.id); w.dropInstance(z); return; } if (s.state === 'fight' && !live.length) return endSpire(w, s, `The Spire put you down gently. You cleared floor ${s.floor - 1}.`);
   if (s.state === 'fight' && !s.alive.size) {
     s.state = 'rest'; s.t = now + 7; const f = s.floor, boss = f % 5 === 0, n = 1 + Math.floor(f / 10) + (boss ? 3 + Math.floor(f / 20) : 0);
-    for (const p of z.players) { if (p.dead) p.rise(0.4); p.give({ id: 'sigil', n }); p.send({ t: 'got', it: 'sigil', n }); p.heal(p.hpMax * 0.35); p.gain(mobXp(Math.min(spireLevel(f), p.c.level + 6)) * (boss ? 12 : 4), mobXp(Math.min(spireLevel(f), p.c.level + 6)) * (boss ? 10 : 3)); const x = p.c.x2; if (f > x.spire) { x.spire = f; count(p, 'spire', f, true); p.dirty = true; rank(w, 'spire', p, f); } p.bag(); }
+    for (const p of z.players) { if (p.dead) p.rise(0.4); p.give({ id: 'sigil', n }); p.send({ t: 'got', it: 'sigil', n }); count(p, 'floors'); p.heal(p.hpMax * 0.35); p.gain(mobXp(Math.min(spireLevel(f), p.c.level + 6)) * (boss ? 12 : 4), mobXp(Math.min(spireLevel(f), p.c.level + 6)) * (boss ? 10 : 3)); const x = p.c.x2; if (f > x.spire) { x.spire = f; count(p, 'spire', f, true); p.dirty = true; rank(w, 'spire', p, f); } p.bag(); }
     return tellSpire(w, s);
   }
   if (now < s.t) return; if (s.state === 'fight') { for (const m of s.alive) z.remove(m, 1); s.alive.clear(); return endSpire(w, s, `The bell rang. You cleared floor ${s.floor - 1}.`); }
@@ -193,7 +194,7 @@ export const OPS2 = {
     if (m.a === 'take') c.on = 1; else if (m.a === 'swap') { if (p.c.cr < 300) return p.note('Not enough credits.', 'warn'); p.c.cr -= 300; x.con[i] = makeContract(p.c.level); p.bag(); } else if (m.a === 'claim' && c.on && c.p >= c.n) { p.c.cr += c.cr; p.give({ id: 'seal', n: c.seal }); p.send({ t: 'got', it: 'seal', n: c.seal }); x.con[i] = makeContract(p.c.level); count(p, 'contracts'); p.gain(c.xp, c.xp * 0.8); p.bag(); } else return; sendExt(p);
   },
   tbuy(p, m) {
-    const S = has(TOKEN_SHOP, m.s) ? TOKEN_SHOP[m.s] : null, o = S && has(S, m.i) ? S[m.i] : null; if (!o || !p.nearNpc((n) => (m.s === 'spire' ? n.role === 'spire' : m.s === 'banner' ? n.role === 'siege' : n.id === 'harbormaster'))) return; if (p.count(o[0]) < o[1]) return p.note(`Not enough ${ITEMS[o[0]].name}s.`, 'warn');
+    const S = has(TOKEN_SHOP, m.s) ? TOKEN_SHOP[m.s] : null, o = S && has(S, m.i) ? S[m.i] : null; if (!o || !p.nearNpc((n) => (m.s === 'spire' ? n.role === 'spire' : m.s === 'banner' ? n.role === 'siege' : m.s === 'glass' ? n.role === 'glazier' : n.id === 'harbormaster'))) return; if (p.count(o[0]) < o[1]) return p.note(`Not enough ${ITEMS[o[0]].name}s.`, 'warn');
     if (!p.give(ITEMS[m.i].kind === 'gear' ? p.w.roll(m.i, 0) : { id: m.i, n: 1 })) return p.note('Your bag is full.', 'warn'); p.take(o[0], o[1]); p.send({ t: 'got', it: m.i, n: 1, buy: 1 }); p.bag();
   },
   spire(p, m) {

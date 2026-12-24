@@ -192,6 +192,40 @@ ${table(['Mount', 'Level', 'Where from'], mounts)}`,
 </ul>`,
   },
   {
+    id: 'overmorrow', title: 'After level 80', lead: 'Lastlight, the star map, and everything that there is to do when there is nothing left to do.',
+    body: ({ d, ov, uq, area, table, stars, link }) => `
+<h2>Where it begins</h2>
+<p>The road goes from ${area('vael')} to ${area('lastlight')}, a small town at the edge of the map. People there take you seriously from level ${ov.OVER_LV}. Past it there are three more areas: ${area('leftover')}, ${area('nightglass')} and ${area('hush')}. The story goes on too: eight more chapters, starting with the Harbormaster in Vael.</p>
+<p>Press <kbd>.</kbd> or choose Beyond in the menu. Everything on this page has got a tab there. What you are paid in is called Starglass.</p>
+<h2>Star ranks</h2>
+<p>At level 80 your experience fills star ranks instead, up to ${ov.STAR_CAP}. Every rank is a point, and points light stars on a map of ten constellations. The last star of each costs three points, and does something that no skill does. You can take all of it back for some Starglass.</p>
+${table(['Constellation', 'Last star', 'What it does'], stars)}
+<h2>Unspent Days</h2>
+<p>Lightkeeper Osric Fenn has got a book of days that never happened. You get eight minutes, four errands and somebody who does not want the day to end. Every page is harder than the one before, and from page three there is something wrong with the day as well. One to six people.</p>
+<h2>Second Nights</h2>
+<p>The Prompter lets you fight any boss that you have beaten before, on a stage. The more curtains it has had, the more there is written in the margin: trapdoors, a heckler, an understudy.</p>
+<h2>The Last Minute</h2>
+<p>From level 75, from Nan. Four acts, four bosses, twenty minutes. It is best with friends, but you can do it alone. The first time every week pays far better, and each time that you make it you may come a little later next time.</p>
+<h2>Grudges and the Overdue</h2>
+<p>If an ordinary monster gets the better of you out in the world, it is given a name, and it remembers. It will come and find you. Win, and it leaves something behind. Every half an hour or so, somebody very large turns up somewhere in the world, whom everybody may fight together. You get a warning first.</p>
+<h2>The almanac, the cabinet and the lamp</h2>
+<ul>
+<li>The almanac gives you five goals a day and three a week.</li>
+<li>Every unique item that you have ever held goes into your cabinet, even if you sell it. Every ${ov.CAB_STEP} of the ${uq} make you a little stronger for good.</li>
+<li>Curator Mabel Thrice can wake a unique item up to ${ov.WAKES} times, and make its effects stronger. She also takes the ones that you do not want.</li>
+<li>All of it feeds your lamp in Lastlight. It has got ${ov.LAMP_CAP} ranks.</li>
+</ul>
+<p>${link('guides/uniques.html', 'All the unique gear')}</p>`,
+  },
+  {
+    id: 'uniques', title: 'All the unique gear', lead: 'Every weapon and piece of armour that does something of its own, and who has got it.',
+    body: ({ uq, sets, uniques }) => `
+<p>There are ${uq} of them. Five belong to each boss, some are carried by champions, which are the monsters with a coloured glow, and the rest turn up in Unspent Days. You are three times as likely to be given one that you have not had. The numbers grow with your own attack, and when the item is woken.</p>
+<h2>Sets</h2>
+<ul>${sets}</ul>
+${uniques}`,
+  },
+  {
     id: 'play', title: 'Playing alone, and running a server', lead: 'The game in this browser, or a world of your own for your friends.',
     body: ({ d, table, link, repo }) => `
 <h2>Alone, right now</h2>
