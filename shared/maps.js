@@ -313,9 +313,10 @@ export function pave(m, list) {
 export const walkable = (m, x, y) => x >= 0 && y >= 0 && x < m.n && y < m.n && !m.block[(y | 0) * m.n + (x | 0)];
 
 // straight line of sight between two points
-export function sight(m, x0, y0, x1, y1) {
-  const L = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 3);
-  for (let i = 1; i < L; i++) if (!walkable(m, x0 + ((x1 - x0) * i) / L, y0 + ((y1 - y0) * i) / L)) return false;
+export function sight(m, x0, y0, x1, y1) { // every tile the line passes through, so that no corner is clipped
+  let x = Math.floor(x0), y = Math.floor(y0); const ex = Math.floor(x1), ey = Math.floor(y1), dx = x1 - x0, dy = y1 - y0, sx = Math.sign(dx), sy = Math.sign(dy), tx = sx ? Math.abs(1 / dx) : Infinity, ty = sy ? Math.abs(1 / dy) : Infinity;
+  let ax = sx ? (sx > 0 ? x + 1 - x0 : x0 - x) * tx : Infinity, ay = sy ? (sy > 0 ? y + 1 - y0 : y0 - y) * ty : Infinity;
+  for (let i = Math.abs(ex - x) + Math.abs(ey - y); i > 0; i--) { if (ax < ay) { ax += tx; x += sx; } else { ay += ty; y += sy; } if (!walkable(m, x + 0.5, y + 0.5)) return false; }
   return true;
 }
 // A* over tiles (8 directions, no corner cutting), then string-pulled. Returns [[x, y], ...] without the start.
