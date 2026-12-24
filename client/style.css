@@ -158,3 +158,6 @@ body:not(.ontale) .stagebox .quit { display: none; } .track .hap b { color: #ffd
 /* a big one inside a tale: its bar, the goal and the radio take turns downwards */
 body.ontale .bossbar { top: 52px; } body.ontale:has(.bossbar:not([hidden])) .radio { top: 122px; }
 @media (max-width: 760px) { body.ontale .bossbar { top: 194px; } body.ontale .bossbar small { display: none; } body.ontale:not(.cine):has(.bossbar:not([hidden])) .radio { top: 246px; width: calc(100vw - 40px); } }
+/* first sight of a new place */
+.arriving .radio { top: auto !important; bottom: calc(9.5vh + 14px); width: min(680px, calc(100vw - 28px)); font-size: 17px; line-height: 1.4; padding: 8px 20px 8px 6px; margin-top: 0 !important; } .arriving .tcardbig { top: 24%; }
+.arriving .stagebox::after { content: 'Click to go on · Esc to skip'; position: absolute; right: 16px; bottom: 12px; font-size: 13px; opacity: .6; } @media (max-width: 760px) { .arriving .stagebox::after { content: 'Tap to go on'; } .arriving .radio { font-size: 15px; } }
