@@ -26,12 +26,13 @@ export function addBots(world, count, { map = null, level = null } = {}) {
 }
 // A few townsfolk keep a stall instead: odds and ends, the occasional card, one piece of refined gear.
 let bseat = 0;
-const TITLES = ['Everything must go!', 'Fresh from the Mire', 'Cards! Cards! Cards!', 'Slightly used gear', 'Ores and oddities', 'Cheap. Suspiciously cheap.', 'Ask about my slime'], SPOTS = [[24, 34], [27, 27], [35, 27], [36, 34], [32, 38], [27, 37], [38, 32]];
+const TITLES = ['Everything must go!', 'Fresh from the Mire', 'Cards! Cards! Cards!', 'Slightly used gear', 'Ores and oddities', 'Cheap. Suspiciously cheap.', 'Ask about my slime'], SPOTS = [[23, 34], [27, 27], [35, 27], [36, 34], [32, 38], [27, 37], [39, 31]];
 function stock(w, b) {
   const p = b.p, one = (l) => l[Math.floor(Math.random() * l.length)]; p.c.inv = p.c.inv.filter((i) => !i.u).slice(0, 4); const items = [], mats = Object.values(ITEMS).filter((i) => i.kind === 'mat' && i.price > 0), cards = Object.values(ITEMS).filter((i) => i.kind === 'card' && MOBS[i.mob].level < 45 && !MOBS[i.mob].boss), gear = Object.values(ITEMS).filter((i) => i.kind === 'gear' && !i.unique && i.tier > 0 && i.tier < 5), eggs = Object.values(ITEMS).filter((i) => i.kind === 'egg');
   for (let i = 0; i < 3; i++) { const m = one(mats), n = 5 + Math.floor(Math.random() * 25); p.give({ id: m.id, n }); if (!items.some((q) => q.i === m.id)) items.push({ i: m.id, n, p: Math.ceil(m.price * (2 + Math.random() * 2)) + 5 }); } for (let i = 0; i < 2; i++) { const m = one(cards); p.give({ id: m.id, n: 1 }); if (!items.some((q) => q.i === m.id)) items.push({ i: m.id, n: 1, p: Math.ceil(m.price * (5 + Math.random() * 5)) }); } if (Math.random() < 0.3) { const m = one(eggs); p.give({ id: m.id, n: 1 }); items.push({ i: m.id, n: 1, p: Math.ceil(m.price * 4 + 8000) }); }
   for (let i = 0; i < 2; i++) { const G = one(gear), it = w.roll(G.id, 0); it.r = 2 + Math.floor(Math.random() * 5); p.give(it); items.push({ u: it.u, p: Math.ceil(G.price * (0.8 + it.r * 0.18)) }); } p.recv({ t: 'vend', a: 'open', title: one(TITLES), items });
 }
+export { SPOTS as STALL_SPOTS };
 function cast(p, t) { const ks = Object.keys(p.c.skills).filter((k) => SKILLS[k].type !== 'passive' && !['dash', 'taunt', 'res', 'cleanse'].includes(SKILLS[k].type)); if (ks.length && Math.random() < 0.5) { const k = ks[Math.floor(Math.random() * ks.length)], at = SKILLS[k].aim === 'ally' ? p : t; if (SKILLS[k].type !== 'heal' || p.hp < p.hpMax * 0.7) p.recv({ t: 'skill', k, id: at.id, x: at.x, y: at.y }); } }
 function think(w, b) {
   const p = b.p; if (p.gone || w.now < b.next) return; b.next = w.now + 0.5 + Math.random() * 0.5; const c = p.c;
@@ -40,7 +41,7 @@ function think(w, b) {
   if (Math.random() < 0.002) p.recv({ t: 'chat', c: Math.random() < 0.3 ? 'all' : 'say', m: LINESAY[Math.floor(Math.random() * LINESAY.length)] }); if (Math.random() < 0.004) p.recv({ t: 'emote', e: Math.floor(Math.random() * 12) });
   const foe = p.duel && duelThink(w, p); if (foe) { if (foe !== true) cast(p, foe); return; } if ((p.duelRest || 0) > w.now + 15 || p.dinv) { w.halt(p); return; }
   if (p.cup) { cupIdle(p); return; }
-  if (b.pedlar) { if (p.shop) { b.next = w.now + 3; if (w.now > b.until) { p.recv({ t: 'vend', a: 'close' }); b.next = w.now + 2; } return; } const s = SPOTS[(b.seat = b.seat ?? bseat++) % SPOTS.length]; if (Math.hypot(p.x - s[0] - 0.5, p.y - s[1] - 0.5) > 1) { if (!p.path) p.recv({ t: 'move', x: s[0] + 0.5, y: s[1] + 0.5 }); return; } b.until = w.now + 500 + Math.random() * 300; return stock(w, b); }
+  if (b.pedlar) { if (p.z.id !== b.home) return p.enter(b.home, 30.5, 33.5); if (p.shop) { b.next = w.now + 3; if (w.now > b.until) { p.recv({ t: 'vend', a: 'close' }); b.next = w.now + 2; } return; } const s = SPOTS[(b.seat = b.seat ?? bseat++) % SPOTS.length]; if (Math.hypot(p.x - s[0] - 0.5, p.y - s[1] - 0.5) > 1) { if (!p.path) p.recv({ t: 'move', x: s[0] + 0.5, y: s[1] + 0.5 }); return; } b.until = w.now + 500 + Math.random() * 300; stock(w, b); if (!p.shop) b.seat = bseat++; return; }
   if (b.idle) { if (!p.path && Math.random() < 0.1) { if (Math.random() < 0.3) p.recv({ t: 'sit' }); else { const [x, y] = p.z.freeSpot(30, 34, 9); p.recv({ t: 'move', x, y }); } } return; }
   if (p.hp < p.hpMax * 0.45) p.recv({ t: 'use', i: 'potion_s' }); if (p.count('potion_s') < 10) p.give({ id: 'potion_s', n: 50 }); if (p.c.inv.length > 60) p.c.inv.splice(20);
   if (!p.tgt && p.hp < p.hpMax * 0.5 && w.now - p.lastHit > 4) { if (!p.sit) p.recv({ t: 'sit' }); return; }
