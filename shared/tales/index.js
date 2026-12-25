@@ -28,7 +28,7 @@ import { UNSPENT } from './unspent.js';
 import { OVERMORROW } from './overmorrow.js';
 import { OVERODD } from './overodd.js';
 import { COMPANY } from './fellows.js';
-import { CORNERS } from './corners.js';
+import { CORNERS } from './corners.js'; import { MARK_T } from './mark.js';
 import { WEATHER } from './weather.js';
 import { LETTERS } from './letters.js';
 import { QUIET } from './quiet.js';
@@ -48,7 +48,7 @@ import { ROCKET } from './rocket.js';
 import { HATS_T } from './hats.js'; import { SAIL_T } from './sail.js'; import { TALKS } from './talks.js'; import { TALKS2 } from './talks2.js'; import { RUMPS } from './rumps.js'; import { KITCHEN } from './kitchen.js'; import { SPOONS } from './spoons.js'; import { MUSEUM } from './museum.js'; import { GALA } from './gala.js'; import { YARD } from './yard.js'; import { SNOW } from './snow.js';
 import { CRAFT } from '../craft/index.js';
 const STORY = { ...CHAPTERS, ...KEEPSAKES, ...IRONS, ...FINALES, ...DAWN, ...SHAPES, ...SECOND, ...MORROW, ...OVERMORROW, ...CRAFT };
-export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...HATS_T, ...SAIL_T, ...TALKS, ...TALKS2, ...RUMPS, ...KITCHEN, ...SPOONS, ...MUSEUM, ...GALA, ...YARD, ...SNOW, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY, ...CORNERS, ...WEATHER, ...LETTERS, ...QUIET, ...CASES, ...CASES2, ...PANES1, ...PANES2, ...ISLE1, ...ISLE2, ...ISLE3, ...ISLE4, ...NETTLE, ...PRESENTS, ...ROUND, ...SUNDAY, ...ROCKET };
+export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...HATS_T, ...SAIL_T, ...TALKS, ...TALKS2, ...RUMPS, ...KITCHEN, ...SPOONS, ...MUSEUM, ...GALA, ...YARD, ...SNOW, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY, ...CORNERS, ...MARK_T, ...WEATHER, ...LETTERS, ...QUIET, ...CASES, ...CASES2, ...PANES1, ...PANES2, ...ISLE1, ...ISLE2, ...ISLE3, ...ISLE4, ...NETTLE, ...PRESENTS, ...ROUND, ...SUNDAY, ...ROCKET };
 export const ISLE_IDS = Object.keys(TALES).filter((k) => TALES[k].vl);
 export const PANE_IDS = Object.keys(TALES).filter((k) => TALES[k].pane && k !== 'pane13');
 export const STORY_IDS = Object.keys(STORY); // chapters of the ordinary quests; name, npc and pay come from shared/quests.js

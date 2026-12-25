@@ -28,7 +28,7 @@ export const crowds = ({ R, pick, D, walkable }) => ({
   },
   // nobody knows what it is for. That is no reason to lose one's place
   queue: {
-    name: 'The Queue', calm: 1, maps: ['haven', 'vael'], call: 'There is a queue in %. Nobody knows what for. It must be something good.', won: 'The queue in the square has come to an end. Nobody knows what to do now.', lost: 'You have lost your place in the queue. It was a good place.',
+    name: 'What Is This Queue For?', calm: 1, maps: ['haven', 'vael'], call: 'There is a queue in %. Nobody knows what for. It must be something good.', won: 'The queue in the square has come to an end. Nobody knows what to do now.', lost: 'You have lost your place in the queue. It was a good place.',
     *run(S) {
       const A = [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([a, b]) => [a, b, Array.from({ length: 8 }, (_, i) => [S.x - a * 2.4 + a * i * 1.15, S.y - b * 2.4 + b * i * 1.15]).filter(([x, y]) => walkable(S.z.m, x, y)).length]).sort((a, b) => b[2] - a[2])[0], P = (i) => [S.x - A[0] * 2.4 + A[0] * i * 1.15, S.y - A[1] * 2.4 + A[1] * i * 1.15], face = (e, a, b) => { e.d = Math.round(Math.atan2(b, a) / (Math.PI / 4) + 8) % 8; };
       const [dx, dy] = P(-1.5), desk = S.prop('nk_table', dx, dy, {}), clerk = S.npc('lp_clerk', 'The Clerk', dx - A[0] * 0.9, dy - A[1] * 0.9, { speed: 2 }); void desk; face(clerk, A[0], A[1]); const WHO = [['ca_gran', 'Mrs. Oddy'], ['fk_student', 'Somebody\'s Nephew'], ['ov_dentist', 'The Dentist'], ['noodler', 'Uncle Hobb'], ['sk_tax', 'A Tax Inspector'], ['ov_bride', 'A Bride'], ['fk_porter', 'The Porter']], L = WHO.sort(() => Math.random() - 0.5).slice(0, 5).map(([s, n], i) => { const e = S.npc(s, n, ...P(i), { speed: 2.4 }); face(e, -A[0], -A[1]); return e; });
