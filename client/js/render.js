@@ -16,6 +16,7 @@ import { sky, weatherAt } from '../shared/sky.js';
 import { ITEMS, NODES } from '../shared/items.js';
 import { MOBS, ELITES } from '../shared/monsters.js';
 import { Vfx, iso, ell } from './vfx.js';
+const rise = (t) => Math.sin(Math.min(1, (t / 0.95) * 1.5) * Math.PI * 0.62) * 34; // how far up a number has gone
 import { drawGlint } from './odd.js';
 import { Fauna } from './fauna.js';
 import { Steps } from './steps.js';
@@ -230,11 +231,13 @@ export class Renderer {
     if (p.k === 'core') { const h = Math.sin(this.t * 1.4) * 3; g.globalAlpha = 0.5; g.fillStyle = '#d8fbff'; for (let i = 0; i < 6; i++) { const a = this.t * 0.9 + i; g.fillRect(Math.round(X + Math.cos(a) * 32), Math.round(Y - 60 + h + Math.sin(a) * 14 + i * 3), 2, 2); } g.globalAlpha = 1; }
   }
   // ---- numbers
-  word(at, text, a, b) { this.nums.push({ x: at.x, y: at.y, z: 74, text, col: a, col2: b, big: 2, t: 0, vx: 0 }); } // the name of a reaction, in both of its colours
-  num(e, text, col, big) { if (this.nums.length < 90) this.nums.push({ x: e.x, y: e.y, z: (e.top || 40) + 4, text: String(text), col, big, t: 0, vx: (Math.random() - 0.5) * 34 }); }
+  word(at, text, a, b) { const [p, q] = iso(at.x, at.y); this.nums.push({ x: at.x, y: at.y, z: 74, a: p, b: q - 74, ox: 0, oy: 0, w: (text.length * 21) / this.k, h: 30 / this.k, text, col: a, col2: b, big: 2, t: 0, vx: 0 }); } // the name of a reaction, in both of its colours
+  num(e, text, col, big, small) { // every number gets a place of its own in the air: the nearest one that no other number is in
+    if (this.nums.length > 89) return; text = String(text); const z = (e.top || 40) + 4, [a, c] = iso(e.x, e.y), b = c - z, S = big ? 30 : small ? 14 : 20, w = (text.length * S * 0.6 + 5) / this.k, h = (S * 0.86) / this.k, side = (this.numSide = -(this.numSide || 1)); let ox = 0, oy = 0; const full = (x, y) => this.nums.some((n) => n.t < 0.62 && n.w && Math.abs(n.a + n.ox - a - x) < (n.w + w) / 2 && Math.abs(n.b + n.oy - rise(n.t) - b - y) < (n.h + h) / 2);
+    find: for (let r = 0; r < 6; r++) for (const q of [0, side, -side]) { if (!full(q * w, -r * h)) { ox = q * w; oy = -r * h; break find; } if (r === 5) { ox = side * w * 1.5; oy = -r * h * Math.random(); } } this.nums.push({ x: e.x, y: e.y, z, a, b, ox, oy, w, h, S, small, text, col, big, t: 0, vx: ox ? Math.sign(ox) * 5 : side * 3 }); }
   drawNums(dt) { // crisp, on the overlay
     const o = this.o, d = this.dpr; this.nums = this.nums.filter((n) => (n.t += n.big === 2 ? dt * 0.6 : dt) < 0.95); o.textAlign = 'center'; o.lineJoin = 'round';
-    for (const n of this.nums) { const f = n.t / 0.95, up = Math.sin(Math.min(1, f * 1.5) * Math.PI * 0.62) * 34, [x, y] = this.toScreen(n.x, n.y, n.z + up), s = (n.big === 2 ? 34 : n.big ? 30 : 20) * (f < 0.12 ? 1.7 - f * 5.8 : 1); o.globalAlpha = f > 0.7 ? (1 - f) / 0.3 : 1; o.font = `700 ${s * d}px "Chakra Petch", sans-serif`; o.lineWidth = 5 * d; o.strokeStyle = '#1c1034'; const X = (x + n.vx * f * this.k) * d; o.strokeText(n.text, X, y * d); o.fillStyle = n.col; if (n.col2) { const G = o.createLinearGradient(0, (y - s * 0.75) * d, 0, y * d); G.addColorStop(0.35, n.col); G.addColorStop(0.75, n.col2); o.fillStyle = G; } o.fillText(n.text, X, y * d); } o.globalAlpha = 1;
+    for (const n of this.nums) { const f = n.t / 0.95, [x0, y] = this.toScreen(n.x, n.y, n.z + rise(n.t) - (n.oy || 0)), x = x0 + (n.ox || 0) * this.k, s = (n.big === 2 ? 34 : n.S || 20) * (f < 0.12 ? 1.7 - f * 5.8 : 1); o.globalAlpha = (f > 0.7 ? (1 - f) / 0.3 : 1) * (n.small ? 0.75 : 1); o.font = `700 ${s * d}px "Chakra Petch", sans-serif`; o.lineWidth = 5 * d; o.strokeStyle = '#1c1034'; const X = (x + n.vx * f * this.k) * d; o.strokeText(n.text, X, y * d); o.fillStyle = n.col; if (n.col2) { const G = o.createLinearGradient(0, (y - s * 0.75) * d, 0, y * d); G.addColorStop(0.35, n.col); G.addColorStop(0.75, n.col2); o.fillStyle = G; } o.fillText(n.text, X, y * d); } o.globalAlpha = 1;
   }
   // ---- light and weather
   glow(col) { let c = this.lightCache.get(col); if (!c) { c = canvas(64, 64); const g = c.getContext('2d'), G = g.createRadialGradient(32, 32, 2, 32, 32, 32); G.addColorStop(0, col); G.addColorStop(0.4, `${col}88`); G.addColorStop(1, `${col}00`); g.fillStyle = G; g.fillRect(0, 0, 64, 64); this.lightCache.set(col, c); } return c; }
