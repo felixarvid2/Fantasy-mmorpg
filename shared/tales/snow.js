@@ -8,7 +8,7 @@ const WON = ['That is how we do it in Lower Street! Mind you, we also do it with
 
 export const SNOW = {
   snow: {
-    job: 1, train: 1, q: 'sn', coop: true, folk: 4, lv: 4, npc: 'halla', name: 'The Snowball War', map: 'tr_snow', at: [AT.tr_snow[0] - 7.5, AT.tr_snow[1] + 0.5], hour: 0.4, xp: 0, cr: 0, music: 'chase', goal: 'Send them to the bench',
+    job: 1, train: 1, q: 'sn', coop: true, folk: 4, lv: 4, npc: 'halla', name: 'The Snowball War', map: 'tr_snow', at: [AT.tr_snow[0] - 7.5, AT.tr_snow[1] + 0.5], hour: 0.4, xp: 0, cr: 0, music: 'snowwar', goal: 'Send them to the bench',
     deal: (h, o) => ({ ...o, n: clamp(Math.floor(+o.n || 0), 0, Math.min(openTo(snowOf(h.c)), MATCHES.length - 1)) }),
     text: 'Nineteen winters, two streets, and one slope between them.', hook: 'something cold has just gone down the back of your neck. It came from up the hill.', ends: [['home', 'Cocoa', 'Everybody who was out there has got a red nose, and nobody will say which street makes the better cocoa.']],
     *run(S) {

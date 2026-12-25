@@ -43,10 +43,6 @@ export const friends = (r) => [...START, ...MATCHES.filter((_, i) => ((r && r.s)
 export const snowOf = (c) => (c.x2.sn = c.x2.sn || { s: [], n: 0, team: [] });
 // who comes along: those that you have picked, and then whoever is left. Nobody plays against themselves
 export const teamOf = (r, n, M = null) => { const L = friends(r).filter((k) => !M || !M.who.includes(k)), T = [...new Set(((r && r.team) || []).filter((k) => L.includes(k)))]; return [...T, ...[...L].reverse().filter((k) => !T.includes(k))].slice(0, n); };
-export function cleanSnow(c) { const r = c.x2.sn; if (r === undefined) return; if (!r || typeof r !== 'object' || Array.isArray(r)) { delete c.x2.sn; return; } c.x2.sn = { s: (Array.isArray(r.s) ? r.s : []).slice(0, MATCHES.length).map((v) => int(v, 0, 7)), n: int(r.n, 0, 1e9), team: [...new Set(Array.isArray(r.team) ? r.team : [])].filter((k) => typeof k === 'string' && Object.hasOwn(FOLK, k)).slice(0, 3), ...(r.d ? { d: int(r.d, 0, 1e6), k: int(r.k, 0, 99) } : {}) }; }
-export const SNOW_OPS = {
-  sn(p, m) {
-    const S = p.z && p.z.stage, V = S && S.sn; if (m.a === 'team') { if (S || typeof m.k !== 'string') return; const r = snowOf(p.c); if (!friends(r).includes(m.k)) return; r.team = r.team.includes(m.k) ? r.team.filter((k) => k !== m.k) : [m.k, ...r.team].slice(0, 3); p.dirty = true; return; }
-    if (V && typeof m.a === 'string' && Object.hasOwn(THROWS, m.a)) V.play(p, m.a, Number.isFinite(m.i) ? m.i : 0);
-  },
-};
+export function cleanSnow(c) { const r = c.x2.sn; if (r === undefined) return; if (!r || typeof r !== 'object' || Array.isArray(r)) { delete c.x2.sn; return; } c.x2.sn = { s: (Array.isArray(r.s) ? r.s : []).slice(0, MATCHES.length).map((v) => int(v, 0, 7)), n: int(r.n, 0, 1e9), team: [...new Set(Array.isArray(r.team) ? r.team : [])].filter((k) => typeof k === 'string' && Object.hasOwn(FOLK, k)).slice(0, 3), ...(r.d ? { d: int(r.d, 0, 1e6), k: int(r.k, 0, 99) } : {}), ...(Array.isArray(r.h) ? { h: [...new Set(r.h.filter((k) => typeof k === 'string' && k.length < 24))].slice(0, 60) } : {}) }; }
+// ---- outside the war: wherever there is snow on the ground, anybody can throw some of it at anybody
+export const snowy = (id, season) => id === 'yule' || id === 'frost' || (id === 'haven' && season === 'winter');

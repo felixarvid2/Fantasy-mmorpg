@@ -17,7 +17,7 @@ const GOOD = [['Hm. The straw is still standing, and so are you. It is a start.'
 
 export const YARD = {
   yard: {
-    job: 1, train: 1, q: 'yd', alone: true, lv: 5, npc: 'straw', name: 'The Practice Yard', map: 'tr_yard', at: [AT.tr_yard[0] + 0.5, AT.tr_yard[1] + 3.5], hour: 0.42, xp: 0, cr: 0, music: 'comedy', goal: 'Do what the Colonel says',
+    job: 1, train: 1, q: 'yd', alone: true, lv: 5, npc: 'straw', name: 'The Practice Yard', map: 'tr_yard', at: [AT.tr_yard[0] + 0.5, AT.tr_yard[1] + 3.5], hour: 0.42, xp: 0, cr: 0, music: 'drill', goal: 'Do what the Colonel says',
     deal: (h, o) => { const r = yardOf(h.c), i = clamp(Math.floor(+o.n || 0), -1, DRILL_IDS.length - 1); return { ...o, n: i < 0 || openDrill(r, DRILL_IDS[i]) ? i : 0 }; },
     text: 'Thirty years of being hit, and one or two things learned on the way.', hook: 'somebody has filled you up with straw? No? Then you hit, and we fall over.', ends: [['out', 'Dismissed', 'Behind you they get up again, one after the other, and put each other\'s heads on straight.']],
     *run(S) {

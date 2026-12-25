@@ -19,7 +19,7 @@ import { habitsOf, habitTick, habitHurt, habitDying, habitDead } from './habits.
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
-import { WATCH_OPS } from './tales/watch.js'; import { KIT_OPS } from './nightkitchen.js'; import { BURGLAR_OPS } from './burglars.js'; import { YARD_OPS } from './yard.js'; import { SNOW_OPS } from './snow.js';
+import { WATCH_OPS } from './tales/watch.js'; import { KIT_OPS } from './nightkitchen.js'; import { BURGLAR_OPS } from './burglars.js'; import { YARD_OPS } from './yard.js'; import { SNOW_OPS } from './snowball.js';
 import { CUP_OPS, tickCup } from './cup.js';
 import { WAR_OPS, tickWars, tickWarQ, warHostile, warScale, warAllies, warFell, warHurt, warLeft } from './cheese.js';
 import { recruit, runCrew } from './bots.js';
