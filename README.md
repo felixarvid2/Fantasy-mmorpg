@@ -120,6 +120,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs and a workbench
 
+**Relief & Daughter, Temporary Monsters**: bosses need a day off as well, so you put on the costume, and the heroes come in through the door. Ten shifts as ten of the bosses, with their own moves, a speech, and a party that has booked: beginners, thieves, two healers who heal each other, people who are in a hurry, and a boy on his forty-first try. Sometimes you are supposed to lose. Afterwards you get to read what they wrote about you
+
 **Fishing**: 68 kinds, four for every water, by day, by night or in the rain. Hold on to reel, let go when it runs. Seventeen of them are legends. There is a book to fill, a tank at home for the best six, and an old man on a pier who has been after the same fish for fifty years
 
 **Crooked golf**: eighteen holes, and something the matter with every one of them: a mill, a frozen pond, two cows who were there first, a cup that would rather not, small planets that attract. Pull back from the ball and let go, with a mouse, a finger, the keys or a gamepad. Alone, against four members of the club, or two to four of you with each a ball. Three stars a hole, three holes of the day, and a man who has been on the eighteenth for forty years.

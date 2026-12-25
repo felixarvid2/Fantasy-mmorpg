@@ -124,6 +124,7 @@ export const MAPS = {
       { id: 'towerkeeper', name: 'Spirekeeper Aurelie', sprite: 'towerkeeper', x: 32, y: 20, d: 1, role: 'spire', shop: 'spire' },
       { id: 'trader', name: 'Skytrader Odo', sprite: 'nomad', x: 42, y: 40, d: 3, role: 'shop', shop: 'vael' },
       { id: 'railguard', name: 'Guard Philippa', sprite: 'railguard', x: 48, y: 35, d: 1, role: 'train' },
+      { id: 'relief', name: 'Ada Relief, Temporary Monsters', sprite: 'bs_ada', x: 38, y: 43, d: 1, role: 'stint' },
       { id: 'beastkeeper', name: 'Beastkeeper Junia', sprite: 'beastkeeper', x: 21, y: 40, d: 1, role: 'shop', shop: 'pets' },
       { id: 'rumpus', name: 'Dame Philomena Ruck', sprite: 'rp_dame', x: 30, y: 41, d: 3, role: 'rumpus' },
     ] },

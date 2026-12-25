@@ -68,6 +68,8 @@ NEW = {
     "hb_director": one((345, (0.24, 0.6), 0.1), (88, (0.6, 0.99), 0.12), GREY, sex="m", hat="tophat", outfit="coat", back="cape"),
     "sb_halla": one((8, (0.3, 0.72), 0.14), (48, (0.6, 0.99), 0.12), SNOW, hat="bandana", outfit="coat", fhair="twin", back="scarf"),
     # the Royal and Ancient Muddle: whoever mows it, whoever laid it out, and whoever prays for his ball
+    # Relief & Daughter, Temporary Monsters
+    "bs_ada": one((22, (0.32, 0.72), 0.13), (190, (0.55, 0.97), 0.08), RUST, hat="scholar", outfit="coat", fhair="bun", back="rolled"),
     "gf_rough": one((128, (0.26, 0.62), 0.1), (72, (0.55, 0.95), 0.13), RUST, hat="flatcap", outfit="tunic", fhair="tail", back="rolled"),
     "gf_bunker": one((205, (0.55, 0.97), 0.05), (340, (0.5, 0.92), 0.08), SNOW, sex="m", hat="tophat", outfit="coat", back="cape", glow=190, skinhue=210),
     "gf_vicar": one((285, (0.12, 0.4), 0.04), (95, (0.66, 0.99), 0.03), GREY, sex="m", hat="bowler", outfit="robe", back="scrolls"),

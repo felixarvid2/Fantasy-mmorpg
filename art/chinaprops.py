@@ -254,6 +254,19 @@ def tuesday():
     return m
 
 
+def bossdoor():
+    """The way in (shared/tales/stint.js): two very large leaves, a pair of lamps, and a doormat."""
+    m = KModel(); u, d = V(0, 0, 1), V(1, 0, 0)
+    for q in (-1, 1): m.box(tuple(u * 1.22 * q + V(0, 1.15, 0)), (0.24, 1.15, 0.24), "stone", r=0.05); m.box(tuple(u * 1.22 * q + V(0, 0.12, 0)), (0.32, 0.12, 0.32), "stone", r=0.04); m.box(tuple(u * 1.22 * q + V(0, 2.36, 0)), (0.31, 0.1, 0.31), "gold", r=0.03); m.sphere(tuple(u * 1.22 * q + V(0, 2.62, 0)), 0.17, "amber")
+    m.box((0, 2.42, 0), (0.2, 0.2, 1.3), "stone", r=0.05); m.sphere((0.16, 2.44, 0), 0.24, "wall"); m.box((0.24, 2.28, 0), (0.1, 0.1, 0.12), "wall", r=0.03)
+    for q in (-1, 1): m.sphere(tuple(u * 0.09 * q + V(0.37, 2.46, 0)), 0.065, "dark"); m.capsule(tuple(u * 0.2 * q + V(0.12, 2.6, 0)), tuple(u * 0.42 * q + V(0.12, 2.86, 0)), 0.07, 0.02, "wall")
+    for q in (-1, 1):
+        m.box(tuple(u * 0.49 * q + V(0, 1.06, 0)), (0.09, 1.04, 0.46), "wood", r=0.03)
+        for y in (0.35, 1.05, 1.75): m.box(tuple(u * 0.49 * q + V(0.1, y, 0)), (0.03, 0.06, 0.45), "dark", r=0.01)
+        m.sphere(tuple(u * 0.14 * q + V(0.15, 1.05, 0)), 0.08, "gold")
+    m.box((0.72, 0.03, 0), (0.34, 0.03, 0.62), "roof2", r=0.02); return m
+
+
 def ropes():
     m = KModel(); u = V(0.7071, 0, -0.7071)
     for a in (-0.62, 0.62):
@@ -304,7 +317,7 @@ C = {
     "wl_tree": (L_(willow, 1), 170, 190, 40), "wl_tree2": (L_(willow, 5, 1.2, "blush"), 160, 170, 38), "wl_tree3": (L_(willow, 9, 0.95), 150, 150, 36), "wl_house": (pothouse, 230, 200, 74), "wl_house2": (L_(pothouse, "rose"), 230, 200, 74), "wl_house3": (cuphouse, 170, 150, 60),
     "wl_vase": (L_(vase, 0), 80, 130, 28), "wl_vase2": (L_(vase, 1), 80, 130, 28), "wl_vase3": (L_(vase, 2), 80, 110, 28), "wl_shard": (shards, 100, 70, 32), "wl_stack": (stack, 90, 120, 32), "wl_stack2": (L_(stack, "cups"), 80, 120, 28), "wl_cloche": (cloche, 80, 100, 28), "wl_spoon": (spoon, 70, 140, 18), "wl_fork": (fork, 60, 130, 18),
     "wl_sugar": (sugar, 110, 80, 36), "wl_sugar2": (L_(sugar, 6, 4), 110, 100, 36), "wl_cake": (cake, 110, 120, 38), "wl_bridge": (bridge, 200, 140, 50), "wl_pagoda": (pagoda, 210, 220, 70), "wl_cabinet": (cabinet, 170, 170, 50), "wl_plate": (bigplate, 160, 160, 44), "wl_plate2": (L_(bigplate, True), 160, 160, 44), "wl_half0": (halfplate, 80, 60, 28), "wl_half1": (L_(halfplate, False), 80, 60, 28),
-    "an_tuesday": (tuesday, 230, 210, 84), "wl_kettle": (kettle, 90, 100, 30), "wl_table": (longtable, 170, 120, 56), "wl_chair": (chair, 60, 80, 20), "wl_rope": (ropes, 110, 80, 36), "wl_sign": (notouch, 80, 100, 18), "wl_bush": (bush, 80, 64, 28), "wl_flower": (flower, 40, 44, 12), "wl_flower2": (L_(flower, "delft"), 40, 44, 12),
+    "bs_door": (bossdoor, 160, 216, 60), "an_tuesday": (tuesday, 230, 210, 84), "wl_kettle": (kettle, 90, 100, 30), "wl_table": (longtable, 170, 120, 56), "wl_chair": (chair, 60, 80, 20), "wl_rope": (ropes, 110, 80, 36), "wl_sign": (notouch, 80, 100, 18), "wl_bush": (bush, 80, 64, 28), "wl_flower": (flower, 40, 44, 12), "wl_flower2": (L_(flower, "delft"), 40, 44, 12),
 }
 CFLAT = {"f_wlshard": (f_shards, 100, 60, 30), "f_saucer": (f_saucer, 70, 44, 24)}
 base.P.update(C)
