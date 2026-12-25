@@ -74,7 +74,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 386 **tales** with 645 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 388 **tales** with 649 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The Sunday House**: rooms for a big one and a small one. Alone you are both of them, and change over whenever you like; with a friend you are one each. Press plates, squeeze through mouse holes, push blocks, hide from tin cats behind somebody bigger, and throw the small one over whatever is in the way. Fifteen rooms with a story, and then a drawer with 64 more, one of which is today's. Or draw a room yourself: the table tells you whether it can be done, you try it with your own feet, and then you send it to somebody as a line of text
@@ -119,6 +119,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
+
+**The Honest Burglars**: a stealth game for one to four, backwards. Break into the Museum of Nearly Everything dressed as furniture, and put back what was stolen: a chair is safe among chairs, a palm among palms, and nobody is safe walking. Seven kinds of night staff, each with a habit: the watchman nods off, Agda sits down on you, Mr. Reed waters you, Miss Tott counts the chairs, and the cat simply loves you. Loud, heavy and shining things to carry, creaking floors, lamps that go out, a rival who is also a chair, twelve nights with three stars each, a story at the bottom of the cellar, and one night at noon, when you are the chair in the front row at the unveiling of a founder without a nose.
 
 **The Small Hours**: a kitchen in Haven that opens at midnight, for one to four cooks. Fetch, chop, boil, fry, bake and serve, against the patience of twelve kinds of monster: the hare is in a hurry, the ghost puts out the lamps until it has eaten, the goose helps itself, and the book orders in riddles. Twenty nights with three stars each, eight things to have mended, an Open House with a ranking, and two tales, about a critic and about a pot that was dropped in the woods forty years ago
 

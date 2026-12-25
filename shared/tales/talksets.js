@@ -1,4 +1,5 @@
 // Places for the weapons that talk: each of them made for one scene.
+import { TALL, corner, isDoor, isWall, roomAt, wide } from '../burglars.js';
 import { isle, room, strip } from '../craft/sets.js';
 const NIGHT = [0.56, 0.58, 0.92], DUSK = [1.02, 0.78, 0.7];
 room('lostprop', 'Lost Property', 17, 12, 'boards', 'carpet', 'a', { deco: 'ex_shelf fu_books barrel ex_heap', p: 0.6, ambient: [0.9, 0.78, 0.68], air: 'motes' });
@@ -21,3 +22,7 @@ isle('rproof', 'The Roof, at Night', 13, 10, 'basaltc', 'cobble', { sea: 'clouds
 // ---- the Small Hours: a back kitchen with tiles, a counter down the middle and seven tables
 room('nk', 'The Small Hours', 21, 17, 'boards', 'gingham', 'a', { ambient: [1.0, 0.88, 0.76], air: 'motes', deco: '', f: (i, j) => (j < 8 ? 'k' : i > 2 && j > 9 ? ',' : '.'), key: { k: ['', 'tilework'] } });
 strip('nkwood', 'The Path Through the Woods, at Night', 20, 6, 'moss', 'path', { sea: 'void', deco: 'pine_a pine_b fern bush_a u_stump tree_a', p: 0.6, ambient: [0.62, 0.66, 1.0], air: 'fireflies', f: (x, y) => (Math.abs(y - Math.sin(x * 0.35) * 0.9) < 1.6 || Math.hypot(x - 15, y) < 3.8 ? ',' : '.') });
+
+// ---- the Museum of Nearly Everything, by night, in three sizes. The rules know where the walls are
+for (const n of [2, 3, 4]) room(`hb${n}`, 'The Museum of Nearly Everything', wide(n), TALL, 'marble', 'carpet', 'b', { deco: '', ambient: [0.66, 0.66, 0.96], air: 'motes', f: (i, j) => { if (isWall(n, i, j)) return j < 6 && i % 16 === 15 ? 'v' : 'w'; const r = roomAt(n, i, j); if (r === 'c' || isDoor(n, i, j)) return j === 8 ? ',' : '.'; const [a, b] = corner(n, r), x = i - a, y = j - b; return x > 0 && y > 0 && x < 6 && y < 5 ? (r % 3 === 0 ? ',' : r % 3 === 1 ? 'm' : 'p') : '.'; }, key: { w: ['hb_wall', 'marble'], v: ['hb_wall2', 'marble'], m: ['', 'mosaic'], p: ['', 'boards'] } });
+room('hbgala', 'The Great Hall, at Noon', 17, 14, 'marble', 'carpet', 'b', { deco: '', ambient: [1.04, 1, 0.94], air: 'motes', f: (i, j) => (i > 6 && i < 10 ? ',' : j < 3 ? 'm' : '.'), key: { m: ['', 'mosaic'] } });

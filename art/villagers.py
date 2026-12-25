@@ -58,6 +58,14 @@ NEW = {
     # a cook whose guests come after midnight, and somebody who writes about it
     "nk_crumb": one((200, (0.56, 0.96), 0.05), (12, (0.36, 0.8), 0.17), (28, (0.3, 0.7), 0.12), sex="m", hat="tallcook", outfit="tunic", fhair="bob", back="rolled"),
     "nk_critic": one((285, (0.16, 0.46), 0.09), (48, (0.55, 0.96), 0.13), GREY, hat="opera", outfit="coat", fhair="long", back="scarf"),
+    "hb_magnus": one((255, (0.22, 0.54), 0.1), (18, (0.36, 0.82), 0.13), SNOW, sex="m", hat="flatcap", outfit="coat", back="scarf"),
+    "hb_bo": one((262, (0.2, 0.52), 0.12), (82, (0.55, 0.97), 0.12), GREY, sex="m", hat="cap", outfit="coat", back="lanterns"),
+    "hb_aunt": one((320, (0.34, 0.76), 0.1), (75, (0.62, 0.99), 0.06), SNOW, hat="none", outfit="gown", fhair="bun", back="scarf"),
+    "hb_water": one((145, (0.3, 0.7), 0.11), (30, (0.42, 0.88), 0.14), RUST, sex="m", hat="strawhat", outfit="tunic", back="flasks"),
+    "hb_count": one((280, (0.16, 0.48), 0.07), (195, (0.6, 0.98), 0.1), INK, hat="scholar", outfit="coat", fhair="bun", back="scrolls"),
+    "hb_dust": one((210, (0.6, 0.97), 0.05), (330, (0.4, 0.86), 0.12), STRAW, hat="bandana", outfit="gown", fhair="twin", back="rolled"),
+    "hb_rival": one((270, (0.12, 0.38), 0.05), (12, (0.42, 0.88), 0.17), INK, hat="opera", outfit="tunic", fhair="tail", back="cape"),
+    "hb_director": one((345, (0.24, 0.6), 0.1), (88, (0.6, 0.99), 0.12), GREY, sex="m", hat="tophat", outfit="coat", back="cape"),
     # and the crew
     "sk_bosun": one((35, (0.32, 0.74), 0.13), (205, (0.36, 0.78), 0.1), FLAME, hat="bandana", outfit="tunic", fhair="tail", back="pack"),
     "sk_gun": one((255, (0.18, 0.5), 0.05), (28, (0.4, 0.84), 0.16), GREY, sex="m", hat="flatcap", outfit="coat", back="gunbelt"),

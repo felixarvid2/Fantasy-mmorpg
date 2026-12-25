@@ -4,7 +4,7 @@ import { drawPanes } from './panes.js';
 import { houseLife, HOUSE_GLOW } from './village.js';
 import { drawTrace } from './reactions.js';
 import { drawFurniture } from './home.js';
-import { drawStageProp } from './stage.js'; import { drawLiveHat, hatLift, hatProp } from './livehats.js';
+import { drawStageProp } from './stage.js'; import { drawGuise } from './museum.js'; import { drawLiveHat, hatLift, hatProp } from './livehats.js';
 import { skyLights, skyDraw, skyOver, skyTilt } from './rockets.js';
 import { piece } from '../shared/home.js';
 import { armGlow, armSparks } from './arms.js';
@@ -172,7 +172,7 @@ export class Renderer {
   }
   drawEnt(e) {
     const g = this.g, [sx, sy] = iso(e.x, e.y), X = Math.round(sx - this.cx); let Y = Math.round(sy - this.cy); if (X < -160 || X > this.W + 160 || Y < -80 || Y > this.H + 200) return; if (e.B) return drawShip(this, e, X, Y);
-    if (e.sit && this.m.own && this.m.block[(e.y | 0) * this.m.n + (e.x | 0)]) Y -= 9; if (e.k === 'd') return this.drawDrop(e, X, Y); if (e.k === 'x') return this.drawFall(e, X, Y); if (e.k === 'g') return e.hf ? e.s[1] !== '_' && drawFurniture(this, e, X, Y) : e.st1 ? drawStageProp(this, e, X, Y - (e.perch || 0)) : this.drawNode(e, X, Y); const s = this.sheetOf(e), M = e.k === 'm' ? MOBS[e.m] : null, big = M ? (M.boss ? 34 : { S: 11, M: 15, L: 22 }[M.size] || 15) : 13; const alpha = (e.fade ?? 1) * (e.hid ? 0.4 : 1) * (e.gh ? 0.5 + 0.12 * Math.sin(this.t * 3 + e.i) : 1); if (e.sc && !e.scale) e.scale = e.sc;
+    if (e.sit && this.m.own && this.m.block[(e.y | 0) * this.m.n + (e.x | 0)]) Y -= 9; if (e.k === 'd') return this.drawDrop(e, X, Y); if (e.k === 'x') return this.drawFall(e, X, Y); if (e.k === 'g') return e.hf ? e.s[1] !== '_' && drawFurniture(this, e, X, Y) : e.st1 ? drawStageProp(this, e, X, Y - (e.perch || 0)) : this.drawNode(e, X, Y); if (e.gz && drawGuise(this, e, X, Y)) return; const s = this.sheetOf(e), M = e.k === 'm' ? MOBS[e.m] : null, big = M ? (M.boss ? 34 : { S: 11, M: 15, L: 22 }[M.size] || 15) : 13; const alpha = (e.fade ?? 1) * (e.hid ? 0.4 : 1) * (e.gh ? 0.5 + 0.12 * Math.sin(this.t * 3 + e.i) : 1); if (e.sc && !e.scale) e.scale = e.sc;
     if (e.i === this.target) { g.strokeStyle = M ? '#ff5a72' : '#7fe8ff'; g.lineWidth = 2; const r = big + 7 + Math.sin(this.t * 6) * 1.5; ell(g, X, Y, r, r / 2); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.setLineDash([4, 6]); g.lineDashOffset = this.t * 14; g.stroke(); g.setLineDash([]); }
     { const sm = e.up ? 1 - e.up / 200 : 1; g.globalAlpha = (this.cast ? 0.24 : 0.36) * alpha * sm; g.fillStyle = '#0e0a28'; ell(g, X, Y, big * (this.cast ? 0.85 : 1) * sm, big * (this.cast ? 0.42 : 0.5) * sm); g.fill(); g.globalAlpha = alpha; } if (e.perch) Y -= e.perch; if (e.co === 'ufo') Y -= e.hLift = hatLift(this, e); if (e.up) { Y -= Math.round(e.up); drawKite(g, X, Y, e, this.t); }
     if (e.bf && e.bf.length) drawAura(this, e, X, Y);
