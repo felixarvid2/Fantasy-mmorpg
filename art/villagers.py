@@ -55,6 +55,9 @@ NEW = {
     # the Rumpus League: its president, secretary and only member, and a man who is not allowed in
     "rp_dame": one((8, (0.32, 0.76), 0.16), (88, (0.6, 0.98), 0.1), SNOW, hat="plume", outfit="gown", fhair="bun", back="cape"),
     "rp_anvil": one((150, (0.5, 0.95), 0.05), (140, (0.4, 0.86), 0.17), (320, (0.24, 0.6), 0.1), sex="m", hat="goggles", outfit="coat", back="flasks", glow=140),
+    # a cook whose guests come after midnight, and somebody who writes about it
+    "nk_crumb": one((200, (0.56, 0.96), 0.05), (12, (0.36, 0.8), 0.17), (28, (0.3, 0.7), 0.12), sex="m", hat="tallcook", outfit="tunic", fhair="bob", back="rolled"),
+    "nk_critic": one((285, (0.16, 0.46), 0.09), (48, (0.55, 0.96), 0.13), GREY, hat="opera", outfit="coat", fhair="long", back="scarf"),
     # and the crew
     "sk_bosun": one((35, (0.32, 0.74), 0.13), (205, (0.36, 0.78), 0.1), FLAME, hat="bandana", outfit="tunic", fhair="tail", back="pack"),
     "sk_gun": one((255, (0.18, 0.5), 0.05), (28, (0.4, 0.84), 0.16), GREY, sex="m", hat="flatcap", outfit="coat", back="gunbelt"),

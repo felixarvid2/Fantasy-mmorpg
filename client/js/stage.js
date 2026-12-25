@@ -29,7 +29,7 @@ export function stageMap(m, st) {
 }
 
 export const stageGame = {
-  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.vg = null; this.vt = null; this.duo = null; if (this.r && this.r.fitAdj) this.duoFit(); if (this.ui) { this.ui.vgHud(); this.ui.vtHud(); this.ui.duoHud(); this.ui.close('plinth', true); } this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
+  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.vg = null; this.kit = null; this.ui.kitHud(); this.vt = null; this.duo = null; if (this.r && this.r.fitAdj) this.duoFit(); if (this.ui) { this.ui.vgHud(); this.ui.vtHud(); this.ui.duoHud(); this.ui.close('plinth', true); } this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
   on_sc(m) {
     const U = this.ui, r = this.r, e = m.i ? this.ents.get(m.i) : null; if (m.a === 'offer') return U.offer(m.id); const S = this.stage || {}; // things that happen out in the world speak the same language, and are not a tale
     if (m.a === 'reset') { if (this.enc) this.encEnd(true); this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
@@ -50,7 +50,7 @@ export const stageGame = {
   stageKey(e) { // true when a dialogue swallowed the key
     const S = this.stage; if (S && this.arriving) { if (!e.repeat && ['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); if (e.code === 'Escape') this.endSights(); else this.nextSight(); } return true; } if (!S || !this.ui.lineOn) return false; if (['Space', 'Enter', 'KeyE'].includes(e.code)) { e.preventDefault(); if (!e.repeat) this.ui.advance(); return true; } if (e.code.startsWith('Digit')) { e.preventDefault(); this.ui.choose(+e.code[5] - 1); return true; } return !!S.cut;
   },
-  usable() { let b = 3.2, o = null; for (const e of this.ents.values()) if (e.u && !e.gone && this.my && !(e.od && this.oddSeen(e.od))) { const d = D(e, this.my); if (d < b) { b = d; o = e; } } return o; },
+  usable() { let b = 3.2, o = null; for (const e of this.ents.values()) if (e.u && !e.gone && this.my && !(e.od && this.oddSeen(e.od))) { const d = D(e, this.my); if (this.kit && d > 3.2) continue; const v = d + (this.kit ? this.kitUse(e) : 0); if (v < b) { b = v; o = e; } } return o; },
   useIt(e) { this.want = null; if (e.gst) { sfx('click'); return this.talkGuest(e); } if (e.fr || D(e, this.my) < 2.5) this.send({ t: 'scene', a: 'use', id: e.i }); else { this.want = e.i; this.wantT = this.r.t; this.send({ t: 'scene', a: 'use', id: e.i }); } sfx('click'); },
   focusOf(f) { const c = this.camAt; if (!c) return f; if (c.r) return this.roomView(c, f); const e = c.i ? this.ents.get(c.i) : null; return e || c; },
   roomView(c, f) { // a small room: the camera stays in the middle, and moves only as far as it has to for the edges to be seen

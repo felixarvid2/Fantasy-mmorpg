@@ -17,3 +17,7 @@ isle('tktree', 'The Tree on the Common', 12, 10, 'meadow', 'moss', { deco: 'flow
 strip('rpquay', 'Behind the Fish Market', 16, 7, 'boards', 'sand', { sea: 'water', deco: 'barrel crate planter', p: 0.35, ambient: [1.02, 0.98, 0.94], air: 'motes', f: (x, y) => (x * x * 0.3 + y * y < 9 ? ',' : '.') });
 room('rpbarn', 'The Barn, with a Bed Sheet across It', 18, 13, 'boards', 'sand', 'a', { deco: 'gl_hay barrel fence', p: 0.45, ambient: [0.98, 0.86, 0.72], air: 'pollen' });
 isle('rproof', 'The Roof, at Night', 13, 10, 'basaltc', 'cobble', { sea: 'clouds', deco: 'planter gl_lamp crate', p: 0.4, ambient: [0.92, 0.84, 1.02], air: 'motes', f: (x, y) => (x * x + y * y < 0.24 ? ',' : '.') });
+
+// ---- the Small Hours: a back kitchen with tiles, a counter down the middle and seven tables
+room('nk', 'The Small Hours', 21, 17, 'boards', 'gingham', 'a', { ambient: [1.0, 0.88, 0.76], air: 'motes', deco: '', f: (i, j) => (j < 8 ? 'k' : i > 2 && j > 9 ? ',' : '.'), key: { k: ['', 'tilework'] } });
+strip('nkwood', 'The Path Through the Woods, at Night', 20, 6, 'moss', 'path', { sea: 'void', deco: 'pine_a pine_b fern bush_a u_stump tree_a', p: 0.6, ambient: [0.62, 0.66, 1.0], air: 'fireflies', f: (x, y) => (Math.abs(y - Math.sin(x * 0.35) * 0.9) < 1.6 || Math.hypot(x - 15, y) < 3.8 ? ',' : '.') });
