@@ -120,6 +120,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs and a workbench
 
+**The Kitchen Table War**: two retired generals play their old war again every evening with lead soldiers on a tablecloth, and you move the blue ones. Turn by turn: everybody shows where they are going to hit, and it is up to you to push them off the table, into the tea, or in front of each other before they do. Twenty battles, nine pieces of your own, good china to look after, and a cat
+
 **Relief & Daughter, Temporary Monsters**: bosses need a day off as well, so you put on the costume, and the heroes come in through the door. Ten shifts as ten of the bosses, with their own moves, a speech, and a party that has booked: beginners, thieves, two healers who heal each other, people who are in a hurry, and a boy on his forty-first try. Sometimes you are supposed to lose. Afterwards you get to read what they wrote about you
 
 **Fishing**: 68 kinds, four for every water, by day, by night or in the rain. Hold on to reel, let go when it runs. Seventeen of them are legends. There is a book to fill, a tank at home for the best six, and an old man on a pier who has been after the same fish for fifty years

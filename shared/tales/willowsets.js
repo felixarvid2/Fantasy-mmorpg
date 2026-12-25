@@ -15,3 +15,5 @@ isle('bs_hall', 'A Hall, with a Throne in It', 13, 10, 'flag', 'cobble', { sea: 
 isle('bs_gold', 'The Good Room', 13, 10, 'marble', 'plaza', { sea: 'void', deco: 'lamp planter pillar_b', p: 0.4, ambient: [1.06, 0.98, 0.84], air: 'motes', f: (x, y) => (Math.abs(y) < 0.24 ? ',' : '.') });
 isle('bs_forge', 'Rather Warm', 13, 10, 'basalt', 'basaltc', { sea: 'lava', deco: 'rock_v brazier rock_s', p: 0.4, ambient: [0.94, 0.76, 0.72], air: 'embers', f: (x, y) => (x * x + y * y < 0.4 ? ',' : '.') });
 isle('bs_star', 'The Hollow Star, Once a Year', 13, 10, 'voidtile', 'voidf', { sea: 'void', deco: 'brazier_v pillar_v cry_c', p: 0.4, ambient: [0.66, 0.58, 0.92], air: 'stars', f: (x, y) => (x * x + y * y < 0.4 ? ',' : '.') });
+// ---- the Kitchen Table War: a kitchen, one evening after the other
+room('tw_kitchen', 'A Kitchen on Mill Street, After Supper', 15, 12, 'boards', 'carpet', 'a', { deco: 'fu_plant barrel fu_books ex_shelf', p: 0.4, ambient: [0.96, 0.8, 0.68], air: 'motes', more: [['fu_kitchen', -3, -4], ['fu_fire', 3.5, -4], ['fu_lamp', 5, 3]] });

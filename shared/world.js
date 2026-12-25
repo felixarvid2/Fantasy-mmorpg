@@ -19,7 +19,7 @@ import { habitsOf, habitTick, habitHurt, habitDying, habitDead } from './habits.
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
-import { WATCH_OPS } from './tales/watch.js'; import { KIT_OPS } from './nightkitchen.js'; import { BURGLAR_OPS } from './burglars.js'; import { YARD_OPS } from './yard.js'; import { SNOW_OPS } from './snowball.js'; import { GOLF_OPS } from './golf.js'; import { STINT_OPS } from './tales/stint.js'; import { FISH_OPS } from './angling.js';
+import { WATCH_OPS } from './tales/watch.js'; import { KIT_OPS } from './nightkitchen.js'; import { BURGLAR_OPS } from './burglars.js'; import { YARD_OPS } from './yard.js'; import { SNOW_OPS } from './snowball.js'; import { GOLF_OPS } from './golf.js'; import { STINT_OPS } from './tales/stint.js'; import { TABLETOP_OPS } from './tales/tabletop.js'; import { FISH_OPS } from './angling.js';
 import { CUP_OPS, tickCup } from './cup.js';
 import { WAR_OPS, tickWars, tickWarQ, warHostile, warScale, warAllies, warFell, warHurt, warLeft } from './cheese.js';
 import { recruit, runCrew } from './bots.js';
@@ -589,7 +589,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...YARD_OPS, ...SNOW_OPS, ...GOLF_OPS, ...STINT_OPS, ...FISH_OPS, ...HAP_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...YARD_OPS, ...SNOW_OPS, ...GOLF_OPS, ...STINT_OPS, ...TABLETOP_OPS, ...FISH_OPS, ...HAP_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

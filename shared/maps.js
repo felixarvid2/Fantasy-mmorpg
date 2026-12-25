@@ -43,6 +43,7 @@ export const MAPS = {
       { id: 'fuse', name: 'Fuse Wetherby, Maker of Rockets', sprite: 'rk_fuse', x: 38, y: 30, d: 1, role: 'rockets', late: 1 },
       { id: 'orla', name: 'Orla Tidewell, Harbour Clerk', sprite: 'sk_orla', x: 36, y: 45, d: 1, role: 'harbour', late: 1 },
       { id: 'lostprop', name: 'Leopold Umber, Lost Property', sprite: 'lp_clerk', x: 45, y: 31, d: 1, role: 'lostprop', late: 1 },
+      { id: 'ottilie', name: 'General Ottilie Brack, Retired', sprite: 'tw_ottilie', x: 35, y: 25, d: 1, role: 'table' },
       { id: 'halla', name: 'Halla of Lower Street', sprite: 'sb_halla', x: 18, y: 36, d: 7, role: 'snow' },
       { id: 'rough', name: 'Perpetua Rough, Greenkeeper', sprite: 'gf_rough', x: 30, y: 47, d: 1, role: 'golf' },
       { id: 'straw', name: 'Colonel Straw', sprite: 'b:colonel', x: 42, y: 14, d: 1, role: 'yard' },

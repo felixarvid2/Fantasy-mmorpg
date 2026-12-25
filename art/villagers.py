@@ -68,6 +68,9 @@ NEW = {
     "hb_director": one((345, (0.24, 0.6), 0.1), (88, (0.6, 0.99), 0.12), GREY, sex="m", hat="tophat", outfit="coat", back="cape"),
     "sb_halla": one((8, (0.3, 0.72), 0.14), (48, (0.6, 0.99), 0.12), SNOW, hat="bandana", outfit="coat", fhair="twin", back="scarf"),
     # the Royal and Ancient Muddle: whoever mows it, whoever laid it out, and whoever prays for his ball
+    # the Kitchen Table War: her side of the table, and his
+    "tw_ottilie": one((258, (0.24, 0.58), 0.12), (85, (0.6, 0.99), 0.12), SNOW, hat="none", outfit="coat", fhair="bun", back="scarf"),
+    "tw_hubert": one((25, (0.26, 0.62), 0.13), (88, (0.6, 0.99), 0.12), SNOW, sex="m", hat="flatcap", outfit="coat", back="scarf"),
     # Relief & Daughter, Temporary Monsters
     "bs_ada": one((22, (0.32, 0.72), 0.13), (190, (0.55, 0.97), 0.08), RUST, hat="scholar", outfit="coat", fhair="bun", back="rolled"),
     "gf_rough": one((128, (0.26, 0.62), 0.1), (72, (0.55, 0.95), 0.13), RUST, hat="flatcap", outfit="tunic", fhair="tail", back="rolled"),
