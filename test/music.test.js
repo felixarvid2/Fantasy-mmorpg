@@ -9,3 +9,6 @@ test('every area and every tale asks for a song that exists', () => {
   for (const [k, T] of Object.entries(TALES)) for (const m of [opening(k, T.music), ...[...String(T.run).matchAll(/S\.music\('([a-z]+)'\)/g)].map((x) => tuneFor(k, x[1]))]) assert.ok(m === 'none' || m === undefined || SONGS[m], `tale ${k}: ${m}`);
   for (const k in TUNED) assert.ok(TALES[k], `no such tale: ${k}`);
 });
+test('every sound that is asked for by name can be heard', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs'), dir = (d) => readdirSync(new URL(d, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? dir(`${d}${e.name}/`) : e.name.endsWith('.js') ? [`${d}${e.name}`] : [])), read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8'), bank = read('../client/js/audio.js'), miss = new Set(); for (const f of [...dir('../shared/'), ...dir('../client/js/')]) for (const m of read(f).matchAll(/\bsfx\('(\w+)'/g)) if (!new RegExp(`\\b${m[1]}: `).test(bank)) miss.add(`${m[1]} in ${f}`); assert.deepEqual([...miss], []);
+});

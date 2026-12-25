@@ -13,7 +13,7 @@ export function drawGiant(R, p) {
 export const passGame = {
   passTick() { // once a frame
     const r = this.r, me = this.my; if (!me || this.stage) { r.giant = null; return; } const p = passer(this.mapId, this.ext && this.ext.tale, Date.now() / 1000, r.sky ? r.sky.night : 0); r.giant = p ? { ...p, giant: 1, me } : null; if (!p) { this.giFoot = null; this.giSaid = false; return; } const d = Math.hypot(p.x - me.x, p.y - me.y);
-    if (p.foot !== this.giFoot) { if (this.giFoot != null && d < 22) { sfx('thud', 0.35 * (1 - d / 26)); if (r.fx && r.fx.shake < 3 && d < 14 && !this.calmShake) r.fx.shake = 3 * (1 - d / 16); } this.giFoot = p.foot; }
+    if (p.foot !== this.giFoot) { if (this.giFoot != null && d < 18) { sfx('thud'); if (r.fx && r.fx.shake < 3 && d < 14 && !this.calmShake) r.fx.shake = 3 * (1 - d / 16); } this.giFoot = p.foot; }
     if (d < 7 && !this.giSaid) { this.giSaid = true; const L = HI[p.who]; this.ui.toast(L[Math.floor(Math.random() * L.length)], 'info'); } if (d > 16) this.giSaid = false;
   },
 };
