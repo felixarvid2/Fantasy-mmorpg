@@ -120,6 +120,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs and a workbench
 
+**Lamplighter's Lane**: one street, one lamp at the end of it that somebody promised to leave on, and everything that wants it out. Build eight kinds of odd lamp on the round stones beside the road (a kettle, a mirror ball, a jack-in-the-box, a lighthouse a long way from the sea), take each of them one of two ways, and fight among them yourself. Eight sorts of dark come up the road with habits of their own, and three large ones. Fifteen nights on four streets, up to four players, stars to spend in Miss Una's cupboard, and then the Longest Night, which goes on until you drop.
+
 **The Hotel Below**: a lift that only goes down, and a night that is never the same twice. Before each of fifteen floors you choose a button: who sends you a present, or what else is up there. Eight guests give away 48 powers, and 8 more that only two of them can give together. Three managers run the place, with their own rules. What you carry home are keys, which make the next night a little easier, and every time that you get all the way down, one of the guests finds the way out. After that there are eight stars to put on the door.
 
 **The Kitchen Table War**: two retired generals play their old war again every evening with lead soldiers on a tablecloth, and you move the blue ones. Turn by turn: everybody shows where they are going to hit, and it is up to you to push them off the table, into the tea, or in front of each other before they do. Twenty battles, nine pieces of your own, good china to look after, and a cat

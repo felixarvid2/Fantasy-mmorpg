@@ -195,6 +195,18 @@ const M = {
   heartstone: ['The Heartstone', 40, 'golem', 'neutral', 'L', { hid: 1, boss: 1, still: 1, hp: 34, def: 1.4, atk: 0, spd: 0, xp: 2 }, ['armor', { hpp: 1 }]],
   keepguard: ['Keep Guard', 40, 'humanoid', 'neutral', 'M', { hid: 1, ag: 1, as: 1, hp: 2, def: 2, atk: 1.1, xp: 1.2 }, ['armor', { def: 1 }]],
   // the Hotel Below: nobody has ever met one of these anywhere else
+  // ---- Lamplighter's Lane: they only walk, and they only want one thing
+  smudge: ['Smudge', 10, 'spirit', 'void', 'S', { hid: 1, hp: 1, atk: 1, spd: 1.5 }, ['accessory', { int: 1 }]],
+  skitter: ['Skitter', 10, 'insect', 'void', 'S', { hid: 1, hp: 0.5, atk: 1, spd: 2.9 }, ['boots', { agi: 1 }]],
+  hushling: ['Hushling', 14, 'spirit', 'frost', 'M', { hid: 1, hp: 1.8, atk: 1, spd: 1.3 }, ['head', { matk: 1 }]],
+  brolly: ['Brolly', 12, 'spirit', 'void', 'M', { hid: 1, hp: 2, atk: 1, spd: 1.35 }, ['armor', { def: 1 }]],
+  snuffer: ['Snuffer', 20, 'humanoid', 'void', 'M', { hid: 1, hp: 2.4, atk: 1, spd: 1.35 }, ['weapon', { atk: 1 }]],
+  drapes: ['Drapes', 22, 'spirit', 'void', 'L', { hid: 1, hp: 4.4, atk: 1, spd: 1 }, ['armor', { vit: 1 }]],
+  yawner: ['Yawner', 24, 'beast', 'void', 'L', { hid: 1, hp: 8, atk: 1, spd: 0.85 }, ['head', { hpp: 1 }]],
+  duskmoth: ['Dusk Moth', 16, 'insect', 'void', 'S', { hid: 1, hp: 1.1, atk: 1, spd: 1.75 }, ['accessory', { dex: 1 }]],
+  powercut: ['The Power Cut', 26, 'machine', 'volt', 'L', { hid: 1, boss: 1, mg: 1, hp: 30, atk: 0.9, spd: 0.62, xp: 8 }, ['weapon', { matk: 1 }]],
+  sundayeve: ['Sunday Evening', 32, 'spirit', 'frost', 'L', { hid: 1, boss: 1, mg: 1, hp: 40, atk: 0.9, spd: 0.55, xp: 9 }, ['armor', { hpp: 1 }]],
+  thedark: ['The Dark', 40, 'spirit', 'void', 'L', { hid: 1, boss: 1, mg: 1, hp: 60, atk: 0.9, spd: 0.5, xp: 12 }, ['head', { matk: 2 }]],
   bellhop: ['Bellhop', 15, 'humanoid', 'fire', 'M', { hid: 1, ag: 1, hp: 1, atk: 1, spd: 1.1 }, ['boots', { movep: 1 }]],
   towelswan: ['Towel Swan', 15, 'beast', 'light', 'S', { hid: 1, ag: 1, rg: 5, hp: 0.7, atk: 0.9, spd: 0.9 }, ['cloak', { flee: 2 }]],
   welcomemat: ['Welcome Mat', 16, 'beast', 'terra', 'M', { hid: 1, ag: 1, hp: 0.9, atk: 1.05, spd: 1.05 }, ['boots', { def: 1 }]],
