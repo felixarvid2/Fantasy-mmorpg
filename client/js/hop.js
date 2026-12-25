@@ -11,7 +11,7 @@ export const hopGame = {
     if (me.path && me.path.length) return Math.atan2(me.path[0][1] - me.y, me.path[0][0] - me.x); const f = this.foes()[0]; return f ? Math.atan2(me.y - f.y, me.x - f.x) : ((me.d || 0) * Math.PI) / 4 - Math.PI / 4;
   },
   hop() {
-    if (!this.my || this.dead || (this.stage && this.stage.cut) || this.fight || this.kit || this.hb || this.ring || this.duo || this.gf || this.tw || (this.bs && this.bs.on) || (this.sn && this.sn.on) || this.boatOn()) return; if (performance.now() < (this.hopAt || 0)) { sfx('tick'); return; } this.send({ t: 'hop', a: +this.hopWay().toFixed(3) });
+    if (!this.my || this.dead || (this.stage && this.stage.cut) || this.fight || this.kit || this.hb || this.ring || this.duo || this.gf || this.tw || this.cs || (this.bs && this.bs.on) || (this.sn && this.sn.on) || this.boatOn()) return; if (performance.now() < (this.hopAt || 0)) { sfx('tick'); return; } this.send({ t: 'hop', a: +this.hopWay().toFixed(3) });
   },
   redNote(m) { // where the ground is red, and until when; and the first time, what to do about it
     const now = performance.now(); this.reds = (this.reds || []).filter((g) => g.end > now); if (this.reds.length < 60) this.reds.push({ x: m.x, y: m.y, r: m.r, a: m.a, w: m.w || 0, i: m.i || 0, end: now + m.ms });

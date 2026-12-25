@@ -5,7 +5,7 @@ ramps, with the real props of the game standing on it, rendered small. `python w
 import re
 
 import kit
-from ebbprops import base
+from shopprops import base
 from terrain import ramp
 from kit import *
 from scipy import ndimage

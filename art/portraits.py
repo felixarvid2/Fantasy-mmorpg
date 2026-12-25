@@ -405,6 +405,7 @@ if __name__ == "__main__":
     import yard  # noqa: F401  Colonel Straw and everybody that he has got
     import china  # noqa: F401  Willowware, and who lives on it
     import ebb  # noqa: F401  the Long Ebb
+    import shopfolk  # noqa: F401  Tallow & Nobody
     import darks  # noqa: F401  what comes up Lamplighter's Lane, and who stands in the way
     import hotel  # noqa: F401  the Hotel Below, and those who cannot leave it
     if sys.argv[1:2] == ["beasts"]:

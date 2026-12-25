@@ -17,3 +17,4 @@ isle('bs_forge', 'Rather Warm', 13, 10, 'basalt', 'basaltc', { sea: 'lava', deco
 isle('bs_star', 'The Hollow Star, Once a Year', 13, 10, 'voidtile', 'voidf', { sea: 'void', deco: 'brazier_v pillar_v cry_c', p: 0.4, ambient: [0.66, 0.58, 0.92], air: 'stars', f: (x, y) => (x * x + y * y < 0.4 ? ',' : '.') });
 // ---- the Kitchen Table War: a kitchen, one evening after the other
 room('tw_kitchen', 'A Kitchen on Mill Street, After Supper', 15, 12, 'boards', 'carpet', 'a', { deco: 'fu_plant barrel fu_books ex_shelf', p: 0.4, ambient: [0.96, 0.8, 0.68], air: 'motes', more: [['fu_kitchen', -3, -4], ['fu_fire', 3.5, -4], ['fu_lamp', 5, 3]] });
+room('cs_shop', 'Tallow & Nobody, Curiosities', 15, 12, 'boards', 'carpet', 'b', { deco: 'crate barrel fu_books fu_plant', p: 0.3, ambient: [0.98, 0.86, 0.74], air: 'motes', more: [['cs_shelf', -4.6, -4.4], ['cs_shelf2', -1.6, -4.4], ['cs_window', 4.4, -4.2], ['fu_lamp', 6, 3], ['fu_lamp', -6, 3]] });
