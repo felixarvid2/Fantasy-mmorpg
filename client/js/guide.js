@@ -33,7 +33,7 @@ export const guideUi = ({ h, btn, store }) => ({
     if (!done) return { n: 3, t: 'Tell the captain about it', s: 'He is back in Haven. He pays.', w: cap() };
     if (m.skp > 0 && !Object.keys(m.skills).length) return { n: 4, t: 'Learn your first skill', s: 'Open Skills and choose one. It jumps onto your bar by itself.', o: 'skills' };
     if (m.pts >= 6) return { n: 5, t: 'Grow a little', s: m.line === 'novice' ? 'Open Hero and spend your points. Nothing is wasted: they all come back when you choose a class.' : `Open Hero and spend your points. ${suits(m.line, m.br)} suit a ${formName(m.line, m.tr)}.`, o: 'char' };
-    if (m.level < 4) return { n: 6, t: 'Reach level 4', s: wild ? (touch ? 'Tap a monster to fight it. Tap the chair to sit and recover.' : 'Click a monster to fight it. Press V to sit and recover, Z to pick things up.') : 'The meadow is full of slimes. They started it.', w: wild ? null : { to: 'meadow', n: MAPS.meadow.name } };
+    if (m.level < 4) return { n: 6, t: 'Reach level 4', s: wild ? (touch ? 'Tap a monster to fight it. Tap the chair to sit and recover, and the arrow to jump aside.' : 'Click a monster to fight it. Press V to sit and recover, Z to pick things up, Shift to jump aside.') : 'The meadow is full of slimes. They started it.', w: wild ? null : { to: 'meadow', n: MAPS.meadow.name } };
     return { n: 7, t: 'You know enough', s: 'Yellow marks are people with stories. Four of them are in the Weather Orchard, north of the meadow, and it is made for beginners. In Quests, “Show me the way” points to any of them. At level 8 you may knock at the Hall of Ten Doors, through the gate in Haven. Behind each door there is a guild, and each guild has got a trial.', last: 1 };
   },
   stepRow() {

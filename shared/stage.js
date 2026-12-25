@@ -1,5 +1,6 @@
 // The director. A tale is a small play: a generator that yields what it is waiting for, run in its own copy of a map.
 // `yield S.say(captain, 'Quiet.')` holds until the line is read, `yield S.slay(wolves)` until they are down, and so on.
+import { inAir, noteRed } from './hop.js';
 import { lookOdd } from './odd.js'; import { openStray } from './vault/stray.js';
 import { opening, tuneFor } from './tales/tunes.js';
 import { trOf } from './classes.js'; import { setOut } from './vault/envelope.js';
@@ -17,7 +18,7 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), clamp = (v, a,
 const dirOf = (dx, dy) => { const sx = dx - dy, sy = (dx + dy) / 2; return (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8; };
 export const dirAngle = (d) => { const a = (d * Math.PI) / 4, sx = Math.cos(a), sy = Math.sin(a) * 2; return Math.atan2((sy - sx) / 2, (sx + sy) / 2); }; // world angle of a screen direction
 export const D2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const LOCKED = new Set(['move', 'atk', 'stop', 'skill', 'sit', 'pick', 'use', 'npc', 'gather', 'mount', 'emote', 'spire', 'home', 'trade', 'vend', 'warp', 'music']);
+const LOCKED = new Set(['move', 'atk', 'stop', 'skill', 'sit', 'pick', 'use', 'npc', 'gather', 'mount', 'emote', 'spire', 'home', 'trade', 'vend', 'warp', 'music', 'hop']);
 export const lockedOut = (p, t) => (p.lock && LOCKED.has(t)) || (p.meek && (t === 'atk' || t === 'skill' || t === 'mount'));
 
 // ---- people and beasts on the stage
@@ -56,7 +57,7 @@ export class Stage {
     if (this.closed) return; this.closed = true; const c = this.hero.c; if (this.T.once && c.quests[this.T.q]) { delete c.quests[this.T.q]; c.done.push(this.T.q); this.hero.me(); } this.gen = null; for (const p of [...this.z.players]) { p.lock = false; p.carry = ''; if (p.dead) p.rise(1); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.stageBack = null; if (b.vil && p.c.x2.vil) goVillage(p, b.vil); else p.enter(b.map, b.x, b.y); } this.w.dropInstance(this.z);
   }
   // ---- messages
-  send(m) { for (const p of this.z.players) p.send(m); }
+  send(m) { if (m.t === 'tg') noteRed(this.z, this.w, m); for (const p of this.z.players) p.send(m); }
   near(e, m) { this.send(m); }
   // ---- the clock
   // a mistake in one scene must never stop the clock for everybody else: the scene goes back to its last quiet moment, and after three of them it lets you go
@@ -134,7 +135,7 @@ export class Stage {
   boom(x, y, r, { warn = 1.1, pct = 0.22, el = 'fire', fx = 'slam', what = 'the blast' } = {}) {
     this.send({ t: 'tg', x, y, r, ms: warn * 1000, el }); this.later(warn, () => { this.send({ t: 'fx', k: fx, i: 0, b: 0, x, y, r, el }); for (const p of this.z.players) if (!p.dead && Math.hypot(p.x - x, p.y - y) <= r) this.burn(p, pct, what, el); });
   }
-  burn(p, pct, what, el = 'neutral') { if (p.dead || p.lock || this.over) return; const d = Math.max(1, Math.round(p.hpMax * pct * (1 - this.easy))); p.lastWords = `Undone by ${what}.`; this.near(p, { t: 'dmg', a: 0, b: p.id, d: [d], c: 0, el, k: 'dot', hp: Math.max(0, Math.ceil(p.hp - d)) }); this.w.hurt(null, p, d); p.lastWords = ''; }
+  burn(p, pct, what, el = 'neutral') { if (p.dead || p.lock || this.over) return; if (inAir(this.w, p)) { this.near(p, { t: 'dmg', a: 0, b: p.id, d: [0], c: 0, el, k: 'dot', hp: Math.ceil(p.hp) }); return; } const d = Math.max(1, Math.round(p.hpMax * pct * (1 - this.easy))); p.lastWords = `Undone by ${what}.`; this.near(p, { t: 'dmg', a: 0, b: p.id, d: [d], c: 0, el, k: 'dot', hp: Math.max(0, Math.ceil(p.hp - d)) }); this.w.hurt(null, p, d); p.lastWords = ''; }
   // ---- things to wait for. Every one carries `auto`, which is how the tests play the whole repertoire
   waitFor(q) { return q; }
   sec(s) { const until = this.w.now + s; return { until, late: true }; }

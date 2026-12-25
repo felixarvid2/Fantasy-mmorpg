@@ -33,6 +33,7 @@ import { REBIRTH, DAWNS, dawnXp, reborn } from './dawn.js';
 import { NINE_OPS, tickNines } from './nines.js'; import { RUMP_OPS, tickRumps } from './rumpus.js';
 import { DERBY_OPS, setupDerby, tickDerby, leaveDerby } from './derby.js';
 import { VAULT_OPS, heartsOf } from './vault/dig.js'; import { DUO_OPS, duoWalk } from './vault/sunday.js';
+import { HOP_OPS, inAir, noteRed } from './hop.js';
 import { STAGE_OPS, Stage, taleSpots, lockedOut } from './stage.js';
 import { starMods, starBoons, starXp } from './stars.js';
 import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue, OVER_OPS } from './over.js';
@@ -83,7 +84,7 @@ class Zone {
     for (const p of this.players) if (p.known.delete(e.id) || p.stale.delete(e.id)) p.send({ t: 'de', i: e.id, w: why });
   }
   near(e, msg, self = true) { for (const p of this.players) if ((p === e && self) || (p !== e && p.known.has(e.id))) p.send(msg); }
-  at(x, y, msg) { for (const p of this.players) if (Math.abs(p.x - x) < VIEW && Math.abs(p.y - y) < VIEW) p.send(msg); }
+  at(x, y, msg) { if (msg.t === 'tg' && this.w) noteRed(this, this.w, msg); for (const p of this.players) if (Math.abs(p.x - x) < VIEW && Math.abs(p.y - y) < VIEW) p.send(msg); }
   freeSpot(x, y, r = 3) { for (let i = 0; i < 24; i++) { const a = Math.random() * 6.283, d = Math.random() * r, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (walkable(this.m, X, Y)) return [X, Y]; } return [x, y]; }
   randomSpot(avoid = 9) {
     const H = this.def.hamlet, n = this.m.n / 2; // nothing hatches between the houses
@@ -222,6 +223,7 @@ export class World {
       if (a.k !== 'm' && b.k === 'p') d = Math.max(1, Math.floor(a.z.war ? Math.min(d * warScale(a, b), b.hpMax * 0.36 / hits) : d * duelScale(a, b))); // PvP damping
       list.push(d); crit = crit || cr; any = true;
     }
+    if (any && inAir(this, b)) { list.fill(0); any = crit = false; } // jumped aside
     const sum = list.reduce((q, v) => q + v, 0);
     a.z.near(b, { t: 'dmg', a: a.id, b: b.id, d: list, c: crit ? 1 : 0, el, k: o.k || 0, hp: Math.max(0, Math.ceil(b.hp - sum)) });
     if (any) {
@@ -313,9 +315,10 @@ export class World {
     if (changed) p.recompute(true);
     if (p.dig) tickDig(this, p, now);
     if ((p.glide || p.z.m.pads) && tickGlide(this, p, now)) return;
+    if (p.hopB) { if (now < p.hopB) return; p.hopB = 0; if (p.hopGo) { const m = p.hopGo; p.hopGo = null; OPS.move(p, m, now); } }
     if (p.path && !p.castNow && !this.stuck(p)) { this.step(p, dt); if (p.known.size && !p.busy && !p.tgt && !p.intent) this.portal(p, now); /* whoever is after a monster is not travelling */ }
     if (p.next && !p.castNow && now >= p.next.at) { const n = p.next; p.next = null; if (now < n.end) this.begin(p, n.k, n.o, now); }
-    if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt) this.autoAttack(p, now);
+    if (p.castNow) { if (p.castNow.t <= now) { const c = p.castNow; p.castNow = null; this.fire(p, c.k, c.l, c.o); } } else if (p.intent) this.runIntent(p, now); else if (p.tgt && now >= (p.hopWait || 0)) this.autoAttack(p, now);
     tickPlayer2(this, p, now, slow); if (p.c.x2.felOn) tickFellow(p, now); if (slow) { tickProcs(this, p, now); overTick(this, p, now); }
     if ((p.regen += dt) >= 2) {
       p.regen = 0; const k = p.sit ? 3.2 : now - p.lastHit < 5 ? 0.5 : 1;
@@ -590,8 +593,8 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...YARD_OPS, ...SNOW_OPS, ...GOLF_OPS, ...STINT_OPS, ...TABLETOP_OPS, ...HOTEL_OPS, ...LAMP_OPS, ...FISH_OPS, ...HAP_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
-  move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
+  ...OPS2, ...OPS3, ...HOP_OPS, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...YARD_OPS, ...SNOW_OPS, ...GOLF_OPS, ...STINT_OPS, ...TABLETOP_OPS, ...HOTEL_OPS, ...LAMP_OPS, ...FISH_OPS, ...HAP_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  move(p, m, now) { if (p.hopB > now) { p.hopGo = m; return; } if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
   skill(p, m, now) { if (has(SKILLS, m.k)) p.w.begin(p, m.k, m, now); },

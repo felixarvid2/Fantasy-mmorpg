@@ -23,7 +23,7 @@ import { formName } from '../shared/classes.js';
 import { derbyGame } from './derby.js';
 import { guideGame } from './guide.js';
 import { wantedGame } from './wanted.js';
-import { tableGame } from './tabletop.js'; import { hotelGame } from './hotel.js'; import { lampGame } from './lamps.js';
+import { tableGame } from './tabletop.js'; import { hotelGame } from './hotel.js'; import { lampGame } from './lamps.js'; import { hopGame } from './hop.js';
 import { watchGame } from './watch.js'; import { kitGame } from './kitchen.js'; import { yardGame } from './yard.js'; import { snowGame } from './snow.js'; import { golfGame } from './golf.js'; import { stintGame } from './stint.js'; import { SHIFTS } from '../shared/stint.js'; import { fishGame } from './fishing.js'; import { hapGame } from './haps.js'; import { burglarGame } from './museum.js';
 import { pressGame } from './press.js';
 import { postGame } from './post.js';
@@ -82,7 +82,7 @@ export class Game {
   }
   on_fd(m) { this.r.fx.fields.set(m.i, { ...m, t: 0, life: m.ms / 1000 }); }
   on_fe(m) { const f = this.r.fx.fields.get(m.i); if (f) f.life = Math.min(f.life, f.t + 0.3); }
-  on_tg(m) { this.r.fx.tele(m.x, m.y, m.r, m.el, m.ms, m.w ? { a: m.a, w: m.w } : m.i ? { i: m.i } : {}); if (!m.s) sfx('warn', 0.3); else if (this.my && Math.hypot(m.x - this.my.x, m.y - this.my.y) < (m.w ? m.r : m.r + 1.5)) sfx('warn', 0.14); }
+  on_tg(m) { this.redNote(m); this.r.fx.tele(m.x, m.y, m.r, m.el, m.ms, m.w ? { a: m.a, w: m.w } : m.i ? { i: m.i } : {}); if (!m.s) sfx('warn', 0.3); else if (this.my && Math.hypot(m.x - this.my.x, m.y - this.my.y) < (m.w ? m.r : m.r + 1.5)) sfx('warn', 0.14); }
   on_hab(m) { // what a monster is up to: a name over its head while it winds up, a temper, a shell, a fall it means to get up from
     const e = this.ents.get(m.i); if (!e || e.dead) return; if (m.k) { e.hab = { k: m.k, t: this.r.t + m.ms / 1000 }; if (m.k === 'fall') { e.path = null; this.anim(e, 'dead', m.ms / 1000); } this.r.num(e, { fury: 'Furious!', guard: 'Shell', fall: '' }[m.k], m.k === 'fury' ? '#ff9a7a' : '#cfe6ff'); return; }
     if (!m.n) { if (e.cast) this.r.num(e, 'Interrupted!', '#ffe08a'); e.cast = null; return; } e.path = null; e.cast = { t: this.r.t, d: m.ms / 1000, n: m.n, foe: 1 };
@@ -140,7 +140,7 @@ export class Game {
     const o = this.over; o.addEventListener('contextmenu', (e) => e.preventDefault());
     o.addEventListener('pointerdown', (e) => { if (!this.playing) return; document.activeElement?.blur?.(); this.touch = e.pointerType !== 'mouse'; if (this.padOn) this.padOff(); this.mouse = [e.offsetX, e.offsetY]; if (e.button === 2) { this.aim = null; this.target = 0; this.send({ t: 'stop' }); this.ui.target(); return; } if (e.button) return; try { o.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } this.tap(e.offsetX, e.offsetY); });
     o.addEventListener('pointermove', (e) => { this.mouse = [e.offsetX, e.offsetY]; }); const up = () => { this.holding = false; this.haul(0); if (this.gfDrag) this.gfUp(); }; o.addEventListener('pointerup', up); o.addEventListener('pointercancel', up); o.addEventListener('pointerleave', () => { if (!this.holding) { this.hover = 0; } });
-    addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { const c = logical(e.code); this.keys.delete(c); this.keys.delete(e.code); if (c === 'Space') this.haul(0); if (this.held && this.held[1] === c) this.held = null; }); addEventListener('blur', () => { this.keys.clear(); this.held = null; this.holding = false; this.haul(0); });
+    addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { const c = logical(e.code); if (e.code === 'ShiftLeft' && this.hopKey) { this.hopKey = 0; if (this.playing && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) this.hop(); } this.keys.delete(c); this.keys.delete(e.code); if (c === 'Space') this.haul(0); if (this.held && this.held[1] === c) this.held = null; }); addEventListener('blur', () => { this.keys.clear(); this.held = null; this.holding = false; this.haul(0); });
     addEventListener('resize', () => { this.r.resize(); });
   }
   tap(x, y) {
@@ -178,6 +178,7 @@ export class Game {
   key(e) {
     if (this.playing && e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-4]$/.test(e.code)) { e.preventDefault(); if (!e.repeat) this.ui.wearSet(+e.code[5] - 1); return; }
     if (!this.playing || e.ctrlKey || e.metaKey || e.altKey) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''); if (e.code === 'Enter' && !typing) { e.preventDefault(); if (this.stageKey(e)) return; return this.ui.focusChat(); } if (typing || this.stageKey(e)) return; const c = logical(e.code); if (this.padOn) this.padOff(); if (c === 'Space' && this.derby && this.derby.ph === 'race') { e.preventDefault(); if (!e.repeat) this.cheer6(); return; }
+    if (e.code === 'ShiftLeft' && !e.repeat) { if (this.keys.size || (this.my && this.my.path)) this.hop(); else this.hopKey = performance.now(); return; } if (e.code !== 'ShiftLeft') this.hopKey = 0; // standing still, wait and see whether it is Shift and a number
     if (this.placing && (c === 'KeyR' || c === 'Escape')) { e.preventDefault(); if (c === 'KeyR') this.turn(); else { this.placing = null; this.ui.homeBar(); } return; }
     if (this.ring && this.ui.rumpKey(e)) return; if (this.duo && this.duoKey(c, e)) return; if (this.boatOn() && this.seaKey(c, e)) return;
     if (this.sn && this.sn.on && this.snKey(c, e)) return; if (this.ht && this.htKey(c, e)) return; if (this.lmb && this.lmKey(c, e)) return; if (this.tw && this.stage && !this.stage.cut && this.twKey(c, e)) return; if (this.bs && this.bs.on && this.bsKey(c, e)) return; if (this.gf && this.gfKey(c, e)) return;
@@ -186,5 +187,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (this.fight) { this.keys.add(c); this.haul(1); } else if (this.kit) this.loot(); else if (this.hb) this.hbThrow(); else if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (this.vt && c === 'KeyU') this.vtUse(); else if (this.vt && c === 'KeyJ') this.vtNext(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, golfGame, stintGame, tableGame, hotelGame, lampGame, fishGame, hapGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
+Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, golfGame, stintGame, tableGame, hotelGame, lampGame, hopGame, fishGame, hapGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
 export { D as dist, A };

@@ -120,6 +120,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs and a workbench
 
+**Jumping aside** is for everybody, from the first day. Every heavy blow is drawn on the ground in red before it lands; press left Shift (B on a gamepad, the arrow on a phone) and you are somewhere else, and in the air nothing can hit you. Jump out of something in the last half second, and for four seconds you hit a fifth harder and can jump again sooner. The heroes that the computer plays do it too, when they are paying attention.
+
 **Lamplighter's Lane**: one street, one lamp at the end of it that somebody promised to leave on, and everything that wants it out. Build eight kinds of odd lamp on the round stones beside the road (a kettle, a mirror ball, a jack-in-the-box, a lighthouse a long way from the sea), take each of them one of two ways, and fight among them yourself. Eight sorts of dark come up the road with habits of their own, and three large ones. Fifteen nights on four streets, up to four players, stars to spend in Miss Una's cupboard, and then the Longest Night, which goes on until you drop.
 
 **The Hotel Below**: a lift that only goes down, and a night that is never the same twice. Before each of fifteen floors you choose a button: who sends you a present, or what else is up there. Eight guests give away 48 powers, and 8 more that only two of them can give together. Three managers run the place, with their own rules. What you carry home are keys, which make the next night a little easier, and every time that you get all the way down, one of the guests finds the way out. After that there are eight stars to put on the door.
