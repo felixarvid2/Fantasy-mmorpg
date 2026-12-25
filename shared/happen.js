@@ -9,6 +9,7 @@ import { ASKED } from './riddles.js';
 import { more } from './happen2.js';
 import { streets } from './happen3.js';
 import { skies } from './happen4.js';
+import { crowds } from './happen5.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), R = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], mix = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
 export const NEAR = 21, TOWNS = ['haven', 'vael'];
@@ -157,13 +158,13 @@ export const HAPPENINGS = {
     },
   },
 };
-Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }), skies({ R, pick, walkable }));
+Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }), skies({ R, pick, walkable }), crowds({ R, pick, D, walkable }));
 export const HAP_IDS = Object.keys(HAPPENINGS);
 
 // ---- the clock: one at a time, somewhere where there are people
 export function openHappening(w, z, id, x, y) { if (z.happen) z.happen.end(false, ''); return new Happening(w, z, id, x, y); }
 export function tickHappen(w, now) {
-  if (now < (w.nextHap ?? (w.nextHap = 170))) return; const Z = Object.values(w.zones).filter((z) => z.players.size && !z.inst && (z.def.lv || TOWNS.includes(z.map)) && !z.happen && !z.keep && !(w.rift && w.rift.z === z)); w.nextHap = now + 60; if (!Z.length || Object.values(w.zones).some((z) => z.happen)) return; const z = pick(Z), l = HAP_IDS.filter((k) => (z.def.lv ? !HAPPENINGS[k].maps || HAPPENINGS[k].maps.includes(z.map) : HAPPENINGS[k].maps && HAPPENINGS[k].maps.includes(z.map)) && k !== w.lastHap), id = pick(l), at = place(z); if (!at) return; w.lastHap = id; w.nextHap = now + 330 + Math.random() * 180; openHappening(w, z, id, ...at);
+  if (now < (w.nextHap ?? (w.nextHap = 170))) return; const Z = Object.values(w.zones).filter((z) => z.players.size && !z.inst && (z.def.lv || TOWNS.includes(z.map)) && !z.happen && !z.keep && !(w.rift && w.rift.z === z)); w.nextHap = now + 60; if (!Z.length || Object.values(w.zones).some((z) => z.happen)) return; const z = pick(Z), l = HAP_IDS.filter((k) => (z.def.lv ? !HAPPENINGS[k].maps || HAPPENINGS[k].maps.includes(z.map) : HAPPENINGS[k].maps && HAPPENINGS[k].maps.includes(z.map)) && k !== w.lastHap && !(HAPPENINGS[k].season && HAPPENINGS[k].season[z.map] && HAPPENINGS[k].season[z.map] !== w.season)), id = pick(l), at = place(z); if (!at) return; w.lastHap = id; w.nextHap = now + 330 + Math.random() * 180; openHappening(w, z, id, ...at);
 }
 // an open bit of ground, not too far from somebody
 export function place(z) {
