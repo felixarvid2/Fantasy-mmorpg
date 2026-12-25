@@ -4,7 +4,7 @@ import { MAPS, season } from '../shared/maps.js';
 import { QUESTS } from '../shared/quests.js';
 import { sfx } from './audio.js';
 
-const EDITION = 23, NEW = ['noon', 'rumour', 'rmin', 'giold', 'gisea', 'gihill', 'rrope', 'rclock', 'rbell', 'esea', 'eplug', 'ediver', 'esound', 'ewhale', 'eferry', 'wbest', 'wbull', 'wstorm', 'wseam', 'wplate', 'wtray', 'tuesday', 'mark', 'desk', 'hb_gala', 'nk_critic', 'rp_open', 'tk_open', 'inherit', 'hats', 'felt', 'rocket', 'frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
+const EDITION = 23, NEW = ['photo', 'noon', 'rumour', 'rmin', 'giold', 'gisea', 'gihill', 'rrope', 'rclock', 'rbell', 'esea', 'eplug', 'ediver', 'esound', 'ewhale', 'eferry', 'wbest', 'wbull', 'wstorm', 'wseam', 'wplate', 'wtray', 'tuesday', 'mark', 'desk', 'hb_gala', 'nk_critic', 'rp_open', 'tk_open', 'inherit', 'hats', 'felt', 'rocket', 'frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
 
 export const newsGame = {
   // wait until nothing else is going on. Somebody who starts today has nothing to catch up with

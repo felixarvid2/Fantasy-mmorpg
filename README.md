@@ -74,7 +74,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 408 **tales** with 691 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 409 **tales** with 693 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The Sunday House**: rooms for a big one and a small one. Alone you are both of them, and change over whenever you like; with a friend you are one each. Press plates, squeeze through mouse holes, push blocks, hide from tin cats behind somebody bigger, and throw the small one over whatever is in the way. Fifteen rooms with a story, and then a drawer with 64 more, one of which is today's. Or draw a room yourself: the table tells you whether it can be done, you try it with your own feet, and then you send it to somebody as a line of text
@@ -133,6 +133,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 **She has bought a spade**: a rumour that walks from mouth to mouth and grows on the way. By the sixth mouth there are three husbands under the roses. Nothing stops it but somebody who is dull enough, and quick.
 
 **At noon, he said**: the father of the bride does not get on with daylight, and the wedding is in the middle of the day. He runs from shade to shade across the Long Square, and he runs to wherever you are standing. Towards the end there is nothing but clouds.
+
+**Everybody look here**: six Lindqvists, six places to stand, and every one of them minds something. Take one by the arm, then another, and they change places. They tell you what is wrong, and after each picture they have thought of something new.
 
 **The ones that walk**: Hesper Quill, in the Luminous Mire, follows three who are so large that they have been taken for landscape: a hill, a cape with a lighthouse on it, and the eldest. You climb along their backs, hold on to their hair when they shrug, keep behind the rocks when the light comes round, and ask them what is the matter. Afterwards they are to be seen about: the hill walks through the meadows on its toes, the cape stands off the coast at night, and there is a new mountain in Frostglass Reach.
 
