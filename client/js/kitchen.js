@@ -1,7 +1,7 @@
 // The Small Hours on the player's side: what they ask for floats over their heads, what is in the pots floats over the pots, and tonight's menu hangs at the top.
 import { bust } from './faces.js';
 import { A, canvas } from './assets.js';
-import { sfx } from './audio.js';
+import { hurry, playing, sfx } from './audio.js';
 import { DISH, GUESTS, NIGHTS, OPEN, STARS_AT, STATIONS, TWISTS, UPS, CUTS, fits, nameOf, reach, spent, starsOf } from '../shared/nightkitchen.js';
 const D2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), cut = (k) => k[0] === 'x' && k !== 'x', T2 = Math.PI * 2;
 const blit = (g, k, x, y, s) => { const f = A.props[`nk_${k}`]; if (!f) return; const q = Math.min(s / f[2], s / f[3]); g.drawImage(A.propImg, f[0], f[1], f[2], f[3], x - (f[2] * q) / 2, y - (f[3] * q) / 2, f[2] * q, f[3] * q); };
@@ -10,7 +10,7 @@ const hue = (f) => (f > 0.5 ? '#7fe0a0' : f > 0.25 ? '#ffd45a' : '#ff6a6a'), clo
 export const kitGame = {
   on_kit(m) {
     if (m.off) { this.kit = null; this.ui.kitHud(); return; } if (m.pay) { const e = this.ents.get(m.i); if (e) this.r.num(e, `+${m.pay}`, '#ffd97a', 1); return; }
-    const o = this.kit; if (!o) this.duoFit(36); m.at = this.r.t; if (o && m.star > o.star) { sfx('evolve'); this.ui.toast(['', 'One star!', 'Two stars!', 'Three stars!'][m.star], 'good'); } this.kit = m; this.ui.kitHud();
+    const o = this.kit; if (!o) this.duoFit(36); m.at = this.r.t; if (o && m.star > o.star) { sfx('evolve'); this.ui.toast(['', 'One star!', 'Two stars!', 'Three stars!'][m.star], 'good'); } this.kit = m; this.ui.kitHud(); if (playing() === 'kitchen') hurry(m.night === OPEN ? 1 + Math.min(0.3, m.served * 0.006) : m.left < 20 ? 1.28 : m.left < 45 ? 1.13 : 1);
   },
   // of the things within reach, the one that makes sense with what is in the hand: 0 yes, 1.2 perhaps, 4 no
   kitUse(e) {

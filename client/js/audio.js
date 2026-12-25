@@ -71,6 +71,7 @@ async function cue() {
   const id = theme === 'none' || !theme ? null : (SONGS[theme] ? theme : 'field') + (dark && theme === around ? '*' : ''), me = ++call; if (deck && deck.id === id) return; if (deck) { deck.stop(id ? 1.6 : 0.9); deck = null; } if (!id || vol.music <= 0) return;
   const go = (R) => { if (me !== call) return; if (!room) { room = hall(ac); room.connect(musBus); } deck = new Deck(ac, musBus, room, echo, R); deck.id = id; const own = id.replace('*', ''); if (!heard.has(own)) { heard.add(own); put('hs.heard', [...heard]); } deck.start(ac.currentTime + 0.15, id === 'boss' ? 0.3 : 1.2); deck.warm(want); }; try { await rehearse(ac, id, go); if (me === call) await warmup(ac, id); } catch (e) { console.warn('music', e); }
 }
+export const hurry = (k) => { if (deck && !deck.dead) deck.rush(k); };
 function schedule() { if (!ac || ac.state !== 'running') return; if (deck) { if (want && ac.currentTime > heatT) { want = 0; deck.warm(0); } deck.run(ac.currentTime + (document.hidden ? 1.6 : 0.4)); } }
 // swords are out: the drums come in under the tune, and leave again a few seconds after the last blow
 export function heat(v = 1) { if (!ac) return; heatT = ac.currentTime + 6; if (want === v || theme === 'boss') return; want = v; if (deck) deck.warm(v); }

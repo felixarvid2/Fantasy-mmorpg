@@ -5,7 +5,7 @@ import { ITEMS } from '../shared/items.js';
 import { EL_COLOR } from '../shared/formulas.js';
 import { assetUrl, canvas, drawFrame, heroSheet, monsterSheet, npcSheet } from './assets.js';
 import { bust } from './faces.js';
-import { sfx } from './audio.js';
+import { area, sfx } from './audio.js';
 import { store } from './net.js';
 
 const W = 360, H = 240, CX = 180, CY = 156, STEP = 13, R = 121, SHOW = 2700, art = new Map();
@@ -18,8 +18,8 @@ const teamKey = (g) => `hs.rump.${g.me.name}`;
 export const rumpGame = {
   on_rump(m) {
     const U = this.ui; if (m.a === 'me') { this.rump = m; U.refresh('rump'); return; } if (m.a === 'wait') { U.rumpWait = 1; U.refresh('rump'); return; }
-    if (m.a === 'close') { this.ring = null; U.rumpV = null; if (m.m) U.toast(m.m, 'info'); if (this.stage) U.close('rump', true); else { U.rTab = 'league'; U.refresh('rump'); } return; }
-    const was = this.ring, now = performance.now(); this.ring = m; if (!was || was.id !== m.id) { U.closeAll(); sfx('open'); sfx('bell'); U.rumpV = { m, prev: m, t: -1e9, in: now }; U.rTab = 'ring'; U.open('rump', 'The Rumpus'); } else U.rumpV = { m, prev: was, t: m.ev ? now : -1e9, in: m.ev && m.ev.next != null ? now + SHOW - 500 : U.rumpV ? U.rumpV.in : now, cue: 0 };
+    if (m.a === 'close') { this.ring = null; U.rumpV = null; if (!this.stage && this.r.m) area(this.r.m.def.music); if (m.m) U.toast(m.m, 'info'); if (this.stage) U.close('rump', true); else { U.rTab = 'league'; U.refresh('rump'); } return; }
+    const was = this.ring, now = performance.now(); this.ring = m; if (!was || was.id !== m.id) { U.closeAll(); sfx('open'); sfx('bell'); if (!this.stage) area('rumpus'); U.rumpV = { m, prev: m, t: -1e9, in: now }; U.rTab = 'ring'; U.open('rump', 'The Rumpus'); } else U.rumpV = { m, prev: was, t: m.ev ? now : -1e9, in: m.ev && m.ev.next != null ? now + SHOW - 500 : U.rumpV ? U.rumpV.in : now, cue: 0 };
     U.rumpWait = 0; clearTimeout(U.rumpT); if (m.ev) U.rumpT = setTimeout(() => { U.refresh('rump'); if (m.over) sfx(m.over.r > 0 ? 'evolve' : 'bad'); }, m.over ? SHOW + 200 : SHOW); U.refresh('rump');
   },
   on_rinv(m) { this.ui.ask(`${m.n} would like a rumpus. Three animals each, and nobody gets hurt.`, 'To the ring', () => this.send({ t: 'rump', ...this.ui.rumpPack('yes') })); },

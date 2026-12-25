@@ -82,6 +82,7 @@ export class Deck { // one song, playing
     for (let k = 0; k < 900; k++) { const n = M[this.j % M.length], t = this.t0 + Math.floor(this.j / M.length) * K + n.t * this.spb; if (t > until) break; this.j++; if (this.heat > 0 && t >= this.ac.currentTime) this.blow(n, t, true); }
   }
   skip() { const t = this.ac.currentTime - this.t0, f = (N, L) => { const b = t / this.spb, r = Math.floor(b / L), i = N.findIndex((n) => n.t >= b - r * L); return (i < 0 ? r + 1 : r) * N.length + Math.max(0, i); }; this.i = f(this.C.notes, this.C.beats); this.j = f(this.F.notes, this.F.beats); } // the tab slept
+  rush(k) { const spb = 60 / (this.S.bpm * k), t = this.ac.currentTime; if (Math.abs(spb - this.spb) < 1e-4) return; const b = (t + 0.45 - this.t0) / this.spb; this.t0 = t + 0.45 - b * spb; this.spb = spb; } // faster, from the next beat on
   warm(v) { if (v === this.heat) return; this.heat = v; this.hot.gain.cancelScheduledValues(this.ac.currentTime); this.hot.gain.setTargetAtTime(v * 0.3, this.ac.currentTime, v ? 0.5 : 1.6); }
 }
 const BRASS = { a: ['trumpet', 0.26], b: ['brass2', 0.2], c: ['strings', 0.13], d: ['sub', 0.4] }, SOFT = { a: ['celesta', 0.3], b: ['vibes', 0.2], c: ['strings', 0.13], d: ['sub', 0.4] };
