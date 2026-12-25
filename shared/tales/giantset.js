@@ -7,3 +7,6 @@ strip('gi_old', 'The Eldest', 27, 6, 'snow', 'marble', { sea: 'clouds', deco: 'r
 
 // the far end of Candle Street, for the watch in minute.js
 strip('rmin', 'Candle Street, the Far End', 19, 6, 'cobble', 'path', { sea: 'void', ambient: [0.84, 0.82, 1.04], air: 'motes', more: [[-17, -6, 'gl_lamp'], [-11, -6, 'planter'], [-4, -6, 'gl_lamp'], [3, -6, 'barrel'], [11, -6, 'gl_lamp'], [17, -6, 'planter'], [-14, 6, 'planter'], [4, 6, 'gl_lamp'], [12, 6, 'barrel']].map(([a, b, k]) => [k, a, b]) });
+
+// the Long Square, at noon, for the gentleman in noon.js
+strip('noon', 'The Long Square, at Noon', 27, 6, 'marble', 'path', { sea: 'water', ambient: [1.14, 1.08, 0.94], air: 'pollen', more: [[-24, -5, 'planter'], [-13, -6, 'gl_lamp'], [-4, -6, 'planter'], [3, 6, 'planter'], [12, -6, 'gl_lamp'], [17, 6, 'planter'], [-18, 6, 'barrel'], [-7, 6, 'gl_lamp'], [25, -4, 'planter'], [25, 4, 'planter']].map(([a, b, k]) => [k, a, b]) });

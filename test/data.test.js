@@ -21,3 +21,4 @@ test('every monster is made of an element that the game knows', async () => {
   const { ELEMENTS } = await import('../shared/formulas.js'), { ITEMS } = await import('../shared/items.js'), { MOBS } = await import('../shared/monsters.js'), known = (o, k) => { for (const e in (o && o.res) || {}) assert.ok(ELEMENTS.includes(e), `${k}: ${e}`); };
   for (const k in MOBS) { assert.ok(ELEMENTS.includes(MOBS[k].el || MOBS[k].element), `${k}: ${MOBS[k].el}`); if (MOBS[k].slam && MOBS[k].slam.el) assert.ok(ELEMENTS.includes(MOBS[k].slam.el), k); } for (const k in ITEMS) known(ITEMS[k].mods || ITEMS[k], k);
 });
+test('every card fits into something that can be worn', () => { const I = Object.values(ITEMS), C = I.filter((i) => i.kind === 'card'); assert.ok(C.length > 200); for (const c of C) assert.ok(I.some((i) => i.kind === 'gear' && i.slot === c.slot && i.cards > 0), `${c.id}: ${c.slot}`); });

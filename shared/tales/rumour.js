@@ -36,7 +36,7 @@ export const RUMOUR = {
         for (;;) {
           const u = S.use(Q.map((q) => q.e)); u.done0 = 0; const was = u.done; u.done = () => (!V.on ? 'full' : !has().length ? 'dull' : was()); u.auto = () => { const q = has()[0]; if (q) { W.warpTo(h, q.e.x + 0.8, q.e.y); S.used = q.e; } }; const e = yield u; if (e === 'full' || e === 'dull') { V.won = e === 'dull'; break; } const q = Q.find((o) => o.e === e); if (!q) continue;
           W.halt(h); e.face(h); W.face(h, e); if (q.deaf) { e.say('Yes, yes. Potatoes. You said.', 1.8); continue; } S.near(h, { t: 'sc', a: 'bub', i: h.id, m: pick(DULL), s: 1.6 }); tired++; h.lock = true; q.busy = S.now + 1.2; yield S.sec(0.55); h.lock = false; if (!V.on) { V.won = false; break; }
-          if (q.no > 0) { q.no--; q.busy = S.now + 0.9; e.say(pick(NO), 2); S.sfx('miss'); continue; } q.hop = -1; q.deaf = true; q.tell = q.to = null; W.halt(e); mark(q); e.look({ use: '' }); e.say(pick(OH), 2); S.sfx('good'); S.fx('puff', e.x, e.y, { c: 'dust', n: 8 }); bar();
+          if (q.no > 0) { q.no--; q.busy = S.now + 0.9; e.say(pick(NO), 2); S.sfx('miss'); continue; } q.hop = -1; q.deaf = true; q.tell = q.to = null; W.halt(e); mark(q); e.look({ use: '' }); e.say(pick(OH), 2); S.sfx('good'); S.fx('dust', e.x, e.y, { c: 'dust', n: 8 }); bar();
         }
         S.unloop(L); V.on = false; h.lock = false; for (const q of Q) { q.hop = -1; mark(q); q.tell = null; W.halt(q.e); }
         if (!V.won) { yield* C.lose('It has got to Albin. He is reading about it in the paper, with his own name in a black frame.'); return; }

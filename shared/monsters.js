@@ -310,7 +310,7 @@ const M = {
   // the Long Ebb: what a sea leaves behind when it only means to be gone for five minutes
   deckchair: ['Snapping Deckchair', 49, 'golem', 'neutral', 'M', { ag: 1, spd: 0.95, atk: 1.12, def: 1.1 }, ['armor', { hpp: 5, dmgred: 2 }]],
   wadingsole: ['Sole in Wellingtons', 50, 'beast', 'frost', 'S', { spd: 1.15, hp: 0.95 }, ['boots', { aspdp: 4, flee: 10 }]],
-  bottlecrab: ['Message Crab', 50, 'beast', 'frost', 'S', { ag: 1, def: 1.7, hp: 1.05 }, ['shield', { def: 24, reflect: 4 }]],
+  bottlecrab: ['Message Crab', 50, 'beast', 'frost', 'S', { ag: 1, def: 1.7, hp: 1.05 }, ['offhand', { def: 24, reflect: 4 }]],
   parasol: ['Parasol Jelly', 51, 'spirit', 'volt', 'M', { rg: 4.4, mg: 1, spd: 0.75 }, ['accessory', { matkp: 5, res: { volt: 12 } }]],
   foghorn: ['Foghorn Seal', 52, 'beast', 'neutral', 'M', { rg: 4.6, mg: 1, spd: 0.8, hp: 1.15 }, ['head', { matkp: 5, spp: 5 }]],
   urchinball: ['Bowling Urchin', 52, 'beast', 'terra', 'S', { ag: 1, spd: 1.3, atk: 1.08 }, ['weapon', { atk: 24, crit: 6 }]],
