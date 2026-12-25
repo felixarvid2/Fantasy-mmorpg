@@ -19,7 +19,7 @@ export const LINES = {
   },
   arcanist: {
     forms: ['Arcanist', 'Voidweaver', 'Singularity Sage', 'Nebula Magister', 'Voidcrown'], weapon: 'staff', armor: 'robe', range: 5.5, color: '#c78bff',
-    hp: 0.75, sp: 1.5, aspd: 0.8, magic: true, start: { str: 1, agi: 3, vit: 3, int: 10, dex: 9, luk: 4 },
+    hp: 0.86, sp: 1.5, aspd: 0.8, magic: true, start: { str: 1, agi: 3, vit: 3, int: 10, dex: 9, luk: 4 },
     blurb: 'Area magic. Fire, frost, volt and, later, black holes.',
     lore: ['A student of the light inside crystals.', 'Folds space and does not always fold it back.', 'Carries a collapsed star on a stick.', 'Wears a galaxy. It is on loan.', 'The crown does not touch the head. Nothing touches the head.'],
     roads: [{ name: 'The Dark Between', blurb: 'Gravity and the void. Pulls everything into one place, and then closes the place.' },

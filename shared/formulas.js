@@ -73,6 +73,8 @@ export function damage(a, b, { mult = 1, mag = false, el = 'neutral', crit = fal
 // monster stat curves
 export const mobHp = (l) => 28 + l * 14 + l * l * 0.28;
 export const mobAtk = (l) => 7 + l * 3.2;
+// heroes grow faster than a straight line: the common monsters go a little easier on those between ten and forty, who have got few skills and thin coats, and hit harder out in the fields after fifty
+export const mobMood = (l, field = true) => 1 - 0.18 * Math.max(0, Math.min(1, (l - 5) / 6, (45 - l) / 11)) + (field ? 0.18 * Math.max(0, Math.min(1, (l - 48) / 14, (84 - l) / 5)) : 0);
 export const mobDef = (l) => Math.round(l * 0.9);
 
 export const refineRate = (r) => [1, 1, 1, 1, 0.8, 0.65, 0.5, 0.4, 0.3, 0.2][r] ?? 0; // chance to go from +r to +r+1

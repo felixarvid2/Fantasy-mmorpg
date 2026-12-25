@@ -41,7 +41,7 @@ import { wantsOil } from './panes.js';
 import { VILLAGE_OPS, wantsTimber } from './village.js'; import { GARDEN_OPS } from './garden.js'; import { PAPER_OPS } from './envelopes.js'; import { ROCKET_OPS } from './rockets.js'; import { HAT_OPS } from './hatter.js'; import { TALK_OPS, talkBoons, talk } from './talker.js'; import { SAIL_OPS, SAIL_OK, sailLeft, tickSail, boatLook, vesselLook } from './sail.js';
 import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
-import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
+import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobMood, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
 
 export const VIEW = 21, BAG = 120, STORE = 300, PARTY_MAX = 6;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -101,8 +101,8 @@ class Zone {
   }
   spawnMob(id, x, y, extra = {}) {
     const M = MOBS[id]; const wild = x == null; if (wild) [x, y] = this.wildSpot(M);
-    const l = extra.lvl || M.level, hp = Math.floor(mobHp(l) * M.hp);
-    const e = { id: EID++, k: 'm', mob: id, M, x, y, hx: x, hy: y, d: Math.floor(Math.random() * 8), hp, hpMax: hp, atk: mobAtk(l) * M.atk, matk: mobAtk(l) * M.atk, def: mobDef(l) * M.def, sdef: l * 0.3, mdef: mobDef(l) * (M.mg ? 1.2 : 0.7),
+    const l = extra.lvl || M.level, hp = Math.floor(mobHp(l) * M.hp), hits = mobAtk(l) * M.atk * (M.boss ? 1 : mobMood(l, !this.inst && !this.stage));
+    const e = { id: EID++, k: 'm', mob: id, M, x, y, hx: x, hy: y, d: Math.floor(Math.random() * 8), hp, hpMax: hp, atk: hits, matk: hits, def: mobDef(l) * M.def, sdef: l * 0.3, mdef: mobDef(l) * (M.mg ? 1.2 : 0.7),
       hit: l * 1.5 + 14, flee: l * 1.25 + (M.fly ? 6 : 0), el: M.el, race: M.race, boss: !!M.boss, level: l, speed: 2.5 * M.spd, st: {}, dmgBy: new Map(), next: Math.random() * 4, nextAtk: 0, path: null, habs: this.stage || extra.half ? [] : habitsOf(id), ...extra };
     if (wild && !M.boss && l > 3 && Math.random() < 0.03) makeElite(e); this.mobs.add(e); return this.add(e);
   }
