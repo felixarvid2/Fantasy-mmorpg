@@ -15,6 +15,7 @@ import './tales/cornersets.js';
 import './tales/casesets.js';
 import './tales/panesets.js';
 import './tales/talksets.js';
+import './tales/golfset.js';
 import './tales/island.js';
 import './cheesefield.js';
 import './vault/rooms.js';
@@ -22,8 +23,8 @@ import './vault/playroom.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
-export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof', 'strata', 'ballast', 'comb', 'waxf', 'saltpan', 'mirrorpan', 'page', 'inked', 'verdgrass', 'patina', 'shipdeck', 'runner', 'partygrass', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'dewgrass', 'rainsoil', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing'];
-export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds', 'honey', 'ink', 'brine'];
+export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof', 'strata', 'ballast', 'comb', 'waxf', 'saltpan', 'mirrorpan', 'page', 'inked', 'verdgrass', 'patina', 'shipdeck', 'runner', 'partygrass', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'dewgrass', 'rainsoil', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing', 'felt', 'glaze', 'delft', 'kintsugi', 'biscuit', 'doily'];
+export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds', 'honey', 'ink', 'brine', 'tea'];
 export const LIQ0 = 100;
 const tid = (n) => { const i = TERRAIN.indexOf(n); return i >= 0 ? i : LIQ0 + LIQUIDS.indexOf(n); };
 
@@ -31,7 +32,7 @@ export const MAPS = {
   haven: {
     name: 'Hollowstar Haven', kind: 'town', size: 58, seed: 7, base: 'meadow', safe: true, spawn: [30, 35], ambient: [0.92, 0.94, 1.0], music: 'town', air: 'motes',
     portals: [{ x: 50, y: 32, to: 'meadow' }, { x: 9, y: 34, to: 'crucible' }, { x: 20, y: 18, to: 'hall8' }],
-    fix: [['sb_flag0', 20.3, 35.2], ['sb_wall3', 20, 36.6], ['sb_wall2', 16.2, 35.2], ['yd_board', 43.5, 12.5], ['gl_hay', 40.5, 12.5], ['hb_sign', 42.5, 18.5], ['hb_chair', 40.5, 18.5], ['nk_sign', 23.6, 24.4], ['nk_c_root', 20.8, 24.6], ['vi_office', 44.5, 43.5], ['rk_cart', 40.5, 29.5], ['rk_tube', 36.5, 29.5]],
+    fix: [['gf_hut', 27.5, 46.5], ['gf_sign', 31.5, 46.5], ['gf_bag', 28.6, 48.4], ['sb_flag0', 20.3, 35.2], ['sb_wall3', 20, 36.6], ['sb_wall2', 16.2, 35.2], ['yd_board', 43.5, 12.5], ['gl_hay', 40.5, 12.5], ['hb_sign', 42.5, 18.5], ['hb_chair', 40.5, 18.5], ['nk_sign', 23.6, 24.4], ['nk_c_root', 20.8, 24.6], ['vi_office', 44.5, 43.5], ['rk_cart', 40.5, 29.5], ['rk_tube', 36.5, 29.5]],
     npcs: [
       { id: 'vl_penny', name: 'Clementine Halfpenny, Registrar', sprite: 'vl_penny', x: 43, y: 45, d: 1, role: 'registrar', late: 1 },
       { id: 'magda', name: 'Old Magda, Commentator', sprite: 'cw_magda', x: 31, y: 41, d: 1, late: 1 },
@@ -42,6 +43,7 @@ export const MAPS = {
       { id: 'orla', name: 'Orla Tidewell, Harbour Clerk', sprite: 'sk_orla', x: 36, y: 45, d: 1, role: 'harbour', late: 1 },
       { id: 'lostprop', name: 'Leopold Umber, Lost Property', sprite: 'lp_clerk', x: 45, y: 31, d: 1, role: 'lostprop', late: 1 },
       { id: 'halla', name: 'Halla of Lower Street', sprite: 'sb_halla', x: 18, y: 36, d: 7, role: 'snow' },
+      { id: 'rough', name: 'Perpetua Rough, Greenkeeper', sprite: 'gf_rough', x: 30, y: 47, d: 1, role: 'golf' },
       { id: 'straw', name: 'Colonel Straw', sprite: 'b:colonel', x: 42, y: 14, d: 1, role: 'yard' },
       { id: 'magnus', name: 'Magnus Latch', sprite: 'hb_magnus', x: 41, y: 19, d: 3, role: 'burglar' },
       { id: 'crumb', name: 'Barnaby Crumb', sprite: 'nk_crumb', x: 22, y: 25, d: 1, role: 'kitchen' },

@@ -24,7 +24,7 @@ import { Folk } from './folk.js';
 import { drawRide } from './ride.js';
 
 const CW = 256, CH = 128, TAU = Math.PI * 2;
-const NONE = new Set(), HARDS = new Set(['deck', 'deckrust', 'flag', 'plaza', 'chrome', 'grate', 'voidtile', 'marble', 'brickf', 'boards', 'asphalt', 'tilework', 'mosaic', 'keepstone', 'carpet', 'coachroof', 'comb', 'patina', 'shipdeck', 'runner', 'saltpan', 'page', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing'].map((n) => TERRAIN.indexOf(n)));
+const NONE = new Set(), HARDS = new Set(['deck', 'deckrust', 'flag', 'plaza', 'chrome', 'grate', 'voidtile', 'marble', 'brickf', 'boards', 'asphalt', 'tilework', 'mosaic', 'keepstone', 'carpet', 'coachroof', 'comb', 'patina', 'shipdeck', 'runner', 'saltpan', 'page', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing', 'felt', 'delft', 'kintsugi', 'doily'].map((n) => TERRAIN.indexOf(n)));
 const GRASSY = new Set(['meadow', 'moss', 'rustgrass', 'bog', 'azure', 'litter', 'gloamgrass', 'skygrass', 'verdgrass', 'partygrass', 'dewgrass'].map((n) => TERRAIN.indexOf(n)));
 // light sources: [colour, radius, height, only at night]
 const GLOW = { ...HOUSE_GLOW,
@@ -50,7 +50,7 @@ const SWAY = { lo_ball: 1.6, lo_ball2: 1.8, lo_arch: 0.4, ng_buoy: 1.1, hu_tree:
 const SHORE = {
   water: [9, [140, 104, 74], [70, 52, 58], '255,255,255', 1], swamp: [6, [92, 84, 52], [44, 46, 40], '190,230,150', 1], lava: [15, [92, 66, 62], [150, 44, 26], '255,214,120', 0], coolant: [10, [120, 128, 150], [50, 64, 92], '220,255,250', 1],
   void: [44, [112, 88, 150], [34, 20, 66], '200,140,255', 0], sea: [10, [190, 160, 112], [98, 82, 80], '255,255,255', 1], clouds: [58, [176, 164, 172], [96, 104, 150], '255,255,255', 0],
-  honey: [8, [214, 160, 70], [120, 72, 24], '255,236,170', 0], ink: [9, [214, 206, 186], [70, 62, 84], '150,140,180', 1], brine: [5, [226, 230, 238], [150, 160, 186], '255,255,255', 1],
+  tea: [7, [236, 240, 246], [140, 160, 206], '255,240,214', 1], honey: [8, [214, 160, 70], [120, 72, 24], '255,236,170', 0], ink: [9, [214, 206, 186], [70, 62, 84], '150,140,180', 1], brine: [5, [226, 230, 238], [150, 160, 186], '255,255,255', 1],
 };
 const TRAIN = [20, [58, 48, 72], [16, 12, 30], '0,0,0', 0]; // the frame under a carriage
 const vn = (x, y, s) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; return (hash(a, b, s) * (1 - u) + hash(a + 1, b, s) * u) * (1 - v) + (hash(a, b + 1, s) * (1 - u) + hash(a + 1, b + 1, s) * u) * v; };

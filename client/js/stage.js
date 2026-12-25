@@ -29,7 +29,7 @@ export function stageMap(m, st) {
 }
 
 export const stageGame = {
-  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.vg = null; this.kit = null; this.ui.kitHud(); this.hb = null; this.hbMe = null; this.ui.hbHud(); this.yd = null; this.ui.ydHud(); this.sn = null; this.snMe = null; this.ui.snHud(); this.vt = null; this.duo = null; if (this.r && this.r.fitAdj) this.duoFit(); if (this.ui) { this.ui.vgHud(); this.ui.vtHud(); this.ui.duoHud(); this.ui.close('plinth', true); } this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
+  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.vg = null; this.kit = null; this.ui.kitHud(); this.hb = null; this.hbMe = null; this.ui.hbHud(); this.yd = null; this.ui.ydHud(); this.sn = null; this.snMe = null; this.ui.snHud(); if (this.gf) this.gfEnd(); this.ui.gfHud(); this.vt = null; this.duo = null; if (this.r && this.r.fitAdj) this.duoFit(); if (this.ui) { this.ui.vgHud(); this.ui.vtHud(); this.ui.duoHud(); this.ui.close('plinth', true); } this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
   on_sc(m) {
     const U = this.ui, r = this.r, e = m.i ? this.ents.get(m.i) : null; if (m.a === 'offer') return U.offer(m.id); const S = this.stage || {}; // things that happen out in the world speak the same language, and are not a tale
     if (m.a === 'reset') { if (this.enc) this.encEnd(true); this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
@@ -52,7 +52,7 @@ export const stageGame = {
   },
   usable() { let b = 3.2, o = null; for (const e of this.ents.values()) if (e.u && !e.gone && this.my && !(e.od && this.oddSeen(e.od))) { const d = D(e, this.my); if ((this.kit || this.hb) && d > 3.2) continue; const v = d + (this.kit ? this.kitUse(e) : this.hb ? this.hbUse(e) : 0); if (v < b) { b = v; o = e; } } return o; },
   useIt(e) { this.want = null; if (e.gst) { sfx('click'); return this.talkGuest(e); } if (e.fr || D(e, this.my) < 2.5) this.send({ t: 'scene', a: 'use', id: e.i }); else { this.want = e.i; this.wantT = this.r.t; this.send({ t: 'scene', a: 'use', id: e.i }); } sfx('click'); },
-  focusOf(f) { const c = this.camAt; if (!c) return this.sn && this.sn.on ? this.snFocus(f) : f; if (c.r) return this.roomView(c, f); const e = c.i ? this.ents.get(c.i) : null; return e || c; },
+  focusOf(f) { const c = this.camAt; if (!c) return this.sn && this.sn.on ? this.snFocus(f) : this.gf ? this.gfFocus() : f; if (c.r) return this.roomView(c, f); const e = c.i ? this.ents.get(c.i) : null; return e || c; },
   roomView(c, f) { // a small room: the camera stays in the middle, and moves only as far as it has to for the edges to be seen
     const r = this.r, lim = (d, m) => Math.max(-m, Math.min(m, d)), u = lim((f.x - f.y - c.x + c.y) * 32, Math.max(0, c.r * 32 - r.W / 2 + 40)), v = lim((f.x + f.y - c.x - c.y) * 16, Math.max(0, c.r * 16 - r.H / 2 + 80)) + 12; return { x: c.x + u / 64 + v / 32, y: c.y - u / 64 + v / 32 };
   },

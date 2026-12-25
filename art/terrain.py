@@ -489,6 +489,7 @@ TEX = {
     "partygrass": lambda: sprinkle(grass(140, 83, (0.42, 0.74), 0.13, dots=(255, 236, 150)), 84, 150, (10, 75, 200, 310)), "gingham": lambda: gingham(85), "nightglass": lambda: nightglass(86), "glassrime": lambda: nightglass(87, 0.5), "hushf": lambda: hushfloor(88), "chalkf": lambda: hushfloor(89, 1.0),
     "dewgrass": lambda: grass(146, 90, (0.4, 0.76), 0.125, dots=(168, 208, 255), dry=118), "rainsoil": lambda: sprinkle(soil(40, 91, (0.24, 0.52), 0.05, 40, 0.3), 92, 110, (215, 230, 245), 1),
     "crayboard": lambda: crayon_(93, "board", 74, 52), "crayrug": lambda: crayon_(94, "rug", 8, 40), "craytile": lambda: crayon_(95, "tile", 225, 200), "craynight": lambda: crayon_(96, "night", 268, 92), "drawing": lambda: crayon_(97, "bare", 230, 230),
+    "felt": lambda: felt(101), "glaze": lambda: glaze(102), "delft": lambda: delft(103), "kintsugi": lambda: glaze(104, True), "biscuit": lambda: biscuit(105), "doily": lambda: doily(106),
 }
 
 
@@ -694,7 +695,95 @@ def hushfloor(seed, chalk=0.0):
     return img
 
 
-LIQ_NEW = {"sea": (215, 36, (0.34, 0.84), 0.12), "clouds": (240, 37, (0.66, 0.98), 0.035), "honey": (72, 38, (0.5, 0.93), 0.16), "ink": (285, 39, (0.08, 0.42), 0.05), "brine": (222, 40, (0.6, 0.99), 0.06)}
+def felt(seed):
+    """Mown twice a day, in stripes, by somebody who means it."""
+    a, b = ramp(142, 7, (0.5, 0.72), 0.135), ramp(138, 7, (0.58, 0.79), 0.14)
+    v = 0.5 + 0.22 * (tnoise(6, 6, seed, 2) - 0.5) + 0.34 * (tnoise(110, 80, seed + 1, 1) - 0.5)
+    img = paint(v, a)
+    m = ((U * 1) % 2) < 1
+    img[m] = paint(v, b)[m]
+    return img
+
+
+def glaze(seed, gold=False):
+    """White porcelain that one can walk on, with something painted under the glaze here and there. Or cracked, and mended with gold."""
+    cols, blue = ramp(235, 9, (0.72, 0.99), 0.018), ramp(258, 6, (0.36, 0.78), 0.15)
+    v = 0.62 + 0.42 * (tnoise(3, 3, seed, 2) - 0.5) + 0.3 * np.clip(np.sin((U - Vv * 0.5) * math.pi + 4 * tnoise(2, 2, seed + 4, 2)), 0, 1) ** 9
+    img = paint(v, cols)
+    g = np.random.default_rng(seed)
+    if gold:
+        f1, f2, _ = cells(11, seed)
+        e = f2 - f1 + (tnoise(20, 20, seed + 2, 2) - 0.5) * 0.05
+        au = ramp(82, 6, (0.5, 0.95), 0.15)
+        img[e < 0.075] = cols[3]
+        img[e < 0.052] = au[3]
+        img[(e < 0.03) & (tnoise(24, 24, seed + 7, 1) > 0.42)] = au[5]
+        return img
+    f1, f2, _ = cells(5, seed + 9)                            # a vine that wanders, with leaves on it
+    n = tnoise(3, 3, seed + 11, 1)
+    line = np.abs(n - 0.5)
+    img[line < 0.011] = blue[3]
+    ys, xs = np.nonzero(line < 0.006)
+    for q in g.choice(len(ys), 46, replace=False):
+        cx, cy, t, s = xs[q], ys[q], g.uniform(0, math.pi), g.choice((-1, 1))
+        flower = g.random() < 0.24
+        for dy in range(-5, 6):
+            for dx in range(-9, 10):
+                if flower:
+                    r, a = math.hypot(dx, dy * 2), math.atan2(dy * 2, dx)
+                    if r < 6.5 + 2.4 * math.cos(5 * a):
+                        img[(cy + dy) % H, (cx + dx) % W] = cols[8] if r < 2.2 else blue[1 if r < 4 else 3]
+                else:
+                    x, y = dx - 5 * math.cos(t) * s, dy - 2.5 * math.sin(t) * s
+                    a, b = x * math.cos(t) + y * 2 * math.sin(t), -x * math.sin(t) + y * 2 * math.cos(t)
+                    if (a / 4.6) ** 2 + (b / 2.0) ** 2 < 1:
+                        img[(cy + dy) % H, (cx + dx) % W] = blue[2 if b < 0 else 4]
+    return img
+
+
+def delft(seed):
+    """Tiles, each with a small blue something in the middle. No two people agree about what it is."""
+    cols, blue = ramp(230, 8, (0.68, 0.98), 0.02), ramp(258, 6, (0.36, 0.76), 0.15)
+    a, b = U * 2 % 1, Vv * 2 % 1
+    i, j = np.floor(U * 2).astype(int) % 8, np.floor(Vv * 2).astype(int) % 8
+    k = np.random.default_rng(seed).integers(0, 4, (8, 8))[j, i]
+    v = 0.66 + 0.24 * (tnoise(5, 5, seed, 2) - 0.5) + 0.1 * (np.random.default_rng(seed + 1).random((8, 8))[j, i] - 0.5)
+    img = paint(v, cols)
+    x, y = a - 0.5, b - 0.5
+    r, t = np.hypot(x, y), np.arctan2(y, x)
+    c = np.hypot(np.abs(x) - 0.5, np.abs(y) - 0.5)
+    img[(c < 0.2) & (c > 0.13)] = blue[3]
+    img[c < 0.07] = blue[1]
+    img[(k == 0) & (r < 0.17 + 0.08 * np.cos(4 * t)) ] = blue[2]
+    img[(k == 1) & (np.abs(r - 0.2) < 0.035)] = blue[3]
+    img[(k == 1) & (r < 0.08)] = blue[1]
+    img[(k == 2) & (np.abs(x) + np.abs(y) < 0.24) & (np.abs(x) + np.abs(y) > 0.15)] = blue[2]
+    img[(k == 3) & (r < 0.2 + 0.07 * np.cos(6 * t)) & (r > 0.09)] = blue[3]
+    m = np.minimum(np.minimum(a, 1 - a), np.minimum(b, 1 - b))
+    img[m < 0.022] = cols[1]
+    img[(m >= 0.022) & (m < 0.05) & ((a < 0.1) | (b < 0.1))] = cols[7]
+    return img
+
+
+def biscuit(seed):
+    """What porcelain looks like before anybody has been nice to it."""
+    cols = ramp(58, 8, (0.62, 0.86), 0.06)
+    img = paint(0.5 + 0.7 * (tnoise(5, 5, seed, 3) - 0.5) + 0.25 * (tnoise(90, 70, seed + 1, 1) - 0.5), cols)
+    return sprinkle(img, seed + 2, 90, (45, 70, 235), 1)
+
+
+def doily(seed):
+    """A path of lace. Somebody's aunt has been busy."""
+    cols, un = ramp(80, 7, (0.84, 1.0), 0.015), ramp(250, 6, (0.5, 0.72), 0.06)
+    img = paint(0.5 + 0.4 * (tnoise(30, 24, seed, 1) - 0.5), cols)
+    a, b = U * 2 % 1 - 0.5, Vv * 2 % 1 - 0.5
+    r, t = np.hypot(a, b), np.arctan2(b, a)
+    hole = ((np.abs(r - 0.33) < 0.05) & (np.cos(10 * t) > 0.1)) | ((np.abs(r - 0.19) < 0.035) & (np.cos(6 * t) > 0)) | (r < 0.05) | (np.hypot(np.abs(a) - 0.5, np.abs(b) - 0.5) < 0.1)
+    img[hole] = paint(0.5 + 0.3 * tnoise(8, 8, seed + 1, 1), un)[hole]
+    return img
+
+
+LIQ_NEW = {"sea": (215, 36, (0.34, 0.84), 0.12), "clouds": (240, 37, (0.66, 0.98), 0.035), "honey": (72, 38, (0.5, 0.93), 0.16), "ink": (285, 39, (0.08, 0.42), 0.05), "brine": (222, 40, (0.6, 0.99), 0.06), "tea": (56, 107, (0.4, 0.86), 0.13)}
 LIQ = {"water": (225, 31, (0.36, 0.86), 0.1), "swamp": (150, 32, (0.24, 0.62), 0.09), "lava": (40, 33, (0.45, 0.9), 0.2), "coolant": (190, 34, (0.4, 0.94), 0.13), "void": (300, 35, (0.1, 0.5), 0.14), **LIQ_NEW}
 
 
