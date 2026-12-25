@@ -66,6 +66,8 @@ NEW = {
     "hb_dust": one((210, (0.6, 0.97), 0.05), (330, (0.4, 0.86), 0.12), STRAW, hat="bandana", outfit="gown", fhair="twin", back="rolled"),
     "hb_rival": one((270, (0.12, 0.38), 0.05), (12, (0.42, 0.88), 0.17), INK, hat="opera", outfit="tunic", fhair="tail", back="cape"),
     "hb_director": one((345, (0.24, 0.6), 0.1), (88, (0.6, 0.99), 0.12), GREY, sex="m", hat="tophat", outfit="coat", back="cape"),
+    "sb_halla": one((8, (0.3, 0.72), 0.14), (48, (0.6, 0.99), 0.12), SNOW, hat="bandana", outfit="coat", fhair="twin", back="scarf"),
+    "sb_edvin": one((200, (0.28, 0.7), 0.11), (62, (0.62, 0.99), 0.1), GREY, sex="m", hat="cap", outfit="coat", back="scarf"),
     # and the crew
     "sk_bosun": one((35, (0.32, 0.74), 0.13), (205, (0.36, 0.78), 0.1), FLAME, hat="bandana", outfit="tunic", fhair="tail", back="pack"),
     "sk_gun": one((255, (0.18, 0.5), 0.05), (28, (0.4, 0.84), 0.16), GREY, sex="m", hat="flatcap", outfit="coat", back="gunbelt"),

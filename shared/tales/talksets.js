@@ -29,3 +29,6 @@ room('hbgala', 'The Great Hall, at Noon', 17, 14, 'marble', 'carpet', 'b', { dec
 
 // ---- the Practice Yard. The grass has given up, in the middle
 isle('yard', 'The Practice Yard', 12, 10, 'meadow', 'dirt', { sea: 'void', deco: 'gl_hay fence barrel bush_a', p: 0.3, ambient: [1.05, 1, 0.9], air: 'pollen', f: (x, y) => (x * x + y * y < 0.6 ? ',' : '.') });
+
+// ---- the slope between Upper Street and Lower Street
+isle('snow', 'Between the Streets', 13, 10, 'snow', 'path', { sea: 'void', deco: 'yl_pine yl_pine2 yl_gift yl_snowman2 lamp', p: 0.3, ambient: [0.96, 1, 1.12], air: 'snow', f: (x, y) => (Math.abs(x) > 0.66 ? ',' : '.') });

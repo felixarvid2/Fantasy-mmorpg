@@ -231,9 +231,34 @@ def board():
     return m
 
 
+def snowwall(n):
+    """A wall of snowballs that somebody has been proud of. The fewer the hits, the prouder."""
+    m = KModel(); r = np.random.default_rng(4 + n); rows = {3: (5, 4, 4, 3), 2: (5, 4, 2), 1: (4, 2)}[n]
+    m.ellipsoid((0, 0.04, 0), (0.42, 0.09, 1.02), "snow")
+    for j, c in enumerate(rows):
+        for i in range(c):
+            z = (i - (c - 1) / 2) * 0.38 + r.uniform(-0.03, 0.03)
+            m.ellipsoid((r.uniform(-0.04, 0.04), 0.17 + j * 0.27, z), (0.24, 0.18, 0.215), "snow")
+    return m
+
+
+def snowball(r_):
+    m = KModel(); m.ellipsoid((0, r_, 0), (r_, r_ * 0.96, r_), "snow"); m.sphere((r_ * 0.5, r_ * 1.4, r_ * 0.3), r_ * 0.45, "snow"); m.sphere((-r_ * 0.4, r_ * 0.7, r_ * 0.6), r_ * 0.5, "snow")
+    return m
+
+
+def streetflag(c):
+    """Somebody's best tablecloth on a broom."""
+    m = KModel(); m.ellipsoid((0, 0.06, 0), (0.4, 0.14, 0.4), "snow"); m.capsule((0, 0, 0), (0, 2.1, 0), 0.045, None, "wood")
+    for i in range(7):
+        x = 0.1 + i * 0.13
+        m.capsule((x, 1.98 - 0.03 * i, 0.07 * math.sin(i * 1.1)), (x, 1.35 - 0.05 * i, 0.07 * math.sin(i * 1.1 + 0.5)), 0.075, None, c if i % 3 else "snow")
+    return m
+
+
 N = {f"hb_{k}": v for k, v in FURN.items()}
 N.update({f"hb_g_{k}": ((lambda k=k: good(k)), 54, 66, 18) for k in GOODS})
-N.update({"yd_pie": (pie, 100, 90, 40), "yd_pie2": ((lambda: pie(3)), 100, 90, 40), "yd_pie0": ((lambda: pie(0)), 100, 90, 40), "yd_board": (board, 80, 100, 26), "hb_sheet": (sheet, 90, 120, 34), "hb_wall": (wall, 74, 96, 38), "hb_wall2": ((lambda: wall("roof2")), 74, 96, 38), "hb_plinth": (plinth, 62, 62, 24), "hb_plinth1": ((lambda: plinth(1)), 62, 62, 24), "h_blanket": (blanket, 130, 72, 36), "h_creak": (creak, 72, 40, 20), "hb_sign": (signp, 64, 104, 18)})
+N.update({"sb_wall3": ((lambda: snowwall(3)), 130, 110, 50), "sb_wall2": ((lambda: snowwall(2)), 130, 100, 50), "sb_wall1": ((lambda: snowwall(1)), 130, 90, 50), "sb_ball": ((lambda: snowball(0.13)), 40, 40, 16), "sb_big": ((lambda: snowball(0.42)), 90, 90, 40), "sb_roll": ((lambda: snowball(0.8)), 150, 140, 64), "sb_flag0": ((lambda: streetflag("roof2")), 120, 150, 40), "sb_flag1": ((lambda: streetflag("teal")), 120, 150, 40), "yd_pie": (pie, 100, 90, 40), "yd_pie2": ((lambda: pie(3)), 100, 90, 40), "yd_pie0": ((lambda: pie(0)), 100, 90, 40), "yd_board": (board, 80, 100, 26), "hb_sheet": (sheet, 90, 120, 34), "hb_wall": (wall, 74, 96, 38), "hb_wall2": ((lambda: wall("roof2")), 74, 96, 38), "hb_plinth": (plinth, 62, 62, 24), "hb_plinth1": ((lambda: plinth(1)), 62, 62, 24), "h_blanket": (blanket, 130, 72, 36), "h_creak": (creak, 72, 40, 20), "hb_sign": (signp, 64, 104, 18)})
 base.P.update(N)
 base.FLATS.update({"h_blanket", "h_creak"})
 

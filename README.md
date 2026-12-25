@@ -74,7 +74,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 389 **tales** with 650 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 390 **tales** with 651 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The Sunday House**: rooms for a big one and a small one. Alone you are both of them, and change over whenever you like; with a friend you are one each. Press plates, squeeze through mouse holes, push blocks, hide from tin cats behind somebody bigger, and throw the small one over whatever is in the way. Fifteen rooms with a story, and then a drawer with 64 more, one of which is today's. Or draw a room yourself: the table tells you whether it can be done, you try it with your own feet, and then you send it to somebody as a line of text
@@ -119,6 +119,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
+
+**The Snowball War**: Lower Street against Upper Street, for one to four players and the neighbours. Three ways to throw: straight, over the wall, or a big one that goes right through it. Snow is packed by standing still, which is also how one gets hit. Sixteen neighbours who each play in their own way: Klas only delivers over walls, Baker Odo throws warm buns at his friends, Granny Aase has never missed, and the Magistrate rules that the first hit does not count. Eight matches with a wind, a thaw, a dark night and something large that comes down the hill, a team that grows with everybody you beat, and in the end the evidence of who threw the first one.
 
 **The Practice Yard**: Colonel Straw has been hit by everybody worth mentioning, and he has been paying attention. Eleven drills of a minute each that teach what fights are made of: get off the red floor, knock five over at once, find the one with the flag, walk round a shield, spare the bakers, guard a pie, stop when he says stop, and in the end the Colonel himself, who is waiting for somebody. You are weighed first, so the straw is always as tough as you are strong. Three buttons for each drill, seven ranks, and an open yard with a board that shows which of your skills does what, against any element.
 
