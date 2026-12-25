@@ -5,7 +5,7 @@ ramps, with the real props of the game standing on it, rendered small. `python w
 import re
 
 import kit
-from smallprops import base
+from chinaprops import base
 from terrain import ramp
 from kit import *
 from scipy import ndimage
@@ -36,6 +36,7 @@ LAND = {
     "salt": ((20, (0.72, 0.98), 0.03), [("sl_heap", 0.2), ("sl_spire2", 0.16)], [("sl_mill", 0.2, -8, 0), ("sl_boat", 0.2, 14, 6)]),
     "frost": ((232, (0.68, 0.99), 0.035), [("pine_a", G), ("pine_b", G), ("rock_i", 0.17)], [("pine_a", 0.26, -10, 2), ("cry_big", 0.22, 10, 3)]),
     "foundry": ((30, (0.2, 0.5), 0.06), [("rock_v", 0.18), ("brazier", 0.18), ("cry_r", 0.16)], [("forge", 0.25, -8, 3), ("tower_b", 0.2, 11, 0)]),
+    "willow": ((258, (0.7, 0.98), 0.03), [("wl_tree", 0.17), ("wl_tree2", 0.17), ("wl_bush", 0.2)], [("wl_house", 0.24, -9, 1), ("wl_pagoda", 0.21, 12, 2)]),
     "verdigris": ((172, (0.36, 0.7), 0.07), [("vd_tree", 0.15), ("fern", 0.18), ("jungle_a", 0.15)], [("vd_arch", 0.22, -6, 0), ("vd_stela", 0.22, 14, 5)]),
     "gloam": ((312, (0.26, 0.56), 0.08), [("gl_tree", 0.16), ("gl_cross", 0.18), ("gl_hay", 0.17)], [("gl_house", 0.2, -10, 2), ("gl_mill", 0.18, 12, 0)]),
     "vael": ((225, (0.6, 0.9), 0.035), [("planter", 0.18), ("blossom_a", 0.16)], [("tower_a", 0.23, -12, 0), ("spire", 0.24, 4, -3), ("airship", 0.2, 22, -16), ("house_d", 0.2, 17, 7)]),
@@ -193,11 +194,11 @@ def main():
         own[m] = i
         for _ in range(5):                                           # crumbs
             x, y = int(PX[i, 0] + g.integers(-40, 40)), int(PX[i, 1] + g.integers(8, 26))
-            if own[y, x] == 255:
+            if 0 <= x < W - 3 and own[y, x] == 255:
                 img[y:y + 2, x:x + 3], own[y:y + 2, x:x + 3] = (96, 92, 130), i
     # ---- roads
     roads = [tuple(q.split("-")) for q in """haven-meadow haven-hall8 haven-crucible haven-keep meadow-rustwood meadow-coast rustwood-mire rustwood-glowcap rustwood-copper copper-comb mire-dunes dunes-underhull dunes-frost dunes-vael dunes-salt
-        frost-foundry frost-gloam foundry-verdigris vael-reliquary vael-dome vael-warrens vael-yule vael-derby vael-lastlight dome-inkwood lastlight-leftover lastlight-nightglass lastlight-hush nightglass-hush coast-choir
+        frost-foundry frost-gloam gloam-willow foundry-verdigris vael-reliquary vael-dome vael-warrens vael-yule vael-derby vael-lastlight dome-inkwood lastlight-leftover lastlight-nightglass lastlight-hush nightglass-hush coast-choir
         foundry-orbit orbit-core core-dream orbit-morrow vael-isles""".split()]
     for k, (a_, b_) in enumerate(roads):
         p, q = np.array(POS[a_], f32), np.array(POS[b_], f32)

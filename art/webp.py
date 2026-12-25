@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 WORLD = Path(__file__).resolve().parent.parent / "client" / "assets" / "world"
 BOOK = Path(__file__).resolve().parent / "webp.json"  # which picture each one was made from; test/build.test.js looks
-NAMES = ["props", "fauna", "icons", "terrain", "liquid", "ships"]
+NAMES = ["props", "fauna", "icons", "terrain", "liquid", "ships", "fish"]
 
 
 def twin(*names):

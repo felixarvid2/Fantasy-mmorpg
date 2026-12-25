@@ -279,6 +279,17 @@ const M = {
   stonefrown: ['Stone Frown', 63, 'golem', 'terra', 'L', { ag: 1, hp: 2.3, def: 3, spd: 0.7, atk: 1.35, xp: 1.8 }, ['armor', { def: 24, hpp: 4 }]],
   patinaguard: ['Patina Guard', 64, 'undead', 'volt', 'M', { ag: 1, as: 1, hp: 1.35, def: 2.2, atk: 1.25, xp: 1.2 }, ['armor', { res: { volt: 16 }, dmgred: 4 }]],
   quetzalcoil: ['Quetzalcoil, the Live Wire', 67, 'dragon', 'volt', 'L', { boss: 1, hp: 41, atk: 1.75, def: 2.6, spd: 0.95, rg: 3.2, xp: 52, slam: { every: 4.8, r: 4.7, mult: 2.1, el: 'volt' }, adds: ['cymbalmonkey', 5] }, ['weapon', { atkp: 6, matkp: 6, endow: 'volt' }]],
+  // Willowware
+  cupling: ['Cupling', 62, 'golem', 'neutral', 'S', { ag: 1, spd: 1.1, hp: 0.95 }, ['accessory', { hpregen: 5, spregen: 4 }]],
+  sugartong: ['Sugar Tong', 62, 'machine', 'light', 'S', { ag: 1, spd: 1.5, atk: 1.15, hp: 0.85 }, ['weapon', { crit: 7, atk: 20 }]],
+  willowdove: ['Willow Dove', 63, 'beast', 'light', 'M', { fly: 1, ag: 1, spd: 1.4 }, ['cloak', { flee: 14, castp: 2 }]],
+  teacrab: ['Teapot Crab', 64, 'golem', 'fire', 'M', { ag: 1, rg: 5, atk: 1.2, def: 2.2, spd: 0.9, st: ['burn', 0.2, 4] }, ['armor', { res: { fire: 16 }, def: 16 }]],
+  gravyhound: ['Gravy Hound', 65, 'beast', 'terra', 'M', { ag: 1, spd: 1.5, atk: 1.25, st: ['slow', 0.25, 3] }, ['boots', { movep: 4, atk: 16 }]],
+  shepherdess: ['Mantelpiece Shepherdess', 66, 'humanoid', 'light', 'M', { ag: 1, mg: 1, rg: 5.5, atk: 1.3 }, ['weapon', { matkp: 4 }]],
+  mantelcat: ['Mantel Cat', 67, 'golem', 'void', 'M', { ag: 1, spd: 1.35, atk: 1.3, hp: 1.1 }, ['head', { luk: 7, dropp: 4 }]],
+  cabinetknight: ['Knight of the Cabinet', 68, 'humanoid', 'frost', 'M', { ag: 1, as: 1, hp: 1.4, def: 2.6, atk: 1.2, xp: 1.2 }, ['armor', { dmgred: 4, res: { frost: 14 } }]],
+  mended: ['Nineteen Times Mended', 69, 'golem', 'terra', 'L', { ag: 1, hp: 2.4, def: 3, spd: 0.75, atk: 1.4, xp: 1.9 }, ['armor', { hpp: 5, def: 22 }]],
+  forbest: ['Saved for Best, a Service for Forty', 71, 'dragon', 'light', 'L', { boss: 1, hp: 43, atk: 1.78, def: 2.8, spd: 0.95, rg: 3.2, xp: 54, slam: { every: 4.8, r: 4.6, mult: 2.1, el: 'light' }, adds: ['cupling', 6] }, ['head', { hpp: 6, dmgred: 4, matkp: 5, atkp: 5 }]],
   // the Morrow
   polisher: ['Corridor Polisher', 70, 'machine', 'frost', 'M', { ag: 1, spd: 1.25, def: 1.8, st: ['slow', 0.3, 3] }, ['boots', { movep: 5, def: 12 }]],
   tomorrowclock: ['Tomorrow Clock', 71, 'machine', 'volt', 'M', { ag: 1, spd: 1.2, atk: 1.2, st: ['stun', 0.1, 1.2] }, ['accessory', { aspdp: 5, castp: 5 }]],

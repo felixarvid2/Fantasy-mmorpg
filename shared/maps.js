@@ -16,6 +16,7 @@ import './tales/casesets.js';
 import './tales/panesets.js';
 import './tales/talksets.js';
 import './tales/golfset.js';
+import './tales/willowsets.js';
 import './tales/island.js';
 import './cheesefield.js';
 import './vault/rooms.js';

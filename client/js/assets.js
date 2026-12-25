@@ -56,6 +56,7 @@ export function drawMount(g, id, d, X, Y) { const s = mountSheet(), f = s && s.m
 const armSheet = () => sheet('arms', () => json('heroes/arms.json').then((m) => [m, m])); // where every hero holds their weapon
 export const armsAt = () => { const s = armSheet(); return s && s.meta; };
 export const shipSheet = () => sheet('ships', () => Promise.all([image('world/ships.webp'), json('world/ships.json')]));
+export const fishSheet = () => sheet('fish', () => Promise.all([image('world/fish.webp'), json('world/fish.json')]));
 export const hatSheet = () => sheet('hats', () => Promise.all([image('heroes/hats.png'), json('heroes/hats.json')]));
 export function drawHat(g, s, key, hat, x, y, k = 1) { // costume headgear, placed on the head of whichever frame is showing
   const H = hat && s.meta.head && s.meta.head[key], S = H && hatSheet(), f = S && !key.startsWith('dead') && S.meta.frames[`${hat}${H[2]}`]; if (f) g.drawImage(S.img, f[0], f[1], f[2], f[3], x + (H[0] + f[4]) * k, y + (H[1] + f[5]) * k, f[2] * k, f[3] * k);

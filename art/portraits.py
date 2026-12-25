@@ -403,6 +403,7 @@ if __name__ == "__main__":
     import villagers  # noqa: F401  and those who moved to the island
     import toys  # noqa: F401  and what lives in the presents
     import yard  # noqa: F401  Colonel Straw and everybody that he has got
+    import china  # noqa: F401  Willowware, and who lives on it
     if sys.argv[1:2] == ["beasts"]:
         out, names = sys.argv[2], sys.argv[3:]
         import frontier, morrow, overmorrow, toys  # noqa: E401, F401

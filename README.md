@@ -70,7 +70,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **A world**
 - **256 kinds of monster**, 32 of them bosses that draw every attack on the ground first. Each boss has a trick of its own, with a rule: stand still, hide, catch the lights, take the parcel back. See through it, and it loses its balance. Each has its own card, habits of its own in a fight, and eight-direction animation
-- **35 areas and eleven guild halls**: two cities, fields, an orchard where weather grows on trees, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
+- **36 areas and eleven guild halls**: two cities, fields, an orchard where weather grows on trees, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a country of porcelain that nobody is allowed to touch, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
@@ -114,11 +114,13 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Reactions**: two elements on the same monster set something off. There are seventeen of them to find
 
-**Odd things**: ninety-nine of them, three in every area, for people who look about them. They glint when you come close, the map has a hint for each, and a few of them belong together
+**Odd things**: a hundred and two of them, three in every area, for people who look about them. They glint when you come close, the map has a hint for each, and a few of them belong together
 
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
-**Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
+**Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs and a workbench
+
+**Fishing**: 68 kinds, four for every water, by day, by night or in the rain. Hold on to reel, let go when it runs. Seventeen of them are legends. There is a book to fill, a tank at home for the best six, and an old man on a pier who has been after the same fish for fifty years
 
 **Crooked golf**: eighteen holes, and something the matter with every one of them: a mill, a frozen pond, two cows who were there first, a cup that would rather not, small planets that attract. Pull back from the ball and let go, with a mouse, a finger, the keys or a gamepad. Alone, against four members of the club, or two to four of you with each a ball. Three stars a hole, three holes of the day, and a man who has been on the eighteenth for forty years.
 

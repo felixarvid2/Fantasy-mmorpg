@@ -155,6 +155,30 @@ def fu_plant(big=True):
     return m
 
 
+def fu_tank2():
+    """The long one, for what you have caught yourself: nothing in it but water, weed and a very small castle."""
+    m = KModel()
+    m.box((0, 0.17, 0), (0.33, 0.17, 1.3), "wood", r=0.03)
+    for z in (-0.98, -0.33, 0.33, 0.98):
+        m.box((0.33, 0.17, z), (0.015, 0.12, 0.27), "wood_d", r=0.01)
+        m.sphere((0.36, 0.17, z), 0.03, "gold")
+    m.box((0, 0.82, 0), (0.3, 0.46, 1.27), "cyan", r=0.02)
+    m.box((0.02, 0.4, 0), (0.3, 0.06, 1.27), "sand", r=0.02)
+    m.box((0, 1.31, 0), (0.33, 0.05, 1.31), "gold", r=0.02)
+    m.box((0, 1.39, 0), (0.12, 0.04, 0.9), "metal", r=0.02)
+    for z in (-1.27, 1.27):
+        m.box((0.3, 0.82, z), (0.03, 0.46, 0.035), "gold", r=0.01)
+    for i, (z, h) in enumerate(((-1.1, 0.5), (-1.0, 0.32), (-0.9, 0.42), (0.5, 0.26), (0.98, 0.6), (1.08, 0.4), (1.16, 0.3))):
+        m.capsule((0.31, 0.42, z), (0.32, 0.44 + h * 0.6, z + 0.05), 0.03, 0.024, "vine")
+        m.capsule((0.32, 0.44 + h * 0.6, z + 0.05), (0.31, 0.44 + h, z), 0.024, 0.01, "vine", k=0.01)
+    for z, h in ((0.02, 0.2), (0.2, 0.3), (0.11, 0.14)):
+        m.cyl((0.27, 0.42, z), (0.27, 0.44 + h, z), 0.05, "stone")
+        m.cyl((0.27, 0.44 + h, z), (0.27, 0.52 + h, z), 0.065, "rose", r2=0.005)
+    m.sphere((0.28, 0.45, -0.5), 0.07, "stone")
+    m.sphere((0.28, 0.44, -0.62), 0.045, "stone")
+    return m
+
+
 def fu_tank():
     m = KModel()
     m.box((0, 0.2, 0), (0.27, 0.2, 0.68), "wood", r=0.03)
@@ -401,7 +425,7 @@ def cabinwall(kind=0, body="paper", trim="wood", glow="amber", h=1.75):
 L = lambda f, *a: (lambda: f(*a))
 PIECES = {
     "fu_bed": (fu_bed, 124, 96, 40), "fu_sofa": (fu_sofa, 116, 92, 40), "fu_sofa2": (L(fu_sofa, "copper"), 116, 92, 40), "fu_chair": (fu_chair, 70, 72, 26), "fu_table": (fu_table, 74, 72, 26), "fu_books": (fu_books, 78, 104, 26), "fu_lamp": (fu_lamp, 50, 82, 18),
-    "fu_lava": (fu_lava, 50, 64, 20), "fu_plant": (fu_plant, 76, 92, 24), "fu_plant2": (L(fu_plant, False), 64, 70, 22), "fu_tank": (fu_tank, 100, 92, 34), "fu_fire": (fu_fire, 84, 116, 30), "fu_juke": (fu_juke, 66, 88, 24), "fu_arcade": (fu_arcade, 64, 98, 24),
+    "fu_lava": (fu_lava, 50, 64, 20), "fu_plant": (fu_plant, 76, 92, 24), "fu_plant2": (L(fu_plant, False), 64, 70, 22), "fu_tank2": (fu_tank2, 190, 170, 58), "fu_tank": (fu_tank, 100, 92, 34), "fu_fire": (fu_fire, 84, 116, 30), "fu_juke": (fu_juke, 66, 88, 24), "fu_arcade": (fu_arcade, 64, 98, 24),
     "fu_scope": (fu_scope, 76, 86, 24), "fu_easel": (fu_easel, 104, 124, 36), "fu_synth": (fu_synth, 104, 94, 34), "fu_orrery": (fu_orrery, 80, 90, 22), "fu_chest": (fu_chest, 66, 62, 26), "fu_kitchen": (fu_kitchen, 112, 100, 38), "fu_dummy": (fu_dummy, 66, 80, 22), "fu_plinth": (fu_plinth, 64, 54, 24), "fu_screen": (fu_screen, 96, 96, 34),
     **{f"wall_h{i}{v}": (L(cabinwall, i, *a), 84, 120, 26) for v, a in dict(a=("paper", "wood", "amber"), b=("marble", "roof", "cyan"), c=("slate", "metal", "cyan"), d=("dream", "violet", "rose")).items() for i in range(4)},
 }

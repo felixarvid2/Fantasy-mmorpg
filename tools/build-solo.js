@@ -21,7 +21,7 @@ await Promise.all(Array.from({ length: Math.max(1, Math.min(8, availableParallel
   W.on('message', ({ to, names, at: rows }) => { names.forEach((n, i) => { pics[n] = [to, ...rows[i], i]; }); next(); }); W.on('error', no); next();
 })));
 writeFileSync(at('dist/assets/pics.json'), JSON.stringify(Object.fromEntries(Object.entries(pics).sort(([a], [b]) => (a < b ? -1 : 1))))); writeFileSync(at('dist/assets/plain.json'), JSON.stringify(plain));
-for (const f of ['props', 'fauna', 'icons', 'terrain', 'liquid', 'ships']) rmSync(at(`dist/assets/world/${f}.png`)); // the same as the .webp next to it, for tools
+for (const f of ['props', 'fauna', 'icons', 'terrain', 'liquid', 'ships', 'fish']) rmSync(at(`dist/assets/world/${f}.png`)); // the same as the .webp next to it, for tools
 writeFileSync(at('dist/index.html'), readFileSync(at('client/index.html'), 'utf8').replace('<html lang="en">', '<html lang="en" data-mode="solo" data-packed="1">')
   .replace(/<link rel="(manifest|apple-touch-icon)"[^>]*>\n/g, '').replace('</title>', `</title>\n<link rel="preload" as="fetch" href="assets/world/props.webp" crossorigin>\n<meta name="claude:search" content="An isometric pixel-art fantasy and sci-fi role-playing game, a solo preview of an MMORPG in the spirit of Ragnarok Online. You start as a novice who can take up one of ten classes, each with two roads of four evolutions, or none of them, explore towns, wilds, a sunken temple, a copper canyon, a giant hive and islands in the sky, meet ${kinds} kinds of monsters, play music with the townsfolk and take part in ${tales} scripted stories. Other adventurers are simulated.">`));
 console.log('dist/ is ready. Serve it from any static host.');

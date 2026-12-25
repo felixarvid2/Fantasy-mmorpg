@@ -1,4 +1,5 @@
 // The cabin on screen: drawing furniture, placing it, and the window for shop, styles and guests.
+import { drawTank } from './fishing.js';
 import { A, monsterSheet, icon } from './assets.js';
 import { easelCard, useEasels } from './album.js';
 import { sfx, play, THEMES, TUNE_NAME } from './audio.js';
@@ -14,7 +15,7 @@ export function drawFurniture(r, e, X, Y, ghost) {
   const g = r.g, f = A.props[e.s]; if (!f) return; const low = e.s[1] === '_'; g.globalAlpha = ghost ? 0.75 : e.fade ?? 1;
   if (!low && !ghost) { const [a, b] = piece(kind(e))[3]; g.fillStyle = '#0e0a28'; g.globalAlpha *= 0.3; g.beginPath(); const [w, d] = e.fl ? [b, a] : [a, b], q = 0.52; [[-w * q, -d * q], [w * q, -d * q], [w * q, d * q], [-w * q, d * q]].forEach(([i, j], n) => { const [x, y] = iso(i, j); g[n ? 'lineTo' : 'moveTo'](X + x, Y + y + 2); }); g.fill(); g.globalAlpha = ghost ? 0.75 : e.fade ?? 1; }
   const put = (img, F, k = 1, up = 0, tint) => { g.save(); g.translate(X, Y - up); if (e.fl) g.scale(-1, 1); if (tint) r.tint({ img }, F, F[4] * k, F[5] * k, tint, k); else g.drawImage(img, F[0], F[1], F[2], F[3], F[4] * k, F[5] * k, F[2] * k, F[3] * k); g.restore(); };
-  put(A.propImg, f); e.top = -f[5];
+  put(A.propImg, f); e.top = -f[5]; if (e.tk && !ghost) drawTank(r, e, X, Y);
   if (e.fg) { const s = monsterSheet(e.fg), F = s && (s.meta.frames.idle10 || s.meta.frames.idle00); if (F) { const k = Math.min(0.9, 62 / F[3], 60 / F[2]), a = g.globalAlpha; put(s.img, F, k, 13); g.globalAlpha = a * 0.42; put(s.img, F, k, 13, '#a8772c'); g.globalAlpha = a; e.top = 18 + F[3] * k; } }
   g.globalAlpha = 1; const L = LIT[e.s], t = r.t; if (L) r.lights.push([X, Y - L[2], L[1] * (1 + Math.sin(t * 9 + e.x * 5) * L[3] + Math.sin(t * 23 + e.y) * L[3] * 0.5), L[0]]);
   if (ghost) return; r.hits.push([e, X + (e.fl ? -f[4] - f[2] : f[4]), Y - e.top, f[2], e.top + f[3] + f[5]]);

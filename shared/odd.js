@@ -104,6 +104,10 @@ export const ODD = {
     ['forge', 0.6, 'A Very Small Forge', 'For very small swords.', 'Everything is here: anvil, tongs, bellows, all of it as big as a walnut. On the wall there are eleven swords, each the length of a pin. One hook is empty. Something has been stealing your socks, and now you know what it is armed with.'],
     ['st_bucket', 1, 'A Bucket of Cold Water', 'It is the bravest bucket in the world.', 'It is standing all alone at the edge of a lake of fire. Someone has written on the side: "In case." It has not evaporated. It would not dream of it.'],
     ['statue', 0.6, 'The Unknown Stoker', 'He is only resting.', 'It is a statue of a man asleep on a shovel. The plate reads: "He said that he would be five minutes." You go closer. It is quite a good likeness. It is snoring.']],
+  willow: [
+    ['wl_cloche', 1, 'A Biscuit, Under Glass', 'For visitors.', 'It was baked on the day that the country was finished, and it was put aside for the first guest. The label is in very good handwriting. "Please take one." Somebody has crossed out "please", and then "take", and then "one".'],
+    ['wl_chair', 1, 'The Chair for Sitting On', 'It is the only one.', 'All of the other chairs here are for looking at. This one has got a cushion, with a dent in it. There is a note pinned to the back: "Mrs. D., Thursdays, five minutes. Tell NOBODY."'],
+    ['wl_shard', 0.8, 'The First One Who Broke', 'Somebody has put flowers here.', 'It was a milk jug. It fell off the edge of a picnic in the second week. That is when they put up the signs. Under the shards a mouse has made a nest, and the mouse seems to think that it is the best thing in the whole country.']],
   verdigris: [
     ['vd_bell', 0.8, 'A Bell for Closing Time', 'It has not been rung.', 'It was meant to be rung when the city closed for the evening. Nobody ever did it, and so, strictly speaking, the city is still open. Something in the jungle has begun to sell tickets.'],
     ['st_piano', 0.7, 'A Piano With a Tree in It', 'It has gone back to its family.', 'It has stood here for so long that it has started to put out leaves. It is only in tune in the spring. In the autumn it drops its low notes, and the monkeys collect them.'],
@@ -139,7 +143,7 @@ export const ODD = {
 };
 export const ODD_MAPS = Object.keys(ODD), ODD_IDS = ODD_MAPS.flatMap((m) => ODD[m].map((_, i) => `${m}${i}`));
 export const oddOf = (id) => { const m = id.replace(/\d$/, ''), q = Object.hasOwn(ODD, m) && ODD[m][+id.slice(-1)]; return q ? { map: m, i: +id.slice(-1), prop: q[0], size: q[1], name: q[2], hint: q[3], text: q[4] } : null; };
-export const LAST = { name: 'The Hundredth', text: 'You close the notebook, and you see that something has been written on the back of it. "Ninety-nine odd things," it says, "and one person who went and looked at all of them. That makes a hundred."' };
+export const LAST = { name: 'The Hundredth', text: 'You close the notebook, and you see that something has been written on the back of it. "Ninety-nine odd things," it says, "and one person who went and looked at all of them. That makes a hundred." Underneath, in a different pen: "Then the porcelain came, with three more. I am not having the badge done again."' };
 
 let count = () => {}; export const useOddCount = (f) => { count = f; };
 // where they are: the same places every day, off the road, and as far from each other as the land allows
@@ -156,7 +160,7 @@ export function lookOdd(p, e) {
   p.z.w.halt(p); p.z.w.face(p, e); const x = p.c.x2, L = (x.odd = x.odd || []), id = e.odd, fresh = !L.includes(id), q = oddOf(id); let page = 0, all = 0;
   if (fresh) {
     L.push(id); const lv = p.z.def.lv ? Math.min(p.c.level, p.z.def.lv[1]) : Math.min(p.c.level, 40), mine = L.filter((k) => k.replace(/\d$/, '') === q.map).length; p.gain(Math.round(needBase(Math.min(79, lv)) * 0.05), 0); p.c.cr += 40 + lv * 12; if (mine === 3) { page = 1; const g = lv >= 60 ? ['elixir', 2] : lv >= 30 ? ['elixir', 1] : ['clover', 1]; p.give({ id: g[0], n: g[1] }); p.gain(Math.round(needBase(Math.min(79, lv)) * 0.08), 0); p.send({ t: 'got', it: g[0], n: g[1], g: 1 }); }
-    count(p, 'odd', L.length, true); if (page) count(p, 'oddPages'); if (L.length === ODD_IDS.length) { all = 1; count(p, 'odd', 100, true); } p.bag(); p.dirty = true;
+    count(p, 'odd', L.length, true); if (page) count(p, 'oddPages'); if (L.length === ODD_IDS.length) { all = 1; count(p, 'odd', ODD_IDS.length + 1, true); } p.bag(); p.dirty = true;
   }
   p.send({ t: 'odd', k: id, new: fresh ? 1 : 0, n: L.length, page, all });
 }

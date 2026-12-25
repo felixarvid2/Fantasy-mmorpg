@@ -65,6 +65,7 @@ export const AREA_TEXT = {
   comb: 'A hive as big as a town, and a Queen with forty thousand children. The guards are very strict about the dance.',
   salt: 'The sea left four hundred years ago and forgot its things. The ground is a mirror here, and what looks back at you is not always in time.',
   inkwood: 'A wood that somebody is still writing. The tigers are folded, the hogs have opinions, and the Author would like some advice.',
+  willow: 'A country made of porcelain, and saved for best. Nobody has ever been good enough to use it, and the cups have begun to mind.',
   verdigris: 'A green copper city with a jungle in it, and a king who has not moved for four centuries. His understudy does the talking.',
   morrow: 'The second ship. Eleven thousand people are asleep on board, one is awake, and the clock says one minute to eight.',
   lastlight: 'A lighthouse at the edge of the map, and a small town of people who missed something. The endgame starts here, from level 65.',

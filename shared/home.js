@@ -2,6 +2,7 @@
 import { MOBS } from './monsters.js';
 import { walkable, buildMap } from './maps.js';
 import { count } from './systems.js';
+import { useTankView } from './angling.js';
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const int = (v, lo, hi) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
@@ -11,7 +12,7 @@ export const FURN = {
   fu_bed: ['Captain\'s Bunk', 900, 'Comfort', [1, 2], 'rest', 'Sleep here: full HP and SP, and +8% experience for 30 minutes.'], fu_sofa: ['Velvet Sofa', 700, 'Comfort', [1, 2], 'sit', 'Swallows coins and small adventurers.'], fu_sofa2: ['Moss Sofa', 700, 'Comfort', [1, 2], 'sit', 'The moss is only the colour. Probably.'],
   fu_chair: ['Reading Chair', 350, 'Comfort', [1, 1], 'sit', 'Has opinions about posture.'], fu_fire: ['Hearth', 1600, 'Comfort', [1, 1], '', 'A real fire on a real starship. The captain does not know.'],
   fu_table: ['Tea Table', 400, 'Living', [1, 1], '', 'Flowers included.'], fu_books: ['Bookcase', 650, 'Living', [1, 1], '', 'One of these books is about you.'], fu_chest: ['Iron-bound Chest', 1200, 'Living', [1, 1], 'store', 'Opens your storage at home.'], fu_kitchen: ['Galley Kitchen', 1800, 'Living', [1, 2], 'craft', 'Cook and craft at home.'],
-  fu_plant: ['Deck Palm', 300, 'Living', [1, 1], '', 'Thrives on neglect.'], fu_plant2: ['Pot of Glowbells', 260, 'Living', [1, 1], '', 'They ring when nobody listens.'], fu_tank: ['Aquarium', 2200, 'Living', [1, 2], '', 'Three fish. They have names, but will not say.'],
+  fu_plant: ['Deck Palm', 300, 'Living', [1, 1], '', 'Thrives on neglect.'], fu_plant2: ['Pot of Glowbells', 260, 'Living', [1, 1], '', 'They ring when nobody listens.'], fu_tank2: ['The Long Tank', 9000, 'Living', [1, 3], '', 'For what you have caught yourself. Choose the guests in the fish book. The castle is included.'], fu_tank: ['Aquarium', 2200, 'Living', [1, 2], '', 'Three fish. They have names, but will not say.'],
   fu_lamp: ['Standing Lamp', 320, 'Light', [1, 1], '', 'Warm light, tasteful tassel.'], fu_lava: ['Slow Lamp', 450, 'Light', [1, 1], '', 'Hypnotic. Do not operate machinery.'],
   fu_juke: ['Jukebox', 2600, 'Fun', [1, 1], 'tune', 'Plays every tune in the known world.'], fu_arcade: ['Slime Invaders', 2400, 'Fun', [1, 1], '', 'High score: AAA.'], fu_screen: ['Wall Screen', 2000, 'Fun', [1, 2], '', 'Three hundred channels of weather.'], fu_synth: ['Star Synth', 2100, 'Fun', [1, 2], '', 'Only the black keys are in tune.'], fu_scope: ['Telescope', 1500, 'Fun', [1, 1], '', 'Pointed at a neighbour. Purely by accident.'], fu_orrery: ['Brass Orrery', 3000, 'Fun', [1, 1], '', 'All the worlds, minus the ones that fell.'], fu_dummy: ['Training Dummy', 500, 'Fun', [1, 1], '', 'Never hits back. Never complains.'],
   fu_easel: ['Easel for a Postcard', 900, 'Living', [1, 2], 'easel', 'Put one of your own postcards on it. Every tale leaves you one when it ends.'],
@@ -36,9 +37,10 @@ export function cleanHome(x) { // saves can come from anywhere: keep only what m
   const h = x.home; if (!h) return; h.own = h.own && typeof h.own === 'object' ? h.own : {}; for (const k in h.own) if (!piece(k)) delete h.own[k]; else h.own[k] = int(h.own[k], 0, 99); h.st = int(h.st, 0, STYLES.length - 1); h.styles = Array.isArray(h.styles) ? h.styles : [0]; const f = []; for (const q of Array.isArray(h.f) ? h.f : []) if (Array.isArray(q) && q.length === 4 && fits(f, ...q) && f.length < HOME.max) f.push(q); h.f = f;
 }
 const roomId = (p) => `home#${p.c.name}`;
+useTankView((z) => furnish(z)); // who is in the tank has changed
 function furnish(z) { // rebuild furniture entities and the blocked tiles from the save
   const h = z.home.c.x2.home; const old = new Map(); for (const e of [...z.ents.values()]) if (e.hf != null) old.set(e.key, e); z.m.block.set(buildMap(z.map).block);
-  h.f.forEach((q, i) => { const [k, x, y, fl] = q, [a, b] = spotOf(k, x, y, fl), st = k.startsWith('st:'); const key = q.join(), same = old.get(key); if (same) { same.hf = i; old.delete(key); } else z.add({ id: z.w.nextId(), k: 'g', key, s: st ? 'fu_plinth' : k, x: a, y: b, hf: i, fl: fl ? 1 : 0, fg: st ? k.slice(3) : 0, use: piece(k)[4] }); if (!flat(k)) for (const [c, d] of tiles(...q)) z.m.block[d * z.m.n + c] = 1; });
+  h.f.forEach((q, i) => { const [k, x, y, fl] = q, [a, b] = spotOf(k, x, y, fl), st = k.startsWith('st:'); const tk = k.startsWith('fu_tank') ? ((z.home.c.x2.fish || {}).tank || []).join() : '', key = q.join() + tk, same = old.get(key); if (same) { same.hf = i; old.delete(key); } else z.add({ id: z.w.nextId(), k: 'g', key, s: st ? 'fu_plinth' : k, x: a, y: b, hf: i, fl: fl ? 1 : 0, fg: st ? k.slice(3) : 0, tk, use: piece(k)[4] }); if (!flat(k)) for (const [c, d] of tiles(...q)) z.m.block[d * z.m.n + c] = 1; });
   for (const e of old.values()) z.remove(e);
   for (const p of z.players) { p.path = null; if (!walkable(z.m, p.x, p.y)) p.w.warpTo(p, ...z.freeSpot(p.x, p.y, 2.5)); }
 }

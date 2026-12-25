@@ -17,7 +17,7 @@ const TONE = { gold: '#ffd76a', cyan: '#7fe8ff', red: '#ff5a72', green: '#7dffa0
 const LIGHT = { fire: '#ff9a4a', gold: '#ffd76a', cyan: '#7fe8ff', red: '#ff5a72', green: '#7dffa0', violet: '#c98aff', white: '#ffffff', blue: '#6f9cff' };
 
 // the same map with the stage manager's changes: another hour, another name, a few trees fewer
-const WAX = { red: ['#c8283c', '#f0596a', '#8c1a30'], gold: ['#e08a1c', '#ffc04a', '#a85c12'], cyan: ['#2f62c8', '#6ea0f4', '#1f3f8c'], green: ['#2f8f4c', '#6cc878', '#1c5c34'] };
+const WAX = { red: ['#c8283c', '#f0596a', '#8c1a30'], gold: ['#e08a1c', '#ffc04a', '#a85c12'], cyan: ['#2f62c8', '#6ea0f4', '#1f3f8c'], crack: ['#474b78', '#7f86b4', '#26284a'], gilt: ['#d79a1e', '#ffe08a', '#9a5e10'], green: ['#2f8f4c', '#6cc878', '#1c5c34'] };
 function crayon(g, r, b) { // a line on the floor, done in wax, and gone over twice
   const [x0, y0] = iso(b.p[0], b.p[1]), [x1, y1] = iso(b.p[2], b.p[3]), X = x0 - r.cx, Y = y0 - r.cy, U = x1 - r.cx, V = y1 - r.cy, L = Math.hypot(U - X, V - Y) || 1, nx = -(V - Y) / L, ny = (U - X) / L, C = WAX[b.c] || WAX.red; g.save();
   [[2, 0, 0.55, 3, [1, 0]], [0, 1.6, 0.9, 3, [9, 1, 4, 2]], [1, -1.8, 0.9, 2, [5, 2, 11, 1]], [0, 0.2, 1, 2, [13, 1, 6, 1]]].forEach(([c, d, a, w, dash], i) => { g.strokeStyle = C[c]; g.globalAlpha = a; g.lineWidth = w; g.setLineDash(dash); const bow = Math.sin(L * 0.7 + i * 2.1) * 2.4; g.beginPath(); g.moveTo(X + nx * d, Y + ny * d); g.quadraticCurveTo((X + U) / 2 + nx * (d + bow), (Y + V) / 2 + ny * (d + bow), U + nx * d, V + ny * d); g.stroke(); }); g.restore();
