@@ -9,7 +9,7 @@ const hero = (w, name = 'Rod') => { const p = w.join(newChar({ name, line: 'stri
 
 test('every place with fishing spots has four kinds of its own, each with a picture and a word about it', () => {
   const pics = JSON.parse(readFileSync(new URL('../client/assets/world/fish.json', import.meta.url), 'utf8')); for (const [k, m] of Object.entries(MAPS)) if (m.nodes && m.nodes.fish) assert.ok(WATERS[k], k); for (const m in WATERS) { assert.ok(MAPS[m] && MAPS[m].nodes.fish, m); assert.equal(WATERS[m].ids.length, 4); }
-  assert.equal(FISH_IDS.length, 68); assert.equal(LEGENDS.length, 17); assert.equal(new Set(FISH_IDS.map((k) => KINDS[k].name)).size, 68); for (const k of FISH_IDS) { const f = KINDS[k]; assert.ok(pics[k], k); assert.ok(f.to > f.from && f.pull >= 0 && f.pull <= 10 && f.text.length > 5 && f.text.length < 150, k); } assert.equal(Object.keys(pics).length, 68);
+  assert.equal(FISH_IDS.length, 72); assert.equal(LEGENDS.length, 18); assert.equal(new Set(FISH_IDS.map((k) => KINDS[k].name)).size, 72); for (const k of FISH_IDS) { const f = KINDS[k]; assert.ok(pics[k], k); assert.ok(f.to > f.from && f.pull >= 0 && f.pull <= 10 && f.text.length > 5 && f.text.length < 150, k); } assert.equal(Object.keys(pics).length, 72);
 });
 test('fish bite when the book says that they do', () => {
   const got = (sky, n = 4000, run = 0) => { const c = {}; for (let i = 0; i < n; i++) { const k = biter('coast', sky, 10, run, 0); c[k] = (c[k] || 0) + 1; } return c; }; const night = got({ day: false, rain: false }), day = got({ day: true, rain: false });

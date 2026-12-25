@@ -606,5 +606,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import lampart as village                                  # registers the later sets and renders everything
+    import ebbprops as village                                  # registers the later sets and renders everything
     village.base.main(sys.argv[1:])

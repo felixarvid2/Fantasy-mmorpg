@@ -17,3 +17,7 @@ test('nothing in a shop can be turned into more money than it cost', async () =>
   const { SHOPS, sellPrice, ITEMS: I } = await import('../shared/items.js'), { RECIPES } = await import('../shared/craft.js'), shop = new Set(Object.values(SHOPS).flat()), cost = {}; for (const i in I) cost[i] = shop.has(i) ? I[i].price : Infinity;
   for (let k = 0; k < 10; k++) for (const r of RECIPES) cost[r.id] = Math.min(cost[r.id], (Object.entries(r.need).reduce((s, [q, n]) => s + cost[q] * n, 0) + r.cr) / r.n); for (const i in I) assert.ok(cost[i] >= sellPrice(I[i]), `${i} costs ${cost[i]} and sells for ${sellPrice(I[i])}`);
 });
+test('every monster is made of an element that the game knows', async () => {
+  const { ELEMENTS } = await import('../shared/formulas.js'), { ITEMS } = await import('../shared/items.js'), { MOBS } = await import('../shared/monsters.js'), known = (o, k) => { for (const e in (o && o.res) || {}) assert.ok(ELEMENTS.includes(e), `${k}: ${e}`); };
+  for (const k in MOBS) { assert.ok(ELEMENTS.includes(MOBS[k].el || MOBS[k].element), `${k}: ${MOBS[k].el}`); if (MOBS[k].slam && MOBS[k].slam.el) assert.ok(ELEMENTS.includes(MOBS[k].slam.el), k); } for (const k in ITEMS) known(ITEMS[k].mods || ITEMS[k], k);
+});

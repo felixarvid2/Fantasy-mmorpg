@@ -1,0 +1,9 @@
+// The Long Ebb: six places where there used to be a sea. A dry crossing, a last few pools, a hole with water still in it, a stage, a bath, and the edge.
+import { isle, room, strip } from '../craft/sets.js';
+const DECO = 'eb_kelp eb_kelp2 eb_tree eb_tree2 coral_a coral_b shells', hash = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
+strip('e_road', 'The Crossing', 21, 5, 'wetsand', 'sand', { sea: 'clouds', deco: DECO, p: 0.5, ambient: [1.02, 0.98, 0.94], air: 'motes', f: (x, y) => (Math.abs(y) < 2 ? ',' : '.'), more: [['eb_pier', -19, -3.4], ['eb_pier', 19.4, -3.4], ['f_ripples', -8, 3], ['f_ripples', 5, -3], ['f_starfish', 1, 3]] });
+isle('e_pools', 'What Is Left', 13, 12, 'wetsand', 'sand', { sea: 'clouds', deco: DECO, p: 0.45, ambient: [1.04, 0.94, 0.86], air: 'motes', f: (x, y) => (x * x + y * y < 0.12 ? ',' : '.') });
+isle('e_hole', 'The Hole', 14, 13, 'reef', 'wetsand', { sea: 'sea', dim: true, deco: 'eb_kelp eb_kelp2 eb_tree coral_a coral_b rock_s', p: 0.6, ambient: [0.3, 0.52, 0.78], air: 'bubbles', f: (x, y, i, j) => (hash(i >> 1, j >> 1) < 0.3 ? ',' : '.'), more: [['eb_sub', 7, -7], ['shipwreck', -8, -6]] });
+room('e_stage', 'The Harbour Hall', 17, 13, 'boards', 'carpet', 'b', { deco: 'barrel crate eb_buoy eb_anchor', p: 0.4, ambient: [0.94, 0.8, 0.68], air: 'motes', f: (i, j) => (i > 4 && i < 12 && j > 3 && j < 9 ? ',' : '.') });
+isle('e_bath', 'His Bath', 14, 13, 'reef', 'wetsand', { sea: 'brine', deco: 'rock_s coral_a shells eb_kelp2', p: 0.4, ambient: [0.84, 0.92, 1.08], air: 'motes', f: (x, y) => { const r = x * x + y * y; return r < 0.5 && r > 0.3 ? ',' : '.'; } });
+strip('e_shelf', 'The Long Way Home', 27, 5, 'wetsand', 'sand', { sea: 'clouds', deco: DECO, p: 0.42, ambient: [0.78, 0.78, 1.0], air: 'stars', f: (x, y) => (Math.abs(y + Math.round(2 * Math.sin(x / 5))) < 2 ? ',' : '.'), more: [['eb_note', 25, -2.6], ['eb_house', 24, -4.6]] });

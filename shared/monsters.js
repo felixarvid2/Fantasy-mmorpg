@@ -307,6 +307,17 @@ const M = {
   patinaguard: ['Patina Guard', 64, 'undead', 'volt', 'M', { ag: 1, as: 1, hp: 1.35, def: 2.2, atk: 1.25, xp: 1.2 }, ['armor', { res: { volt: 16 }, dmgred: 4 }]],
   quetzalcoil: ['Quetzalcoil, the Live Wire', 67, 'dragon', 'volt', 'L', { boss: 1, hp: 41, atk: 1.75, def: 2.6, spd: 0.95, rg: 3.2, xp: 52, slam: { every: 4.8, r: 4.7, mult: 2.1, el: 'volt' }, adds: ['cymbalmonkey', 5] }, ['weapon', { atkp: 6, matkp: 6, endow: 'volt' }]],
   // Willowware
+  // the Long Ebb: what a sea leaves behind when it only means to be gone for five minutes
+  deckchair: ['Snapping Deckchair', 49, 'golem', 'neutral', 'M', { ag: 1, spd: 0.95, atk: 1.12, def: 1.1 }, ['armor', { hpp: 5, dmgred: 2 }]],
+  wadingsole: ['Sole in Wellingtons', 50, 'beast', 'frost', 'S', { spd: 1.15, hp: 0.95 }, ['boots', { aspdp: 4, flee: 10 }]],
+  bottlecrab: ['Message Crab', 50, 'beast', 'frost', 'S', { ag: 1, def: 1.7, hp: 1.05 }, ['shield', { def: 24, reflect: 4 }]],
+  parasol: ['Parasol Jelly', 51, 'spirit', 'volt', 'M', { rg: 4.4, mg: 1, spd: 0.75 }, ['accessory', { matkp: 5, res: { volt: 12 } }]],
+  foghorn: ['Foghorn Seal', 52, 'beast', 'neutral', 'M', { rg: 4.6, mg: 1, spd: 0.8, hp: 1.15 }, ['head', { matkp: 5, spp: 5 }]],
+  urchinball: ['Bowling Urchin', 52, 'beast', 'terra', 'S', { ag: 1, spd: 1.3, atk: 1.08 }, ['weapon', { atk: 24, crit: 6 }]],
+  nobodysdiver: ['Nobody\'s Diver', 53, 'undead', 'void', 'M', { ag: 1, hp: 1.3, atk: 1.12, def: 1.3 }, ['armor', { hpp: 8, res: { frost: 14 } }]],
+  kelpie: ['Kelp Pony', 54, 'beast', 'terra', 'M', { ag: 1, spd: 1.35, atk: 1.15 }, ['boots', { aspdp: 5, atkp: 3 }]],
+  wreckwalker: ['Wreck, Walking Home', 55, 'golem', 'void', 'L', { ag: 1, hp: 2.3, atk: 1.32, def: 1.6, spd: 0.7, rg: 2.4 }, ['cloak', { dmgred: 3, hpp: 5 }]],
+  fathom: ['Old Fathom, in His Bath', 57, 'beast', 'frost', 'L', { boss: 1, hp: 36, atk: 1.6, def: 2.2, spd: 0.85, rg: 3.2, xp: 50, slam: { every: 5, r: 4.4, mult: 2, el: 'frost' }, adds: ['bottlecrab', 3] }, ['head', { hpp: 8, atkp: 5, matkp: 5, dmgred: 3 }]],
   cupling: ['Cupling', 62, 'golem', 'neutral', 'S', { ag: 1, spd: 1.1, hp: 0.95 }, ['accessory', { hpregen: 5, spregen: 4 }]],
   sugartong: ['Sugar Tong', 62, 'machine', 'light', 'S', { ag: 1, spd: 1.5, atk: 1.15, hp: 0.85 }, ['weapon', { crit: 7, atk: 20 }]],
   willowdove: ['Willow Dove', 63, 'beast', 'light', 'M', { fly: 1, ag: 1, spd: 1.4 }, ['cloak', { flee: 14, castp: 2 }]],

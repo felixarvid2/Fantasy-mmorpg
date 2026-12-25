@@ -104,6 +104,10 @@ export const ODD = {
     ['forge', 0.6, 'A Very Small Forge', 'For very small swords.', 'Everything is here: anvil, tongs, bellows, all of it as big as a walnut. On the wall there are eleven swords, each the length of a pin. One hook is empty. Something has been stealing your socks, and now you know what it is armed with.'],
     ['st_bucket', 1, 'A Bucket of Cold Water', 'It is the bravest bucket in the world.', 'It is standing all alone at the edge of a lake of fire. Someone has written on the side: "In case." It has not evaporated. It would not dream of it.'],
     ['statue', 0.6, 'The Unknown Stoker', 'He is only resting.', 'It is a statue of a man asleep on a shovel. The plate reads: "He said that he would be five minutes." You go closer. It is quite a good likeness. It is snoring.']],
+  ebb: [
+    ['eb_note', 1, 'The Note', 'It is pinned up at the high water mark.', '"Back in five minutes." It is in a good round hand, and the ink has run, of course. Under it, in pencil: "Take your time." And under that, in a different pencil: "Not THIS much." And under that somebody has drawn a very small boat.'],
+    ['eb_tub', 0.9, 'A Bath, Ready', 'Somebody has put out a towel.', 'It is empty, and it is very clean. There is soap, and a towel, folded. A card is standing on the edge: "For the sea, when it comes home, in case it is tired."'],
+    ['eb_chair', 1, 'The Best Place', 'One chair, on its own, facing out.', 'It has been standing here for eleven years, in the very best place. On the seat there is a hat, to show that it is taken. You look out for a while. It is a good view. There is nothing in it at all.']],
   willow: [
     ['wl_cloche', 1, 'A Biscuit, Under Glass', 'For visitors.', 'It was baked on the day that the country was finished, and it was put aside for the first guest. The label is in very good handwriting. "Please take one." Somebody has crossed out "please", and then "take", and then "one".'],
     ['wl_chair', 1, 'The Chair for Sitting On', 'It is the only one.', 'All of the other chairs here are for looking at. This one has got a cushion, with a dent in it. There is a note pinned to the back: "Mrs. D., Thursdays, five minutes. Tell NOBODY."'],
@@ -143,7 +147,7 @@ export const ODD = {
 };
 export const ODD_MAPS = Object.keys(ODD), ODD_IDS = ODD_MAPS.flatMap((m) => ODD[m].map((_, i) => `${m}${i}`));
 export const oddOf = (id) => { const m = id.replace(/\d$/, ''), q = Object.hasOwn(ODD, m) && ODD[m][+id.slice(-1)]; return q ? { map: m, i: +id.slice(-1), prop: q[0], size: q[1], name: q[2], hint: q[3], text: q[4] } : null; };
-export const LAST = { name: 'The Hundredth', text: 'You close the notebook, and you see that something has been written on the back of it. "Ninety-nine odd things," it says, "and one person who went and looked at all of them. That makes a hundred." Underneath, in a different pen: "Then the porcelain came, with three more. I am not having the badge done again."' };
+export const LAST = { name: 'The Hundredth', text: 'You close the notebook, and you see that something has been written on the back of it. "Ninety-nine odd things," it says, "and one person who went and looked at all of them. That makes a hundred." Underneath, in a different pen: "Then the porcelain came, with three more, and then the sea went out, and there were three more under that. I am not having the badge done again."' };
 
 let count = () => {}; export const useOddCount = (f) => { count = f; };
 // where they are: the same places every day, off the road, and as far from each other as the land allows
