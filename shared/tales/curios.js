@@ -1,7 +1,8 @@
 // Tallow & Nobody, Curiosities: twelve days behind the counter of somebody who has gone up to the attic. Who comes, what they pay, and what is in the crate is in ../curios.js.
 import { AT } from '../craft/sets.js';
 import './willowsets.js';
-import { DAYS, FOLK, SELLERS, act, buyUp, nextUp, openDay, rentIn, rentOf, room, shopOf, shut, view, WARES } from '../curios.js';
+import { award } from '../over.js';
+import { DAYS, FOLK, SELLERS, act, buyBack, buyUp, nextUp, openDay, rentIn, rentOf, room, shopOf, shut, view, WARES } from '../curios.js';
 const [X, Y] = AT.tr_cs_shop, DAY = () => Math.floor(Date.now() / 864e5), HOB = 'Hob Tallow', SEL = 'Miss Selma Grey', DOOR = [X + 5.6, Y + 4.6], AT_C = [X - 0.6, Y + 1];
 const MOODS = { hot: 2, warm: 3, cold: 4, cheap: 0, over: 4, far: 7, close: 1, odd: 1, fun: 5, button: 0, sold: 5 };
 export const CURIOS = {
@@ -69,4 +70,4 @@ function* laugh(S, { h, jar, up }) {
   if (end === 'hob') { yield S.say(hob, 'I have a very good attic, if you should ever... It is dusty.'); yield S.say(g, 'Mr. Tallow. Come down and have some soup, for heaven\'s sake.'); } else { yield* up('From the stairs comes another sound. It is small, and rusty, and not used to being let out. Somebody up there is laughing as well.'); yield S.say(g, 'Tell him that he has got very nice socks. I can see them, in the crack.'); }
   yield S.go(g, ...DOOR, 3); return end;
 }
-export const CURIO_OPS = { cs(p, m) { const S = p.z && p.z.stage, V = S && S.cs; if (V && S.hero === p) { V.do(m); return; } if (m.k === 'up' && typeof m.u === 'string' && !(S && S.id === 'curios') && buyUp(shopOf(p.c), m.u)) { p.dirty = true; p.me(); } } };
+export const CURIO_OPS = { cs(p, m) { const S = p.z && p.z.stage, V = S && S.cs; if (V && S.hero === p) { V.do(m); return; } if (m.k === 'up' && typeof m.u === 'string' && !(S && S.id === 'curios') && buyUp(shopOf(p.c), m.u)) { p.dirty = true; p.me(); } if (m.k === 'back' && typeof m.u === 'string' && !(S && S.id === 'curios')) { if (p.c.inv.length >= 119) return p.note('Your bag is full.', 'warn'); if (buyBack(shopOf(p.c), m.u)) { award(p, [m.u]); p.dirty = true; p.me(); } } } };

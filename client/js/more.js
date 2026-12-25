@@ -47,7 +47,7 @@ export const gameMixin = {
 export function uiMixin({ h, put, btn, figure }) {
   const bar = (a, b, t) => h('div', { class: 'meter' }, h('i', { style: `width:${Math.min(100, (a / b) * 100)}%` }), h('span', {}, t)), tabs = (ui, key, list, win) => h('div', { class: 'tabs' }, list.map(([k, t]) => h('button', { type: 'button', class: (ui[key] || list[0][0]) === k ? 'on' : '', onclick: () => { ui[key] = k; sfx('click'); ui.refresh(win); } }, t)));
   return {
-    ext() { const x = this.g.ext; this.quests(); for (const k of ['bag', 'pets', 'feats', 'craft', 'contracts', 'tokens', 'spire', 'over']) this.refresh(k); this.starBar(); this.seen = this.seen || new Set(x.ach); },
+    ext() { const x = this.g.ext; this.quests(); for (const k of ['bag', 'pets', 'feats', 'craft', 'contracts', 'tokens', 'spire', 'over', 'curios', 'hotel', 'lamps', 'derby', 'fish', 'table']) this.refresh(k); this.starBar(); this.seen = this.seen || new Set(x.ach); },
     w_songs() { // every song that you have heard, to be heard again
       const { heard, pin } = songbook(), n = THEMES.filter((k) => heard.has(k)).length; return [h('p', { class: 'mut' }, pin ? 'Your song plays wherever you go. Bosses and tales still bring their own.' : `Pick a song to take with you. You have heard ${n} of ${THEMES.length}.`), h('div', { class: 'songs scroll' }, [...THEMES].sort((a, b) => heard.has(b) - heard.has(a)).map((k) => h('button', { type: 'button', class: `opt ${pin === k ? 'on' : ''}`, disabled: !heard.has(k), onclick: () => { sfx('click'); pinned(k); this.refresh('songs'); } }, h('i', {}, pin === k ? '♪' : heard.has(k) ? '▸' : '·'), heard.has(k) ? TUNE_NAME(k) : 'Not heard yet')))];
     },

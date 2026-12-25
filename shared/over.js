@@ -22,13 +22,14 @@ export const ov = (c) => { const x = c.x2, o = (x.ov = x.ov || {}); o.cab = o.ca
 // ---- where every unique item lives: five to a boss, the rest with champions and in Unspent Days
 export const BOSS_IDS = MOB_IDS.filter((k) => MOBS[k].boss).sort((a, b) => MOBS[a].level - MOBS[b].level);
 export const HOME = {};
-{ const free = new Set(UNIQUE_IDS); for (const b of BOSS_IDS) { const seen = new Set(), L = MOBS[b].level; for (let i = 0; i < 5; i++) { let best = null, v = 1e9; for (const id of free) { const u = UNIQUES[id], d = Math.abs(u.lvl - L) + (seen.has(u.wtype || u.slot) ? 9 : 0) + (u.lvl > L + 3 ? 8 : 0); if (d < v) { v = d; best = id; } } if (!best) break; free.delete(best); seen.add(UNIQUES[best].wtype || UNIQUES[best].slot); HOME[best] = b; } } for (const id of free) HOME[id] = UNIQUES[id].lvl >= 60 ? 'dive' : 'elite'; }
+for (const id of UNIQUE_IDS) if (UNIQUES[id].set === 'counter') HOME[id] = 'counter'; // these are only sold, by Tallow & Nobody
+{ const free = new Set(UNIQUE_IDS.filter((id) => !HOME[id])); for (const b of BOSS_IDS) { const seen = new Set(), L = MOBS[b].level; for (let i = 0; i < 5; i++) { let best = null, v = 1e9; for (const id of free) { const u = UNIQUES[id], d = Math.abs(u.lvl - L) + (seen.has(u.wtype || u.slot) ? 9 : 0) + (u.lvl > L + 3 ? 8 : 0); if (d < v) { v = d; best = id; } } if (!best) break; free.delete(best); seen.add(UNIQUES[best].wtype || UNIQUES[best].slot); HOME[best] = b; } } for (const id of free) HOME[id] = UNIQUES[id].lvl >= 60 ? 'dive' : 'elite'; }
 const BY = {}; for (const id of UNIQUE_IDS) (BY[HOME[id]] = BY[HOME[id]] || []).push(id);
 export const uniquesOf = (src) => BY[src] || [];
-export const homeName = (id) => (HOME[id] === 'dive' ? 'Unspent Days' : HOME[id] === 'elite' ? `Champions, around level ${UNIQUES[id].lvl}` : MOBS[HOME[id]].name);
+export const homeName = (id) => (HOME[id] === 'counter' ? 'Tallow & Nobody, behind the counter' : HOME[id] === 'dive' ? 'Unspent Days' : HOME[id] === 'elite' ? `Champions, around level ${UNIQUES[id].lvl}` : MOBS[HOME[id]].name);
 // what you have not held yet comes three times as easily
 const draw = (p, L) => { const cab = ov(p.c).cab, W = L.map((id) => (has(cab, id) ? 1 : 3)); let r = Math.random() * W.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) if ((r -= W[i]) <= 0) return L[i]; return L[L.length - 1]; };
-export const near = (lv, span = 8) => { let L = UNIQUE_IDS.filter((id) => Math.abs(UNIQUES[id].lvl - lv) <= span); if (!L.length) L = UNIQUE_IDS.filter((id) => UNIQUES[id].lvl > 70); return L; };
+export const near = (lv, span = 8) => { let L = UNIQUE_IDS.filter((id) => HOME[id] !== 'counter' && Math.abs(UNIQUES[id].lvl - lv) <= span); if (!L.length) L = UNIQUE_IDS.filter((id) => HOME[id] !== 'counter' && UNIQUES[id].lvl > 70); return L; };
 export function award(p, L, x = 0) { // a unique item, straight into the bag
   if (!L.length) return null; const id = draw(p, L), it = p.w.roll(id, 0); if (x) it.w = Math.min(WAKES, x); it.r = 0;
   if (!p.give(it)) { const z = p.z; z.drops.add(z.add({ id: p.w.nextId(), k: 'd', item: it, cr: 0, x: p.x, y: p.y, owner: p.c.name, free: p.w.now + 60, until: p.w.now + 300 })); p.note('Your bag is full. It is lying at your feet.', 'warn'); return id; }

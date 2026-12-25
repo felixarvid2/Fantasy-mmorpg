@@ -65,6 +65,8 @@ const HEAD = [
   ['fishbowl', 'Fish Bowl', 75, 'cyan.fire', 'fish.amber@-.45,.45*.5', { hpp: 8, mdef: 15 }, [skill(12, 4, ['chain', 'frost', 1.1, 5]), when('ill', { dmgred: 12 })], 'His name is Admiral, and he can see where this is going.'],
   ['mirrorhelm', 'Helm That Looks Back', 78, 'white.violet', 'eye.violet@-.45,.45*.45', { mdef: 20 }, [hurt(22, 3, ['back', 130]), conv('mdef', 'matk', 0.8), conv('mdef', 'atk', 0.8)], 'You had something in your teeth. It has mentioned it.'],
   ['crownnothing', 'Crown of Absolutely Nothing', 80, 'dark.gold', 'crown.violet.gold@-.45,.45*.5', { atkp: 8, matkp: 8 }, [per('uniq', 9, { atkp: 1.5, matkp: 1.5, hpp: 1 })], 'All of it, as far as the eye can see. It suits you.'],
+  ['paperbag', 'Paper Bag With Eyeholes', 24, 'wood.white', 'eye.white@-.45,.45*.45', { hp: 90 }, [hurt(14, 8, ['hide', 2]), when('alone', { atkp: 4, matkp: 4 })], 'Nobody knows that it is you. You have told them, but they do not believe it.', 'counter'],
+  ['lampshade', 'Lampshade, Occupied', 72, 'amber.wood', 'sun.amber@-.45,.45*.5', { hpp: 5, mdef: 12 }, [skill(12, 4, ['burst', 'light', 1.5, 2.8]), when('night', { atkp: 6, matkp: 6 })], 'It was sold as empty.', 'counter'],
 ];
 const CLOAK = [
   ['teatowel', 'Tea Towel, Souvenir', 12, 'white.rose', 'soup@-.45,.45*.4', { def: 2 }, [drink(6, ['heal', 8])], '"A PRESENT FROM HAVEN". Somebody has ironed it.', 'kitchen'],
@@ -85,6 +87,8 @@ const CLOAK = [
   ['tapestry', 'Tapestry of a Battle You Have Not Had Yet', 70, 'gold.rose', 'sword.steel.gold@.45,.45*.45', { atkp: 5, matkp: 5 }, [per('foe', 6, { atkp: 2, matkp: 2, flee: 4 })], 'That is you, in the corner. You are doing very well. Do not look at the left side.'],
   ['aurorascarf', 'Eleven Yards of Scarf', 74, 'lime.cyan', 'arc.lime@.45,.45*.55', { mdef: 24, res: { frost: 20 } }, [skill(12, 5, C('foldedwall', 1)), conv('mdef', 'def', 0.6)], 'She could not work out how to finish. She did not want to.'],
   ['shadowcoat', 'Your Own Shadow, Hemmed', 80, 'dark.violet', 'ghosts.dark@.45,.45*.5', { crit: 8, flee: 18, atkp: 5, matkp: 5 }, [nth('hit', 8, ['twin', 90], ['burst', 'void', 1, 2]), dodge(20, 6, C('phasestep', 2), ['frenzy'])], 'You do not cast one now. It says that it prefers the work.'],
+  ['dustsheet', 'Dust Sheet', 28, 'white.steel', 'cloud.white@-.45,.45*.4', { mdef: 6 }, [when('still', { dmgred: 8, hpregen: 1 })], 'If you stand quite still, somebody will try to sell you.', 'counter'],
+  ['backroom', 'The Curtain to the Back Room', 75, 'rose.gold', 'mask@-.45,.45*.4', { hpp: 6 }, [low(45, ['shield', 35, 8], ['hide', 2]), dodge(22, 4, ['heal', 5])], 'There is always somebody behind it. This time it is you.', 'counter'],
 ];
 const BOOTS = [
   ['clogs', 'Wet Kitchen Clogs', 12, 'wood.white', 'drop.cyan@.45,.45*.45', { movep: 2 }, [hurt(18, 4, ['push', 2, 2.4])], 'Mind out, hot, behind you, MIND OUT.', 'kitchen'],
@@ -105,6 +109,8 @@ const BOOTS = [
   ['skates', 'Ice Skates in Summer', 64, 'cyan.white', 'snow@.45,.45*.5', { movep: 9 }, [when('moving', { aspdp: 6, castp: 6 }), kill(4, ['spread', 'freeze', 1.8, 3])], 'You bring the ice.'],
   ['longroad', 'The Long Way Home', 70, 'wood.gold', 'arc.amber@.45,.45*.5', { movep: 8, hpp: 5 }, [kill(1.5, ['heal', 4], ['sp', 4]), per('lost', 6, { movep: 1.5 })], 'There is a short way. You have got the wrong boots for it.'],
   ['yesterday', 'Yesterday\'s Footprints', 80, 'white.violet', 'clock.violet@.45,.45*.5', { movep: 9, flee: 16 }, [low(60, ['step'], ['heal', 25], ['cds', 6]), iff({ type: 'dash' }, skill(100, 3, ['nova', 'void', 1.6, 3]))], 'You have been here before. This time, you will do it properly.'],
+  ['squeaky', 'Pair of Shoes, One Squeaks', 32, 'wood.rose', 'waves@.45,.45*.45', { movep: 3 }, [nth('hit', 8, ['push', 2, 2.6]), when('moving', { flee: 8 })], 'He could not find out which one. He sold them both.', 'counter'],
+  ['twoleft', 'Two Left Boots', 77, 'dark.amber', 'up.amber@.45,.45*.45', { movep: 6, agi: 7 }, [when('moving', { atkp: 7, matkp: 7 }), hurt(15, 5, ['buff', 5, { flee: 24 }])], 'The two right ones are out there somewhere, with somebody just like you.', 'counter'],
 ];
 const ACC = [
   ['timer', 'Egg Timer', 14, 'gold.white', 'clock@0,0*.55', { castp: 2, aspdp: 2 }, [every(12, ['cds', 1.5])], 'Ding.', 'kitchen'],
@@ -135,6 +141,8 @@ const ACC = [
   ['openletter', 'Unopened Telegram', 77, 'straw.rose', 'page.straw.rose@0,0*.5', { castp: 8, aspdp: 6 }, [every(15, ['cds', 3], ['buff', 5, { atkp: 12, matkp: 12 }])], 'Bad news comes by telegram. As long as you do not open it, it is only paper.'],
   ['planetoid', 'Small Private Moon', 79, 'steel.white', 'moon.white@0,0*.55', { atkp: 6, matkp: 6, flee: 10 }, [every(26, C('orbitals', 1)), when('night', { critdmg: 20 })], 'It comes when it is called. It brings the tide.'],
   ['fullstopring', 'The Other End of the Universe', 80, 'dark.gold', 'hole@0,0*.55', { atkp: 7, matkp: 7, critdmg: 12 }, [iff({ weak: 30 }, hit(14, 4, C('collapse', 1))), kill(3, ['burst', 'void', 1.5, 3])], 'Turned out to be quite near.'],
+  ['pricetag', 'Price Tag, Crossed Out Twice', 36, 'white.rose', 'page.white.rose@0,0*.5', { luk: 6 }, [crit(18, 4, ['buff', 6, { atkp: 7, matkp: 7 }])], 'It says 400. Then it says 40. Then it says "please".', 'counter'],
+  ['paperjar', 'The Brown Paper From the Jar', 80, 'wood.violet', 'ghosts@0,0*.5', { hpp: 5, luk: 9 }, [hit(9, 5, ['burst', 'void', 1.7, 2.8]), hurt(12, 6, ['mend', 6])], 'If you hold it up to your ear, somebody is trying very hard not to laugh.', 'counter'],
 ];
 const OFF = {
   shield: { lines: ['vanguard'], g: 'shield', L: [
@@ -190,6 +198,7 @@ export const SETS = {
   garden: { name: 'Overgrown', gives: [[2, { mods: { hpp: 7 } }], [4, { fx: [conv('hpMax', 'def', 0.004), every(5, ['mend', 3]), hurt(15, 4, ['nova', 'terra', 1.3, 3.2])] }]] },
   circus: { name: 'The Circus Left Without You', gives: [[2, { mods: { luk: 12, dropp: 8 } }], [4, { fx: [crit(14, 3.5, C('fanofknives', 1)), dodge(30, 3, ['rain', 'light', 1, 5])] }]] },
   night: { name: 'The Late Shift', gives: [[2, { mods: { atkp: 5, matkp: 5, spregen: 20 } }], [4, { fx: [when('night', { atkp: 10, matkp: 10, dmgred: 5 }), hit(9, 4, ['burst', 'void', 1.6, 2.4]), kill(5, ['ready'])] }]] },
+  counter: { name: 'Not for Sale', gives: [[2, { mods: { luk: 6, hpp: 4 } }], [4, { mods: { dmgred: 4 }, fx: [nth('hit', 12, ['rain', 'neutral', 0.35, 7]), kill(4, ['sp', 8])] }]] },
   crew: { name: 'Crew of the Morrow', gives: [[2, { mods: { hpp: 6, dmgred: 4 } }], [4, { mods: { cdp: 6 }, fx: [skill(14, 5, C('orbital', 1)), low(60, ['shield', 40, 10], ['cds', 5]), per('ally', 5, { atkp: 2, matkp: 2 })] }]] },
 };
 
