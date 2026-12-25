@@ -13,3 +13,9 @@ test('every skill that brings a thing along exists, and has got a picture', asyn
   const { SKILLS } = await import('../shared/skills.js'), icons = JSON.parse(readFileSync(new URL('../client/assets/world/icons.json', import.meta.url))).i, src = readFileSync(new URL('../client/js/gestures.js', import.meta.url), 'utf8'); let n = 0;
   for (const m of src.matchAll(/put\('([a-z]*)', '([a-z ]+)'/g)) for (const k of m[2].split(' ')) { n++; if (k === 'nottoday') continue; assert.ok(SKILLS[k], `no skill ${k}`); assert.ok(icons[`s:${k}`], `no picture ${k}`); if (m[1]) assert.notEqual(SKILLS[k].type, 'passive', `${k} is never used`); } assert.ok(n > 90);
 });
+
+test('no class has the same method written twice', () => {
+  const all = { ...src }; for (const d of ['../shared/', '../shared/tales/', '../shared/craft/', '../shared/vault/']) for (const f of readdirSync(new URL(d, import.meta.url)).filter((q) => q.endsWith('.js'))) all[d + f] = readFileSync(new URL(d + f, import.meta.url), 'utf8');
+  const twice = []; let n = 0; for (const [f, s] of Object.entries(all)) { let seen = null; s.split('\n').forEach((l, i) => { if (/^(?:export )?(?:default )?class \w+/.test(l)) seen = new Map(); else if (/^\}/.test(l)) seen = null; if (!seen) return; const m = /^ {2}(?:static |async |\*)?((?:get |set )?[a-zA-Z_]\w*)\(.*\) \{/.exec(l); if (!m || ['if', 'for', 'while', 'switch'].includes(m[1])) return; n++; if (seen.has(m[1])) twice.push(`${m[1]} (${f}:${i + 1} and ${seen.get(m[1])})`); seen.set(m[1], i + 1); }); }
+  assert.ok(n > 150, `found ${n}`); assert.deepEqual(twice, []);
+});
