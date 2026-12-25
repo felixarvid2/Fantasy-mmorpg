@@ -787,8 +787,11 @@ if __name__ == "__main__":  # sigils draws with the glyphs above, so it can only
 UNIQUE = json.loads((Path(__file__).parent / "uniques.json").read_text())  # written by tools/unique-art.js from shared/uniques.js
 
 
+TALK = "vanguard arcanist strider shade acolyte tinker minstrel caller gunner summoner novice".split()  # the ones with a face (talkers.py)
+
+
 def names():
-    out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)] + [f"relic:{g}" for g in RELIC]
+    out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)] + [f"relic:{g}" for g in RELIC] + [f"talk:{g}" for g in TALK]
     return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES if n not in ("jackx", "millb", "millc", "nestx", "treeb", "treec", "treed", "kettlex", "boox", "brolx")] + [f"mnt:{n}" for n in mounts.NAMES] + [f"ins:{n}" for n in instruments.NAMES] + [f"u:{n}" for n in UNIQUE]))
 
 
@@ -810,6 +813,14 @@ def build(name):
             m.cyl((x, y - 0.08, z), (x, y + 0.08, z), 0.42, "gold")
         m.cyl((0.3, 0.2, 0.15), (0.42, 0.2, 0.15), 0.4, "gold")
         m.sphere((0.42, 0.2, 0.15), 0.16, "cyan")
+    elif a == "talk":
+        import talkers
+        skin, fc, k = talkers.WHO[b][0](m)
+        for s in (1, -1):                                                    # no room for more of a face than this
+            m.ellipsoid((fc[0] + 0.10, fc[1] - 0.05, fc[2] + 0.20 * s), (0.10, 0.17, 0.115), "white")
+            m.ellipsoid((fc[0] + 0.19, fc[1] - 0.07, fc[2] + 0.19 * s), (0.06, 0.11, 0.07), "dark")
+        for q in m.prims:
+            q.mat = dict(bark="wood", leaf="lime", paper="white", ink="dark", brass="gold", blue="cyan").get(q.mat, q.mat)
     elif a == "relic":
         GEAR[b](m, *RELIC[b])
         g = RELIC[b][1] if RELIC[b][1] != "white" else "amber"
@@ -840,6 +851,12 @@ def one(name):
             im = sprite(build(name), headgear.MATS, q, (SIZE, SIZE), 9 - 0.1 * 36 + (0 if name[4:] in ("camp", "orr", "mill", "tree", "nest", "jack", "ufo", "cloud", "volc") else 2), yaw=62.0, ss=4)
             mine, theirs = np.array([c[:3] for c in PAL.colors], float), np.array([c[:3] for c in q.colors], float)
             return name, np.array([0] + [1 + int(((mine[1:] - c) ** 2).sum(1).argmin()) for c in theirs[1:]], np.uint8)[im]
+        finally:
+            kit.PPU = S
+    if name[:5] == "talk:":
+        kit.PPU = 16.5
+        try:
+            return name, sprite(build(name), MATS, PAL, (SIZE, SIZE), SIZE / 2 - 2, yaw=72.0, ss=3)
         finally:
             kit.PPU = S
     if name[:4] == "hat:":

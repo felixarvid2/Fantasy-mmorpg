@@ -38,7 +38,7 @@ import { starMods, starBoons, starXp } from './stars.js';
 import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue, OVER_OPS } from './over.js';
 import { UNIQUE_IDS } from './uniques.js';
 import { wantsOil } from './panes.js';
-import { VILLAGE_OPS, wantsTimber } from './village.js'; import { GARDEN_OPS } from './garden.js'; import { PAPER_OPS } from './envelopes.js'; import { ROCKET_OPS } from './rockets.js'; import { HAT_OPS } from './hatter.js'; import { SAIL_OPS, SAIL_OK, sailLeft, tickSail, boatLook, vesselLook } from './sail.js';
+import { VILLAGE_OPS, wantsTimber } from './village.js'; import { GARDEN_OPS } from './garden.js'; import { PAPER_OPS } from './envelopes.js'; import { ROCKET_OPS } from './rockets.js'; import { HAT_OPS } from './hatter.js'; import { TALK_OPS, talkBoons, talk } from './talker.js'; import { SAIL_OPS, SAIL_OK, sailLeft, tickSail, boatLook, vesselLook } from './sail.js';
 import { openHappening, tickHappen } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
@@ -230,7 +230,7 @@ export class World {
         if (A.lifesteal && !o.mag) a.heal(sum * A.lifesteal / 100, true);
         const wp = !o.relic && a.c.equip.weapon, I = wp && ITEMS[wp.id]; if (I && I.proc) trigger(this, a, b, crit ? 'crit' : 'hit', I);
         for (const s of a.statusp) if (Math.random() < s[1]) this.afflict(b, s[0], s[2], a);
-        if (!o.relic && a.fxOn) { a.lastBlow = this.now; const x = { sum, el, k: o.k || 0, slept }; if (crit) trip(this, a, 'crit', b, x); trip(this, a, 'hit', b, x); }
+        if (!o.relic && a.fxOn) { a.lastBlow = this.now; const x = { sum, el, k: o.k || 0, slept }; if (crit) { trip(this, a, 'crit', b, x); talk(a, 'crit', 0.02, 50); } trip(this, a, 'hit', b, x); }
       } else if (a.k === 's' && a.owner.fxOn) trip(this, a.owner, 'pet', b, { sum, el });
       if (b.k === 'p' && b.fxOn) trip(this, b, 'hurt', a, { sum, el });
       if (b.k === 'p' && a.k !== 's' && b.c.equip.weapon && ITEMS[b.c.equip.weapon.id].proc?.on === 'hurt') trigger(this, b, a, 'hurt', ITEMS[b.c.equip.weapon.id]);
@@ -300,7 +300,7 @@ export class World {
     endWork(p); count(p, 'deaths'); if (by && by.k === 'p') count(by, 'pvp');
     p.dead = true; p.hp = 0; p.path = null; p.carry = ''; p.tgt = null; p.intent = null; p.castNow = null; p.endTrade(); for (const k in p.st) this.cure(p, k); p.buffs = {}; p.recompute();
     p.hp = 0; let lost = 0; if (p.c.level >= 10 && !p.z.def.pvp && !p.z.inst) { lost = Math.min(p.c.xp, Math.floor(needBase(p.c.level) * 0.01)); p.c.xp -= lost; }
-    onFell(p, by); p.z.near(p, { t: 'die', i: p.id }); p.me(); if (p.z.stage) return p.z.stage.fell(p); if (p.carry) { p.carry = ''; p.z.near(p, { t: 'sc', a: 'carry', i: p.id, k: '' }); } p.send({ t: 'dead', by: by ? (by.k === 'p' ? by.c.name : by.M && by.M.name) : 'your wounds', lost });
+    onFell(p, by); talk(p, 'down', 0.8); p.z.near(p, { t: 'die', i: p.id }); p.me(); if (p.z.stage) return p.z.stage.fell(p); if (p.carry) { p.carry = ''; p.z.near(p, { t: 'sc', a: 'carry', i: p.id, k: '' }); } p.send({ t: 'dead', by: by ? (by.k === 'p' ? by.c.name : by.M && by.M.name) : 'your wounds', lost });
     if (by && by.k === 'p') this.all({ t: 'sys', c: 'pvp', m: `${by.c.name} defeated ${p.c.name} in ${p.z.def.name.replace(/^The /, 'the ')}.` });
     for (const m of p.z.mobs) if (m.tgt === p) { m.tgt = null; m.back = true; }
   }
@@ -502,7 +502,7 @@ export class Player {
     const g = { statusp: [] }, c = this.c;
     for (const k in c.skills) { const s = SKILLS[k]; if (s && s.type === 'passive') { const m = {}; for (const q in s.mods) m[q] = lv(s.mods[q], c.skills[k]); addMods(g, m); } }
     for (const [slot, it] of Object.entries(c.equip)) if (it) { const I = ITEMS[it.id]; addMods(g, gearMods(I, c.level)); addMods(g, refineBonus(I.slot, it.r || 0)); for (const cd of it.c || []) addMods(g, ITEMS[cd].mods); }
-    for (const m of setMods(c)) addMods(g, m); for (const m of starMods(c.x2)) addMods(g, m); for (const m of overMods(c)) addMods(g, m); gather(this, g, this.runBoons ? [...starBoons(c.x2), ...this.runBoons] : starBoons(c.x2));
+    for (const m of setMods(c)) addMods(g, m); for (const m of starMods(c.x2)) addMods(g, m); for (const m of overMods(c)) addMods(g, m); gather(this, g, [...starBoons(c.x2), ...talkBoons(c), ...(this.runBoons || [])]);
     for (const k in this.buffs) addMods(g, this.buffs[k].mods); for (const m of modsOf(this)) addMods(g, m);
     this.D = derive(c, g); { const n = heartsOf(c).length; if (n) { this.D.hpMax = Math.round(this.D.hpMax * (1 + n * 0.005)); this.D.spMax = Math.round(this.D.spMax * (1 + n * 0.005)); } } convert(this); this.D.xpp = g.xpp || 0; this.D.dropp = g.dropp || 0; this.statusp = g.statusp; if (!this.D.wall && !this.wallEnd) this.wall = 0; this.hpMax = this.D.hpMax; if (this.hp > this.hpMax) this.hp = this.hpMax; if (this.sp > this.D.spMax) this.sp = this.D.spMax;
     if (tell) this.me();
@@ -530,7 +530,7 @@ export class Player {
     while (c.level < BASE_CAP && c.xp >= needBase(c.level)) { c.xp -= needBase(c.level); c.level++; c.pts += statPointsAt(c.level); up = true; } if (c.level >= BASE_CAP) { c.xp = 0; const n = xp > 0 ? starXp(c.x2, xp) : 0, st = c.x2.star; if (n) { count(this, 'stars', n); count(this, 'starRank', st.r, true); rank(this.w, 'star', this, st.r); this.note(`Star rank ${st.r}. ${n > 1 ? `${n} points` : 'One point'} for the star map.`, 'good'); this.send({ t: 'star', r: st.r }); this.z.near(this, { t: 'fx', k: 'refine_ok', i: this.id, b: 0, x: this.x, y: this.y }); if (st.r % 10 === 0) { this.w.all({ t: 'sys', c: 'evo', m: `${c.name} has reached star rank ${st.r}.` }, this); this.dirty = true; } } }
     while (c.job < JOB_CAP && c.jxp >= needJob(c.tier, c.job)) { c.jxp -= needJob(c.tier, c.job); c.job++; c.skp++; jup = true; } if (c.job >= JOB_CAP) c.jxp = 0;
     this.send({ t: 'xp', a: xp, j: jx, ...(c.level >= BASE_CAP && c.x2.star ? { sr: [c.x2.star.r, Math.round(c.x2.star.xp)] } : {}) }); if (up) count(this, 'levels'); if (up) { this.recompute(); this.hp = this.hpMax; this.sp = this.D.spMax; } if (up || jup) { this.z.near(this, { t: 'lvup', i: this.id, b: up ? c.level : 0, j: jup ? c.job : 0 }); this.z.near(this, { t: 'hp', i: this.id, hp: Math.ceil(this.hp), mx: this.hpMax }, false); }
-    if (up) { if (this.fel) { this.fel.quiet = 0; fellowSays(this, 'level', 1, 20); } count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
+    if (up) { talk(this, 'level', 1, 6); if (this.fel) { this.fel.quiet = 0; fellowSays(this, 'level', 1, 20); } count(this, 'level', c.level, true); rank(this.w, 'level', this, c.level); }
     if ((up || jup) && c.tier < TIERS && c.level >= EVOLVE_BASE[c.tier] && c.job >= JOB_CAP && (c.level === EVOLVE_BASE[c.tier] || c.job === JOB_CAP)) this.note(`You are ready for your next form. ${c.line === 'novice' ? 'Jo Sundry has got a job for you, on the Eleventh Road.' : 'Your guild has got a trial for you.'} Take the gate in Haven to the Hall of Ten Doors.`, 'good'); if ((up || jup) && c.line === 'novice' && c.tier === 1 && c.level >= CALL.lv && c.job >= CALL.job && (c.level === CALL.lv || c.job === CALL.job)) this.note('Ten doors have opened. Take the gate in Haven to the Hall of Ten Doors: every guild has got a trial for you, and you may choose which.', 'good'); if (REBIRTH && up && c.level === BASE_CAP && (c.x2.re || 0) < DAWNS) this.note('You have come to the top. Oracle Unit Seren knows a way to go on from here.', 'good'); this.me();
   }
   // ---- quests
@@ -576,7 +576,7 @@ export class Player {
   nearNpc(f, r = 5) { return this.z.m.npcs.find((n) => f(n) && Math.hypot(n.x + 0.5 - this.x, n.y + 0.5 - this.y) < r); }
   pickup(d) {
     if (d.owner && d.owner !== this.c.name && !(d.party && d.party === this.party) && this.w.now < d.free) return this.note('That belongs to someone else for a moment.', 'warn');
-    if (d.cr) { this.c.cr += d.cr; this.send({ t: 'got', it: 'credits', n: d.cr }); } else { if (!this.give(d.item)) return this.note('Your bag is full.', 'warn'); if (ITEMS[d.item.id].uq || ITEMS[d.item.id].kind === 'card') mood(this, 'loot', 0.8, 120); this.send({ t: 'got', it: d.item.id, n: d.item.n || 1, r: d.item.r || 0 }); } this.z.remove(d, 2); this.bag();
+    if (d.cr) { this.c.cr += d.cr; this.send({ t: 'got', it: 'credits', n: d.cr }); } else { if (!this.give(d.item)) return this.note('Your bag is full.', 'warn'); if (ITEMS[d.item.id].uq || ITEMS[d.item.id].kind === 'card') mood(this, 'loot', 0.8, 120); if (ITEMS[d.item.id].uq) talk(this, 'uq', 0.8, 8); this.send({ t: 'got', it: d.item.id, n: d.item.n || 1, r: d.item.r || 0 }); } this.z.remove(d, 2); this.bag();
   }
   endTrade(msg) { const t = this.trade; if (!t) return; for (const p of [t.a, t.b]) { p.trade = null; p.send({ t: 'trade', s: 'end', m: msg || 'Trade cancelled.' }); } }
   tradeSync() { const t = this.trade; for (const p of [t.a, t.b]) { const o = p === t.a ? t.b : t.a, side = (q) => ({ items: t.of.get(q).items, cr: t.of.get(q).cr, ok: t.ok.has(q) ? 1 : 0 }); p.send({ t: 'trade', s: 'open', w: o.c.name, me: side(p), them: side(o) }); } }
@@ -589,7 +589,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },
@@ -624,11 +624,11 @@ const OPS = {
     const n = p.nearNpc((q) => q.shop && has(SHOPS, q.shop) && SHOPS[q.shop].includes(m.i)) || (p.nearNpc((q) => q.role === 'operator') && SHOPS.field.includes(m.i)); if (!n) return; const it = ITEMS[m.i], q = it.kind === 'gear' ? 1 : int(m.n, 1, 999), cost = it.price * q; if (p.c.cr < cost) return p.note('Not enough credits.', 'warn');
     if (!p.give(it.kind === 'gear' ? { id: it.id, u: uid(), r: 0, c: [] } : { id: it.id, n: q })) return p.note('Your bag is full.', 'warn'); p.c.cr -= cost; p.send({ t: 'got', it: it.id, n: q, buy: 1 }); p.bag();
   },
-  sell(p, m) { if (!p.nearNpc((q) => q.shop || q.role === 'operator')) return; let got = 0; if (m.old) { for (const it of outgrown(p.c, p.c.inv)) { p.c.inv.splice(p.c.inv.indexOf(it), 1); got += Math.floor(sellPrice(ITEMS[it.id])); } if (!got) return; } else if (m.u) { const it = p.gear(m.u); if (!it) return; if (ITEMS[it.id].bound) return p.note('This one stays with you.', 'warn'); p.c.inv.splice(p.c.inv.indexOf(it), 1); got = sellPrice(ITEMS[it.id]) * (1 + 0.3 * (it.r || 0)); } else if (has(ITEMS, m.i)) { const n = int(m.n, 1, p.count(m.i)); if (!p.count(m.i) || !p.take(m.i, n)) return; got = sellPrice(ITEMS[m.i]) * n; } p.c.cr += Math.floor(got); p.send({ t: 'got', it: 'credits', n: Math.floor(got) }); p.bag(); },
+  sell(p, m) { if (!p.nearNpc((q) => q.shop || q.role === 'operator')) return; let got = 0, sold = 1; if (m.old) { for (const it of outgrown(p.c, p.c.inv)) { p.c.inv.splice(p.c.inv.indexOf(it), 1); got += Math.floor(sellPrice(ITEMS[it.id])); sold++; } if (!got) return; } else if (m.u) { const it = p.gear(m.u); if (!it) return; if (ITEMS[it.id].bound) return p.note('This one stays with you.', 'warn'); p.c.inv.splice(p.c.inv.indexOf(it), 1); got = sellPrice(ITEMS[it.id]) * (1 + 0.3 * (it.r || 0)); } else if (has(ITEMS, m.i)) { const n = int(m.n, 1, p.count(m.i)); if (!p.count(m.i) || !p.take(m.i, n)) return; got = sellPrice(ITEMS[m.i]) * n; sold = n; } p.c.cr += Math.floor(got); count(p, 'sells', sold); p.send({ t: 'got', it: 'credits', n: Math.floor(got) }); p.bag(); },
   refine(p, m) {
     if (!p.nearNpc((q) => q.refine)) return; const slot = SLOTS.find((s) => p.c.equip[s] && p.c.equip[s].u === m.u), it = p.gear(m.u) || (slot && p.c.equip[slot]); if (!it) return; const I = ITEMS[it.id]; if (I.slot === 'acc' || I.slot === 'costume' || it.r >= 10) return p.note('That cannot be refined further.', 'warn');
     const ore = I.slot === 'weapon' ? 'staralloy' : 'aetherore', fee = 100 * (I.tier + 1) * (it.r + 1); if (p.count(ore) < 1) return p.note(`You need ${ITEMS[ore].name}.`, 'warn'); if (p.c.cr < fee) return p.note('Not enough credits.', 'warn'); p.take(ore, 1); p.c.cr -= fee;
-    const ok = Math.random() < refineRate(it.r); if (ok) { it.r++; count(p, 'refine', it.r, true); } else it.r = Math.max(0, it.r - (it.r >= 6 ? 2 : 1)); p.send({ t: 'refine', ok: ok ? 1 : 0, r: it.r, it: it.id }); p.z.near(p, { t: 'fx', k: ok ? 'refine_ok' : 'refine_bad', i: p.id, b: 0, x: p.x, y: p.y }); p.recompute(true); p.bag(); if (slot === 'weapon') tellLook(p);
+    const ok = Math.random() < refineRate(it.r); count(p, 'refines'); if (it === p.c.equip.weapon) talk(p, 'refine', 1, 4); if (ok) { it.r++; count(p, 'refine', it.r, true); } else it.r = Math.max(0, it.r - (it.r >= 6 ? 2 : 1)); p.send({ t: 'refine', ok: ok ? 1 : 0, r: it.r, it: it.id }); p.z.near(p, { t: 'fx', k: ok ? 'refine_ok' : 'refine_bad', i: p.id, b: 0, x: p.x, y: p.y }); p.recompute(true); p.bag(); if (slot === 'weapon') tellLook(p);
   },
   card(p, m) { const C = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!C || C.kind !== 'card' || p.count(C.id) < 1) return; const slot = SLOTS.find((s) => p.c.equip[s] && p.c.equip[s].u === m.u), it = p.gear(m.u) || (slot && p.c.equip[slot]); if (!it) return; const I = ITEMS[it.id]; if (I.slot !== C.slot || (it.c || []).length >= I.cards) return p.note('That card does not fit there.', 'warn'); p.take(C.id, 1); (it.c = it.c || []).push(C.id); count(p, 'cards'); p.note(`${C.name} socketed into ${I.name}.`, 'good'); p.recompute(true); p.bag(); },
   store(p, m) {

@@ -50,6 +50,8 @@ NEW = {
     "sk_orbit": dict(style="none", outfit="plate", c1=(255, (0.3, 0.72), 0.03), c2=(195, (0.5, 0.94), 0.12), glow=190, hat="headset", trim="c2", skirt="c1", sex="m", skinhue=240, hair=(195, (0.5, 0.9), 0.08), metal=240, mlight=(0.4, 0.96), back="satellite"),
     "sk_free": one((12, (0.3, 0.7), 0.15), (285, (0.26, 0.62), 0.1), PLUM, hat="gambler", outfit="coat", fhair="long", back="ragged"),
     "sk_tax": one((240, (0.24, 0.6), 0.03), (85, (0.55, 0.96), 0.13), GREY, sex="m", hat="bowler", outfit="coat", back="pack"),
+    # and one behind a counter, with everything that nobody has come for
+    "lp_clerk": one((95, (0.3, 0.72), 0.08), (330, (0.42, 0.84), 0.13), (70, (0.62, 0.94), 0.05), sex="m", hat="flatcap", outfit="coat", fhair="bob", back="rolled"),
     # and the crew
     "sk_bosun": one((35, (0.32, 0.74), 0.13), (205, (0.36, 0.78), 0.1), FLAME, hat="bandana", outfit="tunic", fhair="tail", back="pack"),
     "sk_gun": one((255, (0.18, 0.5), 0.05), (28, (0.4, 0.84), 0.16), GREY, sex="m", hat="flatcap", outfit="coat", back="gunbelt"),

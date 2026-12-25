@@ -1,3 +1,4 @@
+import { armsOf } from './uniques.js';
 // Ten weapons that grow with their owner, one for each class line, and what they do when they feel like it.
 export const RELICS = {
   rw_sword: { name: 'Haven\'s Last Wall', line: 'vanguard', el: 'light', desc: 'It has been behind every retreat, facing the other way.', proc: { on: 'hurt', p: 0.2, cd: 5, k: 'wall', r: 3.2, mult: 1.9, el: 'light' }, says: 'When you are struck, the wall may answer: a ring of light, and a quarter less damage for 4 seconds.' },
@@ -22,7 +23,8 @@ export function growth(I, level) {
     case 'lute': return { atk: r(a * 0.94), spregen: r(18 + t * 10), healp: r(12 + t * 8), dex: 3 + r(t * 3) }; default: return { atk: r(a * 0.45), matk: r(a * 0.94), sump: r(18 + t * 10), int: 3 + r(t * 3) };
   }
 }
-export const gearMods = (I, level) => (I.proc && I.grow ? growth(I, level) : I.mods);
+export const talkMods = (I, level) => { const l = Math.max(15, Math.min(80, level)), m = armsOf(I.wtype, l); for (const k of ['atk', 'matk']) if (m[k]) m[k] = Math.round(m[k] * 0.94); return m; }; // the ones with a face (talker.js)
+export const gearMods = (I, level) => (I.tk ? talkMods(I, level) : I.proc && I.grow ? growth(I, level) : I.mods);
 
 // called from World.strike: `why` is hit, crit or hurt; `a` holds the relic, `b` is the other side
 export function trigger(w, a, b, why, I) {

@@ -23,7 +23,7 @@ import { onCount, overKill, tellOver } from './over.js';
 import { useMaps, useNineCount } from './nines.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
 import { cleanVillage, tickVillages, tableFull, wantsTimber } from './village.js';
-import { cleanEnvelopes } from './vault/envelope.js'; import { cleanHat, tellHat, tickHats, useHatCount } from './hatter.js'; import { cleanShip, tellShip, useSailCount } from './sail.js'; import { cleanGarden, tellGarden, useGardenCount } from './garden.js'; import { cleanRockets, tellRockets, tickRockets, laterRockets, useRocketCount } from './rockets.js';
+import { cleanEnvelopes } from './vault/envelope.js'; import { cleanHat, tellHat, tickHats, useHatCount } from './hatter.js'; import { cleanTalk, tellTalk, tickTalk, talkKill, talk, useTalkCount } from './talker.js'; import { cleanShip, tellShip, useSailCount } from './sail.js'; import { cleanGarden, tellGarden, useGardenCount } from './garden.js'; import { cleanRockets, tellRockets, tickRockets, laterRockets, useRocketCount } from './rockets.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const int = (v, lo, hi) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
@@ -42,7 +42,7 @@ export function count(p, k, n = 1, set = false) {
   const x = p.c.x2; x.cnt[k] = set ? Math.max(x.cnt[k] || 0, n) : (x.cnt[k] || 0) + n; if (!set) onCount(p, k, n); const v = x.cnt[k];
   for (const f of FEATS) if (f.c === k && v >= f.n && !x.ach.includes(f.id)) { x.ach.push(f.id); for (const [id, q] of f.reward) p.give(ITEMS[id].kind === 'gear' ? p.w.roll(id, 0) : { id, n: q }); p.send({ t: 'feat', id: f.id }); p.bag(); if (f.title && !p.guest) p.w.all({ t: 'sys', c: 'evo', m: `${p.c.name} earned the title "${f.title}".` }, p); p.dirty = true; }
 }
-useCount(count); useNineCount(count); useReactCount(count); useSignCount(count); useOddCount(count); useFellowCount(count); useMaps(MAPS); useGardenCount(count); useRocketCount(count); useHatCount(count); useSailCount(count);
+useCount(count); useTalkCount(count); useNineCount(count); useReactCount(count); useSignCount(count); useOddCount(count); useFellowCount(count); useMaps(MAPS); useGardenCount(count); useRocketCount(count); useHatCount(count); useSailCount(count);
 export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter((k) => t[k]); count(p, 'tales', ids.length, true); count(p, 'endings', ids.reduce((n, k) => n + TALES[k].ends.filter((e) => t[k][e[0]]).length, 0), true); count(p, 'wholeTales', ids.filter((k) => TALES[k].ends.every((e) => t[k][e[0]])).length, true); }
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.filter((k) => !MAPS[k]?.craft).length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
@@ -70,11 +70,11 @@ export function bossMove(w, m, t, now) {
 }
 
 // ---- hooks
-export function onJoin(w, p) { cleanHome(p.c.x2); cleanVillage(p.c.x2); cleanGarden(p.c.x2); cleanRockets(p.c.x2); cleanEnvelopes(p.c.x2); cleanHat(p.c.x2); cleanShip(p.c.x2); if (p.c.x2.gar) tellGarden(p); if (p.c.x2.rk) tellRockets(p); if (p.c.x2.want) tellWanted(p); if (p.c.x2.hat) tellHat(p); if (p.c.x2.ship) tellShip(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
+export function onJoin(w, p) { cleanHome(p.c.x2); cleanVillage(p.c.x2); cleanGarden(p.c.x2); cleanRockets(p.c.x2); cleanEnvelopes(p.c.x2); cleanHat(p.c.x2); cleanTalk(p.c); cleanShip(p.c.x2); if (p.c.x2.gar) tellGarden(p); if (p.c.x2.rk) tellRockets(p); if (p.c.x2.want) tellWanted(p); if (p.c.x2.hat) tellHat(p); tellTalk(p); if (p.c.x2.ship) tellShip(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
 export function onKill(w, m, shares, owner) {
   if (m.wanted) wantedKill(w, m, shares); else if (m.hoard) hoardKill(w, m); else for (const [p] of shares) if (!m.M.hid) chartDrop(p, m);
   for (const [p] of shares) if (!m.M.hid) {
-    fellowKill(p, m);
+    fellowKill(p, m); talkKill(p, m);
     const x = p.c.x2; x.kb[m.mob] = (x.kb[m.mob] || 0) + 1; count(p, 'kills'); if (x.kb[m.mob] === 1) { count(p, 'kinds', Object.keys(x.kb).length, true); p.dirty = true; } if (m.elite) count(p, 'elites'); if (m.boss) { count(p, 'bosses'); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); }
     x.con.forEach((c, i) => { if (c.on && c.mob === m.mob && c.p < c.n) { c.p++; p.send({ t: 'con', i, p: c.p }); if (c.p === c.n) p.note('Contract fulfilled. Report to the harbormaster or Captain Rook.', 'good'); } });
     const pet = x.pets[x.pet]; if (pet && pet.b < BOND_CAP) { pet.x += m.boss ? 25 : m.elite ? 6 : 1; if (pet.x >= bondNeed(pet.b)) { pet.x = 0; pet.b++; count(p, 'bond', pet.b, true); p.note(`${pet.n} trusts you more. Bond ${pet.b}.`, 'good'); p.recompute(true); p.dirty = true; p.z.near(p, { t: 'fx', k: 'love', i: p.id, b: 0, x: p.x, y: p.y }); } }
@@ -92,7 +92,7 @@ export function tickPlayer2(w, p, now, slow) {
 }
 export function tickWorld(w, now) { // once a second
   for (const z of Object.values(w.zones)) if (z.regrow) for (let i = z.regrow.length - 1; i >= 0; i--) if (z.regrow[i].t <= now) spawnNode(z, z.regrow.splice(i, 1)[0].s);
-  rift(w, now); tickWanted(w); tickKeep(w, now); tickHomes(w); tickVillages(w); tickRockets(w); tickHats(w); laterRockets(w); for (const s of [...w.spires.values()]) spire(w, s, now); if (w.metaDirty && now > (w.metaAt || 0)) { w.metaDirty = false; w.metaAt = now + 20; w.onMeta(w.meta); }
+  rift(w, now); tickWanted(w); tickKeep(w, now); tickHomes(w); tickVillages(w); tickRockets(w); tickHats(w); tickTalk(w); laterRockets(w); for (const s of [...w.spires.values()]) spire(w, s, now); if (w.metaDirty && now > (w.metaAt || 0)) { w.metaDirty = false; w.metaAt = now + 20; w.onMeta(w.meta); }
 }
 
 // ---- gathering
@@ -110,7 +110,7 @@ function work(w, p, now) {
   const T = p.c.x2.trade[S[1]], num = 1 + (Math.random() < 0.35 + T[0] * 0.02) + (Math.random() < T[0] * 0.012); yieldOf(p, S[0], num, S[1], S[3]); if (S[1] === 'mine' && Math.random() < 0.04) yieldOf(p, pick(['aetherore', 'staralloy']), 1); if (S[1] === 'herb' && Math.random() < 0.02) yieldOf(p, 'clover', 1); if (wantsTimber(p.c) && Math.random() < 0.12) yieldOf(p, 'timber', 1);
   const z = p.z; z.remove(n, 1); z.regrow.push({ s: n.s, t: now + 40 + Math.random() * 50 }); endWork(p);
 }
-function yieldOf(p, id, n, trade, xp) { if (!p.give({ id, n })) return p.note('Your bag is full.', 'warn'); p.send({ t: 'got', it: id, n, g: 1 }); if (trade) { count(p, trade); learn(p, trade, xp); p.gain(mobXp(p.z.def.lv ? p.z.def.lv[0] : 1) * 0.8, 0); } p.bag(); }
+function yieldOf(p, id, n, trade, xp) { if (!p.give({ id, n })) return p.note('Your bag is full.', 'warn'); p.send({ t: 'got', it: id, n, g: 1 }); if (trade) { count(p, trade); if (trade === 'fish') talk(p, 'fish', 0.3, 40); learn(p, trade, xp); p.gain(mobXp(p.z.def.lv ? p.z.def.lv[0] : 1) * 0.8, 0); } p.bag(); }
 export function learn(p, k, xp) { const T = p.c.x2.trade[k]; if (T[0] >= TRADE_CAP) return; T[1] += xp; while (T[0] < TRADE_CAP && T[1] >= tradeNeed(T[0])) { T[1] -= tradeNeed(T[0]); T[0]++; p.note(`${TRADES[k]} level ${T[0]}.`, 'good'); } p.dirty = true; }
 export const rainy = (z, w) => { const q = weatherAt(z.map, w.now); return !!q && q.k === 'rain'; };
 export function endWork(p) { if (!p.work) return; const on = p.work.on; p.work = null; if (on && p.z) p.z.near(p, { t: 'work', i: p.id, k: '' }); }

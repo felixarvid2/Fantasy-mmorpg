@@ -1,0 +1,15 @@
+// Places for the weapons that talk: each of them made for one scene.
+import { isle, room, strip } from '../craft/sets.js';
+const NIGHT = [0.56, 0.58, 0.92], DUSK = [1.02, 0.78, 0.7];
+room('lostprop', 'Lost Property', 17, 12, 'boards', 'carpet', 'a', { deco: 'ex_shelf fu_books barrel ex_heap', p: 0.6, ambient: [0.9, 0.78, 0.68], air: 'motes' });
+strip('tkgate', 'A Road, and a Gate', 16, 6, 'snow', 'path', { sea: 'void', deco: 'pine_a rock_i dead', p: 0.4, ambient: DUSK, air: 'motes' });
+room('tklecture', 'Lecture Hall Four', 18, 13, 'marble', 'carpet', 'b', { deco: 'fu_books st_lectern pillar gl_candle', p: 0.5, ambient: [0.8, 0.78, 0.96], air: 'motes' });
+isle('tkhill', 'The Hill Where It Went Up', 12, 9, 'skygrass', 'meadow', { deco: 'flower_c flower_r rock_b', p: 0.35, ambient: [1.0, 0.96, 0.98], air: 'pollen', f: (x, y) => (x * x + y * y < 0.2 ? ',' : '.') });
+room('tkbreakfast', 'A Dining Room, Just as It Was', 16, 12, 'boards', 'carpet', 'd', { deco: 'fu_books planter gl_candle', p: 0.5, ambient: [0.94, 0.84, 0.78], air: 'motes' });
+strip('tkstreet', 'Candle Street, at Two in the Morning', 17, 6, 'cobble', 'path', { sea: 'void', deco: 'gl_lamp planter barrel', p: 0.35, ambient: NIGHT, air: 'motes' });
+strip('tkworks', 'Outside the Works, Year Forty', 17, 6, 'basaltc', 'deckrust', { sea: 'void', deco: 'barrel crate brazier', p: 0.35, ambient: [0.92, 0.8, 0.74], air: 'embers' });
+room('tkstage', 'The Grand, from the Stage', 18, 13, 'boards', 'carpet', 'a', { deco: 'gl_candle fu_plant tw_curtain', p: 0.4, ambient: [0.7, 0.6, 0.72], air: 'motes' });
+isle('tkfield', 'The Top Field', 14, 10, 'meadow', 'field', { deco: 'flower_c bush_a gl_hay fence', p: 0.35, ambient: DUSK, air: 'pollen', f: (x, y) => (x > 0.35 ? ',' : '.') });
+strip('tknoon', 'The Street Where It Did Not Happen', 16, 5, 'redsand', 'path', { sea: 'void', deco: 'barrel cp_cactus crate', p: 0.3, ambient: [1.12, 1.0, 0.82], air: 'sand', f: (x, y) => (Math.abs(y) < 2 ? ',' : '.') });
+isle('tkmargin', 'Between Page 300 and Page 303', 13, 10, 'page', 'inked', { sea: 'void', deco: 'ik_type0 ik_type1 ik_ball ik_pencil2', p: 0.35, ambient: [1.0, 0.96, 0.92], air: 'motes', f: (x, y) => (Math.abs(x) < 0.12 ? ',' : '.') });
+isle('tktree', 'The Tree on the Common', 12, 10, 'meadow', 'moss', { deco: 'flower_c flower_r fern bush_b', p: 0.35, ambient: [1.0, 0.98, 0.94], air: 'pollen', f: (x, y) => (x * x + (y + 0.3) * (y + 0.3) < 0.12 ? ',' : '.') });

@@ -35,7 +35,7 @@ import { reactGame } from './reactions.js';
 import { setGame } from './sets.js';
 import { fellowGame } from './fellows.js';
 import { homeGame } from './home.js';
-import { hatEvent } from './livehats.js'; import { hatterGame } from './hatter.js'; import { sailGame, drawSea, drawShots } from './sail.js'; import { isleGame } from './village.js'; import { gardenGame } from './garden.js'; import { rocketGame } from './rockets.js'; import { paperGame } from './envelope.js';
+import { hatEvent } from './livehats.js'; import { hatterGame } from './hatter.js'; import { talkerGame } from './talker.js'; import { sailGame, drawSea, drawShots } from './sail.js'; import { isleGame } from './village.js'; import { gardenGame } from './garden.js'; import { rocketGame } from './rockets.js'; import { paperGame } from './envelope.js';
 import { islandMap } from '../shared/tales/island.js'; import { setOut } from '../shared/vault/envelope.js';
 import { stageGame, stageMap } from './stage.js';
 import { afterGame } from './after.js';
@@ -183,5 +183,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (this.vt && c === 'KeyU') this.vtUse(); else if (this.vt && c === 'KeyJ') this.vtNext(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, sailGame, albumGame, warGame, vaultGame, duoGame);
+Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
 export { D as dist, A };

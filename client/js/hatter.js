@@ -6,8 +6,8 @@ import { WET_MAPS, sky, clockText } from '../shared/sky.js';
 import { cheer, sfx } from './audio.js';
 import { icon } from './assets.js';
 
-const SKY = { wet: ['rain', 'blizzard', 'ash', 'starfall'], wetstill: ['rain'], shower: ['rain'], sand: ['sand'], blizzard: ['blizzard'], ash: ['ash'], starfall: ['starfall'] };
-const DOES = { rain: 'It is raining now', blizzard: 'There is a blizzard now', ash: 'Ash is falling now', starfall: 'Stars are falling now', sand: 'There is a sandstorm now' }, HOURS = { dawn: 'The sun comes up at about five.', noon: 'Between ten in the morning and two.', nightsit: 1, gloam: 1, story: 1, whisper: 1, takeme: 1, nightplace: 1, midnight: 'From eleven to one.' };
+const SKY = { wet: ['rain', 'blizzard', 'ash', 'starfall'], wetstill: ['rain'], shower: ['rain'], rain: ['rain'], sand: ['sand'], blizzard: ['blizzard'], ash: ['ash'], starfall: ['starfall'] };
+const DOES = { rain: 'It is raining now', blizzard: 'There is a blizzard now', ash: 'Ash is falling now', starfall: 'Stars are falling now', sand: 'There is a sandstorm now' }, HOURS = { dawn: 'The sun comes up at about five.', noon: 'Between ten in the morning and two.', nightsit: 1, gloam: 1, story: 1, whisper: 1, takeme: 1, nightplace: 1, midnight: 'From eleven to one.', pinklight: 'Between five and eight in the morning, or four and half past seven in the evening.', attention: 'Out of doors.' };
 export const hatterGame = { nearHatter() { return this.mapId === 'haven' && this.my && Math.hypot(this.my.x - 28.5, this.my.y - 33.5) < 9; }, on_hat(m) { const was = this.hat; this.hat = m; if (m.made) { cheer('level'); this.ui.hatDone = m.made; this.ui.hatSel = m.made; } else if (m.took) sfx('good'); else if (was && was.on !== m.on) this.ui.hatDone = null; this.ui.refresh('hats'); this.ui.quests && this.ui.quests(); } };
 
 export const hatterUi = ({ h, btn, figure, heroSheet }) => ({

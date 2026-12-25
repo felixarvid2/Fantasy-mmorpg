@@ -1,8 +1,10 @@
 // Items: consumables, materials, eight tiers of gear per weapon type and armour weight, boss relics, one card per monster.
-import { RELICS, growth } from './relics.js';
+import { RELICS, growth, talkMods } from './relics.js';
 import { MOBS } from './monsters.js';
 import { LINES } from './classes.js';
 import { UNIQUES } from './uniques.js';
+import { ONE } from './talk/one.js';
+import { TWO } from './talk/two.js';
 
 export const TIER_LV = [1, 8, 16, 26, 36, 46, 55, 64];
 const tierOf = (l) => { let t = 0; TIER_LV.forEach((x, i) => { if (l >= x) t = i; }); return t; };
@@ -176,6 +178,7 @@ relic('r_spire3', 'Crown of the Hundredth Floor', 'head', 60, { def: 34, atkp: 6
 relic('r_rift', 'Riftwalker Treads', 'boots', 48, { def: 26, movep: 12, flee: 10, aspdp: 4 }, 'boots:7', 'One step here, one step elsewhere.');
 relic('r_hollow', 'Eye of the Hollow Star', 'acc', 60, { atkp: 10, matkp: 10, critdmg: 15, castp: 8 }, 'ring:6', 'It looks back.');
 for (const [id, R] of Object.entries(RELICS)) add(id, { name: R.name, kind: 'gear', slot: 'weapon', wtype: LINES[R.line].weapon, tier: 7, lvl: 46, lines: [R.line], price: 0, mods: growth({ wtype: LINES[R.line].weapon }, 46), cards: 2, icon: `relic:${LINES[R.line].weapon}`, desc: R.desc, unique: true, bound: true, grow: true, proc: R.proc, says: R.says });
+for (const [l, W] of Object.entries({ ...ONE, ...TWO })) { const wtype = LINES[l].weapon; add(`tk_${l}`, { name: W.full, kind: 'gear', slot: 'weapon', wtype, tier: 4, lvl: 15, lines: [l], price: 0, mods: talkMods({ wtype }, 15), cards: 2, icon: `talk:${l}`, desc: W.desc, unique: true, bound: true, grow: true, tk: l }); }
 for (const [id, U] of Object.entries(UNIQUES)) add(id, { name: U.name, kind: 'gear', slot: U.slot, ...(U.wtype ? { wtype: U.wtype } : {}), tier: tierOf(U.lvl), lvl: U.lvl, lines: U.lines || (U.wtype ? lineOf('weapon', U.wtype) : U.weight ? lineOf('armor', U.weight) : undefined), price: 4000 + U.lvl * U.lvl * 22, mods: U.mods, cards: U.cards, icon: `u:${id}`, desc: U.desc, unique: true, uq: true, fx: U.fx, set: U.set, glow: U.glow });
 relic('r_regent', 'Regent\'s Crown of Thorns', 'head', 60, { def: 26, mdef: 20, atkp: 6, matkp: 6, hpp: 5, res: { fire: 12 } }, 'helm:7', 'It fits everybody. That is the worrying part.');
 relic('r_grimbuck', 'The Other List', 'acc', 40, { atkp: 4, matkp: 4, critdmg: 10, luk: 5 }, 'book:5', 'Nobody has ever been crossed off it. Your name is written very neatly.');

@@ -14,6 +14,7 @@ import './tales/fellowsets.js';
 import './tales/cornersets.js';
 import './tales/casesets.js';
 import './tales/panesets.js';
+import './tales/talksets.js';
 import './tales/island.js';
 import './cheesefield.js';
 import './vault/rooms.js';
@@ -39,6 +40,7 @@ export const MAPS = {
       { id: 'ambrose', name: 'Ambrose Holloway, Night Carrier', sprite: 'xm_ambrose', x: 37, y: 36, d: 1, late: 1 },
       { id: 'fuse', name: 'Fuse Wetherby, Maker of Rockets', sprite: 'rk_fuse', x: 38, y: 30, d: 1, role: 'rockets', late: 1 },
       { id: 'orla', name: 'Orla Tidewell, Harbour Clerk', sprite: 'sk_orla', x: 36, y: 45, d: 1, role: 'harbour', late: 1 },
+      { id: 'lostprop', name: 'Leopold Umber, Lost Property', sprite: 'lp_clerk', x: 45, y: 31, d: 1, role: 'lostprop', late: 1 },
       { id: 'cosimo', name: 'Cosimo Felt, Hatter', sprite: 'ht_felt', x: 28, y: 33, d: 1, role: 'hatter', late: 1 },
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
