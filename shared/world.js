@@ -30,7 +30,7 @@ import { WANTED_OPS } from './wanted.js';
 import { CHART_OPS, readChart, tickDig, tellChart } from './charts.js';
 import { tickGlide } from './glide.js';
 import { REBIRTH, DAWNS, dawnXp, reborn } from './dawn.js';
-import { NINE_OPS, tickNines } from './nines.js';
+import { NINE_OPS, tickNines } from './nines.js'; import { RUMP_OPS, tickRumps } from './rumpus.js';
 import { DERBY_OPS, setupDerby, tickDerby, leaveDerby } from './derby.js';
 import { VAULT_OPS, heartsOf } from './vault/dig.js'; import { DUO_OPS, duoWalk } from './vault/sunday.js';
 import { STAGE_OPS, Stage, taleSpots, lockedOut } from './stage.js';
@@ -147,7 +147,7 @@ export class World {
     const scan = (this.scan += dt) >= 0.2; if (scan) this.scan = 0;
     const slow = (this.slow += dt) >= 1; if (slow) this.slow = 0;
     for (const z of Object.values(this.zones)) { if (this.dev) { this.tickZone(z, dt, now, slow, scan); continue; } try { this.tickZone(z, dt, now, slow, scan); } catch (e) { console.error(`${z.map} tripped`, e); } } // one place at a time: what goes wrong in one does not stop the others
-    tickDerby(this, dt, now); tickWars(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickPost(this, now); overdue(this, now); tickDuels(this, now); tickCup(this, now); tickWarQ(this, now); for (const p of this.players.values()) taleSpots(p, now); }
+    tickDerby(this, dt, now); tickWars(this, dt, now); if (slow) { tickWorld(this, now); tickHappen(this, now); tickNines(this); tickRumps(this); tickPost(this, now); overdue(this, now); tickDuels(this, now); tickCup(this, now); tickWarQ(this, now); for (const p of this.players.values()) taleSpots(p, now); }
     if (slow) for (const pt of this.parties.values()) this.partySync(pt);
   }
   tickZone(z, dt, now, slow, scan) {
@@ -589,7 +589,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

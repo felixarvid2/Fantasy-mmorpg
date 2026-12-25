@@ -16,7 +16,7 @@ import { dirOf } from '../shared/world.js';
 import { EMOTES } from './data.js';
 import { buskGame } from './busk.js';
 import { encoreGame } from './encore.js';
-import { ninesGame } from './nines.js';
+import { ninesGame } from './nines.js'; import { rumpGame } from './rumpus.js';
 import { chartGame } from './charts.js';
 import { GIFTS } from '../shared/dawn.js';
 import { formName } from '../shared/classes.js';
@@ -177,11 +177,11 @@ export class Game {
     if (this.playing && e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-4]$/.test(e.code)) { e.preventDefault(); if (!e.repeat) this.ui.wearSet(+e.code[5] - 1); return; }
     if (!this.playing || e.ctrlKey || e.metaKey || e.altKey) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''); if (e.code === 'Enter' && !typing) { e.preventDefault(); if (this.stageKey(e)) return; return this.ui.focusChat(); } if (typing || this.stageKey(e)) return; const c = logical(e.code); if (this.padOn) this.padOff(); if (c === 'Space' && this.derby && this.derby.ph === 'race') { e.preventDefault(); if (!e.repeat) this.cheer6(); return; }
     if (this.placing && (c === 'KeyR' || c === 'Escape')) { e.preventDefault(); if (c === 'KeyR') this.turn(); else { this.placing = null; this.ui.homeBar(); } return; }
-    if (this.duo && this.duoKey(c, e)) return; if (this.boatOn() && this.seaKey(c, e)) return;
+    if (this.ring && this.ui.rumpKey(e)) return; if (this.duo && this.duoKey(c, e)) return; if (this.boatOn() && this.seaKey(c, e)) return;
     const n = c.startsWith('Digit') ? +c[5] - 1 : -1; if (n >= 0 && n < 9) { e.preventDefault(); if (!e.repeat) this.pressSlot(n + (e.shiftKey ? 9 : 0), c); return; } const row2 = ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyX', 'KeyC', 'KeyT', 'KeyY'].indexOf(c); if (row2 >= 0) { if (!e.repeat) this.pressSlot(9 + row2, c); return; }
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) { e.preventDefault(); this.keys.add(c); return; } if (e.repeat) return;
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (this.vt && c === 'KeyU') this.vtUse(); else if (this.vt && c === 'KeyJ') this.vtNext(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
+Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
 export { D as dist, A };

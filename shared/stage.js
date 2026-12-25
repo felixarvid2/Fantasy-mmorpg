@@ -11,7 +11,7 @@ import { villageOpen, villagePaid, goVillage, useStart, wantsTimber, crowd, isla
 import { QUESTS } from './quests.js';
 import { tallies, count, rank } from './systems.js';
 import { meetFellow } from './fellows.js';
-import { openTable, closeTable, liveNines, rivalDeck } from './nines.js';
+import { openTable, closeTable, liveNines, rivalDeck } from './nines.js'; import { openRump, closeRump, liveRumps, teamOf, rumpOf } from './rumpus.js';
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => +v.toFixed(2);
 const dirOf = (dx, dy) => { const sx = dx - dy, sy = (dx + dy) / 2; return (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8; };
@@ -154,6 +154,7 @@ export class Stage {
   use(list, time) { list = Array.isArray(list) ? list : [list]; this.used = null; return { kind: 'use', list, done: () => { const e = this.used; this.used = null; return e && (list[0] === '*' || list.includes(e)) ? e : null; }, ...(time ? { until: this.w.now + time, late: null, done0: 1 } : {}), auto: (r) => { const o = list.filter((e) => this.z.ents.has(e.id)); this.used = o[Math.floor(r * o.length)]; } }; }
   till(f, time, auto) { return { done: () => { const v = f(); return v === false || v == null ? null : v; }, ...(time ? { until: this.w.now + time, late: false } : {}), auto: auto || (() => {}) }; }
   cards(foe, o = {}) { let M = null, res = null, at = 0; return { kind: 'cards', begin: () => { this.cut(false); M = openTable(this.w, this.hero, { ...foe, deck: foe.deck || rivalDeck(foe.like) }, { ...o, tale: 1, done: (r) => { res = r; at = this.w.now; } }); }, done: () => (res != null && (!liveNines.has(M) || this.w.now > at + 14) ? (closeTable(M), res) : null), auto: (r) => { if (res == null) { res = r < 0.62 ? 1 : -1; at = -99; M.o.done = null; closeTable(M); } } }; } // a game of Nines: 1 won, -1 lost
+  rump(foe, o = {}) { let M = null, res = null, at = 0; return { kind: 'rump', begin: () => { this.cut(false); M = openRump(this.w, this.hero, o.mine || teamOf(this.hero, rumpOf(this.hero.c).t), foe, { where: foe.where, tale: 1, done: (r) => { res = r; at = this.w.now; } }); }, done: () => (res != null && (!liveRumps.has(M) || this.w.now > at + 30) ? (closeRump(M), res) : null), auto: (r) => { if (res == null) { res = r < 0.62 ? 1 : -1; at = -99; M.o.done = null; closeRump(M); } } }; } // a rumpus: 1 won, -1 lost
   perform(id, inst, o = {}) { const k = ++this.tag; return { kind: 'perf', k, begin: () => { this.w.halt(this.hero); this.send({ t: 'sc', a: 'perf', k, id, inst, form: o.form || 'A', hard: o.hard ? 1 : 0 }); }, until: this.w.now + 200, late: 0, auto: (r) => this.pull(Math.round(35 + r * 65)) }; } // the hero plays: gives 0-100
   band(e, inst) { this.send({ t: 'sc', a: 'inst', i: e.id, k: inst || '' }); }
   // whichever comes first: gives its place in the list

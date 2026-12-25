@@ -74,7 +74,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 380 **tales** with 629 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 383 **tales** with 638 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The Sunday House**: rooms for a big one and a small one. Alone you are both of them, and change over whenever you like; with a friend you are one each. Press plates, squeeze through mouse holes, push blocks, hide from tin cats behind somebody bigger, and throw the small one over whatever is in the way. Fifteen rooms with a story, and then a drawer with 64 more, one of which is today's. Or draw a room yourself: the table tells you whether it can be done, you try it with your own feet, and then you send it to somebody as a line of text
@@ -119,6 +119,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 **Things to do together**: parties with shared XP, guilds and a castle to fight over, rifts, the Endless Spire, trading, market stalls, cabins to furnish and visit, and a player-versus-player arena
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
+
+**The Rumpus**: a ring, two animals, and a rope. Turn by turn, both sides choose at the same time: rush, trick, sit tight, or the one thing that only that animal can do. Each of the 41 companions gives itself away in its own three ways, and you write them down as you learn them. Sixteen rivals, four cups, three tales about sandwiches, science and a goose, and rounds against your friends
 
 **What now?**: a button under the map for everybody who has got ten minutes and no plan. Say what you feel like, and it finds three things that suit your hero, and takes you there. If you have been away, it reminds you of where you were
 

@@ -13,3 +13,7 @@ isle('tkfield', 'The Top Field', 14, 10, 'meadow', 'field', { deco: 'flower_c bu
 strip('tknoon', 'The Street Where It Did Not Happen', 16, 5, 'redsand', 'path', { sea: 'void', deco: 'barrel cp_cactus crate', p: 0.3, ambient: [1.12, 1.0, 0.82], air: 'sand', f: (x, y) => (Math.abs(y) < 2 ? ',' : '.') });
 isle('tkmargin', 'Between Page 300 and Page 303', 13, 10, 'page', 'inked', { sea: 'void', deco: 'ik_type0 ik_type1 ik_ball ik_pencil2', p: 0.35, ambient: [1.0, 0.96, 0.92], air: 'motes', f: (x, y) => (Math.abs(x) < 0.12 ? ',' : '.') });
 isle('tktree', 'The Tree on the Common', 12, 10, 'meadow', 'moss', { deco: 'flower_c flower_r fern bush_b', p: 0.35, ambient: [1.0, 0.98, 0.94], air: 'pollen', f: (x, y) => (x * x + (y + 0.3) * (y + 0.3) < 0.12 ? ',' : '.') });
+// and three for the Rumpus League
+strip('rpquay', 'Behind the Fish Market', 16, 7, 'boards', 'sand', { sea: 'water', deco: 'barrel crate planter', p: 0.35, ambient: [1.02, 0.98, 0.94], air: 'motes', f: (x, y) => (x * x * 0.3 + y * y < 9 ? ',' : '.') });
+room('rpbarn', 'The Barn, with a Bed Sheet across It', 18, 13, 'boards', 'sand', 'a', { deco: 'gl_hay barrel fence', p: 0.45, ambient: [0.98, 0.86, 0.72], air: 'pollen' });
+isle('rproof', 'The Roof, at Night', 13, 10, 'basaltc', 'cobble', { sea: 'clouds', deco: 'planter gl_lamp crate', p: 0.4, ambient: [0.92, 0.84, 1.02], air: 'motes', f: (x, y) => (x * x + y * y < 0.24 ? ',' : '.') });

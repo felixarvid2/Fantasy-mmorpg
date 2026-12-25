@@ -20,7 +20,7 @@ import { keepMods, tickKeep } from './realm.js';
 import { press, albumMods } from './album.js';
 import { tickGig, useCount } from './busk.js';
 import { onCount, overKill, tellOver } from './over.js';
-import { useMaps, useNineCount } from './nines.js';
+import { useMaps, useNineCount } from './nines.js'; import { cleanRump, useRumpCount } from './rumpus.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
 import { cleanVillage, tickVillages, tableFull, wantsTimber } from './village.js';
 import { cleanEnvelopes } from './vault/envelope.js'; import { cleanHat, tellHat, tickHats, useHatCount } from './hatter.js'; import { cleanTalk, tellTalk, tickTalk, talkKill, talk, useTalkCount } from './talker.js'; import { cleanShip, tellShip, useSailCount } from './sail.js'; import { cleanGarden, tellGarden, useGardenCount } from './garden.js'; import { cleanRockets, tellRockets, tickRockets, laterRockets, useRocketCount } from './rockets.js';
@@ -42,7 +42,8 @@ export function count(p, k, n = 1, set = false) {
   const x = p.c.x2; x.cnt[k] = set ? Math.max(x.cnt[k] || 0, n) : (x.cnt[k] || 0) + n; if (!set) onCount(p, k, n); const v = x.cnt[k];
   for (const f of FEATS) if (f.c === k && v >= f.n && !x.ach.includes(f.id)) { x.ach.push(f.id); for (const [id, q] of f.reward) p.give(ITEMS[id].kind === 'gear' ? p.w.roll(id, 0) : { id, n: q }); p.send({ t: 'feat', id: f.id }); p.bag(); if (f.title && !p.guest) p.w.all({ t: 'sys', c: 'evo', m: `${p.c.name} earned the title "${f.title}".` }, p); p.dirty = true; }
 }
-useCount(count); useTalkCount(count); useNineCount(count); useReactCount(count); useSignCount(count); useOddCount(count); useFellowCount(count); useMaps(MAPS); useGardenCount(count); useRocketCount(count); useHatCount(count); useSailCount(count);
+function growPet(p, pet, n) { if (!pet || pet.b >= BOND_CAP) return; pet.x += n; if (pet.x < bondNeed(pet.b)) return; pet.x = 0; pet.b++; count(p, 'bond', pet.b, true); p.note(`${pet.n} trusts you more. Bond ${pet.b}.`, 'good'); p.recompute(true); p.dirty = true; p.z.near(p, { t: 'fx', k: 'love', i: p.id, b: 0, x: p.x, y: p.y }); }
+useCount(count); useTalkCount(count); useNineCount(count); useRumpCount(count, (p, pet, n) => { growPet(p, pet, n); sendExt(p); }); useReactCount(count); useSignCount(count); useOddCount(count); useFellowCount(count); useMaps(MAPS); useGardenCount(count); useRocketCount(count); useHatCount(count); useSailCount(count);
 export function tallies(p) { const t = p.c.x2.tale || {}, ids = TALE_IDS.filter((k) => t[k]); count(p, 'tales', ids.length, true); count(p, 'endings', ids.reduce((n, k) => n + TALES[k].ends.filter((e) => t[k][e[0]]).length, 0), true); count(p, 'wholeTales', ids.filter((k) => TALES[k].ends.every((e) => t[k][e[0]])).length, true); }
 export function census(p) { // counters that follow from the rest of the save
   const c = p.c, x = c.x2; count(p, 'maps', c.visited.filter((k) => !MAPS[k]?.craft).length, true); count(p, 'quests', c.done.length, true); count(p, 'tier', c.tier, true); count(p, 'level', c.level, true); count(p, 'pets', x.pets.length, true); count(p, 'kinds', Object.keys(x.kb).length, true); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); tallies(p);
@@ -70,14 +71,14 @@ export function bossMove(w, m, t, now) {
 }
 
 // ---- hooks
-export function onJoin(w, p) { cleanHome(p.c.x2); cleanVillage(p.c.x2); cleanGarden(p.c.x2); cleanRockets(p.c.x2); cleanEnvelopes(p.c.x2); cleanHat(p.c.x2); cleanTalk(p.c); cleanShip(p.c.x2); if (p.c.x2.gar) tellGarden(p); if (p.c.x2.rk) tellRockets(p); if (p.c.x2.want) tellWanted(p); if (p.c.x2.hat) tellHat(p); tellTalk(p); if (p.c.x2.ship) tellShip(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
+export function onJoin(w, p) { cleanHome(p.c.x2); cleanVillage(p.c.x2); cleanGarden(p.c.x2); cleanRockets(p.c.x2); cleanEnvelopes(p.c.x2); cleanHat(p.c.x2); cleanTalk(p.c); cleanRump(p.c); cleanShip(p.c.x2); if (p.c.x2.gar) tellGarden(p); if (p.c.x2.rk) tellRockets(p); if (p.c.x2.want) tellWanted(p); if (p.c.x2.hat) tellHat(p); tellTalk(p); if (p.c.x2.ship) tellShip(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
 export function onKill(w, m, shares, owner) {
   if (m.wanted) wantedKill(w, m, shares); else if (m.hoard) hoardKill(w, m); else for (const [p] of shares) if (!m.M.hid) chartDrop(p, m);
   for (const [p] of shares) if (!m.M.hid) {
     fellowKill(p, m); talkKill(p, m);
     const x = p.c.x2; x.kb[m.mob] = (x.kb[m.mob] || 0) + 1; count(p, 'kills'); if (x.kb[m.mob] === 1) { count(p, 'kinds', Object.keys(x.kb).length, true); p.dirty = true; } if (m.elite) count(p, 'elites'); if (m.boss) { count(p, 'bosses'); count(p, 'bossKinds', Object.keys(x.kb).filter((k) => MOBS[k]?.boss).length, true); }
     x.con.forEach((c, i) => { if (c.on && c.mob === m.mob && c.p < c.n) { c.p++; p.send({ t: 'con', i, p: c.p }); if (c.p === c.n) p.note('Contract fulfilled. Report to the harbormaster or Captain Rook.', 'good'); } });
-    const pet = x.pets[x.pet]; if (pet && pet.b < BOND_CAP) { pet.x += m.boss ? 25 : m.elite ? 6 : 1; if (pet.x >= bondNeed(pet.b)) { pet.x = 0; pet.b++; count(p, 'bond', pet.b, true); p.note(`${pet.n} trusts you more. Bond ${pet.b}.`, 'good'); p.recompute(true); p.dirty = true; p.z.near(p, { t: 'fx', k: 'love', i: p.id, b: 0, x: p.x, y: p.y }); } }
+    growPet(p, x.pets[x.pet], m.boss ? 25 : m.elite ? 6 : 1);
     if (p.guild) { const g = p.guild, q = g.m.find((r) => r.n === p.c.name), n = m.boss ? 40 : m.elite ? 5 : 1; if (q) q.c += n; g.xp += n; if (g.lv < 10 && g.xp >= guildNeed(g.lv)) { g.xp = 0; g.lv++; guildAll(w, g, `The guild reached level ${g.lv}!`); for (const r of guildOnline(w, g)) r.recompute(true); } w.metaDirty = true; }
   }
   overKill(w, m, shares); if (m.rift && w.rift) w.rift.alive.delete(m); if (m.spire) m.spire.alive.delete(m);

@@ -107,7 +107,7 @@ export const MAPS = {
     portals: [{ x: 13, y: 48, to: 'vael' }], nodes: { ore_c: 6, herb_a: 6, ore_d: 3, herb_c: 3 }, decals: [['f_feather', 4], ['f_stones', 2], ['f_rope', 0.7], ['f_leaves', 1]],
     npcs: [{ id: 'kitemaker', name: 'Kitemaker Suri Fell', sprite: 'kitemaker', x: 24, y: 51, d: 1, role: 'shop', shop: 'kitemaker' }, { id: 'aeronaut', name: 'Captain Obed Larkin', sprite: 'aeronaut', x: 19, y: 43, d: 1, role: 'quest' }, { id: 'kestrel_isles', name: 'Kestrel Unit K-31', sprite: 'robot', x: 27, y: 43, d: 2, role: 'operator' }],
     mobs: { kiteling: 13, stormgoat: 12, bellowbird: 11, balloonsquid: 11, weathercock: 10, draganchor: 9, thunderdrum: 10, skycorsair: 12, skygunner: 11 } },
-  vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8', fix: [['ex_sign', 47.5, 32.5], ['ex_clock', 50.5, 34.5], ['ex_go', 46.5, 34.5], ['ex_case0', 49.5, 34.5], ['ex_seat', 45.5, 36.5]],
+  vael: { name: 'Skyharbor Vael', kind: 'town', size: 64, seed: 211, base: 'azure', safe: true, spawn: [32, 36], ambient: [1.0, 0.98, 1.02], music: 'vael', air: 'petals', sea: 'clouds', rays: '#fff0d8', fix: [['rp_ring', 27.8, 40.3], ['ex_sign', 47.5, 32.5], ['ex_clock', 50.5, 34.5], ['ex_go', 46.5, 34.5], ['ex_case0', 49.5, 34.5], ['ex_seat', 45.5, 36.5]],
     portals: [{ x: 53, y: 32, to: 'dunes' }, { x: 32, y: 10, to: 'reliquary' }, { x: 11, y: 32, to: 'dome' }, { x: 30, y: 54, to: 'warrens' }, { x: 49, y: 13, to: 'yule' }, { x: 15, y: 13, to: 'isles' }, { x: 51, y: 41, to: 'derby' }],
     npcs: [
       { id: 'harbormaster', name: 'Harbormaster Isolde Crane', sprite: 'harbormaster', x: 35, y: 29, d: 1, role: 'quest' },
@@ -118,6 +118,7 @@ export const MAPS = {
       { id: 'trader', name: 'Skytrader Odo', sprite: 'nomad', x: 42, y: 40, d: 3, role: 'shop', shop: 'vael' },
       { id: 'railguard', name: 'Guard Philippa', sprite: 'railguard', x: 48, y: 35, d: 1, role: 'train' },
       { id: 'beastkeeper', name: 'Beastkeeper Junia', sprite: 'beastkeeper', x: 21, y: 40, d: 1, role: 'shop', shop: 'pets' },
+      { id: 'rumpus', name: 'Dame Philomena Ruck', sprite: 'rp_dame', x: 30, y: 41, d: 3, role: 'rumpus' },
     ] },
   spire_a: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 301, base: 'marble', patch: ['brickf'], wall: 'pillar', ring: 'brazier', sea: 'clouds', ambient: [0.92, 0.88, 0.96], music: 'spire', air: 'motes', portals: [], npcs: [] },
   spire_b: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 302, base: 'voidtile', patch: ['voidf'], wall: 'pillar_v', ring: 'brazier_v', sea: 'void', ambient: [0.56, 0.48, 0.74], music: 'spire', air: 'void', portals: [], npcs: [] },

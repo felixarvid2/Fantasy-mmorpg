@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { World, newChar } from '../shared/world.js';
 import { TALES, TALE_IDS, STORY_IDS, PANE_IDS, ISLE_IDS } from '../shared/tales/index.js';
 import { QUESTS } from '../shared/quests.js';
-import { MAPS, buildMap, walkable } from '../shared/maps.js';
+import { MAPS, TERRAIN, LIQUIDS, LIQ0, buildMap, walkable } from '../shared/maps.js';
 import { ITEMS } from '../shared/items.js';
 import { FOLK_IDS } from '../shared/tales/island.js';
 
@@ -38,3 +38,6 @@ const { PLAY_IDS, JOBS } = await import('../shared/tales/jobs.js'), jobs = Objec
 PLAY_IDS.forEach((k, i) => { if (process.env.TALE && !process.env.TALE.split(',').includes(k)) return; test(`odd job: ${k}`, () => { for (let j = 0; j < 3; j++) { const r = playOnce(jobs[(i * 2 + j * 7) % jobs.length], 31 + j * 977, 1, k); if (process.env.SAY) console.log(k, Math.round(r.t), 's, fails', r.fails); } }); });
 const only = process.env.TALE, part = +(process.env.PART || 0), parts = +(process.env.PARTS || 1);
 [...TALE_IDS, ...STORY_IDS, ...PANE_IDS, ...ISLE_IDS, 'pane13'].forEach((id, i) => { if (only ? !only.split(',').includes(id) : i % parts !== part) return; test(`tale: ${TALES[id].name}`, () => { const seen = {}, want = TALES[id].ends.length; let n = 0, tot = 0; for (; n < 200 && Object.keys(seen).length < want; n++) { const r = playOnce(id, 7 + n * 977); seen[r.end] = (seen[r.end] || 0) + 1; tot += r.t; } if (TALES[id].story) for (let i = 1; i < 4; i++) playOnce(id, 7 + i * 977); if (process.env.SAY) console.log(id, JSON.stringify(seen), 'runs', n, 'mean s', Math.round(tot / n)); assert.equal(Object.keys(seen).length, want, `endings reached: ${Object.keys(seen)}`); }); });
+test('the ground of every place has been painted', () => {
+  const bad = []; for (const k in MAPS) for (const t of new Set(buildMap(k).g)) if (!(t < LIQ0 ? TERRAIN[t] : LIQUIDS[t - LIQ0])) bad.push(`${k} ${t}`); assert.deepEqual(bad, []);
+});

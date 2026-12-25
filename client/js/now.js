@@ -7,7 +7,6 @@ import { TALES } from '../shared/tales/index.js';
 import { ITEMS } from '../shared/items.js';
 import { HATS, need as hatNeed } from '../shared/hatter.js';
 import { TALKERS, TALK_AT, need as talkNeed } from '../shared/talker.js';
-import { npcAt } from '../shared/way.js';
 import { sfx } from './audio.js';
 import { icon } from './assets.js';
 import { beastMug, bust, heroMug } from './faces.js';
@@ -26,7 +25,7 @@ export const nowUi = ({ h, btn, store }) => ({
   nowFace(f, t) { const g = this.g, y = g.my; if (f.mob && MOBS[f.mob]) return beastMug(f.mob, MOBS[f.mob].boss ? 0.8 : 1.6); if (f.npc) return bust(f.npc, t); if (f.talk) return bust(`tk_${f.talk}`, t); if (f.me && y) return heroMug(y); return h('span', { class: 'nowic' }, icon(f.icon || 'chart:amber')); },
   nowGo(q) {
     const g = this.g, o = q.go; this.close('now', true); sfx('good'); if (o.q) { if (!(g.way && g.way.q === o.q)) this.showWay(o.q); } else if (o.map) { if (o.map === g.mapId) this.toast(`You are standing in it: ${MAPS[o.map].name}.`, 'good'); else this.showPlace(o.map); }
-    else if (o.npc) { const w = npcAt(o.npc, g.mapId); if (!w) return this.toast('Nobody can say for certain where that is.', 'info'); g.setWay(w); this.toast(w.to === g.mapId ? `Follow the arrow to ${w.n}.` : `Follow the arrow. ${w.n} is in ${MAPS[w.to].name}.`, 'good'); }
+    else if (o.npc) this.showNpc(o.npc);
     else if (o.win) this.open(o.win[0], o.win[1]); else if (o.call) this[o.call](); else if (o.over) this.openOver(o.over); else if (o.send) this.send(o.send); else if (o.visit) { this.socTab = 'visit'; this.open('party', 'Party and guild'); }
     else if (o.near) { const e = g.hap || g.rift || g.late; if (e && e.x) g.setWay({ to: e.map || g.mapId, x: e.x, y: e.y, n: e.n || 'the spot' }); }
   },

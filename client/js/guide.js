@@ -21,6 +21,7 @@ export const guideUi = ({ h, btn, store }) => ({
     if (!w) { this.toast('Nobody can say for certain where that is.', 'info'); return; } if (!route(g.mapId, w.to)) { this.toast(`No road leads to ${MAPS[w.to].name} from here.`, 'info'); return; }
     if (w.to === g.mapId && w.x == null) { this.toast(`${w.n}: right here, in ${MAPS[g.mapId].name}.`, 'good'); return; } g.setWay({ ...w, q: id, st: this.qstate(id) }); sfx('good'); this.toast(w.to === g.mapId ? `Follow the arrow to ${w.n}.` : `Follow the arrow. ${w.n} is in ${MAPS[w.to].name}.`, 'good');
   },
+  showNpc(id) { const g = this.g, w = npcAt(id, g.mapId); if (!w) return this.toast('Nobody can say for certain where that is.', 'info'); g.setWay(w); sfx('good'); this.toast(w.to === g.mapId ? `Follow the arrow to ${w.n}.` : `Follow the arrow. ${w.n} is in ${MAPS[w.to].name}.`, 'good'); },
   showPlace(k) { const g = this.g; if (!route(g.mapId, k)) { this.toast(`No road leads to ${MAPS[k].name} from here.`, 'info'); return; } g.setWay({ to: k, n: MAPS[k].name }); sfx('good'); this.toast(`Follow the arrow to ${MAPS[k].name}.`, 'good'); this.close('world', true); },
   wayBtn(id) { const on = this.g.way && this.g.way.q === id; return btn(on ? 'Stop showing' : 'Show me the way', () => { this.showWay(id); this.refresh('quests'); }, `sm${on ? ' pri' : ''}`); },
   // The first steps. Nothing is stored except that somebody closed the card: where you are is read from the hero.
