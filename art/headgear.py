@@ -529,6 +529,29 @@ def hat(m, n):
         for s in (-1, 1):
             m.torus((-0.385, 0.385, 0.105 * s), 0.085, 0.032, "gold", axis=(0.84, -0.54, 0))
         m.ellipsoid((-0.37, 0.37, 0), (0.04, 0.04, 0.05), "gold")
+    elif n == "bedding":                                                     # everything that came up, and all of it at once
+        m.torus((-0.03, 0.13, 0), 0.255, 0.034, "moss")
+        for i in range(11):
+            t = i * math.tau / 11
+            c = np.array([-0.03 + 0.262 * math.cos(t), 0.165 + 0.02 * (i % 2), 0.262 * math.sin(t)])
+            col = ("rose", "gold", "cyan", "white", "violet")[i % 5]
+            for q in range(5):
+                a = q * math.tau / 5
+                m.sphere(c + np.array([-math.sin(t) * math.cos(a) * 0.042, math.sin(a) * 0.042, math.cos(t) * math.cos(a) * 0.042]), 0.033, col)
+            m.sphere(c + np.array([0.034 * math.cos(t), 0, 0.034 * math.sin(t)]), 0.026, "gold" if col != "gold" else "white")
+        for x, z, h, col in ((-0.1, 0.05, 0.42, "gold"), (-0.02, -0.1, 0.36, "rose")):
+            m.capsule((x, 0.16, z), (x, h, z), 0.014, None, "moss")
+            m.sphere((x, h + 0.02, z), 0.05, col)
+    elif n == "skyrocket":                                                   # do not nod
+        m.torus((-0.03, 0.12, 0), 0.262, 0.024, "wood")
+        m.capsule((-0.05, 0.16, 0), (-0.05, 0.3, 0), 0.016, None, "wood")
+        m.cyl((-0.05, 0.26, 0), (-0.05, 0.5, 0), 0.085, "rose")
+        m.cyl((-0.05, 0.34, 0), (-0.05, 0.385, 0), 0.09, "white")
+        m.cyl((-0.05, 0.5, 0), (-0.05, 0.66, 0), 0.115, "navy", r2=0.008)
+        for s in (-1, 1):
+            m.capsule((-0.05, 0.3, 0.07 * s), (-0.09, 0.24, 0.15 * s), 0.02, 0.012, "gold")
+        curve(m, [(-0.05, 0.26, 0.0), (-0.2, 0.22, 0.05), (-0.3, 0.3, 0.02)], 0.014, 0.011, "wood")
+        m.sphere((-0.3, 0.31, 0.02), 0.034, "gold")
     elif n == "moonmoth":                                                    # combs for listening to the moon with
         for z in (-1, 1):
             a, b, c = np.array([0.06, 0.2, 0.08 * z]), np.array([0.11, 0.38, 0.16 * z]), np.array([0.0, 0.52, 0.27 * z])
@@ -543,7 +566,7 @@ def hat(m, n):
         m.sphere((0.13, 0.215, 0), 0.034, "cyan")
 
 
-NAMES = "carrier delver windup nettle0 nettle1 curd pail broody mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "bedding skyrocket carrier delver windup nettle0 nettle1 curd pail broody mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)

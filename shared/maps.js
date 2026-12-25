@@ -30,13 +30,14 @@ export const MAPS = {
   haven: {
     name: 'Hollowstar Haven', kind: 'town', size: 58, seed: 7, base: 'meadow', safe: true, spawn: [30, 35], ambient: [0.92, 0.94, 1.0], music: 'town', air: 'motes',
     portals: [{ x: 50, y: 32, to: 'meadow' }, { x: 9, y: 34, to: 'crucible' }, { x: 20, y: 18, to: 'hall8' }],
-    fix: [['vi_office', 44.5, 43.5]],
+    fix: [['vi_office', 44.5, 43.5], ['rk_cart', 40.5, 29.5], ['rk_tube', 36.5, 29.5]],
     npcs: [
       { id: 'vl_penny', name: 'Clementine Halfpenny, Registrar', sprite: 'vl_penny', x: 43, y: 45, d: 1, role: 'registrar', late: 1 },
       { id: 'magda', name: 'Old Magda, Commentator', sprite: 'cw_magda', x: 31, y: 41, d: 1, late: 1 },
       { id: 'odile', name: 'Odile Underhay, Surveyor of Holes', sprite: 'va_odile', x: 21, y: 43, d: 1, late: 1 },
       { id: 'gull', name: 'Gull, Rope-Holder', sprite: 'va_gull', x: 23, y: 44, d: 5, late: 1 },
       { id: 'ambrose', name: 'Ambrose Holloway, Night Carrier', sprite: 'xm_ambrose', x: 37, y: 36, d: 1, late: 1 },
+      { id: 'fuse', name: 'Fuse Wetherby, Maker of Rockets', sprite: 'rk_fuse', x: 38, y: 30, d: 1, role: 'rockets', late: 1 },
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
       { id: 'oracle', name: 'Oracle Unit Seren', sprite: 'oracle', x: 26, y: 24, d: 2, role: 'evolve' },

@@ -201,6 +201,27 @@ ${table(['Mount', 'Level', 'Where from'], mounts)}`,
 </ul>`,
   },
   {
+    id: 'island', title: 'The island, the garden and the rockets', lead: 'Twelve neighbours, ninety-six flowers, and what happens when one sets fire to them.',
+    body: ({ d, table, n }) => `
+<h2>An island that is not on the map</h2>
+<p>Clementine Halfpenny, by the south road in Haven, takes you across from level ${d.ISLAND.lv}. Nobody lives there yet. Give it a name, and wait for the letters: there are twelve people who would like to move in, and each of them wants something from the place and something from the neighbours. A roof is one heart, the right place is one, and a good neighbour is one. The wrong neighbour costs you one. A house takes good timber, which turns up nearly everywhere, and credits. The more they like it, the better the things that they put on the long table in the morning.</p>
+<h2>The garden</h2>
+<p>Wilbur Loam has got a spade and a shed in the south of the island. You begin with eight beds. When four people have moved in there are twelve, and with eight of them there are sixteen.</p>
+<ul>
+<li>Put a seed in a bed and water it. Water lasts for ${d.GARDEN.WET} minutes. Dry flowers grow half as fast, but nothing ever dies, and they go on growing while you are away.</li>
+<li>Pick what is in bloom. You get two flowers and often a seed, and the plant begins again.</li>
+<li><b>If the bed next to it is in bloom as well</b>, you get a seed that is something of both. Leave one standing, and pick the other.</li>
+<li>Colours mix like paint: red and yellow make orange. When red, yellow and blue meet in one flower, for example orange next to blue, there is a chance of a night sky with stars in it.</li>
+<li>Every morning there are three notes on the shed door. Those who wrote them pay better than anybody in Haven, and there is always a seed that you have not seen before.</li>
+</ul>
+${table(['Flower', 'Minutes in wet earth', 'Where from'], d.GARDEN.SPECIES.map((q, k) => [q.n, q.min, k < 6 ? `The drawer in the shed, ${d.GARDEN.seedPrice(k * 8)} credits` : 'Two others, side by side. The book in the shed has a hint']))}
+<details><summary>I give up. Which two?</summary><p>${d.GARDEN.SPECIES.filter((q) => q.by).map((q) => `${q.n}: ${d.GARDEN.SPECIES[q.by[0]].n} and ${d.GARDEN.SPECIES[q.by[1]].n}`).join('. ')}.</p></details>
+<h2>Rockets</h2>
+<p>Every one of the ${d.GARDEN.FLOWERS} flowers is a firework: the kind is the shape, and the colour is the colour. Fuse Wetherby stands by the square in Haven and lets everybody use the six simple kinds in white, red, yellow and blue. All the others go up as soon as they have bloomed in your own garden.</p>
+<p>A show has got ${d.ROCKETS.STEPS} moments and ${d.ROCKETS.LANES} tubes, and costs ${d.ROCKETS.ROCKET} credits for each rocket. Have a look at it on the sheet first, keep up to three in the book, and light it in any town, out in the fields, or at home on the island. Tick the box, and your name stands in the sky at the end.</p>
+<p><b>On New Year's Eve and New Year's Day</b> there is a show over the square in Haven every ten minutes. It is quiet for the last ten minutes of the year, and then somebody starts to count.</p>`,
+  },
+  {
     id: 'overmorrow', title: 'After level 80', lead: 'Lastlight, the star map, and everything that there is to do when there is nothing left to do.',
     body: ({ d, ov, uq, area, table, stars, link }) => `
 <h2>Where it begins</h2>

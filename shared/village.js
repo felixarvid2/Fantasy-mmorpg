@@ -2,6 +2,7 @@
 // In the save: x2.vil = { n: which name, h: { who: which piece of ground }, in: { who: 1 once they have really moved in }, d: the day the table was last cleared }
 import { buildMap, walkable, findPath } from './maps.js';
 import { TALES } from './tales/index.js';
+import { gardenAdd, tickGarden } from './garden.js';
 import { FOLK, FOLK_IDS, PLOTS, NAMES, SQUARE, MID, islandMap, hearts, settled, yard } from './tales/island.js';
 
 export { FOLK, FOLK_IDS, PLOTS, NAMES, TRAITS, RINGS, hearts, settled, islandMap, crowd } from './tales/island.js';
@@ -35,6 +36,7 @@ function furnish(z) { // everything that is not part of the ground
   for (const q of z.m.npcs) z.add({ id: z.w.nextId(), k: 'n', npc: q, x: q.x + 0.5, y: q.y + 0.5, d: q.d });
   thing(z, 'vi_board', -4.4, 3.4, 'Read', (q) => q.send({ t: 'vil', open: 1 }), { label: 'the notice board' }); if (n > 3) thing(z, 'vi_table', 1.4, 5.6, 'Sit down and eat', (q) => supper(q), { label: 'the long table' }); if (tableFull(p.c)) z.gift = thing(z, 'vi_parcel', n > 3 ? -0.8 : 1.6, n > 3 ? 5.3 : 4.4, 'See what they have left', (q) => clearTable(q), { label: 'something from everybody', glow: 'gold' });
   if (v.in && v.in.dollop) { const [a, b] = PLOTS[v.h.dollop]; z.add({ id: z.w.nextId(), k: 'n', actor: 1, vi: 1, st: {}, hp: 1, hpMax: 1, mob: 'vl_dollop', name: 'Mrs. Dollop', x: SQUARE[0] + a + 2.4, y: SQUARE[1] + b + 1, d: 1, speed: 1, use: 'Talk', on: (q) => q.send({ t: 'vil', who: 'dollop' }) }); }
+  gardenAdd(z, SQUARE, () => z.w.nextId());
   z.goat = z.add({ id: z.w.nextId(), k: 'n', actor: 1, vi: 1, st: {}, hp: 1, hpMax: 1, mob: 'vl_goat', name: 'The Mayor', x: SQUARE[0] + 2, y: SQUARE[1] - 2, d: 1, speed: 1.5, use: 'Talk', on: (q) => { z.w.halt(z.goat); q.send({ t: 'vil', say: pick(MAYOR), i: z.goat.id }); } });
 }
 const redo = (p) => { const z = p.z; furnish(z); for (const q of [...z.players]) q.enter(z, ...z.freeSpot(q.x, q.y, 1.5)); };
@@ -44,7 +46,7 @@ export function goVillage(p, at) { const z = place(p.w, p); if (!p.z.inst) p.hom
 const goBack = (p) => { const b = p.homeBack || { map: 'haven', x: 30.5, y: 36.5 }; p.enter(b.map, b.x, b.y); };
 export function tickVillages(w) { // once a second
   for (const id in w.zones) if (id.startsWith('vil#')) { const z = w.zones[id]; for (const q of [...z.players]) if (q.x > MID[0] + 23.4 && !q.dead) goBack(q); if (!z.players.size) { w.dropInstance(z); continue; } if (w.players.get(z.vil.c.name.toLowerCase()) !== z.vil) { for (const q of [...z.players]) goBack(q); continue; }
-    const g = z.goat; if (g.path) w.step(g, 1); else if (Math.random() < 0.14) { const a = SQUARE[0] + (Math.random() - 0.5) * 14, b = SQUARE[1] + (Math.random() - 0.5) * 12; if (walkable(z.m, a, b)) w.walk(g, findPath(z.m, g.x, g.y, a, b, 900)); } }
+    tickGarden(z); const g = z.goat; if (g.path) w.step(g, 1); else if (Math.random() < 0.14) { const a = SQUARE[0] + (Math.random() - 0.5) * 14, b = SQUARE[1] + (Math.random() - 0.5) * 12; if (walkable(z.m, a, b)) w.walk(g, findPath(z.m, g.x, g.y, a, b, 900)); } }
 }
 function clearTable(p) {
   const v = state(p), c = p.c; if (p.z.vil !== p || !tableFull(c)) return; v.d = today(); const L = []; for (const k of settled(v)) { const [id, n, m] = GIFTS[k](c.level, Math.max(1, hearts(v, k).n)); if (!n) continue; if (p.give({ id, n })) { p.send({ t: 'got', it: id, n }); L.push([k, id, n, m]); } } p.bag(); tally(p, 'morning'); if (p.z.gift) { const e = p.z.gift; p.z.gift = null; p.z.m.block[(e.y | 0) * p.z.m.n + (e.x | 0)] = 0; p.z.remove(e); } tellVillage(p, { gifts: L });

@@ -12,6 +12,12 @@ function tone(f0, f1, dur, type = 'square', g = 0.2, at = 0, bus = sfxBus) { con
 function hiss(f0, f1, dur, g = 0.2, at = 0, q = 1, type = 'bandpass') { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(b); b.connect(a); a.connect(sfxBus); s.start(t, Math.random() * 0.5, dur + 0.05); }
 const seq = (n, d, type, g, step = 0.07) => n.forEach((m, i) => tone(mtof(m), mtof(m), d, type, g, i * step));
 const S = {
+  rkUp: () => { const f = rnd(700, 1100); tone(f, f * 2.4, 0.75, 'sine', 0.035); hiss(1800, 4200, 0.7, 0.05); },
+  rkWee: () => { for (let i = 0; i < 4; i++) { const f = rnd(1400, 2200); tone(f, f * rnd(0.7, 1.7), 0.5, 'triangle', 0.03, i * 0.16); } },
+  rkBoom: () => { const g = rnd(0.24, 0.38), far = rnd(0.05, 0.16); hiss(620, 70, 0.75, g, far, 0.5, 'lowpass'); tone(rnd(80, 110), 34, 0.42, 'sine', 0.24, far); hiss(3200, 900, 0.55, 0.035, far + 0.12); },
+  rkCrack: () => { for (let i = 0; i < 16; i++) hiss(rnd(2600, 6200), 1800, 0.03, rnd(0.05, 0.14), rnd(0, 0.75), 1.5); },
+  rkTick: () => { tone(880, 860, 0.12, 'triangle', 0.16); tone(1760, 1740, 0.08, 'sine', 0.06); },
+  dig: () => { hiss(520, 180, 0.13, 0.32, 0, 0.8); hiss(1300, 420, 0.16, 0.16, 0.12); tone(150, 80, 0.09, 'sine', 0.12); },
   chalk: () => { hiss(2600, 3600, 0.1, 0.12); hiss(3000, 2200, 0.12, 0.1, 0.14); },
   swap: () => { tone(420, 840, 0.09, 'triangle', 0.12); tone(840, 420, 0.09, 'triangle', 0.1, 0.07); },
   blip: () => tone(520 + Math.random() * 120, 480, 0.03, 'square', 0.025), door: () => { tone(120, 70, 0.25, 'square', 0.1); hiss(300, 900, 0.3, 0.12); }, lever: () => { tone(300, 160, 0.06, 'square', 0.12); tone(140, 90, 0.12, 'square', 0.14, 0.07); }, bell1: () => { tone(880, 870, 1.6, 'sine', 0.16); tone(1760, 1750, 0.8, 'sine', 0.06); tone(2640, 2600, 0.5, 'sine', 0.03); }, tick: () => tone(1400, 1300, 0.02, 'square', 0.05), alarm: () => { for (let i = 0; i < 3; i++) { tone(880, 880, 0.12, 'square', 0.1, i * 0.3); tone(660, 660, 0.12, 'square', 0.1, i * 0.3 + 0.15); } }, whoosh: () => hiss(300, 2400, 0.7, 0.25), n0: () => tone(523, 520, 0.4, 'triangle', 0.2), n1: () => tone(659, 655, 0.4, 'triangle', 0.2), n2: () => tone(784, 780, 0.4, 'triangle', 0.2), n3: () => tone(988, 984, 0.4, 'triangle', 0.2),

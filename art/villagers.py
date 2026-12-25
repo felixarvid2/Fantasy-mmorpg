@@ -30,6 +30,9 @@ NEW = {
     "va_gull": one((235, (0.36, 0.8), 0.1), (62, (0.5, 0.94), 0.13), STRAW, sex="m", hat="beanie", outfit="tunic", back="scarf"),
     # and one who works a single night in the year
     "xm_ambrose": one((262, (0.22, 0.56), 0.1), (62, (0.5, 0.94), 0.15), SNOW, sex="m", hat="cap", outfit="coat", back="lanterns", glow=80),
+    # and two who wait for things to come up
+    "rk_fuse": one((28, (0.34, 0.76), 0.16), (255, (0.4, 0.86), 0.13), (12, (0.26, 0.66), 0.19), hat="goggles", outfit="coat", fhair="twin", back="scarf", glow=70),
+    "gd_loam": one((140, (0.3, 0.7), 0.1), (75, (0.5, 0.92), 0.12), SNOW, sex="m", hat="strawhat", outfit="tunic", back="scarf"),
 }
 M.NPCS.update(NEW)
 

@@ -39,7 +39,7 @@ export function hearts(v, id) {
 const land = (a, b) => { const x = (a + 2) / 22.4, y = b / 20.6, t = Math.atan2(y, x), r = Math.hypot(x, y); return r / (1 + 0.05 * Math.sin(3 * t + 0.6) + 0.035 * Math.sin(7 * t + 1)); };
 const near = (v, w, r = 0.95) => Math.abs(v - w) < r;
 const road = (a, b) => Math.hypot(a, b) < 5.6 || (near(a, -12) && b > -13 && b < 14) || (near(a, -2) && b > -16 && b < 17) || (near(a, 13.5) && b > -12 && b < 13) || (near(b, 0) && a > -12 && a < 20) || (near(b, -10.5) && a > -12 && a < -2) || (near(b, 10.5) && a > -12 && a < -2) || (near(b, 7.5) && a > -2 && a < 13.5) || (near(b, -6.5) && a > -2 && a < 13.5);
-const claimed = (a, b) => PLOTS.some(([x, y]) => a > x - 3 && a < x + 7 && b > y - 3.6 && b < y + 3.6), PINE = (a, b) => a < -9 && b < -5, more = [];
+const BEDS = (a, b) => a > -1 && a < 8 && b > 8 && b < 15, claimed = (a, b) => BEDS(a, b) || PLOTS.some(([x, y]) => a > x - 3 && a < x + 7 && b > y - 3.6 && b < y + 3.6), PINE = (a, b) => a < -9 && b < -5, more = [];
 for (let b = -HH; b <= HH; b++) for (let a = -HW; a <= HW; a++) { const r = land(a, b); if (r > 0.9 || road(a, b) || claimed(a, b) || Math.hypot(a, b) < 7 || (a > 15 && Math.abs(b) < 5)) continue; const h = hash(a, b, 1); if (h < 0.16 && !more.some(([, x, y]) => Math.abs(x - a) + Math.abs(y - b) < 2)) more.push([PINE(a, b) ? (h < 0.1 ? 'pine_a' : 'tree_b') : a < -14 && b < 3 ? (h < 0.1 ? 'blossom_a' : 'blossom_b') : b > 9 ? (h < 0.08 ? 'rock_s' : 'bush_a') : h < 0.06 ? 'tree_a' : h < 0.11 ? 'tree_c' : 'bush_b', a, b]); }
 plan('village', {
   name: 'An Island With No Name', base: 'meadow', patch: 'path', sea: 'water', safe: true, music: 'island', ambient: [1.02, 1, 0.98], spawn: [MID[0] + 18, MID[1]],
@@ -48,7 +48,7 @@ plan('village', {
 });
 // ---- what has been put on it since. [picture, x, y, how far it reaches, may one walk through it]
 export function dressing(v) {
-  const n = settled(v).length, h = (v && v.h) || {}, L = [['vi_stone', 3.2, -3.2, 0], ['vi_office', 18, -3.2, 0], ['crate', 19.4, 2.6, 0], ['barrel', 18.4, 3.4, 0], ['vi_jetty', 23.4, 2.2, -1]], put = (k, ...q) => { if (n >= k) L.push(...q); };
+  const n = settled(v).length, h = (v && v.h) || {}, L = [['vi_stone', 3.2, -3.2, 0], ['vi_office', 18, -3.2, 0], ['crate', 19.4, 2.6, 0], ['barrel', 18.4, 3.4, 0], ['vi_jetty', 23.4, 2.2, -1], ['gd_shed', 6.4, 11.4, 0], ['gd_can', 5.4, 9.4, -1]], put = (k, ...q) => { if (n >= k) L.push(...q); };
   PLOTS.forEach(([a, b], i) => { const id = FOLK_IDS.find((k) => h[k] === i); L.push(id ? [FOLK[id].house, a, b, 1] : ['vi_plot', a, b, -1]); });
   L.push([n > 11 ? 'vi_goat' : 'vi_stand', 0, 0, 0], ['lamp_a', 15.4, -2, 0]);
   put(1, ['lamp_a', -3.6, -4, 0]); put(2, ['well', 4, 3.6, 0]); put(3, ['bench', -4.6, -1.2, 0], ['lamp_a', 4.6, -0.8 - 1.4, 0], ['lamp_a', -12.2, -7, 0]); put(5, ['vi_flags', -2.4, 5.2, 0], ['planter', 6.2, 2.2, 0]); put(6, ['lamp_a', -10.6, 3, 0], ['lamp_a', -0.6, 11, 0], ['lamp_a', 15.2, 7.6, 0]); put(7, ['stall_a', 4.6, -5.4, 0], ['planter_v', -5.6, 1.4, 0]); put(8, ['vi_flags2', 5.6, -3.2, 0], ['bench', -10.4, -10.2, 0]); put(9, ['stall_b', -4.2, -5.6, 0], ['lamp_a', -0.4, -12, 0], ['lamp_a', 15.2, -7, 0]); put(10, ['sl_boat', 20.4, 4.4, -1], ['planter', 1.6, -5.6, 0]); put(12, ['vi_flags', 3.4, 4.8, 0], ['vi_flags2', -3.6, -3, 0]);
@@ -58,7 +58,7 @@ export function dressing(v) {
 export function islandMap(base, v, bare) { // `bare`: nobody is standing outside their door, because there is a play on
   const block = new Uint8Array(base.block), L = dressing(v), n = base.n; for (const [, x, y, r] of L) if (r >= 0) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) block[((y | 0) + j) * n + (x | 0) + i] = 1;
   if (bare) return { ...base, def: { ...base.def, name: NAMES[v.n] }, block, npcs: [], props: [...base.props, ...L.map(([k, x, y, r]) => ({ k, x, y, ...(r > 0 ? { r } : {}) }))], own: 1 };
-  const npcs = [{ id: 'vl_penny', name: 'Clementine Halfpenny, Registrar', sprite: 'vl_penny', x: MID[0] + 17, y: MID[1] - 2, d: 1, role: 'registrar' }]; for (const k of settled(v)) { const F = FOLK[k], [a, b] = PLOTS[v.h[k]]; if (F.s) npcs.push({ id: `vl_${k}`, name: F.n1 || F.n, sprite: F.s, x: MID[0] + a + 2, y: MID[1] + b + 1, d: 1, role: 'villager', folk: k }); if (F.s2) npcs.push({ id: `vl_${k}2`, name: F.n2, sprite: F.s2, x: MID[0] + a + 2, y: MID[1] + b - 2, d: 1, role: 'villager', folk: k }); }
+  const npcs = [{ id: 'vl_penny', name: 'Clementine Halfpenny, Registrar', sprite: 'vl_penny', x: MID[0] + 17, y: MID[1] - 2, d: 1, role: 'registrar' }, { id: 'gd_loam', name: 'Wilbur Loam, Gardener', sprite: 'gd_loam', x: MID[0] + 6, y: MID[1] + 13, d: 1, role: 'gardener' }]; for (const k of settled(v)) { const F = FOLK[k], [a, b] = PLOTS[v.h[k]]; if (F.s) npcs.push({ id: `vl_${k}`, name: F.n1 || F.n, sprite: F.s, x: MID[0] + a + 2, y: MID[1] + b + 1, d: 1, role: 'villager', folk: k }); if (F.s2) npcs.push({ id: `vl_${k}2`, name: F.n2, sprite: F.s2, x: MID[0] + a + 2, y: MID[1] + b - 2, d: 1, role: 'villager', folk: k }); }
   for (const q of npcs) block[q.y * n + q.x] = 1; return { ...base, def: { ...base.def, name: NAMES[v.n] }, block, npcs, props: [...base.props, ...L.map(([k, x, y, r]) => ({ k, x, y, ...(r > 0 ? { r } : {}) }))], own: 1 };
 }
 // everybody here, each on the first piece of ground that suits: for the tests, and for the picture on the website
