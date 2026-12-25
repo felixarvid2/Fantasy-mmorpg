@@ -26,7 +26,7 @@ const voiceOf = (name, kind, sx, beast) => { const q = hash(name), k = beast && 
 // `look`: { s } somebody of the world, { l, tr, sx, h, dy } a hero, { b } a monster. `sheet` is what is shown when there is no portrait of it.
 export function mug(look, sheet, k = 1.9, ready = null) {
   const c = canvas(FACE_W, FACE_H), g = c.getContext('2d'), hero = look.l ? look : null, name = hero ? `${formId(look.l, look.tr)}:${look.sx}` : look.s || look.b; g.imageSmoothingEnabled = false; c.className = 'mugshot2'; let F = null, mood = 'calm', talk = 0, until = 0, next = performance.now() + 900 + Math.random() * 2500, was = '', gone = 0, plain = false, said = null;
-  faces(name, hero).then((f) => { F = f; plain = !f; if (f && ready) ready(c, f); }).catch(() => { plain = true; });
+  faces(name, hero).then((f) => { F = f; plain = !f; if (f && f.m) c.style.setProperty('--low', `${Math.min(0, 66 - f.m[1] - f.m[3])}px`); if (f && ready) ready(c, f); }).catch(() => { plain = true; });
   const show = () => {
     if (!c.isConnected) { if (++gone > 60) return; } else gone = 0; const now = performance.now();
     if (said && (F || plain) && c.isConnected) { const n = Math.floor((now - said.at) / 24); if (n >= said.t.length || now > said.at + said.ms) said = null; else if (n > said.n) { mumble(c.voice(), said.t.slice(said.n, n), said.t[n + 4] === '?'); said.n = n; } }
