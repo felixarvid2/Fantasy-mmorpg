@@ -23,7 +23,7 @@ import { onCount, overKill, tellOver } from './over.js';
 import { useMaps, useNineCount } from './nines.js';
 import { cleanHome, tickHomes, nearUse } from './home.js';
 import { cleanVillage, tickVillages, tableFull, wantsTimber } from './village.js';
-import { cleanGarden, tellGarden, useGardenCount } from './garden.js'; import { cleanRockets, tellRockets, tickRockets, laterRockets, useRocketCount } from './rockets.js';
+import { cleanEnvelopes } from './vault/envelope.js'; import { cleanGarden, tellGarden, useGardenCount } from './garden.js'; import { cleanRockets, tellRockets, tickRockets, laterRockets, useRocketCount } from './rockets.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const int = (v, lo, hi) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
@@ -70,7 +70,7 @@ export function bossMove(w, m, t, now) {
 }
 
 // ---- hooks
-export function onJoin(w, p) { cleanHome(p.c.x2); cleanVillage(p.c.x2); cleanGarden(p.c.x2); cleanRockets(p.c.x2); if (p.c.x2.gar) tellGarden(p); if (p.c.x2.rk) tellRockets(p); if (p.c.x2.want) tellWanted(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
+export function onJoin(w, p) { cleanHome(p.c.x2); cleanVillage(p.c.x2); cleanGarden(p.c.x2); cleanRockets(p.c.x2); cleanEnvelopes(p.c.x2); if (p.c.x2.gar) tellGarden(p); if (p.c.x2.rk) tellRockets(p); if (p.c.x2.want) tellWanted(p); if (p.c.x2.chart) p.send({ t: 'chart', c: p.c.x2.chart }); if (p.c.x2.home) p.send({ t: 'home', h: p.c.x2.home, at: '', mine: 0, open: [] }); p.guild = Object.values(w.meta.guilds).find((g) => g.m.some((q) => q.n === p.c.name)) || null; const x = p.c.x2; while (x.con.length < 3) x.con.push(makeContract(p.c.level)); if (p.guild) { const q = p.guild.m.find((m) => m.n === p.c.name); q.lv = p.c.level; q.l = p.c.line; } }
 export function onKill(w, m, shares, owner) {
   if (m.wanted) wantedKill(w, m, shares); else if (m.hoard) hoardKill(w, m); else for (const [p] of shares) if (!m.M.hid) chartDrop(p, m);
   for (const [p] of shares) if (!m.M.hid) {

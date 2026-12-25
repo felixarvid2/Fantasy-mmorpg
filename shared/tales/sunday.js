@@ -2,6 +2,7 @@
 import { Duo } from '../vault/sunday.js';
 import { HOUSE, BOOK, place } from '../vault/playroom.js';
 import { PAR, roomOf } from '../vault/book.js';
+import { playedPaper } from '../vault/envelope.js';
 const OD = 'va_odile', GU = 'va_gull', od = { name: 'Odile, on the rope telephone', sprite: OD }, gu = { name: 'Gull, who holds the rope', sprite: GU };
 function* talk(S, ...l) { for (let i = 0; i < l.length; i += 2) yield S.say(l[i], l[i + 1]); }
 export const sunOf = (c) => { const s = c.x2.sun && typeof c.x2.sun === 'object' ? c.x2.sun : (c.x2.sun = {}); if (!s.b || typeof s.b !== 'object') s.b = {}; return s; };
@@ -55,5 +56,13 @@ export const SUNDAY = {
       D.end(); S.epi = [two ? 'Together' : r.turns <= PAR[i] ? 'It Cannot Be Done Faster' : 'Done', two ? `Room ${i + 1}. There were two of you, and nobody counted.` : `Room ${i + 1}, in ${r.turns} turns. ${r.turns <= PAR[i] ? 'That is the fewest that there are.' : `It can be done in ${PAR[i]}.`}${was && r.turns < was ? ' Better than last time.' : ''}`]; S.ending = 'done';
     },
     ends: [['done', 'Done', 'He would have wanted to see how you did it.']],
+  },
+  envelope: { // a room that somebody has drawn: one's own, or one that came in a letter. Nobody is paid for these
+    npc: 'odile', job: true, strict: true, from: 'sunday', draw: true, name: 'The Back of an Envelope', lv: 15, map: 'envelope', at: [15.5, 14.5], coop: true, folk: 2, dim: true, amb: [0.8, 0.76, 0.72], air: 'motes', music: 'sunday', xp: 0, cr: 0, items: [], text: 'There are plenty of envelopes left. He never threw one away.', goal: 'Get them both onto the mats', done: 'He would have asked you to sit down, and show him how.',
+    *run(S) {
+      const D = new Duo(S), room = S.draw; D.voice = 'Odile'; S.fade(1, '', '', 10); const two = !!D.mate, r = yield* D.play(1000), T = `${r.turns} ${r.turns === 1 ? 'turn' : 'turns'}`, first = playedPaper(S.hero, room, two ? null : r.turns, (k) => S.tally(S.hero, k)); D.end();
+      S.epi = [room.n, two ? `Drawn by ${room.by}. There were two of you, and nobody counted.` : first === 'proof' ? `You have done it yourself, in ${T}. Now you may send it to somebody.` : `Drawn by ${room.by}. You did it in ${T}.${room.t == null || room.by === S.hero.c.name ? '' : r.turns < room.t ? ` It took them ${room.t}. You had better write and tell them.` : r.turns === room.t ? ' So did they.' : ` It took them ${room.t}.`}`]; S.ending = 'done';
+    },
+    ends: [['done', 'Done', 'He would have asked you to sit down, and show him how.']],
   },
 };

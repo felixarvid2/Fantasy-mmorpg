@@ -2,7 +2,7 @@
 // `yield S.say(captain, 'Quiet.')` holds until the line is read, `yield S.slay(wolves)` until they are down, and so on.
 import { lookOdd } from './odd.js'; import { openStray } from './vault/stray.js';
 import { opening, tuneFor } from './tales/tunes.js';
-import { trOf } from './classes.js';
+import { trOf } from './classes.js'; import { setOut } from './vault/envelope.js';
 import { MAPS, walkable, findPath, sight, pave } from './maps.js';
 import { MOBS } from './monsters.js';
 import { TALES, TALE_IDS } from './tales/index.js';
@@ -38,7 +38,7 @@ export class Stage {
   constructor(w, hero, id, o = null) { // `o` belongs to a play that is dealt anew every time: where it is set, how deep, how late
     this.opt = 0; if (TALES[id].deal) o = TALES[id].deal(hero, o || {}); this.o = o || {};
     this.w = w; this.id = id; this.T = o && o.map ? { ...TALES[id], ...o } : TALES[id]; this.hero = hero; this.name = hero.c.name; this.lv = Math.max(this.T.lv, Math.min(80, hero.c.level)); this.cp = 0; this.mem = {}; this.fails = 0; this.t0 = w.now;
-    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); if (this.T.strict) this.lv = hero.c.level; this.z.stage = this; if (this.T.vl && this.T.map === 'village') this.vil = structuredClone(hero.c.x2.vil || (this.T.vl.folk || this.T.vl.need || this.T.vl.n ? crowd(12) : { n: 0, h: {}, in: {} })); const base = this.vil ? islandMap(this.z.m, this.vil, true) : this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
+    this.z = w.addInstance(`tale#${w.nextId()}`, this.T.map, true); if (this.T.strict) this.lv = hero.c.level; this.z.stage = this; if (this.T.vl && this.T.map === 'village') this.vil = structuredClone(hero.c.x2.vil || (this.T.vl.folk || this.T.vl.need || this.T.vl.n ? crowd(12) : { n: 0, h: {}, in: {} })); const base = this.vil ? islandMap(this.z.m, this.vil, true) : this.T.draw ? setOut((this.draw = hero.paper).m) : this.z.m; this.z.m = { ...base, ...pave(base, this.T.clear), portals: [], npcs: [] }; this.base = this.z.m.block.slice();
   }
   // ---- opening and closing
   open(folk) {
@@ -51,7 +51,7 @@ export class Stage {
     if (this.hero.morph || this.hero.meek) this.morph(''); this.boost(1); for (const p of z.players) { p.lock = false; p.carry = ''; p.st = {}; if (p.dead) p.rise(1); p.hp = p.hpMax; p.sp = p.D.spMax; p.grace = 0; p.meHp(); this.w.warpTo(p, ...this.spot((this.cp && this.cpAt) || this.T.at)); }
     z.hold = false; this.gen = this.T.run(this); this.pull();
   }
-  look() { const T = this.T; return { hour: T.hour, name: T.name, music: opening(this.id, T.music), wx: T.wx, clear: T.clear, amb: T.amb, air: T.air, dim: T.dim, cp: this.cp, ...(this.vil ? { vil: this.vil } : {}) }; }
+  look() { const T = this.T; return { hour: T.hour, name: T.name, music: opening(this.id, T.music), wx: T.wx, clear: T.clear, amb: T.amb, air: T.air, dim: T.dim, cp: this.cp, ...(this.vil ? { vil: this.vil } : {}), ...(this.draw ? { own: this.draw.m } : {}) }; }
   close() { // everybody goes back to where they were
     if (this.closed) return; this.closed = true; const c = this.hero.c; if (this.T.once && c.quests[this.T.q]) { delete c.quests[this.T.q]; c.done.push(this.T.q); this.hero.me(); } this.gen = null; for (const p of [...this.z.players]) { p.lock = false; p.carry = ''; if (p.dead) p.rise(1); const b = p.stageBack || { map: 'haven', x: 30.5, y: 36.5 }; p.stageBack = null; if (b.vil && p.c.x2.vil) goVillage(p, b.vil); else p.enter(b.map, b.x, b.y); } this.w.dropInstance(this.z);
   }
@@ -183,7 +183,7 @@ function reward(p, S, E, lead) {
 // ---- how a tale begins
 export const taleOpen = (p, id) => { const T = has(TALES, id) ? TALES[id] : null; return !!T && (p.c.quests[T.q] || (T.pane && paneOpen(p, id)) || (T.vl && villageOpen(p, id)) || (T.train && p.c.level >= T.lv) || (T.from && Object.keys(p.c.x2.tale[T.from] || {}).length > 0) || (!T.job && !T.pane && !T.vl && Object.keys(p.c.x2.tale[id] || {}).length > 0)); };
 export function beginTale(p, id, opt = 0) {
-  const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id)) return; if (p.z.inst && !p.z.home && !p.z.vil) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); const sp = T.spot, here = sp && sp[0] === p.z.map && Math.hypot(sp[1] + 0.5 - p.x, sp[2] + 0.5 - p.y) < 3; if (!here && w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
+  const T = has(TALES, id) ? TALES[id] : null, w = p.w; if (!T || p.dead || p.lock || p.z.stage) return; if (!taleOpen(p, id) || (T.draw && !p.paper)) return; if (p.z.inst && !p.z.home && !p.z.vil) return p.note('Not from in here.', 'warn'); if (p.trade || p.shop) return p.note('Finish your trade first.', 'warn'); const sp = T.spot, here = sp && sp[0] === p.z.map && Math.hypot(sp[1] + 0.5 - p.x, sp[2] + 0.5 - p.y) < 3; if (!here && w.now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
   const folk = [p]; if (p.party && p.party.lead === p && !T.alone) for (const q of p.party.m) if (folk.length < (T.folk || 9) && q !== p && q.z === p.z && !q.dead && !q.trade && !q.shop && D2(p, q) < 14) folk.push(q); const S = new Stage(w, p, id); S.opt = opt; S.open(folk); return S;
 }
 // quests that begin at a place in the world: walk there and you are asked

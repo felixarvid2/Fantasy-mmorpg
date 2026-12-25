@@ -9,8 +9,8 @@ const C = 'abc', MINI = 0.66, LIKE = (c) => ({ l: c.line, tr: trOf(c), sx: c.sex
 
 export class Duo {
   // `rooms`: a list of numbers. Rooms from the story are 0 and up, rooms from the book 100 and up
-  constructor(S) { this.S = S; S.duo = this; this.done = 0; this.turns = 0; this.shown = new Map(); this.S.loop((dt, now) => this.tick(dt, now)); this.twin = null; this.cast = null; S.rescue = null; }
-  def(k) { return k >= 100 ? { n: `Room ${k - 99}`, map: BOOK[k - 100] } : HOUSE[k]; }
+  constructor(S) { this.S = S; S.duo = this; this.paper = S.draw || null; this.done = 0; this.turns = 0; this.shown = new Map(); this.S.loop((dt, now) => this.tick(dt, now)); this.twin = null; this.cast = null; S.rescue = null; }
+  def(k) { return k >= 1000 ? { n: this.paper.n, by: this.paper.t != null ? `${this.paper.by}: ${this.paper.t} ${this.paper.t === 1 ? 'turn' : 'turns'}` : `Drawn by ${this.paper.by}`, map: this.paper.m, t: this.paper.t || 0 } : k >= 100 ? { n: `Room ${k - 99}`, map: BOOK[k - 100] } : HOUSE[k]; }
   at(i) { const R = this.R; return [R.ox + (i % R.w) + 0.5, R.oy + ((i / R.w) | 0) + 0.5]; }
   cell(e) { const R = this.R, x = Math.floor(e.x) - R.ox, y = Math.floor(e.y) - R.oy; return x < 0 || y < 0 || x >= R.w || y >= R.h ? -1 : y * R.w + x; }
   get state() { return { b: this.big.c, s: this.small.c, O: this.O.map((q) => q.c).sort((a, z) => a - z), full: this.full }; }
@@ -45,7 +45,7 @@ export class Duo {
     const z = this.S.z.m, R = this.R; for (const b of [this.big, this.small]) { const m = b.lane || (b.lane = { ...z }); m.block = new Uint8Array(z.block); const o = b.small ? T.b : T.s; let no = ''; for (let i = 0; i < R.n; i++) { const [x, y] = this.at(i), ok = i !== o && (stand(R, T, i, b.small) || i === b.c); m.block[(y | 0) * z.n + (x | 0)] = ok ? 0 : 1; no += ok ? '.' : '#'; } b.no = no; if (b.e.k === 'p') { b.e.lane = m; if (b.sent !== no) { b.sent = no; b.e.send({ t: 'duo', a: 'way', x: R.ox, y: R.oy, w: R.w, no }); } } }
   }
   hud() {
-    const S = this.S, d = this.def(this.k), mate = this.mate; for (const p of S.z.players) { const b = this.body(p); p.send({ t: 'duo', a: 'hud', k: this.k, wide: this.R.w + this.R.h, n: d.n, small: b && b.small ? 1 : 0, mate: mate ? 1 : 0, up: this.landAt >= 0 && b && !b.small ? 1 : 0, turns: this.turns, par: d.t || 0, on: this.over || !b ? 0 : 1, book: S.id === 'sundays' ? 1 : 0, ask: this.ask && this.ask.p !== p && S.w.now < this.ask.t ? 1 : 0, vow: d.by || '' }); }
+    const S = this.S, d = this.def(this.k), mate = this.mate; for (const p of S.z.players) { const b = this.body(p); p.send({ t: 'duo', a: 'hud', k: this.k, wide: this.R.w + this.R.h, n: d.n, small: b && b.small ? 1 : 0, mate: mate ? 1 : 0, up: this.landAt >= 0 && b && !b.small ? 1 : 0, turns: this.turns, par: d.t || 0, on: this.over || !b ? 0 : 1, book: S.id === 'sunday' ? 0 : 1, ask: this.ask && this.ask.p !== p && S.w.now < this.ask.t ? 1 : 0, vow: d.by || '' }); }
   }
   // ---- walking
   tick(dt, now) {
@@ -80,7 +80,7 @@ export class Duo {
   // what next: worked out from how things stand, and shown on the floor
   help(p) {
     const S = this.S; if (!this.can(p) || S.w.now < (this.helpAt || 0)) return; this.helpAt = S.w.now + 1.2; const d = this.def(this.k), v = this.voice || 'Odile'; this.asked = (this.asked || 0) + 1; if (d.hint && this.hush !== this.k + 1) { this.hush = this.k + 1; return S.radio(v, d.hint, 6); }
-    const b = this.body(p), H = advice(this.R, this.state, this.mate || !this.moved ? -1 : b.small ? 1 : 0, b.small ? 1 : 0), N = (w) => (w ? 'the small one' : 'the big one'); if (!H) return S.radio(v, 'I do not think that it can be done from here. Start the room over. We did, all the time.', 5);
+    const b = this.body(p), H = advice(this.R, this.state, this.mate || !this.moved ? -1 : b.small ? 1 : 0, b.small ? 1 : 0, this.paper ? 90000 : 400000), N = (w) => (w ? 'the small one' : 'the big one'); if (H && H.over) return S.radio(v, 'I cannot see that far ahead. Whoever drew this one had a lot of paper.', 5); if (!H) return S.radio(v, 'I do not think that it can be done from here. Start the room over. We did, all the time.', 5);
     const [x, y] = this.at(H.to), m = { walk: `Let ${N(H.who)} go here.`, throw: 'Throw the small one! They come down here.', push: 'Push the block. One step, this way.' }[H.how]; S.ring('tip', x, y, 0.5, 'cyan', { m: H.who ? 'the small one' : 'the big one' }); S.later(5, () => S.ring('tip')); S.radio(v, H.swap && !this.mate ? `Change over. ${m}` : m, 4);
   }
   alone(b) { // the friend has gone home: a toy takes over

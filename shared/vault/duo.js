@@ -53,7 +53,7 @@ export function solve(R, S0 = start(R), who0 = -1, cap = 400000) {
 }
 function trace(q, turns, n) { const L = []; for (let e = q; e; e = e.from) L.push(e); L.reverse(); return { turns, n, way: L.map(({ S, who, how }) => ({ S, who, how })) }; }
 // the next thing to do, in words that a person can use: who, and where to
-export function advice(R, S, who, me = who) { // `who` -1: anybody may begin
-  const r = solve(R, S, who, 400000); if (!r || !r.way) return null; const W = r.way; let i = 1; if (!W[i]) return null; if (W[0].who !== me && me >= 0) return { swap: 1, ...(advice2(W, i) || {}) }; if (W[i].how === 'swap') return { swap: 1, ...(advice2(W, i + 1) || {}) }; return advice2(W, i);
+export function advice(R, S, who, me = who, cap = 400000) { // `who` -1: anybody may begin
+  const r = solve(R, S, who, cap); if (r && r.over) return { over: 1 }; if (!r || !r.way) return null; const W = r.way; let i = 1; if (!W[i]) return null; if (W[0].who !== me && me >= 0) return { swap: 1, ...(advice2(W, i) || {}) }; if (W[i].how === 'swap') return { swap: 1, ...(advice2(W, i + 1) || {}) }; return advice2(W, i);
 }
 function advice2(W, i) { if (!W[i]) return null; const who = W[i].who; if (W[i].how === 'throw') return { who, how: 'throw', to: W[i].S.s }; let j = i; while (W[j + 1] && W[j + 1].who === who && W[j + 1].how === 'walk' && W[j].how === 'walk') j++; if (W[i].how === 'push') return { who, how: 'push', to: W[i].S.b }; return { who, how: 'walk', to: who ? W[j].S.s : W[j].S.b }; }

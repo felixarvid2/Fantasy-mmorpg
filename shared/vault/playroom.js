@@ -24,7 +24,7 @@ export const LAST = HOUSE.length - 1;
 // ---- where they lie: the story in one house, the drawer in another, every room by itself
 const STEP = 28, COLS = 4, WIDE = 8, EDGE = 10;
 const solid = (c) => c === '#';
-function lay(id, list, cols, o) {
+export function lay(id, list, cols, o) {
   const rows = Math.ceil(list.length / cols), W = cols * STEP, H = rows * STEP, G = Array.from({ length: H }, () => Array(W).fill(' '));
   list.forEach((map, k) => { const ox = 2 + (k % cols) * STEP, oy = 2 + ((k / cols) | 0) * STEP, w = map[0].length, h = map.length; map.forEach((row, y) => [...row].forEach((c, x) => {
     let q = c === '~' ? ' ' : (x + y) % 2 ? ',' : '.'; if (solid(c)) { const rim = !x || !y || x === w - 1 || y === h - 1; if (!rim) q = 'abcd'[(x * 5 + y * 3 + k) % 4]; else { const back = !x || !y, front = x === w - 1 || y === h - 1; q = back && front ? 'M' : back ? 'WXYZ'[(x * 7 + y * 5 + k) % 4] : 'w'; } } G[oy + y][ox + x] = q;
@@ -33,4 +33,6 @@ function lay(id, list, cols, o) {
 }
 lay('sunday', HOUSE.map((r) => r.map), COLS, { name: 'The Sunday House', floor: 'boards', alt: 'carpet', theme: 2, amb: [0.86, 0.78, 0.66] });
 lay('sundays', BOOK, WIDE, { name: 'The Drawer', floor: 'boards', alt: 'carpet', theme: 4, amb: [0.72, 0.74, 0.8] });
-export const place = (k) => { const c = k >= 100 ? WIDE : COLS, i = k >= 100 ? k - 100 : k; return [EDGE + 2 + (i % c) * STEP, EDGE + 2 + ((i / c) | 0) * STEP]; };
+// a room that somebody has drawn: a map of the same size as the empty one, made when it is wanted (see envelope.js)
+export const PAPER = { name: 'The Back of an Envelope', floor: 'boards', alt: 'carpet', theme: 1, amb: [0.8, 0.76, 0.72] }; lay('envelope', [['#######', '#.....#', '#.L...#', '#.l.xx#', '#.....#', '#######']], 1, PAPER);
+export const place = (k) => { if (k >= 1000) return [EDGE + 2, EDGE + 2]; const c = k >= 100 ? WIDE : COLS, i = k >= 100 ? k - 100 : k; return [EDGE + 2 + (i % c) * STEP, EDGE + 2 + ((i / c) | 0) * STEP]; };
