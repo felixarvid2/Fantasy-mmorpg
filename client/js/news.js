@@ -4,13 +4,13 @@ import { MAPS, season } from '../shared/maps.js';
 import { QUESTS } from '../shared/quests.js';
 import { sfx } from './audio.js';
 
-const EDITION = 8, NEW = ['hats', 'felt', 'rocket', 'frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
+const EDITION = 9, NEW = ['inherit', 'hats', 'felt', 'rocket', 'frogs', 'woolly', 'hiccup', 'collect', 'nose', 'queue', 'manners', 'mittens', 'crab', 'points', 'waltz', 'blank', 'tugofwar'].map((k) => `t_${k}`), COMPANY = ['ajar', 'ticking', 'unhurried', 'returned', 'change', 'thirdbranch', 'knocking', 'cabbage', 'ninthplace'].map((k) => `t_${k}`);
 
 export const newsGame = {
   // wait until nothing else is going on. Somebody who starts today has nothing to catch up with
   newsSoon(n = 0) {
     clearTimeout(this.newsT); const U = this.ui, S = U && U.set; if (!S || S.news === EDITION || n > 400) return; this.newsT = setTimeout(() => {
-      const m = this.me; if (!m || !this.playing) return this.newsSoon(n + 1); if (m.level < 4) return U.newsRead(); const c = document.querySelector('.bannered, .cine'); if (this.stage || this.war || this.warQ || this.dead || this.arriving || c || Object.keys(U.wins).length || this.target || this.foes().some((e) => Math.hypot(e.x - this.my.x, e.y - this.my.y) < 12)) return this.newsSoon(n + 1);
+      const m = this.me; if (!m || !this.playing) return this.newsSoon(n + 1); if (m.level < 4) return U.newsRead(); const c = document.querySelector('.bannered, .cine'); if (this.stage || this.sail || this.war || this.warQ || this.dead || this.arriving || c || Object.keys(U.wins).length || this.target || this.foes().some((e) => Math.hypot(e.x - this.my.x, e.y - this.my.y) < 12)) return this.newsSoon(n + 1);
       U.newsRead(); U.open('news', 'What is new'); }, 3000);
   },
 };
@@ -20,6 +20,7 @@ export const newsUi = ({ h, btn, store }) => ({
     const g = this.g, me = g.me, go = (f) => () => { this.close('news', true); f(); }, way = (k) => btn('Show me the way', go(() => this.showPlace(k)), 'sm'), quest = (id) => h('li', {}, h('button', { type: 'button', class: 'lnk', onclick: go(() => { sfx('good'); this.showWay(id); }) }, QUESTS[id].name), h('small', {}, ` level ${QUESTS[id].lv}`)), row = (t, m, ...b) => h('article', {}, h('h4', {}, t), h('p', {}, m), b.some(Boolean) ? h('div', { class: 'row' }, b) : null);
     const open = (L) => L.filter((id) => QUESTS[id] && this.qstate(id)).sort((a, b) => QUESTS[b].lv - QUESTS[a].lv), T = open(NEW).slice(0, 5), F = open(COMPANY).slice(0, 3), n = Object.keys((g.ext && g.ext.fel) || {}).length;
     return [h('div', { class: 'scroll news' },
+      row('A ship of your own', `Somebody has left you one. Sail her over the clouds, with your own hands on the tiller: ten ports, eighteen odd little islands, robbers who are only late with the rent, a crew with opinions, and a lighthouse too many. Ask for Orla Tidewell, by the south gate in Haven.${me.level < 20 ? ' From level 20.' : ''}`, me.level >= 20 && this.qstate('t_inherit') && btn('Show me the way', go(() => { sfx('good'); this.showWay('t_inherit'); }), 'sm')),
       row('Hats that do something', `One of them rains. One has got a goldfish in it, one plays a tune, and one would like to take you home. Cosimo Felt, on the square in Haven, makes eighteen of them, and what he needs for each of them is not to be had in any shop.${me.level < 5 ? ' From level 5.' : ''}`, me.level >= 5 && this.qstate('t_hats') && btn('Show me the way', go(() => { sfx('good'); this.showWay('t_hats'); }), 'sm'), g.ext && g.ext.tale && g.ext.tale.hats && btn('The order book', go(() => this.openHats()), 'sm')),
       row('Draw a room of your own', `There is a drawing table by the drawer in the Sunday House now. Draw a room for a big one and a small one, find out whether it can be done, walk about in it, and send it to a friend as a line of text.${this.sunDone() ? '' : ' First you have to have been through the house yourself.'}`, this.sunDone() && btn('To the drawing table', go(() => this.openSketch()), 'sm')),
       row('Rockets', `Fuse Wetherby stands by the square in Haven with a cart full of them. Put together a show of your own, moment by moment, write your name in the sky, and light it wherever you like.${season === 'winter' ? ' On New Year\'s Eve there is one every ten minutes in Haven. At midnight there is THE one.' : ''}`, btn('Make a show', go(() => this.openShow()), 'sm')),

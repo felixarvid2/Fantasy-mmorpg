@@ -35,5 +35,5 @@ test('a world without hurry makes an area when somebody goes there, and the othe
 });
 
 test('the small pictures were made from the pictures that lie next to them', () => {
-  const book = JSON.parse(readFileSync(at('art/webp.json'))); for (const n of ['props', 'fauna', 'icons', 'terrain', 'liquid']) assert.equal(createHash('sha1').update(readFileSync(at(`client/assets/world/${n}.png`))).digest('hex'), book[n], `${n}.png is newer than its .webp: python3 art/webp.py ${n}`);
+  const book = JSON.parse(readFileSync(at('art/webp.json'))); for (const n of ['props', 'fauna', 'icons', 'terrain', 'liquid', 'ships']) assert.equal(createHash('sha1').update(readFileSync(at(`client/assets/world/${n}.png`))).digest('hex'), book[n], `${n}.png is newer than its .webp: python3 art/webp.py ${n}`);
 });

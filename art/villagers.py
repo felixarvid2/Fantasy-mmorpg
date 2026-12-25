@@ -38,6 +38,28 @@ NEW = {
     "ht_brimm": one((165, (0.2, 0.52), 0.08), (85, (0.5, 0.94), 0.14), (80, (0.6, 0.94), 0.02), sex="f", hat="opera", outfit="gown", fhair="bun"),
     "ht_brimm2": one((165, (0.2, 0.52), 0.08), (85, (0.5, 0.94), 0.14), (80, (0.6, 0.94), 0.02), sex="f", outfit="gown", fhair="bun"),
     "ht_felt": one((318, (0.26, 0.62), 0.12), (85, (0.55, 0.96), 0.14), (45, (0.3, 0.68), 0.12), sex="m", hat="tophat", outfit="coat", fhair="tail", back="scrolls"),
+    # the quays of the Open Sky, and whoever stands on them
+    "sk_orla": one((215, (0.28, 0.66), 0.1), (82, (0.56, 0.96), 0.14), RUST, hat="cap", outfit="coat", fhair="bun", back="scrolls"),
+    "sk_vael": one((262, (0.3, 0.7), 0.13), (88, (0.6, 0.97), 0.13), SNOW, sex="m", hat="plume", outfit="coat", back="cape"),
+    "sk_coast": one((230, (0.18, 0.5), 0.05), (62, (0.5, 0.92), 0.13), GREY, hat="souwester", outfit="coat", fhair="long"),
+    "sk_isles": one((150, (0.36, 0.78), 0.11), (30, (0.46, 0.9), 0.17), STRAW, sex="m", hat="bandana", outfit="tunic", back="rolled"),
+    "sk_yule": one((22, (0.36, 0.78), 0.18), (140, (0.36, 0.76), 0.13), SNOW, hat="nightcap", outfit="coat", fhair="twin", back="scarf"),
+    "sk_dome": one((140, (0.32, 0.74), 0.14), (55, (0.5, 0.92), 0.13), INK, hat="strawhat", outfit="robe", fhair="bun", back="flasks"),
+    "sk_frost": one((225, (0.5, 0.95), 0.06), (345, (0.36, 0.76), 0.13), SNOW, hat="nightcap", outfit="gown", fhair="long", back="cape"),
+    "sk_gloam": one((300, (0.14, 0.42), 0.07), (85, (0.56, 0.96), 0.12), GREY, sex="m", hat="tophat", outfit="coat", back="lanterns", glow=80),
+    "sk_orbit": dict(style="none", outfit="plate", c1=(255, (0.3, 0.72), 0.03), c2=(195, (0.5, 0.94), 0.12), glow=190, hat="headset", trim="c2", skirt="c1", sex="m", skinhue=240, hair=(195, (0.5, 0.9), 0.08), metal=240, mlight=(0.4, 0.96), back="satellite"),
+    "sk_free": one((12, (0.3, 0.7), 0.15), (285, (0.26, 0.62), 0.1), PLUM, hat="gambler", outfit="coat", fhair="long", back="ragged"),
+    "sk_tax": one((240, (0.24, 0.6), 0.03), (85, (0.55, 0.96), 0.13), GREY, sex="m", hat="bowler", outfit="coat", back="pack"),
+    # and the crew
+    "sk_bosun": one((35, (0.32, 0.74), 0.13), (205, (0.36, 0.78), 0.1), FLAME, hat="bandana", outfit="tunic", fhair="tail", back="pack"),
+    "sk_gun": one((255, (0.18, 0.5), 0.05), (28, (0.4, 0.84), 0.16), GREY, sex="m", hat="flatcap", outfit="coat", back="gunbelt"),
+    "sk_nav": one((175, (0.34, 0.78), 0.11), (78, (0.56, 0.97), 0.15), TEAL, hat="goggles", outfit="robe", fhair="bob", back="scrolls"),
+    "sk_cook": one((82, (0.64, 0.99), 0.03), (18, (0.4, 0.84), 0.18), SNOW, hat="tallcook", outfit="gown", fhair="bun"),
+    "sk_purse": one((290, (0.24, 0.58), 0.1), (88, (0.6, 0.98), 0.15), INK, sex="m", hat="bowler", outfit="coat", back="bookwheel"),
+    "sk_gull": one((240, (0.6, 1.0), 0.015), (75, (0.5, 0.94), 0.15), SNOW, sex="m", hat="beakmask", outfit="coat", back="featherwings"),
+    "sk_stoke": one((25, (0.2, 0.52), 0.09), (48, (0.5, 0.96), 0.18), FLAME, hat="hardhat", outfit="tunic", fhair="twin", back="boiler", glow=45),
+    "sk_ghost": one((205, (0.55, 0.97), 0.06), (195, (0.62, 0.99), 0.08), SNOW, sex="m", hat="plume", outfit="coat", back="ragged", glow=200, skinhue=210),
+    "sk_stow": one((65, (0.34, 0.74), 0.08), (120, (0.4, 0.82), 0.12), RUST, hat="beanie", outfit="tunic", fhair="bob", back="ragged"),
 }
 M.NPCS.update(NEW)
 

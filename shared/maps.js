@@ -1,6 +1,6 @@
 // World maps. Terrain is generated from a seed with integer hashing, so server and client build the exact same map.
 import { PLANS, layPlan } from './plans.js';
-import { layIsles, PERCH } from './isles.js';
+import { layIsles, PERCH } from './isles.js'; import { laySky } from './helm.js';
 import { EDITS } from './edits.js';
 import { LANDS, LAND_GATES, LAND_WARP } from './lands.js';
 import './tales/rooms.js';
@@ -38,6 +38,7 @@ export const MAPS = {
       { id: 'gull', name: 'Gull, Rope-Holder', sprite: 'va_gull', x: 23, y: 44, d: 5, late: 1 },
       { id: 'ambrose', name: 'Ambrose Holloway, Night Carrier', sprite: 'xm_ambrose', x: 37, y: 36, d: 1, late: 1 },
       { id: 'fuse', name: 'Fuse Wetherby, Maker of Rockets', sprite: 'rk_fuse', x: 38, y: 30, d: 1, role: 'rockets', late: 1 },
+      { id: 'orla', name: 'Orla Tidewell, Harbour Clerk', sprite: 'sk_orla', x: 36, y: 45, d: 1, role: 'harbour', late: 1 },
       { id: 'cosimo', name: 'Cosimo Felt, Hatter', sprite: 'ht_felt', x: 28, y: 33, d: 1, role: 'hatter', late: 1 },
       { id: 'steward', name: 'Steward Maren Holt', sprite: 'steward', x: 26, y: 21, d: 1, role: 'home' },
       { id: 'captain', name: 'Captain Halvard Rook', sprite: 'captain', x: 33, y: 29, d: 1, role: 'quest' },
@@ -120,6 +121,7 @@ export const MAPS = {
   spire_b: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 302, base: 'voidtile', patch: ['voidf'], wall: 'pillar_v', ring: 'brazier_v', sea: 'void', ambient: [0.56, 0.48, 0.74], music: 'spire', air: 'void', portals: [], npcs: [] },
   spire_c: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 303, base: 'basaltc', patch: ['basalt'], wall: 'rock_v', ring: 'brazier', sea: 'lava', ambient: [0.74, 0.54, 0.5], music: 'spire', air: 'embers', portals: [], npcs: [] },
   spire_d: { name: 'The Endless Spire', kind: 'spire', inst: true, size: 40, seed: 304, base: 'dreamf', patch: ['azure'], wall: 'dream_a', ring: 'holo', sea: 'clouds', ambient: [0.86, 0.76, 1], music: 'dream', air: 'dreams', portals: [], npcs: [] },
+  sky: { name: 'The Open Sky', kind: 'sail', inst: true, size: 200, seed: 1206, base: 'skygrass', patch: ['skystone'], sea: 'clouds', safe: true, apart: true, spawn: [101, 113], ambient: [1.03, 1.02, 1.02], music: 'sail', air: 'petals', rays: '#fff4d0', portals: [], npcs: [] },
   cabin_a: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 401, base: 'boards', wall: 'a', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.86, 0.8, 0.78], music: 'haven', portals: [], npcs: [] },
   cabin_b: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 402, base: 'marble', wall: 'b', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.86, 0.88, 0.94], music: 'vael', portals: [], npcs: [] },
   cabin_c: { name: 'Private Cabin', kind: 'cabin', inst: true, size: 24, seed: 403, base: 'chrome', wall: 'c', sea: 'void', safe: true, dim: true, spawn: [15, 7], ambient: [0.78, 0.8, 0.88], music: 'underhull', portals: [], npcs: [] },
@@ -277,6 +279,7 @@ export function buildMap(id, fresh = false) {
     block.fill(1); g.fill(tid('void')); for (let y = 6; y <= 16; y++) for (let x = 6; x <= 16; x++) { block[at(x, y)] = 0; g[at(x, y)] = tid(M.base); }
     const wall = (x, y, k) => { g[at(x, y)] = tid(M.base); props.push({ k: `wall_h${k}${M.wall}`, x: x + 0.5, y: y + 0.5 }); }; wall(5, 5, 0); for (let i = 6; i <= 16; i++) { wall(i, 5, i === 15 ? 3 : i === 8 || i === 12 ? 1 : i === 10 ? 2 : 0); wall(5, i, i === 9 || i === 13 ? 1 : i === 11 ? 2 : 0); }
   } else if (M.kind === 'plan') { layPlan({ M, n, S, g, block, props, at, tid, h2 });
+  } else if (M.kind === 'sail') { laySky({ M, g, block, props, at, disc, tid, h2, fbm, S });
   } else if (M.kind === 'spire') {
     const c = n / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x + 0.5 - c, y + 0.5 - c), k = at(x, y), R = 13.2 + (fbm(x / 3, y / 3, S) - 0.5) * 3; if (d > R) { block[k] = 1; g[k] = tid(M.sea); } else if (d > 11.4 || Math.abs(d - 6) < 0.9) g[k] = tid(M.patch[0]); }
     for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * 6.2832, r = i % 3 === 1 ? 11.6 : 11.9; put(i % 3 === 1 ? M.ring : M.wall, Math.floor(c + r * Math.cos(a)), Math.floor(c + r * Math.sin(a))); }
@@ -321,11 +324,11 @@ export function buildMap(id, fresh = false) {
   for (const q of M.npcs) if (q.late) npcs.push({ ...q }); // the fellows came later, and find themselves a place in the country as it was
   for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
-  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)];
+  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' || M.kind === 'sail' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)];
   seen[st[0]] = 1;
   while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } if (pads) for (const p of pads) if (at(p.x, p.y) === k) { const q = at(pads[p.to].x, pads[p.to].y); if (!seen[q]) { seen[q] = 1; st.push(q); } } }
   const free = [], perch = (k) => pads && PERCH.some(([x, y, r]) => Math.hypot((k % n) - x, ((k / n) | 0) - y) < r + 2); // nothing hunts on the small islands
-  for (let k = 0; k < n * n; k++) { if (!seen[k] && !M.apart) block[k] = 1; else if (!perch(k)) free.push(k); }
+  for (let k = 0; k < n * n; k++) { if (!seen[k] && !M.apart) block[k] = 1; else if (M.kind !== 'sail' && !perch(k)) free.push(k); }
   if (id === 'haven' && season === 'winter') { // the Festival of Lanterns
     for (let k = 0; k < n * n; k++) if (['meadow', 'moss', 'dirt'].includes(TERRAIN[g[k]])) g[k] = tid('snow');
     for (let i = props.length - 1; i >= 0; i--) { const w = WINTER[props[i].k]; if (w) props[i].k = w; else if (w === 0) props.splice(i, 1); }
