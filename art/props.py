@@ -606,5 +606,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import shopprops as village                                 # registers the later sets and renders everything
+    import giantprops as village                                # registers the later sets and renders everything
     village.base.main(sys.argv[1:])

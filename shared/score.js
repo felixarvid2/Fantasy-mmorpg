@@ -84,6 +84,7 @@ export const SONGS = {
   // The shop has a hole in its tune, two bars wide, just where somebody ought to be laughing. Afterwards it has not.
   shop: s('That Will Be Eleven Crowns', 126, 60, MAJ, { lead: 'celesta', lead2: 'reed', pad: 'strings', comp: 'pizz', style: 'waltz', bass: 'upright', drums: 'brush', swing: 0.2 }, ['16251651', '5-3-5-|6---5-|4-2-4-|5-----|5-3-5-|A---6-|......|......'], ['44116255', '6-4-6-|A---6-|5-3-5-|A-----|C-A-6-|4-6-4-|2-4-7-|5-----'], { beats: 3 }),
   shop2: s('With the Snort Left In', 138, 60, MAJ, { lead: 'celesta', lead2: 'accordion', pad: 'strings', comp: 'pizz', style: 'waltz', bass: 'upright', drums: 'folk', swing: 0.2 }, ['16251651', '5-3-5-|6---5-|4-2-4-|5-----|5-3-5-|A---6-|D.B.D.|EECCAg'], ['44116255', '6-4-6-|A---6-|5-3-5-|A-----|C-A-6-|4-6-4-|2-4-7-|5-----'], { beats: 3 }),
+  giants: s('Mind Your Step, Up There', 84, 50, DOR, { lead: 'horn', lead2: 'choirlead', pad: 'choir', comp: 'spicc', style: 'pulse', bass: 'cello', drums: 'tribal' }, ['11741174', '1---5---|--4-5---|6---5-4-|1-------|1---5---|--7-A---|7---5-4-|5-------'], ['64153475', 'A---C---|--B-A---|C---B-A-|5-------|6---A---|--7-6---|4-5-6-7-|5-------']),
 };
 SONGS.haven = SONGS.town;
 export const fits = (S) => ['A', 'B'].flatMap((k) => { const b = S[k].mel.split('|'); return [b.length === S[k].ch.length ? '' : `${k} bars`, ...b.map((x, i) => (x.length === S.beats * 2 ? '' : `${k}${i + 1} ${x}`))]; }).filter(Boolean);
