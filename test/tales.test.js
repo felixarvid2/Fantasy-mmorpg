@@ -41,3 +41,8 @@ const only = process.env.TALE, part = +(process.env.PART || 0), parts = +(proces
 test('the ground of every place has been painted', () => {
   const bad = []; for (const k in MAPS) for (const t of new Set(buildMap(k).g)) if (!(t < LIQ0 ? TERRAIN[t] : LIQUIDS[t - LIQ0])) bad.push(`${k} ${t}`); assert.deepEqual(bad, []);
 });
+test('the tide keeps to what was agreed', async () => {
+  const src = readFileSync(new URL('../client/js/tide.js', import.meta.url), 'utf8'), body = src.split('\n').filter((l) => /^export const (tideAt|agreed)|const iso/.test(l)).join('\n').replaceAll('export ', ''), { tideAt, agreed } = new Function(`${body}; return { tideAt, agreed };`)();
+  assert.equal(tideAt(0.5), 1); assert.equal(tideAt(0), 1); assert.equal(tideAt(0.25), 0); assert.equal(tideAt(0.75), 0); let turns = 0; for (let i = 0; i < 1440; i++) if (tideAt(i / 1440) > 0 !== tideAt((i + 1) / 1440) > 0) turns++; assert.equal(turns, 4, 'in twice, out twice');
+  assert.ok(agreed('ebb', { esea: { tide: 1 } }) && !agreed('ebb', { esea: { card: 1 } }) && !agreed('coast', { esea: { tide: 1 } }) && !agreed('ebb'));
+});

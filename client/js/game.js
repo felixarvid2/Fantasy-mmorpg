@@ -23,7 +23,7 @@ import { formName } from '../shared/classes.js';
 import { derbyGame } from './derby.js';
 import { guideGame } from './guide.js';
 import { wantedGame } from './wanted.js';
-import { tableGame } from './tabletop.js'; import { hotelGame } from './hotel.js'; import { lampGame } from './lamps.js'; import { hopGame } from './hop.js';
+import { tideGame } from './tide.js'; import { tableGame } from './tabletop.js'; import { hotelGame } from './hotel.js'; import { lampGame } from './lamps.js'; import { hopGame } from './hop.js';
 import { watchGame } from './watch.js'; import { kitGame } from './kitchen.js'; import { yardGame } from './yard.js'; import { snowGame } from './snow.js'; import { golfGame } from './golf.js'; import { stintGame } from './stint.js'; import { SHIFTS } from '../shared/stint.js'; import { fishGame } from './fishing.js'; import { hapGame } from './haps.js'; import { burglarGame } from './museum.js';
 import { pressGame } from './press.js';
 import { postGame } from './post.js';
@@ -120,7 +120,7 @@ export class Game {
   anim(e, a, dur) { if (e.anim === 'dead' && a !== 'idle' && e.gone) return; e.anim = a; e.at = this.r.t; e.dur = dur || 0.45; }
 
   // ---- per frame
-  update(dt) { this.gossip(dt);
+  update(dt) { this.gossip(dt); this.tideTick();
     const t = this.r.t; for (const e of this.ents.values()) {
       e.fade = Math.min(1, (e.fade ?? 0) + dt * 5); if (e.flash > 0) e.flash -= dt; if (e.shakeT > 0) e.shakeT -= dt; if (e.gone) { const q = t - e.at; e.fade = Math.min(1, 1.6 - q); if (q > 1.6) this.ents.delete(e.i); continue; }
       if (e.gl) { const G = e.gl, f = Math.min(1, (t - G.t0) / G.d); e.x = G.x0 + (G.x1 - G.x0) * f; e.y = G.y0 + (G.y1 - G.y0) * f; e.up = Math.sin(Math.min(1, f) * Math.PI) ** 0.7 * Math.min(110, 34 + G.d * 26); if (Math.random() < dt * 14) this.r.fx.rise(e.x, e.y, 0.5, 'light', 1); if (f < 1) continue; e.gl = null; e.up = 0; this.r.fx.ring(e.x, e.y, 1.6, 'cyan'); if (e.i === this.id) sfx('land'); }
@@ -187,5 +187,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (this.fight) { this.keys.add(c); this.haul(1); } else if (this.kit) this.loot(); else if (this.hb) this.hbThrow(); else if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (this.vt && c === 'KeyU') this.vtUse(); else if (this.vt && c === 'KeyJ') this.vtNext(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, golfGame, stintGame, tableGame, hotelGame, lampGame, hopGame, fishGame, hapGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
+Object.assign(Game.prototype, tideGame, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, golfGame, stintGame, tableGame, hotelGame, lampGame, hopGame, fishGame, hapGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
 export { D as dist, A };
