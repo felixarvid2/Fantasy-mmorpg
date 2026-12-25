@@ -120,6 +120,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Things to collect**: companions, mounts, costumes, relics, an album, achievements and titles, mining, herbs, fishing and a workbench
 
+**What now?**: a button under the map for everybody who has got ten minutes and no plan. Say what you feel like, and it finds three things that suit your hero, and takes you there. If you have been away, it reminds you of where you were
+
 **Comfort**: a painted world map, keys that you can move, a gamepad, four sets of gear to change between, and advice on what suits your class. The game turns its own graphics down on a slow device, and there is a setting for less shaking and flashing.
 
 **Music**: every piece is written in code and played by [Tone.js](https://tonejs.github.io). You can play the instruments yourself, alone or in a band

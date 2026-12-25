@@ -5,7 +5,7 @@ export const KEYMAP = [
   ['Moving', [['KeyW', 'Up'], ['KeyA', 'Left'], ['KeyS', 'Down'], ['KeyD', 'Right'], ['KeyU', 'Mount'], ['KeyV', 'Sit and recover']]],
   ['Fighting', [['Space', 'Attack nearest, or pull in a fish'], ['Tab', 'Next target'], ['KeyZ', 'Pick up, gather or talk']]],
   ['Hotbar', [...Array.from({ length: 9 }, (_, i) => [`Digit${i + 1}`, `Slot ${i + 1}`]), ...'QERFGXCTY'.split('').map((c, i) => [`Key${c}`, `Slot ${i + 10}`])]],
-  ['Windows', [['KeyP', 'Hero'], ['KeyI', 'Bag'], ['KeyK', 'Skills'], ['KeyL', 'Quests'], ['KeyM', 'Map'], ['KeyO', 'Social'], ['KeyJ', 'Pets and fellows'], ['KeyN', 'Achievements'], ['Period', 'Beyond'], ['KeyB', 'Bestiary'], ['KeyH', 'Menu'], ['Comma', 'Play music'], ['F2', 'Photo mode']]],
+  ['Windows', [['KeyP', 'Hero'], ['KeyI', 'Bag'], ['KeyK', 'Skills'], ['KeyL', 'Quests'], ['KeyM', 'Map'], ['KeyO', 'Social'], ['KeyJ', 'Pets and fellows'], ['KeyN', 'Achievements'], ['Period', 'Beyond'], ['Slash', 'What now?'], ['KeyB', 'Bestiary'], ['KeyH', 'Menu'], ['Comma', 'Play music'], ['F2', 'Photo mode']]],
 ];
 export const KEY_IDS = KEYMAP.flatMap(([, L]) => L.map((k) => k[0]));
 export const FIXED = ['Enter', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'AltLeft', 'AltRight', 'ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight', 'ShiftLeft', 'ShiftRight', 'ContextMenu', 'CapsLock'];
@@ -21,7 +21,7 @@ export const readBoard = async (then) => { try { board = await navigator.keyboar
 
 export const keyUi = ({ h, btn, store, sfx }) => ({
   keysInit() { setKeys(this.set.keys); this.keyCaps(); readBoard(() => this.keyCaps()); },
-  keyCaps() { this.g.r.useCap = matchMedia('(pointer: coarse)').matches ? '' : keyName('KeyZ'); [...this.bar.children].forEach((s, i) => { const c = keyName(i < 9 ? `Digit${i + 1}` : `Key${'QERFGXCTY'[i - 9]}`), b = s.querySelector('.key'); b.textContent = c.length > 5 ? `${c.slice(0, 4)}…` : c; }); const W = { char: 'KeyP', bag: 'KeyI', skills: 'KeyK', quests: 'KeyL', world: 'KeyM', party: 'KeyO', pets: 'KeyJ', feats: 'KeyN', over: 'Period', bestiary: 'KeyB', menu: 'KeyH' }; for (const b of this.hud.querySelectorAll('[data-w]')) { const id = W[b.dataset.w]; if (id) b.title = `${b.textContent} (${keyName(id)})`; } this.refresh('controls'); },
+  keyCaps() { this.g.r.useCap = matchMedia('(pointer: coarse)').matches ? '' : keyName('KeyZ'); [...this.bar.children].forEach((s, i) => { const c = keyName(i < 9 ? `Digit${i + 1}` : `Key${'QERFGXCTY'[i - 9]}`), b = s.querySelector('.key'); b.textContent = c.length > 5 ? `${c.slice(0, 4)}…` : c; }); const W = { char: 'KeyP', bag: 'KeyI', skills: 'KeyK', quests: 'KeyL', world: 'KeyM', party: 'KeyO', pets: 'KeyJ', feats: 'KeyN', over: 'Period', now: 'Slash', bestiary: 'KeyB', menu: 'KeyH' }; for (const b of this.hud.querySelectorAll('[data-w]')) { const id = W[b.dataset.w]; if (id) b.title = `${b.textContent} (${keyName(id)})`; } this.refresh('controls'); },
   keepKeys(m) { this.set.keys = m; store.set('hs.settings', this.set); this.g.keys.clear(); this.keyCaps(); },
   // wait for one key, before anybody else gets to hear about it
   catchKey(id) {
