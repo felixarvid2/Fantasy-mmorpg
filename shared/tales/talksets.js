@@ -26,3 +26,6 @@ strip('nkwood', 'The Path Through the Woods, at Night', 20, 6, 'moss', 'path', {
 // ---- the Museum of Nearly Everything, by night, in three sizes. The rules know where the walls are
 for (const n of [2, 3, 4]) room(`hb${n}`, 'The Museum of Nearly Everything', wide(n), TALL, 'marble', 'carpet', 'b', { deco: '', ambient: [0.66, 0.66, 0.96], air: 'motes', f: (i, j) => { if (isWall(n, i, j)) return j < 6 && i % 16 === 15 ? 'v' : 'w'; const r = roomAt(n, i, j); if (r === 'c' || isDoor(n, i, j)) return j === 8 ? ',' : '.'; const [a, b] = corner(n, r), x = i - a, y = j - b; return x > 0 && y > 0 && x < 6 && y < 5 ? (r % 3 === 0 ? ',' : r % 3 === 1 ? 'm' : 'p') : '.'; }, key: { w: ['hb_wall', 'marble'], v: ['hb_wall2', 'marble'], m: ['', 'mosaic'], p: ['', 'boards'] } });
 room('hbgala', 'The Great Hall, at Noon', 17, 14, 'marble', 'carpet', 'b', { deco: '', ambient: [1.04, 1, 0.94], air: 'motes', f: (i, j) => (i > 6 && i < 10 ? ',' : j < 3 ? 'm' : '.'), key: { m: ['', 'mosaic'] } });
+
+// ---- the Practice Yard. The grass has given up, in the middle
+isle('yard', 'The Practice Yard', 12, 10, 'meadow', 'dirt', { sea: 'void', deco: 'gl_hay fence barrel bush_a', p: 0.3, ambient: [1.05, 1, 0.9], air: 'pollen', f: (x, y) => (x * x + y * y < 0.6 ? ',' : '.') });

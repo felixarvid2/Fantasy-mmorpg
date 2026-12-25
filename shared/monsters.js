@@ -209,6 +209,13 @@ const M = {
   magpie: ['Magpie', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.4 }, ['accessory', { luk: 1 }]],
   hen: ['Hen', 12, 'beast', 'neutral', 'S', { hid: 1, ag: 1, spd: 1.2 }, ['cloak', { flee: 1 }]],
   cow: ['Cow', 12, 'beast', 'neutral', 'L', { hid: 1, spd: 0.7 }, ['armor', { hpp: 1 }]],
+  strawman: ['Strawman', 12, 'plant', 'neutral', 'M', { hid: 1, spd: 0.7 }, ['armor', { hp: 60 }]],
+  strawflag: ['Strawman with a Flag', 12, 'plant', 'neutral', 'M', { hid: 1, spd: 0.7 }, ['boots', { movep: 1 }]],
+  strawshield: ['Strawman with a Shield', 12, 'plant', 'neutral', 'M', { hid: 1, spd: 0.7 }, ['armor', { def: 2 }]],
+  strawspike: ['Strawman with Spikes', 12, 'plant', 'neutral', 'M', { hid: 1, spd: 0.7 }, ['weapon', { atk: 2 }]],
+  strawbaker: ['Straw Baker', 12, 'plant', 'neutral', 'M', { hid: 1, spd: 0.7 }, ['accessory', { luk: 1 }]],
+  strawbig: ['Lance Corporal Heap', 12, 'plant', 'neutral', 'L', { hid: 1, spd: 0.9 }, ['cloak', { hp: 90 }]],
+  colonel: ['Colonel Straw', 12, 'plant', 'neutral', 'L', { hid: 1, spd: 0.9 }, ['head', { hit: 3 }]],
   cat: ['Cat', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.4 }, ['weapon', { crit: 1 }]],
   // The Hollow Dream
   lullsheep: ['Lullsheep', 61, 'spirit', 'light', 'M', { hp: 1.2, st: ['slow', 0.4, 3] }, ['cloak', { hpregen: 0.4, spregen: 20 }]],

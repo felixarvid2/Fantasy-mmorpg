@@ -204,9 +204,36 @@ def sheet():
     return m
 
 
+def pie(left=6):
+    """Mrs. Straw has baked it. There is a table under it."""
+    m = KModel(); m.cyl((0, 0.42, 0), (0, 0.48, 0), 0.62, "wood"); m.torus((0, 0.45, 0), 0.62, 0.035, "bark")
+    for q in range(4):
+        a = q * math.pi / 2 + 0.78; m.capsule((0.42 * math.cos(a), 0, 0.42 * math.sin(a)), (0.38 * math.cos(a), 0.44, 0.38 * math.sin(a)), 0.05, None, "bark")
+    m.cyl((0, 0.48, 0), (0, 0.51, 0), 0.5, "metal")
+    for q in range(6):
+        if q >= left:
+            continue
+        a = q * math.pi / 3 + 0.5
+        for r_, w in ((0.13, 0.07), (0.27, 0.12), (0.38, 0.13)):
+            m.ellipsoid((r_ * math.cos(a), 0.58, r_ * math.sin(a)), (w, 0.085, w), "coral" if r_ < 0.3 else "straw")
+        for d in (-0.35, 0.0, 0.35):
+            m.sphere((0.44 * math.cos(a + d), 0.6, 0.44 * math.sin(a + d)), 0.07, "straw")
+        m.sphere((0.25 * math.cos(a), 0.68, 0.25 * math.sin(a)), 0.05, "roof2")
+    return m
+
+
+def board():
+    """A target that somebody has painted on the lid of a barrel."""
+    m = KModel(); m.capsule((0, 0, 0), (0, 0.8, 0), 0.05, None, "wood")
+    for r_, c, x in ((0.36, "wall", 0.0), (0.26, "roof2", 0.02), (0.16, "wall", 0.04), (0.08, "roof2", 0.06)):
+        m.cyl((0.03 + x, 1.05, 0), (0.07 + x, 1.05, 0), r_, c)
+    m.torus((0.05, 1.05, 0), 0.37, 0.035, "gold", axis=(1, 0, 0)); m.capsule((0.12, 1.1, 0.06), (0.5, 1.22, 0.12), 0.018, None, "bark"); m.sphere((0.5, 1.22, 0.12), 0.045, "leaf")
+    return m
+
+
 N = {f"hb_{k}": v for k, v in FURN.items()}
 N.update({f"hb_g_{k}": ((lambda k=k: good(k)), 54, 66, 18) for k in GOODS})
-N.update({"hb_sheet": (sheet, 90, 120, 34), "hb_wall": (wall, 74, 96, 38), "hb_wall2": ((lambda: wall("roof2")), 74, 96, 38), "hb_plinth": (plinth, 62, 62, 24), "hb_plinth1": ((lambda: plinth(1)), 62, 62, 24), "h_blanket": (blanket, 130, 72, 36), "h_creak": (creak, 72, 40, 20), "hb_sign": (signp, 64, 104, 18)})
+N.update({"yd_pie": (pie, 100, 90, 40), "yd_pie2": ((lambda: pie(3)), 100, 90, 40), "yd_pie0": ((lambda: pie(0)), 100, 90, 40), "yd_board": (board, 80, 100, 26), "hb_sheet": (sheet, 90, 120, 34), "hb_wall": (wall, 74, 96, 38), "hb_wall2": ((lambda: wall("roof2")), 74, 96, 38), "hb_plinth": (plinth, 62, 62, 24), "hb_plinth1": ((lambda: plinth(1)), 62, 62, 24), "h_blanket": (blanket, 130, 72, 36), "h_creak": (creak, 72, 40, 20), "hb_sign": (signp, 64, 104, 18)})
 base.P.update(N)
 base.FLATS.update({"h_blanket", "h_creak"})
 

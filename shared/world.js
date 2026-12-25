@@ -19,7 +19,7 @@ import { habitsOf, habitTick, habitHurt, habitDying, habitDead } from './habits.
 import { gather, convert, trip, setMods, tickProcs, strongOf } from './procs.js';
 import { HOME_OPS, nearUse } from './home.js';
 import { BUSK_OPS } from './busk.js';
-import { WATCH_OPS } from './tales/watch.js'; import { KIT_OPS } from './nightkitchen.js'; import { BURGLAR_OPS } from './burglars.js';
+import { WATCH_OPS } from './tales/watch.js'; import { KIT_OPS } from './nightkitchen.js'; import { BURGLAR_OPS } from './burglars.js'; import { YARD_OPS } from './yard.js';
 import { CUP_OPS, tickCup } from './cup.js';
 import { WAR_OPS, tickWars, tickWarQ, warHostile, warScale, warAllies, warFell, warHurt, warLeft } from './cheese.js';
 import { recruit, runCrew } from './bots.js';
@@ -246,7 +246,7 @@ export class World {
     if (b.low && (b.ward || b.hp - d < b.low)) { d = b.ward ? 0 : Math.max(0, b.hp - b.low); b.z.near(b, { t: 'hp', i: b.id, hp: Math.ceil(b.hp - d) }); } // the big one of a scene, between rounds
     if (b.wall > 0 && d > 0) { const q = Math.min(b.wall, d); b.wall -= q; d -= q; b.z.near(b, { t: 'wal', i: b.id, a: Math.round(q), n: Math.round(b.wall) }); }
     if (b.k === 'p' && b.D.nott && d >= b.hp && !b.duel && this.now >= (b.nottAt || 0)) { b.nottAt = this.now + 150; d = 0; b.hp = Math.max(b.hp, b.hpMax * b.D.nott / 100); b.grace = this.now + 2; b.z.near(b, { t: 'fx', k: 'nottoday', i: b.id, b: b.id, x: +b.x.toFixed(2), y: +b.y.toFixed(2), d: b.d }); b.note('Not today.', 'good'); }
-    if (b.soft) d = Math.round(d * 1.6); else if (b.sig && !show) d = Math.ceil(d * 0.45); b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
+    if (b.ouch) b.ouch(a, d, show); if (b.soft) d = Math.round(d * 1.6); else if (b.sig && !show) d = Math.ceil(d * 0.45); b.hp -= d; const src = a && a.k === 's' ? a.owner : a;
     if (show) b.z.near(b, { t: 'dmg', a: 0, b: b.id, d: [d], c: 0, el: 'neutral', k: 'dot', hp: Math.max(0, Math.ceil(b.hp)) });
     if (b.st && b.st.freeze && !show && Math.random() < 0.35) this.cure(b, 'freeze');
     if (b.k === 'm') {
@@ -589,7 +589,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...YARD_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

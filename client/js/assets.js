@@ -40,7 +40,7 @@ function sheet(key, load) {
   return null;
 }
 export const monsterSheet = (id) => sheet(`m:${id}`, () => Promise.all([image(`monsters/${id}.png`), json(`monsters/${id}.json`)]));
-export const npcSheet = (id) => sheet(`n:${id}`, () => Promise.all([image(`npcs/${id}.png`), json(`npcs/${id}.json`)]));
+export const npcSheet = (id) => (id.startsWith('b:') ? monsterSheet(id.slice(2)) : sheet(`n:${id}`, () => Promise.all([image(`npcs/${id}.png`), json(`npcs/${id}.json`)])));
 // `bare` picks the second set, drawn without class headgear, for characters wearing a costume.
 export const heroSheet = (l, t, sx, hair, dye, bare) => sheet(`h:${l}${t}${sx}${hair}.${dye}${bare ? 'b' : ''}`, async () => {
   const dir = bare ? 'bare' : 'heroes', [img, meta] = await Promise.all([image(`${dir}/${formId(l, t)}_${sx}.png`), json(`${dir}/${formId(l, t)}_${sx}.json`)]);

@@ -29,7 +29,7 @@ export function stageMap(m, st) {
 }
 
 export const stageGame = {
-  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.vg = null; this.kit = null; this.ui.kitHud(); this.hb = null; this.hbMe = null; this.ui.hbHud(); this.vt = null; this.duo = null; if (this.r && this.r.fitAdj) this.duoFit(); if (this.ui) { this.ui.vgHud(); this.ui.vtHud(); this.ui.duoHud(); this.ui.close('plinth', true); } this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
+  leaveStage() { if (this.enc) this.encEnd(true); clearTimeout(this.sightT); if (this.arriving) document.body.classList.remove('arriving'); this.arriving = null; this.stage = null; this.vg = null; this.kit = null; this.ui.kitHud(); this.hb = null; this.hbMe = null; this.ui.hbHud(); this.yd = null; this.ui.ydHud(); this.vt = null; this.duo = null; if (this.r && this.r.fitAdj) this.duoFit(); if (this.ui) { this.ui.vgHud(); this.ui.vtHud(); this.ui.duoHud(); this.ui.close('plinth', true); } this.camAt = null; this.rings = null; this.beams = null; this.goal = null; this.r.wxSet = null; if (this.ui) this.ui.stageOff(); },
   on_sc(m) {
     const U = this.ui, r = this.r, e = m.i ? this.ents.get(m.i) : null; if (m.a === 'offer') return U.offer(m.id); const S = this.stage || {}; // things that happen out in the world speak the same language, and are not a tale
     if (m.a === 'reset') { if (this.enc) this.encEnd(true); this.camAt = null; this.rings = new Map(); this.beams = new Map(); this.goal = null; U.stageReset(); }
