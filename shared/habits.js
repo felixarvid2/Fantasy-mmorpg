@@ -59,7 +59,7 @@ const MAP = Object.fromEntries(OWN.split('|').map((s) => { const [k, ...l] = s.s
 export const habitsOf = (id) => { const M = MOBS[id]; if (!M || M.boss || M.hid || M.still || M.level < 4) return []; return MAP[id] || []; };
 export const OWNERS = Object.keys(MAP);
 
-const own = (m) => m.z.stage || m.wanted; // scenes and outlaws have a mind of their own
+const own = (m) => (m.z.stage && !m.z.stage.wild) || m.wanted; // scenes and outlaws have a mind of their own
 export function habitTick(w, m, t, now) { // true: it is busy with something
   const L = m.habs; if (!L.length || m.raid || own(m)) return false; if (!m.nextHab) { m.nextHab = now + R(1.5, 5); return false; } if (now < m.nextHab || t.k !== 'p' || (t.eyed || 0) > now) return false;
   const l = L.filter((k) => HABITS[k].go), k = l[(m.habN = (m.habN || 0) + 1) % l.length]; if (!k) { m.nextHab = now + 1e9; return false; } const H = HABITS[k]; if (D(m, t) > H.near) { m.nextHab = now + 0.6; return false; }

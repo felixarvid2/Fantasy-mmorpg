@@ -194,6 +194,21 @@ const M = {
   // Starfall Keep
   heartstone: ['The Heartstone', 40, 'golem', 'neutral', 'L', { hid: 1, boss: 1, still: 1, hp: 34, def: 1.4, atk: 0, spd: 0, xp: 2 }, ['armor', { hpp: 1 }]],
   keepguard: ['Keep Guard', 40, 'humanoid', 'neutral', 'M', { hid: 1, ag: 1, as: 1, hp: 2, def: 2, atk: 1.1, xp: 1.2 }, ['armor', { def: 1 }]],
+  // the Hotel Below: nobody has ever met one of these anywhere else
+  bellhop: ['Bellhop', 15, 'humanoid', 'fire', 'M', { hid: 1, ag: 1, hp: 1, atk: 1, spd: 1.1 }, ['boots', { movep: 1 }]],
+  towelswan: ['Towel Swan', 15, 'beast', 'light', 'S', { hid: 1, ag: 1, rg: 5, hp: 0.7, atk: 0.9, spd: 0.9 }, ['cloak', { flee: 2 }]],
+  welcomemat: ['Welcome Mat', 16, 'beast', 'terra', 'M', { hid: 1, ag: 1, hp: 0.9, atk: 1.05, spd: 1.05 }, ['boots', { def: 1 }]],
+  wetfloor: ['Caution, Wet Floor', 16, 'machine', 'frost', 'S', { hid: 1, ag: 1, hp: 0.8, atk: 0.9, spd: 1 }, ['boots', { flee: 2 }]],
+  minibar: ['Minibar', 24, 'machine', 'frost', 'M', { hid: 1, ag: 1, rg: 5, hp: 1.2, atk: 1, spd: 0.75 }, ['armor', { sp: 10 }]],
+  tubcrab: ['Tub Crab', 26, 'beast', 'frost', 'L', { hid: 1, ag: 1, hp: 1.5, def: 1.5, atk: 1.1, spd: 0.8 }, ['armor', { def: 1 }]],
+  dustdevourer: ['Dust Devourer', 28, 'machine', 'volt', 'M', { hid: 1, ag: 1, hp: 1.2, atk: 1.05, spd: 1 }, ['weapon', { atk: 1 }]],
+  bedsidelamp: ['Bedside Lamp', 28, 'machine', 'light', 'S', { hid: 1, ag: 1, mg: 1, rg: 6, hp: 0.9, atk: 1.05, spd: 0.85 }, ['head', { matk: 1 }]],
+  keymoth: ['Key Moth', 36, 'insect', 'void', 'S', { hid: 1, ag: 1, rg: 4.5, hp: 0.8, atk: 1, spd: 1.25 }, ['accessory', { agi: 1 }]],
+  longstay: ['Long-Stay Guest', 38, 'undead', 'void', 'M', { hid: 1, ag: 1, hp: 1.4, atk: 1.1, spd: 0.7 }, ['cloak', { hpp: 1 }]],
+  laundrychute: ['A Laundry Chute', 20, 'machine', 'neutral', 'L', { hid: 1, still: 1, hp: 2, atk: 0, spd: 0 }, ['armor', { hpp: 1 }]],
+  lostluggage: ['Lost Luggage', 20, 'machine', 'neutral', 'L', { hid: 1, boss: 1, hp: 30, atk: 0.9, spd: 0.8, rg: 1.9, xp: 14 }, ['armor', { hpp: 1 }]],
+  thegrand: ['The Grand', 30, 'machine', 'light', 'L', { hid: 1, boss: 1, mg: 1, hp: 30, atk: 0.9, spd: 0.65, rg: 4.5, xp: 14 }, ['head', { matk: 1 }]],
+  nightmanager: ['The Night Manager', 40, 'humanoid', 'void', 'L', { hid: 1, boss: 1, hp: 30, atk: 0.9, spd: 0.85, rg: 2.2, xp: 14 }, ['accessory', { luk: 1 }]],
   // the farmyard: only ever seen in scripted scenes
   windmouse: ['Wind-Up Mouse', 12, 'machine', 'neutral', 'S', { hid: 1, ag: 1, hp: 0.8, atk: 0.9, spd: 1.35 }, ['boots', { movep: 1 }]],
   tinsoldier: ['Tin Soldier', 26, 'machine', 'neutral', 'M', { hid: 1, ag: 1, hp: 1.3, def: 1.8, atk: 1, spd: 0.85 }, ['armor', { def: 2 }]],

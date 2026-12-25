@@ -1,0 +1,32 @@
+// The Hotel Below, all of it on one map: fourteen rooms that lie next to one another in the dark, and are never the same way round twice.
+import { plan, H, PAD } from '../plans.js';
+const W = 26, KEY = { a: [null, 'carpet'], b: [null, 'boards'], m: [null, 'marble'], o: [null, 'mosaic'], t: [null, 'tilework'], v: [null, 'voidtile'], r: [null, 'glassrime'], s: [null, 'basalt'], c: [null, 'basaltc'], g: [null, 'moss'], p: [null, 'plaza'], 1: ['wall', 'boards'], 2: ['wall', 'marble'], 3: ['wall', 'voidtile'] };
+// [name, how wide, how deep, wall, floor for (i, j) counted from the middle, what stands there: [prop, x, y] from the middle]
+const edge = (w, h, i, j) => Math.min(i + w / 2, w / 2 - i, j + h / 2, h / 2 - j);
+const L = {
+  lobby: ['The Lobby', 17, 13, 1, (i, j) => (Math.abs(j) < 2 || Math.hypot(i, j) < 4 ? 'a' : 'b'), [['ht_keys', -2.5, -5.6], ['ht_palm', -7, -5], ['ht_palm2', 7, -5], ['ht_palm', -7, 5], ['ht_sconce', 7, 5], ['ht_cart', 5, -4.6], ['ht_sconce', 2, -5.4]]],
+  hall: ['The Third Floor Down', 21, 9, 1, (i, j) => (Math.abs(j) < 2 ? 'a' : 'b'), [['ht_door', -9.7, -2.9], ['ht_door2', -9.7, 3], ['ht_palm', -5, -3.7], ['ht_sconce', 0, -3.7], ['ht_palm2', 5, -3.7], ['ht_cart2', 9, -3.6], ['ht_sconce', 9, 3.4]]],
+  cross: ['A Corridor That Meets Itself', 17, 17, 1, (i, j) => (Math.abs(i) < 4 || Math.abs(j) < 4 ? (Math.abs(i) < 1.5 || Math.abs(j) < 1.5 ? 'a' : 'b') : ' '), [['ht_sconce', -3, -7.4], ['ht_palm', 3, -7.4], ['ht_door2', -7.7, -2.6], ['ht_door', -7.7, 2.8], ['ht_palm2', 7.4, -3], ['ht_sconce', 7.4, 3]]],
+  linen: ['The Linen Room', 15, 15, 1, (i, j) => ((i + j + 40) % 4 < 2 ? 'b' : 'a'), [['fu_books', -4, -6.6], ['ht_cart', 4.5, -6.2], ['ht_bed', 5.5, 5.8], ['ht_cart2', -6, 5.8], ['ht_sconce', 0, -6.6], ['ht_tray', -3.6, -3.6], ['ht_tray', 3.6, 3.6]]],
+  left: ['Left Luggage', 19, 17, 1, (i, j) => (Math.max(Math.abs(i), Math.abs(j)) === 5 ? 'a' : 'b'), [['ht_cart', -8.2, -7], ['ht_cart', -5.6, -7.4], ['ht_cart', 5, -7.4], ['ht_cart2', 8, -7], ['ht_sconce', 0, -7.6], ['ht_cart', 8.4, 7], ['ht_sconce', -8.4, 7]]],
+  baths: ['The Baths', 19, 15, 2, (i, j) => ([[-4, -3], [4, -3], [-4, 3], [4, 3]].some(([a, b]) => Math.abs(i - a) < 2 && Math.abs(j - b) < 1.5) ? ' ' : (i + j) % 2 ? 't' : 'm'), [['ht_palm', -8.4, -6.4], ['ht_palm2', 8.4, -6.4], ['ht_sconce', 0, -6.6], ['ht_palm', 8.4, 6.2]]],
+  garden: ['The Winter Garden', 19, 15, 2, (i, j) => (Math.abs(Math.hypot(i, j * 1.2) - 4.5) < 1 ? 'p' : 'g'), [['ht_palm', -8, -6.4], ['ht_palm2', -5, -6.5], ['ht_palm', 5, -6.5], ['ht_palm2', 8, -6.2], ['ht_palm', 0, -6.6], ['ht_palm2', 8.4, 6.2], ['ht_palm', -8, 6.3], ['fu_plant', 0, 0], ['bench', 4.6, 6.4]]],
+  billiard: ['The Billiard Room', 17, 15, 2, (i, j) => (Math.abs(i) < 3 && Math.abs(j) < 2 ? ' ' : edge(17, 15, i, j) < 3 ? 'm' : 'o'), [['fu_books', -6, -6.6], ['fu_books', 6, -6.6], ['ht_sconce', -7.4, 6.4], ['ht_sconce', 7.4, 6.4], ['fu_lamp', 0, -6.6]]],
+  ball: ['The Ballroom', 21, 19, 2, (i, j) => (Math.hypot(i, j) > 11 ? ' ' : Math.hypot(i, j) < 3 || Math.abs(Math.hypot(i, j) - 7) < 0.8 ? 'o' : 'm'), [['ht_sconce', -5, -8.6], ['ht_sconce', 5, -8.6], ['ht_palm', 0, -8.7]]],
+  suite: ['Somebody\'s Room', 13, 11, 2, (i, j) => (Math.hypot(i, j) < 3.6 ? 'a' : 'b'), [['ht_bed', -1, -3.8], ['ht_sconce', 2.4, -4.6], ['fu_books', 5, -4.6], ['ht_palm', -5.4, 4.4], ['fu_lamp', 5.6, 4.2]]],
+  unbuilt: ['An Unbuilt Floor', 21, 17, 3, (i, j) => (((i + 30) % 7 < 2 && (j + 33) % 6 < 2 && Math.abs(i) > 1) || (Math.abs(i) > 6 && Math.abs(j) > 6) ? ' ' : (i * 3 + j * 5 + 200) % 11 < 2 ? 'r' : 'v'), [['ht_door3', 2, -7.6], ['ht_sconce', -3, -7.6]]],
+  again: ['The Third Floor Down, Again', 21, 9, 3, (i, j) => (Math.abs(j) < 2 ? 'a' : 'v'), [['ht_door3', -9.7, -2.9], ['ht_door3', -9.7, 3], ['ht_palm', -5, -3.7], ['ht_sconce', 0, -3.7], ['ht_palm2', 5, -3.7], ['ht_sconce', 9, 3.4]]],
+  boiler: ['The Boiler Room', 17, 15, 3, (i, j) => (Math.abs(i) === 4 && Math.abs(j) > 1 && Math.abs(j) < 5 ? ' ' : Math.hypot(i, j) < 2.6 ? 'c' : 's'), [['brazier', -7, -6.4], ['brazier', 7, -6.4], ['barrel', 2, -6.6], ['barrel', 3, -6.6], ['brazier', 7.2, 6.2]]],
+  archive: ['Every Bill There Ever Was', 17, 15, 3, (i, j) => ((j + 30) % 5 === 2 && Math.abs(i) > 2 && Math.abs(i) < 7 ? ' ' : Math.abs(i) < 2 ? 'a' : 'v'), [['fu_books', -6, -6.6], ['fu_books', -3.4, -6.6], ['fu_books', 3.4, -6.6], ['fu_books', 6, -6.6], ['ht_sconce', 0, -6.6]]],
+  office: ['The Back Office', 21, 19, 3, (i, j) => (Math.max(Math.abs(i), Math.abs(j)) > 9 ? ' ' : Math.abs(i) < 1.5 || Math.abs(j) < 1.5 ? 'a' : (i + j) % 2 ? 'v' : 'r'), [['ht_keys', -5, -8.4], ['ht_keys', 5, -8.4], ['ht_sconce', 0, -8.5]]],
+};
+const COLS = 5, ids = Object.keys(L), rows = Math.ceil(ids.length / COLS), G = Array.from({ length: rows * W }, () => Array(COLS * W).fill(' ')), more = [];
+export const ROOMS = {};
+ids.forEach((id, q) => {
+  const [n, w, h, wall, f, put] = L[id], x0 = (q % COLS) * W + Math.floor((W - w) / 2), y0 = Math.floor(q / COLS) * W + Math.floor((W - h) / 2), cx = PAD + x0 + w / 2, cy = PAD + y0 + h / 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) G[y0 + j][x0 + i] = f(i - (w - 1) / 2, j - (h - 1) / 2);
+  for (let i = -1; i < w; i++) if (i < 0 || G[y0][x0 + i] !== ' ') G[y0 - 1][x0 + i] = `${wall}`; for (let j = 0; j < h; j++) if (G[y0 + j][x0] !== ' ') G[y0 + j][x0 - 1] = `${wall}`;
+  for (const [k, a, b] of put) more.push({ k, x: cx + a, y: cy + b }); ROOMS[id] = { n, w, h, x: cx, y: cy, lift: [cx - w / 2 + 0.7, cy], in: [cx - w / 2 + 2.6, cy] };
+});
+KEY[1] = [null, 'boards', 0]; KEY[2] = [null, 'marble', 0]; KEY[3] = [null, 'voidtile', 0]; const WALLS = { 1: H('a'), 2: ['wall_g', 'wall_g', 'wall_g2', 'wall_g3'], 3: ['wall_k', 'wall_k2', 'wall_k3', 'wall_k'] };
+G.forEach((r, j) => r.forEach((c, i) => { if (WALLS[c]) more.push({ k: WALLS[c][(i * 7 + j * 13) % WALLS[c].length], x: PAD + i + 0.5, y: PAD + j + 0.5, open: 1 }); }));
+plan('tr_hotel', { mobs: Object.fromEntries('bellhop towelswan welcomemat wetfloor minibar tubcrab dustdevourer bedsidelamp keymoth longstay laundrychute lostluggage thegrand nightmanager'.split(' ').map((k) => [k, 0])), name: 'The Hotel Below', base: 'boards', patch: 'carpet', walls: H('a'), key: KEY, plan: G.map((r) => r.join('')), more, rooms: Object.values(ROOMS).map((r) => r.in.map(Math.floor)), spawn: [Math.floor(ROOMS.lobby.x), Math.floor(ROOMS.lobby.y)], sea: 'void', dim: true, ambient: [0.9, 0.8, 0.78], air: 'motes' });

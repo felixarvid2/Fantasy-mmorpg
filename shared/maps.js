@@ -24,6 +24,7 @@ import './vault/playroom.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
+import './tales/hotelset.js';
 export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof', 'strata', 'ballast', 'comb', 'waxf', 'saltpan', 'mirrorpan', 'page', 'inked', 'verdgrass', 'patina', 'shipdeck', 'runner', 'partygrass', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'dewgrass', 'rainsoil', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing', 'felt', 'glaze', 'delft', 'kintsugi', 'biscuit', 'doily'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds', 'honey', 'ink', 'brine', 'tea'];
 export const LIQ0 = 100;
@@ -44,6 +45,7 @@ export const MAPS = {
       { id: 'orla', name: 'Orla Tidewell, Harbour Clerk', sprite: 'sk_orla', x: 36, y: 45, d: 1, role: 'harbour', late: 1 },
       { id: 'lostprop', name: 'Leopold Umber, Lost Property', sprite: 'lp_clerk', x: 45, y: 31, d: 1, role: 'lostprop', late: 1 },
       { id: 'ottilie', name: 'General Ottilie Brack, Retired', sprite: 'tw_ottilie', x: 35, y: 25, d: 1, role: 'table' },
+      { id: 'perpetua', name: 'Miss Bell, Lift Attendant', sprite: 'ht_bell', x: 18, y: 22, d: 1, role: 'hotel' },
       { id: 'halla', name: 'Halla of Lower Street', sprite: 'sb_halla', x: 18, y: 36, d: 7, role: 'snow' },
       { id: 'rough', name: 'Perpetua Rough, Greenkeeper', sprite: 'gf_rough', x: 30, y: 47, d: 1, role: 'golf' },
       { id: 'straw', name: 'Colonel Straw', sprite: 'b:colonel', x: 42, y: 14, d: 1, role: 'yard' },
@@ -336,7 +338,7 @@ export function buildMap(id, fresh = false) {
   for (const q of M.npcs) if (q.late) npcs.push({ ...q }); // the fellows came later, and find themselves a place in the country as it was
   for (const q of npcs) block[at(q.x, q.y)] = 1;
   // everything walkable must be reachable from the first portal
-  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' || M.kind === 'sail' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)];
+  const seen = new Uint8Array(n * n), st = [M.kind === 'spire' ? at(n / 2, n / 2 + 4) : M.kind === 'cabin' ? at(15, 7) : M.kind === 'plan' || M.kind === 'sail' ? at(M.spawn[0], M.spawn[1]) : at(portals[0].x, portals[0].y)]; for (const [x, y] of M.rooms || []) st.push(at(x, y)); // rooms that only a lift goes between
   seen[st[0]] = 1;
   while (st.length) { const k = st.pop(), x = k % n, y = (k / n) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + dx, y + dy); if (inside(x + dx, y + dy) && !block[q] && !seen[q]) { seen[q] = 1; st.push(q); } } if (pads) for (const p of pads) if (at(p.x, p.y) === k) { const q = at(pads[p.to].x, pads[p.to].y); if (!seen[q]) { seen[q] = 1; st.push(q); } } }
   const free = [], perch = (k) => pads && PERCH.some(([x, y, r]) => Math.hypot((k % n) - x, ((k / n) | 0) - y) < r + 2); // nothing hunts on the small islands
