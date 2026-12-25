@@ -21,7 +21,7 @@ export const readBoard = async (then) => { try { board = await navigator.keyboar
 
 export const keyUi = ({ h, btn, store, sfx }) => ({
   keysInit() { setKeys(this.set.keys); this.keyCaps(); readBoard(() => this.keyCaps()); },
-  keyCaps() { [...this.bar.children].forEach((s, i) => { const c = keyName(i < 9 ? `Digit${i + 1}` : `Key${'QERFGXCTY'[i - 9]}`), b = s.querySelector('.key'); b.textContent = c.length > 5 ? `${c.slice(0, 4)}…` : c; }); const W = { char: 'KeyP', bag: 'KeyI', skills: 'KeyK', quests: 'KeyL', world: 'KeyM', party: 'KeyO', pets: 'KeyJ', feats: 'KeyN', over: 'Period', bestiary: 'KeyB', menu: 'KeyH' }; for (const b of this.hud.querySelectorAll('[data-w]')) { const id = W[b.dataset.w]; if (id) b.title = `${b.textContent} (${keyName(id)})`; } this.refresh('controls'); },
+  keyCaps() { this.g.r.useCap = matchMedia('(pointer: coarse)').matches ? '' : keyName('KeyZ'); [...this.bar.children].forEach((s, i) => { const c = keyName(i < 9 ? `Digit${i + 1}` : `Key${'QERFGXCTY'[i - 9]}`), b = s.querySelector('.key'); b.textContent = c.length > 5 ? `${c.slice(0, 4)}…` : c; }); const W = { char: 'KeyP', bag: 'KeyI', skills: 'KeyK', quests: 'KeyL', world: 'KeyM', party: 'KeyO', pets: 'KeyJ', feats: 'KeyN', over: 'Period', bestiary: 'KeyB', menu: 'KeyH' }; for (const b of this.hud.querySelectorAll('[data-w]')) { const id = W[b.dataset.w]; if (id) b.title = `${b.textContent} (${keyName(id)})`; } this.refresh('controls'); },
   keepKeys(m) { this.set.keys = m; store.set('hs.settings', this.set); this.g.keys.clear(); this.keyCaps(); },
   // wait for one key, before anybody else gets to hear about it
   catchKey(id) {

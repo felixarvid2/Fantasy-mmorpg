@@ -17,7 +17,7 @@ export function addBots(world, count, { map = null, level = null } = {}) {
   const bots = [];
   for (let i = 0; i < count; i++) {
     const home = map || ['meadow', 'meadow', 'haven', 'rustwood'][i % 4], lv = level || (home === 'rustwood' ? 12 + (i % 6) : i % 8 === 6 ? [74, 28, 57, 43][(i >> 3) % 4] : 4 + ((i * 3) % 8)), line = lv < CALL.lv ? 'novice' : LINE_IDS[(i + (i >> 3)) % LINE_IDS.length]; // the town has somebody to look up to
-    const c = newChar({ name: `${NAMES[i % NAMES.length]}${i >= NAMES.length ? i : ''}_bot`, line, sex: i % 2 ? 'f' : 'm', hair: (i * 5) % HAIR_COLORS.length, dye: (i * 3) % DYE_COLORS.length });
+    const c = newChar({ name: `${NAMES[i % NAMES.length]}${i >= NAMES.length ? i : ''}`, line, sex: i % 2 ? 'f' : 'm', hair: (i * 5) % HAIR_COLORS.length, dye: (i * 3) % DYE_COLORS.length }); c.name = `⚙${c.name}`;
     c.level = lv; for (let l = 2; l <= lv; l++) c.pts += statPointsAt(l); c.job = Math.min(20, lv); while (c.tier < TIERS && lv >= EVOLVE_BASE[c.tier]) c.tier++; if (c.tier > 1) c.br = (i >> 3) % 2; c.skp = c.job + (c.tier - 1) * 20; c.map = home; c.save = { map: home === 'haven' ? 'haven' : home, x: 0, y: 0 }; c.inv.push({ id: 'potion_s', n: 60 }); c.x = 0; c.y = 0;
     for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !it.unique && it.slot !== 'acc' && canWear(it, c) && it.lvl <= lv) { const cur = c.equip[it.slot]; if (!cur || ITEMS[cur.id].tier < it.tier) c.equip[it.slot] = { id: it.id, u: `bot${i}${it.slot}`, r: 0, c: [] }; }
     if (i % 3 !== 1) { const k = Object.keys(COSTUMES)[(i * 7 + 2) % 28]; c.equip.costume = { id: `cos_${k}`, u: `b${i}`, r: 0 }; } if (i % 2) { const k = Object.keys(PETS)[(i * 5) % 18]; Object.assign(ext(c), { pets: [{ id: k, n: PETS[k][0], b: 2, x: 0 }], pet: 0 }); }

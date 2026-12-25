@@ -238,7 +238,7 @@ ${uniques}`,
     id: 'play', title: 'Alone, with friends, or on a server', lead: 'The game in this browser, a friend in your world, or a world of your own for many.',
     body: ({ d, table, link, repo }) => `
 <h2>Alone, right now</h2>
-<p>${link('play/', 'Open the single-player game')}. There is nothing to install and no account. The whole world runs in the page, with twelve computer-run adventurers for company.</p>
+<p>${link('play/', 'Open the single-player game')}. There is nothing to install and no account. The whole world runs in the page, with twelve computer-run adventurers for company (they have got a cog in front of their names).</p>
 <ul>
 <li>Your heroes are saved in this browser, on this device. If you clear the browser's data, they are gone.</li>
 <li>To keep a hero safe, or to move one to another device, choose <b>Take along</b> under the hero in the list. You get a piece of text. Copy it, and paste it into the game in the other browser.</li>
