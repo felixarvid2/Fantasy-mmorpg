@@ -275,10 +275,11 @@ def tube(c):
 
 def bubble():
     """Mostly nothing."""
-    m = KModel(); c = V(0, 0.55, 0); m.torus(c, 0.3, 0.016, "gp3", axis=N); m.torus(c + N * 0.01, 0.27, 0.008, "gp0", axis=N)
-    for i in range(5):
-        a = 1.9 + i * 0.22; m.sphere(c + way(a) * 0.2, 0.022, "gleam")
-    m.sphere(c + way(5.3) * 0.21, 0.02, "gp6"); m.sphere(c + way(5.6) * 0.2, 0.016, "gp5")
+    m = KModel(); c = V(0, 0.55, 0); m.torus(c, 0.36, 0.028, "gp3", axis=N); m.torus(c + N * 0.01, 0.325, 0.014, "gp0", axis=N)
+    for i in range(7):
+        a = 1.7 + i * 0.2; m.sphere(c + way(a) * 0.24, 0.032, "gleam")
+    for a, k in ((5.0, "gp6"), (5.3, "gp6"), (5.6, "gp5"), (5.9, "gp2"), (6.2, "gp1")):
+        m.sphere(c + way(a) * 0.255, 0.024, k)
     return m
 
 

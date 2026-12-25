@@ -37,11 +37,11 @@ const WAY = [[58, 1.9, 0.3, 3], [60, 2.8, 1.05, 7], [54, 2.1, 0.14, 2], [54, 2.1
 export class Sky {
   constructor(quiet) { this.shows = []; this.up = []; this.open = []; this.word = null; this.dark = 0; this.quiet = quiet; this.on = null; }
   get busy() { return this.shows.length + this.up.length + this.open.length > 0 || !!this.word; }
-  start(m) { const q = []; for (let i = 0; i + 2 < m.p.length; i += 3) q.push([m.p[i] * STEP, m.p[i + 1], m.p[i + 2]]); this.shows.push({ x: m.x, y: m.y, q, t: 0, i: 0, tx: m.tx }); }
+  start(m) { const q = []; this.flat = !!m.flat; /* small ones while somebody is busy on the ground: no dark, and nobody has to look up */ for (let i = 0; i + 2 < m.p.length; i += 3) q.push([m.p[i] * STEP, m.p[i + 1], m.p[i + 2]]); this.shows.push({ x: m.x, y: m.y, q, t: 0, i: 0, tx: m.tx }); }
   stop() { this.shows = []; this.up = []; this.open = []; this.word = null; }
   update(dt) {
-    dt = Math.min(dt, 0.1); const want = this.busy ? 1 : 0; this.dark += (want - this.dark) * Math.min(1, dt * (want ? 2.4 : 1.2)); if (this.dark < 0.01 && !want) this.dark = 0;
-    for (const s of this.shows) { s.t += dt; while (s.i < s.q.length && s.q[s.i][0] <= s.t) { const [, l, id] = s.q[s.i++]; this.up.push({ x: s.x, y: s.y, l, id, t: 0, dx: (l - 1) * 92 + rnd(-14, 14), h: rnd(112, 158), w: rnd(0, 9) }); if (!this.quiet) sfx(id >> 3 === 8 ? 'rkWee' : 'rkUp', 0.09); } }
+    dt = Math.min(dt, 0.1); const want = this.busy && !this.flat ? 1 : 0; this.dark += (want - this.dark) * Math.min(1, dt * (want ? 2.4 : 1.2)); if (this.dark < 0.01 && !want) this.dark = 0;
+    for (const s of this.shows) { s.t += dt; while (s.i < s.q.length && s.q[s.i][0] <= s.t) { const [, l, id] = s.q[s.i++]; this.up.push({ x: s.x, y: s.y, l, id, t: 0, dx: (l - 1) * 92 + rnd(-14, 14), h: this.flat ? rnd(78, 104) : rnd(112, 158), w: rnd(0, 9) }); if (!this.quiet) sfx(id >> 3 === 8 ? 'rkWee' : 'rkUp', 0.09); } }
     this.shows = this.shows.filter((s) => { if (s.i < s.q.length || s.t < (s.q.length ? s.q[s.q.length - 1][0] : 0) + UP + 0.7) return true; if (s.tx) this.word = this.letters(s.tx, s.x, s.y); return false; });
     for (const u of this.up) u.t += dt / UP; this.up = this.up.filter((u) => { if (u.t < 1) return true; this.burst(u); return false; });
     for (const b of this.open) b.t += dt / b.life; this.open = this.open.filter((b) => b.t < 1); if (this.word && (this.word.t += dt / 5.2) >= 1) this.word = null;

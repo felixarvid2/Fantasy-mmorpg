@@ -12,7 +12,7 @@ export const duoGame = {
   duoAct(a) { if (!this.duo || !this.duo.on || (this.stage && this.stage.cut)) return; this.send({ t: 'duo', a }); if (a === 'help' || a === 'again') sfx('click'); },
   duoKey(c, e) { if (c === 'Space') { e.preventDefault(); if (!e.repeat) this.duoAct('swap'); return true; } if (c === 'KeyE') { if (!e.repeat) this.duoAct('toss'); return true; } return false; },
   duoTap(e) { if (!e || !e.act || e.i === this.id || !this.duo.up) return false; this.duoAct('toss'); return true; }, // the small one is standing next to you, and there is somewhere to throw them
-  hopTick(e, t) { const H = e.hop, f = Math.min(1, (t - H.t0) / H.s); e.x = H.x0 + (H.x - H.x0) * f; e.y = H.y0 + (H.y - H.y0) * f; e.perch = Math.sin(f * Math.PI) * H.h; if (f >= 1) { e.hop = null; e.perch = 0; } },
+  hopTick(e, t) { const H = e.hop, f = Math.min(1, (t - H.t0) / H.s); e.x = H.x0 + (H.x - H.x0) * f; e.y = H.y0 + (H.y - H.y0) * f; e.perch = (H.b || 0) + Math.sin(f * Math.PI) * H.h; if (f >= 1) { e.hop = null; e.perch = H.b || 0; } },
 };
 export const duoUi = ({ h, put, btn }) => ({
   duoHud() {
