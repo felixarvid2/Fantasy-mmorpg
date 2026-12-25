@@ -160,6 +160,7 @@ export const HAPPENINGS = {
 };
 Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }), skies({ R, pick, walkable }), crowds({ R, pick, D, walkable }));
 export const HAP_IDS = Object.keys(HAPPENINGS);
+export const HAP_OPS = { haps(p) { const h = p.c.x2.hap || {}; p.send({ t: 'haps', l: HAP_IDS.map((k) => { const H = HAPPENINGS[k], n = Number.isInteger(h[k]) ? h[k] : 0; return [H.name, H.maps || null, n ? H.won.replace('%', 'the place') : '', n]; }) }); } };
 
 // ---- the clock: one at a time, somewhere where there are people
 export function openHappening(w, z, id, x, y) { if (z.happen) z.happen.end(false, ''); return new Happening(w, z, id, x, y); }

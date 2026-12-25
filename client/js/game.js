@@ -23,7 +23,7 @@ import { formName } from '../shared/classes.js';
 import { derbyGame } from './derby.js';
 import { guideGame } from './guide.js';
 import { wantedGame } from './wanted.js';
-import { watchGame } from './watch.js'; import { kitGame } from './kitchen.js'; import { yardGame } from './yard.js'; import { snowGame } from './snow.js'; import { burglarGame } from './museum.js';
+import { watchGame } from './watch.js'; import { kitGame } from './kitchen.js'; import { yardGame } from './yard.js'; import { snowGame } from './snow.js'; import { hapGame } from './haps.js'; import { burglarGame } from './museum.js';
 import { pressGame } from './press.js';
 import { postGame } from './post.js';
 import { duelGame } from './duel.js'; import { warGame } from './cheese.js'; import { vaultGame } from './vault.js'; import { duoGame } from './duo.js';
@@ -185,5 +185,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (this.kit) this.loot(); else if (this.hb) this.hbThrow(); else if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (this.vt && c === 'KeyU') this.vtUse(); else if (this.vt && c === 'KeyJ') this.vtNext(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
+Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, hapGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
 export { D as dist, A };

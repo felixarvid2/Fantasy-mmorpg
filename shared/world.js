@@ -39,7 +39,7 @@ import { useOver, held, onFell, overdue, overTick, overMods, play, summonOverdue
 import { UNIQUE_IDS } from './uniques.js';
 import { wantsOil } from './panes.js';
 import { VILLAGE_OPS, wantsTimber } from './village.js'; import { GARDEN_OPS } from './garden.js'; import { PAPER_OPS } from './envelopes.js'; import { ROCKET_OPS } from './rockets.js'; import { HAT_OPS } from './hatter.js'; import { TALK_OPS, talkBoons, talk } from './talker.js'; import { SAIL_OPS, SAIL_OK, sailLeft, tickSail, boatLook, vesselLook } from './sail.js';
-import { openHappening, tickHappen } from './happen.js';
+import { openHappening, tickHappen, HAP_OPS } from './happen.js';
 import { setupKeep, keepHostile, stoneNote, breakStone, guardBack, closeShop, keepState, openRaid, STALL_OK, OPS3 } from './realm.js';
 import { STATS, STAT_CAP, statCost, statPointsAt, needBase, needJob, derive, damage, hitChance, mobHp, mobAtk, mobMood, mobDef, mobXp, refineRate, refineBonus } from './formulas.js';
 
@@ -589,7 +589,7 @@ export class Player {
 }
 
 const OPS = {
-  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...YARD_OPS, ...SNOW_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
+  ...OPS2, ...OPS3, ...HOME_OPS, ...VILLAGE_OPS, ...GARDEN_OPS, ...PAPER_OPS, ...ROCKET_OPS, ...HAT_OPS, ...TALK_OPS, ...SAIL_OPS, ...STAGE_OPS, ...VAULT_OPS, ...DUO_OPS, ...BUSK_OPS, ...NINE_OPS, ...RUMP_OPS, ...KIT_OPS, ...BURGLAR_OPS, ...YARD_OPS, ...SNOW_OPS, ...HAP_OPS, ...CHART_OPS, ...WANTED_OPS, ...PRESS_OPS, ...WATCH_OPS, ...POST_OPS, ...DUEL_OPS, ...CUP_OPS, ...WAR_OPS, ...DERBY_OPS, ...OVER_OPS, ...FELLOW_OPS,
   move(p, m, now) { if (p.sit) p.setSit(false); if (p.w.stuck(p)) return; p.next = null; if (p.castNow) { p.castNow = null; p.z.near(p, { t: 'castx', i: p.id }); } endWork(p); p.tgt = null; p.intent = null; p.npcAt = null; const path = findPath(duoWalk(p), p.x, p.y, num(m.x), num(m.y)); if (path.length) p.w.walk(p, path); },
   atk(p, m) { const t = p.z.ents.get(m.id); if (!p.w.hostile(p, t)) { if (t && t.stone) { const n = stoneNote(p, t); if (n) p.note(n, 'warn'); } return; } if (p.sit) p.setSit(false); endWork(p); unmount(p); p.tgt = t; p.intent = null; p.repath = 0; },
   stop(p) { endWork(p); p.tgt = null; p.intent = null; p.w.halt(p); },

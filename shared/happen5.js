@@ -49,7 +49,7 @@ export const crowds = ({ R, pick, D, walkable }) => ({
   },
   // he cannot sleep until they have been counted, and they will not be counted
   sheep: {
-    name: 'Counting Sheep', calm: 1, maps: ['meadow', 'orchard', 'coast', 'rustwood', 'gloam', 'dunes'], call: 'A shepherd in % has not slept for nine days. The sheep will not jump.', won: 'The shepherd is asleep. Please walk quietly. Please carry the hen.', lost: 'The shepherd has got to three, eleven times. He has started to count the grass.',
+    name: 'Counting Sheep', calm: 1, maps: ['meadow', 'orchard', 'coast', 'rustwood', 'gloam', 'dunes'], call: 'A shepherd in % has not slept for nine days. The sheep will not jump.', won: 'The shepherd is asleep. Please walk quietly. That goes for the sheep as well.', lost: 'The shepherd has got to three, eleven times. He has started to count the grass.',
     *run(S) {
       const n = S.npc('sleeper', 'Shepherd Nodd', S.x + 2.9, S.y - 2.6, { d: 3 }), N = 5 + Math.min(4, S.crowd().length), F = [-2, -1, 0, 1, 2].map((q) => S.prop('fence_x', S.x + q, S.y, {})), IN = [S.x, S.y + 1.9], end = S.w.now + 190; void F; yield* S.talk(n, 'Everybody says it. Count SHEEP. So I bought some. You count them when they jump over the fence... but they will not... go near it...', 6.4); yield* S.talk(n, 'Walk up behind them, would you? They go the other way. That is all that they know.', 4.6);
       const L = Array.from({ length: N }, (_, i) => S.beast('cloudlamb', ...S.spotAround(5, 9), { name: ['Flossie', 'Bramble', 'Number Three', 'Gladys', 'Little Ron', 'Mint', 'Doris', 'Sir Woolly', 'Perhaps'][i], speed: 3.4 + (i % 3) * 0.25, scale: 1 }));
