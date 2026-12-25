@@ -33,6 +33,11 @@ NEW = {
     # and two who wait for things to come up
     "rk_fuse": one((28, (0.34, 0.76), 0.16), (255, (0.4, 0.86), 0.13), (12, (0.26, 0.66), 0.19), hat="goggles", outfit="coat", fhair="twin", back="scarf", glow=70),
     "gd_loam": one((140, (0.3, 0.7), 0.1), (75, (0.5, 0.92), 0.12), SNOW, sex="m", hat="strawhat", outfit="tunic", back="scarf"),
+    # and one who measures everybody he meets
+    # the Guild of Hatters sends somebody, with a hat and, for a while, without one
+    "ht_brimm": one((165, (0.2, 0.52), 0.08), (85, (0.5, 0.94), 0.14), (80, (0.6, 0.94), 0.02), sex="f", hat="opera", outfit="gown", fhair="bun"),
+    "ht_brimm2": one((165, (0.2, 0.52), 0.08), (85, (0.5, 0.94), 0.14), (80, (0.6, 0.94), 0.02), sex="f", outfit="gown", fhair="bun"),
+    "ht_felt": one((318, (0.26, 0.62), 0.12), (85, (0.55, 0.96), 0.14), (45, (0.3, 0.68), 0.12), sex="m", hat="tophat", outfit="coat", fhair="tail", back="scrolls"),
 }
 M.NPCS.update(NEW)
 

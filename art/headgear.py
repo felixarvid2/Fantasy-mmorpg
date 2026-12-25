@@ -2,12 +2,15 @@
 Each hat is rendered in 8 directions around an invisible head that cuts away what it would hide."""
 import kit
 from kit import *
+from livehats import LIVE, live
 
 RAMP = dict(
     steel=(250, 7, (0.25, 0.97), 0.02), dark=(270, 5, (0.14, 0.42), 0.03), gold=(82, 6, (0.4, 0.95), 0.13), wood=(55, 6, (0.26, 0.7), 0.08), white=(250, 6, (0.5, 0.99), 0.015),
     rose=(12, 6, (0.32, 0.85), 0.19), amber=(65, 6, (0.4, 0.93), 0.15), lime=(140, 6, (0.36, 0.92), 0.17), cyan=(215, 6, (0.38, 0.94), 0.13), violet=(305, 6, (0.34, 0.88), 0.18),
     fire=(42, 6, (0.45, 0.94), 0.18), skin=(60, 5, (0.45, 0.88), 0.07), straw=(90, 6, (0.45, 0.93), 0.1), navy=(262, 6, (0.18, 0.55), 0.09), moss=(130, 6, (0.25, 0.68), 0.1), pink=(355, 5, (0.55, 0.92), 0.12))
-MATS = {k: Material(k, gain=0.88, bias=0.1, spec=0.2, shine=10) for k in RAMP}
+# the hats that do something have a palette of their own: one cannot have more than 94 colours at a time
+RAMP2 = {**{k: (h, min(q, 5), l, c) for k, (h, q, l, c) in RAMP.items()}, **dict(storm=(250, 5, (0.42, 0.86), 0.03), foam=(230, 4, (0.76, 0.99), 0.02), water=(225, 5, (0.5, 0.92), 0.08), rock=(40, 4, (0.2, 0.52), 0.035), ghost=(260, 4, (0.74, 0.99), 0.03), skin=(60, 3, (0.6, 0.88), 0.07), violet=(305, 4, (0.4, 0.85), 0.18), navy=(262, 4, (0.18, 0.5), 0.09), moss=(130, 4, (0.28, 0.66), 0.1), straw=(90, 4, (0.5, 0.92), 0.1), white=(250, 4, (0.56, 0.99), 0.015))}
+MATS = {k: Material(k, gain=0.88, bias=0.1, spec=0.2, shine=10) for k in RAMP2}
 MATS.update(steel=Material("steel", gain=0.92, bias=0.04, spec=1.0, shine=18), gold=Material("gold", gain=0.92, bias=0.06, spec=1.0, shine=18), cyan=Material("cyan", gain=0.6, bias=0.4, spec=0.7), wood=Material("wood", gain=0.9, bias=0.08, bump=0.4, bump_freq=22.0))
 YY = V(0, 1, 0)
 
@@ -42,6 +45,8 @@ def hood(m, mat, r=0.262):
 
 
 def hat(m, n):
+    if n in LIVE:
+        return live(m, n)
     if n in ("cat", "cat2"):
         ears(m, "dark" if n == "cat2" else "amber", "violet" if n == "cat2" else "pink")
         m.torus((-0.02, 0.06, 0), 0.236, 0.014, "dark", axis=(0, 0.1, 1) if 0 else (1, 0.02, 0))
@@ -566,7 +571,7 @@ def hat(m, n):
         m.sphere((0.13, 0.215, 0), 0.034, "cyan")
 
 
-NAMES = "bedding skyrocket carrier delver windup nettle0 nettle1 curd pail broody mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split()
+NAMES = "bedding skyrocket carrier delver windup nettle0 nettle1 curd pail broody mayor twelve deer moonmoth beacon press tinstar railcap loco dawn jockey cat bunny straw beanie tophat pirate wreath phones chef miner fishhat cogs shroom frog sprout slime devil halo crown starhat visor jester ram moth fin antler moon laurel plushie cat2 mask neko neon crownk pumpkin witch festive pudding whale goldbug".split() + LIVE
 OVER = {"visor"}                         # these cover the face, so the head must not cut them
 SIZE, FOOT = (76, 76), 26
 HOLD = dict(hue=120, n=2, light=(0.86, 0.88), chroma=0.02)
@@ -584,7 +589,7 @@ def hold(m, n):
 def pal_for(n):
     m = KModel()
     hat(m, n)
-    return Palette.generated({**{k: dict(hue=h, n=q, light=l, chroma=c, shift_dark=25) for k, (h, q, l, c) in RAMP.items()}, "hold": HOLD})
+    return Palette.generated({**{k: dict(hue=h, n=q, light=l, chroma=c, shift_dark=25) for k, (h, q, l, c) in (RAMP2 if n in LIVE else RAMP).items()}, "hold": HOLD})
 
 
 def one(job):
@@ -600,9 +605,31 @@ def one(job):
     return f"{n}{d}", im
 
 
-if __name__ == "__main__":
+def sheet(names):  # python headgear.py sheet cloud tub ...: a few of them, large, to look at
+    from PIL import Image
+    ys = yaws()
+    fr = dict(parallel(one, [(n, d, ys[d]) for n in names for d in (0, 1, 2, 3, 4)]))
+    C = Image.new("RGB", (76 * 5 * 3, 76 * 3 * len(names)), (120, 140, 120))
+    for j, n in enumerate(names):
+        pal = pal_for(n)
+        for i, d in enumerate((0, 1, 2, 3, 4)):
+            a = fr[f"{n}{d}"]
+            rgb = np.array([tuple(int(v) for v in c)[:3] for c in pal.colors], dtype=np.uint8)[a]
+            q = Image.fromarray(np.dstack([rgb, (a > 0).astype(np.uint8) * 255]), "RGBA").resize((228, 228), 0)
+            C.paste(q, (i * 228, j * 228), q)
+    C.save("preview.png")
+
+
+import sys
+if __name__ == "__main__" and sys.argv[1:2] == ["sheet"]:
+    sheet(sys.argv[2:] or LIVE)
+elif __name__ == "__main__":
     ys = yaws()
     fr = dict(parallel(one, [(n, d, ys[d]) for n in NAMES for d in range(8)]))
-    rects = pack_atlas(fr, pal_for("cat"), OUT / "heroes" / "hats.png", SIZE[0] // 2, SIZE[1] - FOOT, 512)
+    both, first = pal_for("cat"), pal_for("cloud")  # one picture, two palettes: the second one comes after the first
+    n0 = len(both.colors)
+    fr = {k: np.where(im > 0, im + n0, 0).astype(np.uint8) if k[:-1] in LIVE else im for k, im in fr.items()}
+    both.colors = list(both.colors) + list(first.colors)
+    rects = pack_atlas(fr, both, OUT / "heroes" / "hats.png", SIZE[0] // 2, SIZE[1] - FOOT, 512)
     write_json(OUT / "heroes" / "hats.json", dict(frames=rects))
     print("hats", len(rects))

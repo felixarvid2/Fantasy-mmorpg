@@ -2,6 +2,7 @@
 import { placeOf } from './casebook.js';
 import { mug } from './faces.js';
 import { moodOf } from './mood.js';
+import { hatProp, drawHatProp } from './livehats.js';
 import { A, heroSheet, npcSheet, monsterSheet, icon } from './assets.js';
 import { sfx, cheer, play, mumble } from './audio.js';
 import { MAPS, pave } from '../shared/maps.js';
@@ -79,13 +80,14 @@ export const stageGame = {
 };
 // props the stage manager put out: they may glow, float, be larger than life and be used
 export function drawStageProp(r, e, X, Y) {
+  if (e.s.startsWith('hat_') && drawHatProp(r, e, X, Y)) return;
   const g = r.g, f = A.props[e.s]; if (!f || e.s[1] === '_') return; const k = e.sc || 1, up = e.lf ? e.lf + Math.sin(r.t * 2 + e.i) * 2 : 0, y = Y - up; g.fillStyle = '#0e0a28'; g.globalAlpha = 0.3 * (e.fade ?? 1); g.beginPath(); g.ellipse(X, Y, Math.min(40, f[2] * 0.3 * k), Math.min(20, f[2] * 0.15 * k), 0, 0, 7); g.fill(); g.globalAlpha = e.fade ?? 1; g.drawImage(A.propImg, f[0], f[1], f[2], f[3], Math.round(X + f[4] * k), Math.round(y + f[5] * k), Math.round(f[2] * k), Math.round(f[3] * k)); if (e.s === 'gl_mill') { const q = A.props[`gl_sail${Math.floor(r.t * 5) % 8}`]; if (q) g.drawImage(A.propImg, q[0], q[1], q[2], q[3], Math.round(X + q[4] * k), Math.round(y + q[5] * k), Math.round(q[2] * k), Math.round(q[3] * k)); } g.globalAlpha = 1; e.top = -f[5] * k + up;
   if (e.s === 'tw_fuse1') r.lights.push([X, y - 14, 52 + Math.sin(r.t * 3 + e.i) * 4, '#ffb85a']); if (e.gw) r.lights.push([X, y - Math.min(40, -f[5] * k * 0.5), 90 * k + Math.sin(r.t * 4 + e.i) * 6, LIGHT[e.gw] || e.gw]); if (e.lt) { for (let i = 0; i < 3; i++) r.fx.part(e.x, e.y, -f[5] * k * 0.6 + up, { vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, vz: 30 + Math.random() * 40, c: ['#fff2b8', '#ffb347', '#f2542d'], life: 0.5, s: 2 }); r.lights.push([X, y - 24, 150 + Math.sin(r.t * 9 + e.i) * 12, '#ff9a4a']); }
   if (e.u) { const q = (r.t * 0.8 + e.i * 0.37) % 1; if (q < 0.4) { const s = Math.sin((q / 0.4) * Math.PI) * 5, a = X + ((e.i * 7) % 17) - 8, b = y + f[5] * k * 0.5 - ((e.i * 5) % 9); g.fillStyle = '#fff'; g.fillRect(a - s | 0, b, s * 2 | 0, 1); g.fillRect(a, b - s | 0, 1, s * 2 | 0); } r.hits.push([e, X + f[4] * k - 4, y + f[5] * k - 4, f[2] * k + 8, f[3] * k + 8]); }
 }
 
 export function stageUi({ h, put, btn, figure }) {
-  const thingFace = (k) => { const f = A.props[k]; if (!f) return null; const c = h('canvas', { width: 132, height: 132, class: 'figure' }), q = c.getContext('2d'), fit = Math.min(128 / f[2], 124 / f[3]), z = fit >= 3 ? 3 : fit >= 2 ? 2 : Math.min(1.6, Math.max(128 / f[2], 1)), up = fit >= 2 ? Math.round((132 - f[3] * z) / 2.6) : 0; q.imageSmoothingEnabled = false; q.drawImage(A.propImg, f[0], f[1], f[2], f[3], Math.round((132 - f[2] * z) / 2), Math.round(f[3] * z < 132 ? 130 - f[3] * z - up : 2), Math.round(f[2] * z), Math.round(f[3] * z)); return c; }; // a thing that talks
+  const thingFace = (k) => { const hp = hatProp(k), f = hp ? hp.f : A.props[k], pic = hp ? hp.img : A.propImg; if (!f) return null; const c = h('canvas', { width: 132, height: 132, class: 'figure' }), q = c.getContext('2d'), fit = Math.min(128 / f[2], 124 / f[3]), z = fit >= 3 ? 3 : fit >= 2 ? 2 : Math.min(1.6, Math.max(128 / f[2], 1)), up = fit >= 2 ? Math.round((132 - f[3] * z) / 2.6) : 0; q.imageSmoothingEnabled = false; q.drawImage(pic, f[0], f[1], f[2], f[3], Math.round((132 - f[2] * z) / 2), Math.round(f[3] * z < 132 ? 130 - f[3] * z - up : 2), Math.round(f[2] * z), Math.round(f[3] * z)); return c; }; // a thing that talks
   const faceOf = (g, m) => { // whoever is talking, from close by
     if (m.pp) return thingFace(m.pp); const me = g.me, M = m.b && MOBS[m.b], L = m.me ? { l: me.line, tr: me.tr, sx: g.my.sx, h: g.my.h, dy: g.my.dy } : m.lk ? { l: m.lk.l, tr: m.lk.tr, sx: m.lk.sx, h: m.lk.h, dy: m.lk.dy } : m.s ? { s: m.s } : m.b ? { b: m.b } : null; if (!L) return null;
     const c = mug(L, () => (L.l ? heroSheet(L.l, L.tr, L.sx, L.h, L.dy) : L.s ? npcSheet(L.s) : monsterSheet(L.b)), M ? (M.boss ? 0.8 : M.size === 'L' ? 1.2 : 1.8) : 1.9); c.mood(m.mo || moodOf(m.m)); return c;

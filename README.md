@@ -74,7 +74,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 268 **tales** with 496 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 270 **tales** with 502 endings, besides the 94 trials: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The Sunday House**: rooms for a big one and a small one. Alone you are both of them, and change over whenever you like; with a friend you are one each. Press plates, squeeze through mouse holes, push blocks, hide from tin cats behind somebody bigger, and throw the small one over whatever is in the way. Fifteen rooms with a story, and then a drawer with 64 more, one of which is today's. Or draw a room yourself: the table tells you whether it can be done, you try it with your own feet, and then you send it to somebody as a line of text
@@ -90,6 +90,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - **The Haven Gazette**: go out with the photo mode, and your own picture is printed on the front page
 - **The Long Watch**, a tower-defence night at the lighthouse for one to six people, with five kinds of machine and ten higher tides
 - **The Post**: people whom you have helped write to you afterwards, and you can write to other players, awake or asleep, with something in the envelope
+- **Hats that do something**: Cosimo Felt in Haven makes eighteen of them. One rains on you, one has got a fish in it, one goes off when you hit hard, and one opens when it rains. None of them is for sale: every order wants three odd things, such as a sigh with a witness, a minute of patience, or a story told in the dark
 - **Duels**: ask any hero, also the computer-run ones. Nobody dies, everything is put back, and a level 8 can fight a level 60
 - **The Cheese War**: five against five, one road, and a cheese as tall as a house door. Whoever stands round it rolls it towards the other village. Levels are evened out, nobody loses anything, computer-run villagers fill the empty places, and now and then everybody has to stop for tea. Sign up with Old Magda in Haven
 - **The Little Cup**: a knockout for eight in the square in Haven. Ask Warmaster Sigrun; computer-run heroes fill the empty places

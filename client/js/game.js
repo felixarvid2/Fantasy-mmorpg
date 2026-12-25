@@ -35,7 +35,7 @@ import { reactGame } from './reactions.js';
 import { setGame } from './sets.js';
 import { fellowGame } from './fellows.js';
 import { homeGame } from './home.js';
-import { isleGame } from './village.js'; import { gardenGame } from './garden.js'; import { rocketGame } from './rockets.js'; import { paperGame } from './envelope.js';
+import { hatEvent } from './livehats.js'; import { hatterGame } from './hatter.js'; import { isleGame } from './village.js'; import { gardenGame } from './garden.js'; import { rocketGame } from './rockets.js'; import { paperGame } from './envelope.js';
 import { islandMap } from '../shared/tales/island.js'; import { setOut } from '../shared/vault/envelope.js';
 import { stageGame, stageMap } from './stage.js';
 import { afterGame } from './after.js';
@@ -65,7 +65,7 @@ export class Game {
   on_tp(m) { const e = this.ents.get(m.i); if (!e) return; e.path = null; const d = Math.hypot(e.x - m.x, e.y - m.y); if (d < 6) { e.ox = m.x - e.x; e.oy = m.y - e.y; e.fast = 1; } else { e.x = m.x; e.y = m.y; e.ox = e.oy = 0; if (e.i === this.id) this.r.snapCam = d > 14; } }
   on_atk(m) { const a = this.ents.get(m.a), b = this.ents.get(m.b); if (!a) return; if (b) a.d = dirOf(b.x - a.x, b.y - a.y); this.anim(a, 'attack', m.ms / 1000); setTimeout(() => { const A2 = this.ents.get(m.a), B = this.ents.get(m.b); if (A2 && B) this.r.fx.basic(A2, B, m.rg, m.el, a.l); }, m.ms * 0.3); if (this.near(a)) sfx(!m.rg ? 'swing' : a.l === 'gunner' ? a.tr >= 12 ? 'rifle' : 'gun' : a.l === 'summoner' ? 'paper' : 'shot'); }
   on_dmg(m) {
-    const b = this.ents.get(m.b), a = this.ents.get(m.a); if (!b) return; const mine = m.b === this.id, el = m.el, col = mine ? '#ff6b78' : m.c ? '#ffd83d' : el !== 'neutral' ? EL_COLOR[el] : '#ffffff', delay = a && m.k === 0 ? 170 : 0; b.hp = m.hp;
+    const b = this.ents.get(m.b), a = this.ents.get(m.a); if (!b) return; const mine = m.b === this.id, el = m.el, col = mine ? '#ff6b78' : m.c ? '#ffd83d' : el !== 'neutral' ? EL_COLOR[el] : '#ffffff', delay = a && m.k === 0 ? 170 : 0; b.hp = m.hp; if (m.c && a && a.co === 'volc') a.hatGo = this.r.t;
     m.d.forEach((d, i) => setTimeout(() => { if (!d) { this.r.num(b, 'MISS', '#b9c4e0'); if (this.near(b)) sfx('miss'); return; } this.r.num(b, m.c ? `${d}!` : d, col, m.c || (m.d.length === 1 && d > 999)); b.flash = 0.09; b.shakeT = 0.18; if (this.near(b)) { this.r.fx.impact(b, el, m.c); sfx(mine ? 'hurt' : m.c ? 'crit' : 'hit'); if (mine || m.a === this.id || b.i === this.target) heat(); } if (b.anim === 'idle') this.anim(b, 'hurt', 0.2); }, delay + i * 90)); if (mine) { const n = m.d.reduce((a, d) => a + d, 0); if (m.c) this.r.fx.jolt(4); if (n && this.me) this.buzz(Math.min(1, 0.15 + (n / this.me.D.hpMax) * 3)); } if (m.b === this.target) this.ui.target();
     if (mine && a && a.k === 'm' && !this.target) { this.lastFoe = a.i; }
   }
@@ -87,7 +87,7 @@ export class Game {
   }
   on_say(m) { const e = this.ents.get(m.i); if (e) e.say = { m: m.m, t: this.r.t + (m.s || 2.5) }; }
   on_em(m) { const e = this.ents.get(m.i); if (e && e.i === this.id && this.r.folk && [2, 3, 5, 8, 11].includes(m.e)) this.r.folk.cheer(e); if (e) e.emo = { m: EMOTES[m.e] || '!', s: this.r.t, t: this.r.t + (e.k === 'm' ? 0.9 : 2.4) }; }
-  on_die(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 1; e.hp = 0; e.path = null; e.cast = null; this.anim(e, 'dead'); sfx('die'); }
+  on_die(m) { const e = this.ents.get(m.i); if (!e) return; if (e.k === 'm') hatEvent(this, 'pop', e); e.dead = 1; e.hp = 0; e.path = null; e.cast = null; this.anim(e, 'dead'); sfx('die'); }
   on_rise(m) { const e = this.ents.get(m.i); if (!e) return; e.dead = 0; e.hp = m.hp; this.anim(e, 'idle'); this.r.fx.skill({ k: 'revive', x: e.x, y: e.y }, e, e); if (m.i === this.id) { this.dead = null; this.ui.dead(null); } }
   on_dead(m) { this.dead = m; this.target = 0; this.aim = null; this.ui.dead(m); }
   on_sit(m) { const e = this.ents.get(m.i); if (e) { if (m.d != null) e.d = m.d; e.sit = m.on; e.path = null; this.anim(e, m.on ? 'sit' : 'idle'); } }
@@ -183,5 +183,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (this.vt && c === 'KeyU') this.vtUse(); else if (this.vt && c === 'KeyJ') this.vtNext(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, albumGame, warGame, vaultGame, duoGame);
+Object.assign(Game.prototype, gameMixin, paperGame, padGame, signGame, oddGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, albumGame, warGame, vaultGame, duoGame);
 export { D as dist, A };

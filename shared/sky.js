@@ -16,4 +16,6 @@ export function weatherAt(map, clock) {
   const W = WX[map]; if (!W) return null; const n = Math.floor(clock / 180), f = (clock % 180) / 180, on = (k) => k > 1 && roll(map, k) < W[1]; if (!on(n)) return null;
   return { k: W[0], p: Math.min(1, on(n - 1) ? 1 : f * 9, on(n + 1) ? 1 : (1 - f) * 9) };
 }
+// everywhere that has got one of these kinds of weather at the moment
+export const WET_MAPS = (clock, kinds) => Object.keys(WX).filter((k) => kinds.includes(WX[k][0]) && weatherAt(k, clock)).map((k) => [k, WX[k][0]]);
 export const clockText = (clock) => { const m = Math.floor(timeOfDay(clock) * 1440); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor((m % 60) / 10) * 10).padStart(2, '0')}`; };

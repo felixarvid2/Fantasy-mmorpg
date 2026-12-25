@@ -45,9 +45,10 @@ import { PRESENTS } from './presents.js';
 import { ROUND } from './round.js';
 import { SUNDAY } from './sunday.js';
 import { ROCKET } from './rocket.js';
+import { HATS_T } from './hats.js';
 import { CRAFT } from '../craft/index.js';
 const STORY = { ...CHAPTERS, ...KEEPSAKES, ...IRONS, ...FINALES, ...DAWN, ...SHAPES, ...SECOND, ...MORROW, ...OVERMORROW, ...CRAFT };
-export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY, ...CORNERS, ...WEATHER, ...LETTERS, ...QUIET, ...CASES, ...CASES2, ...PANES1, ...PANES2, ...ISLE1, ...ISLE2, ...ISLE3, ...ISLE4, ...NETTLE, ...PRESENTS, ...ROUND, ...SUNDAY, ...ROCKET };
+export const TALES = { ...EARLY, ...MIDDLE, ...LATE, ...LAST, ...OATHS, ...SAGA, ...ODD, ...NIGHT, ...NIGHT2, ...TALL, ...TABLE, ...SKYWARD, ...STORY, ...JOBS, ...EXPRESS, ...HATS_T, ...VIGIL, ...PAPER, ...BYWAYS, ...OVERODD, ...UNSPENT, ...COMPANY, ...CORNERS, ...WEATHER, ...LETTERS, ...QUIET, ...CASES, ...CASES2, ...PANES1, ...PANES2, ...ISLE1, ...ISLE2, ...ISLE3, ...ISLE4, ...NETTLE, ...PRESENTS, ...ROUND, ...SUNDAY, ...ROCKET };
 export const ISLE_IDS = Object.keys(TALES).filter((k) => TALES[k].vl);
 export const PANE_IDS = Object.keys(TALES).filter((k) => TALES[k].pane && k !== 'pane13');
 export const STORY_IDS = Object.keys(STORY); // chapters of the ordinary quests; name, npc and pay come from shared/quests.js

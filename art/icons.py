@@ -789,7 +789,7 @@ UNIQUE = json.loads((Path(__file__).parent / "uniques.json").read_text())  # wri
 
 def names():
     out = [f"s:{k}" for k in SKILL] + TINTS + [f"{g}:{t}" for g in GEAR for t in range(8)] + [f"relic:{g}" for g in RELIC]
-    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES] + [f"mnt:{n}" for n in mounts.NAMES] + [f"ins:{n}" for n in instruments.NAMES] + [f"u:{n}" for n in UNIQUE]))
+    return list(dict.fromkeys(out + ["credits:gold"] + [f"hat:{n}" for n in headgear.NAMES if n not in ("jackx", "millb", "millc", "nestx", "treeb", "treec", "treed", "kettlex", "boox", "brolx")] + [f"mnt:{n}" for n in mounts.NAMES] + [f"ins:{n}" for n in instruments.NAMES] + [f"u:{n}" for n in UNIQUE]))
 
 
 def build(name):
@@ -833,6 +833,15 @@ def one(name):
             return name, sprite(build(name), MATS, PAL, (SIZE, SIZE), 20, yaw=35.0, ss=4)
         finally:
             kit.PPU, kit.PITCH = S, 14.0
+    if name[:4] == "hat:" and name[4:] in headgear.LIVE:  # these have colours of their own: the nearest that we have got
+        kit.PPU = 36.0
+        try:
+            q = headgear.pal_for(name[4:])
+            im = sprite(build(name), headgear.MATS, q, (SIZE, SIZE), 9 - 0.1 * 36 + (0 if name[4:] in ("camp", "orr", "mill", "tree", "nest", "jack", "ufo", "cloud", "volc") else 2), yaw=62.0, ss=4)
+            mine, theirs = np.array([c[:3] for c in PAL.colors], float), np.array([c[:3] for c in q.colors], float)
+            return name, np.array([0] + [1 + int(((mine[1:] - c) ** 2).sum(1).argmin()) for c in theirs[1:]], np.uint8)[im]
+        finally:
+            kit.PPU = S
     if name[:4] == "hat:":
         kit.PPU = 44.0
         try:
