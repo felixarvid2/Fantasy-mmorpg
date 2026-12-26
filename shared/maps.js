@@ -24,7 +24,7 @@ import './vault/playroom.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
-import './tales/hotelset.js'; import './tales/lampset.js'; import './tales/digset.js'; import './tales/busset.js'; import './tales/longset.js'; import './tales/fiveset.js'; import './tales/courtset.js'; import './tales/gateset.js'; import './tales/hallset.js';
+import './tales/hotelset.js'; import './tales/lampset.js'; import './tales/digset.js'; import './tales/busset.js'; import './tales/longset.js'; import './tales/fiveset.js'; import './tales/courtset.js'; import './tales/gateset.js'; import './tales/hallset.js'; import './tales/regionset.js';
 export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof', 'strata', 'ballast', 'comb', 'waxf', 'saltpan', 'mirrorpan', 'page', 'inked', 'verdgrass', 'patina', 'shipdeck', 'runner', 'partygrass', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'dewgrass', 'rainsoil', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing', 'felt', 'glaze', 'delft', 'kintsugi', 'biscuit', 'doily', 'stagef', 'lawncloth', 'skycloth'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds', 'honey', 'ink', 'brine', 'tea'];
 export const LIQ0 = 100;
