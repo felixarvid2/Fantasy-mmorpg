@@ -7,15 +7,37 @@ const WHO = {}; for (const m of Object.values(MAPS)) for (const n of m.npcs || [
 const low = (k) => name(k).replace(/^(A|An|One|Half) /, (q) => q.toLowerCase()), kinds = (k) => THINGS[k][2].map((q) => KINDS[q]).join(' and ');
 let mx = null, my = 0, mt = 0;
 const DISC = Array.from({ length: 13 }, (_, i) => Math.round(Math.sqrt(42 - (i - 6) * (i - 6))));
-export const swapGame = {
-  // whoever has got the small moon is followed by it, at a distance. It stops when one turns round
-  moonlet(g, r) {
-    const x = this.ext && this.ext.sw; if (!(x && x.g && x.g.moon) || !this.my || this.photo || (this.stage && this.stage.cut)) { mx = null; return; }
-    const t = performance.now() / 1000, dt = Math.min(0.1, t - mt); mt = t; const h = this.my; if (mx === null || Math.hypot(h.x - mx, h.y - my) > 9) { mx = h.x - 1.6; my = h.y - 1.2; } const dx = h.x - mx, dy = h.y - my, d = Math.hypot(dx, dy); if (d > 2) { const v = Math.min(1, dt * 1.6) * (d - 2) / d; mx += dx * v; my += dy * v; }
-    const [a, b] = r.toScreen(mx, my), X = Math.round(a / r.k), Y = Math.round(b / r.k), up = 74 + Math.round(Math.sin(t * 1.3) * 4), n = r.sky ? r.sky.night : 0;
+const px = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, shade = (g, X, Y, w) => { g.fillStyle = 'rgba(20,12,40,.22)'; g.beginPath(); g.ellipse(X, Y, w, w * 0.45, 0, 0, 7); g.fill(); };
+const STARS = Array.from({ length: 16 }, (_, i) => [((i * 37) % 23) / 11.5 - 1, ((i * 53) % 19) / 9.5 - 1, i % 3]).filter(([a, b]) => Math.abs(a) + Math.abs(b) < 0.92);
+const BRING = {
+  moon(g, X, Y, t, n) {
+    const up = 74 + Math.round(Math.sin(t * 1.3) * 4);
     g.fillStyle = 'rgba(20,12,40,.22)'; g.beginPath(); g.ellipse(X, Y, 11, 5, 0, 0, 7); g.fill(); g.fillStyle = `rgba(255,244,200,${0.1 + n * 0.16})`; g.beginPath(); g.arc(X, Y - up, 25, 0, 7); g.fill(); g.beginPath(); g.arc(X, Y - up, 18, 0, 7); g.fill();
     for (let j = 0; j < 13; j++) { const w = DISC[j]; g.fillStyle = '#3a3358'; g.fillRect(X - w * 2 - 2, Y - up + (j - 6) * 2 - 1, w * 4 + 4, 4); } for (let j = 0; j < 13; j++) { const w = DISC[j]; g.fillStyle = '#fff6cf'; g.fillRect(X - w * 2, Y - up + (j - 6) * 2, w * 4, 2); g.fillStyle = '#e2cf98'; const s = Math.max(1, w - 3); g.fillRect(X + s * 2, Y - up + (j - 6) * 2, (w - s) * 2, 2); }
     g.fillStyle = '#e9d9a4'; g.fillRect(X - 7, Y - up - 6, 4, 4); g.fillRect(X + 1, Y - up + 4, 6, 4); g.fillRect(X - 5, Y - up + 4, 2, 2); g.fillStyle = '#4b4068'; const blink = t % 4.3 < 0.14; g.fillRect(X - 4, Y - up - 1 + (blink ? 1 : 0), 2, blink ? 1 : 3); g.fillRect(X + 3, Y - up - 1 + (blink ? 1 : 0), 2, blink ? 1 : 3);
+  },
+  tower(g, X, Y, t, n) { // it blinks a bit extra when you go past
+    shade(g, X, Y, 15); const a = t * 1.1, c = Math.cos(a), s = Math.sin(a) * 0.5, T = Y - 62; g.fillStyle = `rgba(255,240,170,${0.16 + n * 0.22})`; for (const q of [1, -1]) { g.beginPath(); g.moveTo(X, T); g.lineTo(X + (c * 120 - s * 26) * q, T + (s * 120 + c * 12) * q); g.lineTo(X + (c * 120 + s * 26) * q, T + (s * 120 - c * 12) * q); g.fill(); }
+    px(g, '#3a3358', X - 14, Y - 6, 28, 8); for (let i = 0; i < 24; i++) { const w = Math.round(11 - i * 0.2), y = Y - 6 - i * 2; px(g, '#3a3358', X - w - 2, y - 2, w * 2 + 4, 2); px(g, i % 10 < 5 ? '#d9483b' : '#f6efe0', X - w, y - 2, w * 2, 2); px(g, i % 10 < 5 ? '#a83232' : '#cdbfb0', X + w - 5, y - 2, 5, 2); } px(g, '#3a3358', X - 11, Y - 56, 22, 3); px(g, '#3a3358', X - 7, Y - 68, 14, 12); px(g, Math.abs(s) < 0.2 ? '#ffffff' : '#ffe07a', X - 5, Y - 66, 10, 9); px(g, '#3a3358', X - 9, Y - 71, 18, 4); px(g, '#d9483b', X - 5, Y - 74, 10, 3); px(g, '#4b4068', X - 4, Y - 30, 2, 3); px(g, '#4b4068', X + 2, Y - 30, 2, 3);
+  },
+  sky(g, X, Y, t, n) { // as big as a tablecloth, and it is always evening in there
+    const up = 5 + Math.round(Math.sin(t * 1.1) * 2), W = 46, H = 23, dia = (y, w, h, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(X - w, y); for (let i = 0; i <= 8; i++) g.lineTo(X - w + (w * i) / 8, y - (h * i) / 8 + Math.sin(t * 2 + i) * 1.2); for (let i = 1; i <= 8; i++) g.lineTo(X + (w * i) / 8, y - h + (h * i) / 8 + Math.sin(t * 2.2 + i) * 1.2); g.lineTo(X, y + h); g.fill(); }; dia(Y, W, H, 'rgba(20,12,40,.22)'); dia(Y - up, W + 3, H + 2, '#6d5bb0'); dia(Y - up, W, H, '#1b1646'); dia(Y - up + 4, W * 0.62, H * 0.5, '#2c2467');
+    for (const [a, b, k] of STARS) { const q = Math.sin(t * (1.4 + k) + a * 9); if (q > -0.5) px(g, k ? '#fff' : '#ffe9a8', Math.round(X + a * W), Math.round(Y - up + b * H), q > 0.5 ? 3 : 2, 2); } const f = (t % 5) / 0.7; if (f < 1) px(g, '#fff', Math.round(X - 26 + f * 44), Math.round(Y - up - 6 + f * 12), 7, 1);
+  },
+  hour(g, X, Y, t) { // sixty minutes, all of them left
+    const up = 58 + Math.round(Math.sin(t * 1.5) * 4), y = Y - up; shade(g, X, Y, 11); g.fillStyle = '#3a3358'; g.beginPath(); g.arc(X, y, 18, 0, 7); g.fill(); g.fillStyle = '#d2a23c'; g.beginPath(); g.arc(X, y, 16, 0, 7); g.fill(); g.fillStyle = '#fff8e4'; g.beginPath(); g.arc(X, y, 12.5, 0, 7); g.fill(); px(g, '#3a3358', X - 3, y - 23, 6, 6); px(g, '#d2a23c', X - 2, y - 22, 4, 4); for (let i = 0; i < 12; i++) px(g, '#8a7a92', Math.round(X + Math.cos(i * 0.5236) * 10 - 0.5), Math.round(y + Math.sin(i * 0.5236) * 10 - 0.5), 1, 1); g.strokeStyle = '#3a3358'; g.lineWidth = 2; for (const [q, l] of [[-t * 0.9, 9], [-t * 0.075, 6]]) { g.beginPath(); g.moveTo(X, y); g.lineTo(X + Math.cos(q) * l, y + Math.sin(q) * l); g.stroke(); }
+    for (const q of [-1, 1]) { const f = Math.sin(t * 9) * 5; g.fillStyle = '#fffdf6'; g.beginPath(); g.moveTo(X + 16 * q, y - 3); g.lineTo(X + 31 * q, y - 12 - f); g.lineTo(X + 27 * q, y + 1 - f * 0.4); g.fill(); }
+  },
+  nothing(g, X, Y, t) { // one can see it on the birds: they go round
+    const up = 48; g.strokeStyle = `rgba(255,255,255,${0.5 + 0.2 * Math.sin(t * 2)})`; g.lineWidth = 2; g.setLineDash([5, 5]); g.lineDashOffset = -t * 6; g.strokeRect(X - 16.5, Y - up - 16.5, 33, 33); g.setLineDash([]); for (let i = 0; i < 3; i++) { const a = t * 1.7 + i * 2.1, x = Math.round(X + Math.cos(a) * 30), y = Math.round(Y - up + Math.sin(a) * 13), f = Math.sin(t * 13 + i) > 0 ? -2 : 1; px(g, '#3a3358', x - 3, y + f, 3, 2); px(g, '#3a3358', x - 1, y, 3, 2); px(g, '#3a3358', x + 2, y + f, 3, 2); }
+  },
+};
+export const swapGame = {
+  // the one of the five that you have brought with you comes along, at a distance. It stops when you turn round
+  moonlet(g, r, low) {
+    const x = this.ext && this.ext.sw, o = x && x.g && x.g[x.o] ? x.o : ''; if (!o || !this.my || this.photo || (this.stage && this.stage.cut)) { mx = null; return; }
+    const t = performance.now() / 1000, dt = Math.min(0.1, t - mt); mt = t; const h = this.my; if (mx === null || Math.hypot(h.x - mx, h.y - my) > 9) { mx = h.x - 2; my = h.y + 0.5; } const dx = h.x - mx, dy = h.y - my, d = Math.hypot(dx, dy); if (d > 2) { const v = Math.min(1, dt * 1.6) * (d - 2) / d; mx += dx * v; my += dy * v; }
+    if ((o === 'sky' || (o === 'tower' && mx + my < h.x + h.y)) !== !!low) return; const [a, b] = r.toScreen(mx, my); BRING[o](g, Math.round(a / r.k), Math.round(b / r.k), t, r.sky ? r.sky.night : 0);
   },
   on_sw(m) { sfx(worth(m.k) === 7 ? 'good' : 'coin'); this.swLast = m; this.ui.toast(m.was ? `You swapped ${low(m.was)} for ${low(m.k)}.` : 'You have got a red button.', 'good'); this.ui.refresh('swap'); } };
 export const swapUi = ({ h, btn }) => ({
@@ -28,6 +50,6 @@ export const swapUi = ({ h, btn }) => ({
     else if (F) { const d = deal(have, who), say = `"${F[2]}"`; top = [h('div', { class: 'talk' }, bust(W.s, F[2]), h('div', {}, h('p', {}, F[2].startsWith('(') ? F[2] : say), h('p', {}, 'Wants something ', h('b', {}, KINDS[F[0]]), ' and has got ', h('b', {}, low(F[1])), '.'))), h('div', { class: 'swpair' }, have ? thing(have, 'You have got') : h('div', { class: 'swthing' }, h('small', {}, 'You have got'), h('b', {}, 'Nothing to swap')), h('span', { class: 'swarrow', 'aria-hidden': 'true' }, '⇄'), thing(F[1], 'They have got')), h('div', { class: 'row' }, d === 'yes' ? btn(worth(F[1]) < worth(have) ? 'Swap, even though yours is better' : 'Swap', () => g.send({ t: 'sw', a: 'swap', n: who, i: have }), worth(F[1]) < worth(have) ? '' : 'pri') : h('p', { class: 'mut' }, !have ? 'Gull in Haven has got a button to begin with.' : d === 'kind' ? `"That is ${kinds(have)}. It is not what I had in mind."` : d === 'poor' ? '"It is the right sort of thing. But for THAT one I should like something a good bit better."' : '"I have got one of those already."'))]; } else top = [];
     const seen = FOLK_IDS.filter((k) => x.k.includes(k));
     return [...top, h('h3', {}, `Who wants what (${seen.length} of ${FOLK_IDS.length} asked)`), seen.length ? h('ul', { class: 'swbook' }, seen.map((k) => { const ok = have && deal(have, k) === 'yes' && worth(FOLKS[k][1]) > worth(have); return h('li', { class: ok ? 'on' : '' }, h('b', {}, WHO[k].n.split(',')[0]), h('small', {}, WHO[k].at), h('span', {}, `wants ${KINDS[FOLKS[k][0]]}, has got ${low(FOLKS[k][1])}`)); })) : h('p', { class: 'mut' }, 'Nobody yet. Whoever you ask is written down here.'),
-      h('h3', {}, `Cannot be bought (${GRAND.filter((k) => x.g[k]).length} of ${GRAND.length})`), h('div', { class: 'swgrand' }, GRAND.map((k) => h('div', { class: x.g[k] ? 'on' : '' }, h('b', {}, x.g[k] ? name(k) : '???'), h('small', {}, x.g[k] ? THINGS[k][3] : 'Somebody has got it, and would rather have something else')))), h('p', { class: 'mut' }, `You have owned ${x.all.length} of ${Object.keys(THINGS).length} things.`)];
+      h('h3', {}, `Cannot be bought (${GRAND.filter((k) => x.g[k]).length} of ${GRAND.length})`), h('div', { class: 'swgrand' }, GRAND.map((k) => h('div', { class: x.g[k] ? 'on' : '' }, h('b', {}, x.g[k] ? name(k) : '???'), h('small', {}, x.g[k] ? THINGS[k][3] : 'Somebody has got it, and would rather have something else'), x.g[k] ? btn(x.o === k ? 'Is following you' : 'Bring it along', () => g.send({ t: 'sw', a: 'out', n: START, i: x.o === k ? '' : k }), `sm ${x.o === k ? 'pri' : ''}`) : null))), h('p', { class: 'mut' }, `You have owned ${x.all.length} of ${Object.keys(THINGS).length} things.`)];
   },
 });
