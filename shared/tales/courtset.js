@@ -1,0 +1,3 @@
+// Where the files are kept: eleven thousand of them, and a draught.
+import { strip } from '../craft/sets.js';
+strip('ct_attic', 'The Court, Upstairs', 13, 5, 'boards', 'runner', { sea: 'void', ambient: [0.78, 0.66, 0.6], air: 'dust', more: [['cs_shelf', -11, -4.4], ['ca_shelf', -8, -4.4], ['wl_stack', -5.4, -4.4], ['cs_shelf2', -3, -4.4], ['fu_books', 0, -4.4], ['cs_shelf', 2.6, -4.4], ['wl_stack2', 5.4, -4.4], ['ca_shelf', 8, -4.4], ['cs_shelf2', 11, -4.4], ['ik_stack', -10, 4.4], ['nb_case', -6, 4.5], ['wl_stack', -1, 4.5], ['ik_stack2', 4, 4.5], ['nb_case', 9.4, 4.5]], f: (x, y) => (Math.abs(y) < 1 ? ',' : '.') });
