@@ -208,6 +208,7 @@ const M = {
   sundayeve: ['Sunday Evening', 32, 'spirit', 'frost', 'L', { hid: 1, boss: 1, mg: 1, hp: 40, atk: 0.9, spd: 0.55, xp: 9 }, ['armor', { hpp: 1 }]],
   thedark: ['The Dark', 40, 'spirit', 'void', 'L', { hid: 1, boss: 1, mg: 1, hp: 60, atk: 0.9, spd: 0.5, xp: 12 }, ['head', { matk: 2 }]],
   diggle: ['Diggle', 11, 'beast', 'terra', 'S', { hid: 1, ag: 1, hp: 1, atk: 1, spd: 1.3 }, ['weapon', { str: 1 }]],
+  youarehere: ['You Are Here', 38, 'golem', 'neutral', 'S', { hid: 1, ag: 0, hp: 1, atk: 1, spd: 1 }, ['armor', { def: 1 }]],
   loosebrick: ['Loose Brick', 14, 'golem', 'terra', 'S', { hid: 1, ag: 1, hp: 1.3, atk: 1, spd: 0.9 }, ['armor', { def: 2 }]],
   crockworm: ['Crockworm', 18, 'insect', 'terra', 'M', { hid: 1, ag: 1, hp: 1.3, atk: 1, spd: 0.9 }, ['head', { hpp: 1 }]],
   draught: ['Draught', 22, 'spirit', 'frost', 'S', { hid: 1, ag: 1, hp: 0.9, atk: 1, spd: 1.4 }, ['cloak', { flee: 2 }]],

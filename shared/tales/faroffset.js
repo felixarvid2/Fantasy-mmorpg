@@ -8,3 +8,5 @@ strip('ff_rink', 'The Long Rink', 14, 5, 'snow', 'ice', { f: (x, y) => (Math.abs
 isle('ff_nothing', 'A Very Full Nothing', 12, 10, 'voidf', 'voidtile', { sea: 'void', ambient: [0.6, 0.52, 0.86], air: 'dust' });
 isle('ff_forge', 'The Cold Smithy', 11, 9, 'ash', 'basalt', { sea: 'void', ambient: [0.8, 0.72, 0.76], more: [['pipes', -9, -4.4], ['gears', 9, -4.2], ['ore_a', -9, 4], ['barrel', 9, 4.4]] });
 isle('ff_lamp', 'The Outermost Rock', 8, 7, 'skystone', 'gloamgrass', { sea: 'clouds', ambient: [0.66, 0.68, 0.96], air: 'stars', more: [['ll_light', -4.6, -3.6], ['bench', 5, 3.4], ['ll_lamp', -5.4, 3]] });
+strip('ff_fold', 'A Map, From the Inside', 11, 9, 'page', 'inked', { sea: 'void', ambient: [1.06, 1, 0.9], f: (x, y) => ((x + 30) % 5 === 0 || (y + 30) % 5 === 0 ? ',' : '.') });
+strip('ff_odds', 'Behind the Betting Booth', 11, 7, 'meadow', 'path', { sea: 'void', ambient: [1.02, 1, 0.92], f: (x, y) => (x > 0 && [-3, 0, 3].some((q) => Math.abs(y - q) < 1) ? ',' : x <= 0 && Math.abs(y) < 1.2 ? ',' : '.'), more: [['bench', -9, 5], ['pine_a', 9.4, -6], ['pine_a', -9.4, -6]] });
