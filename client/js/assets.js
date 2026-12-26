@@ -1,4 +1,5 @@
 // Sprite sheets. Hero sheets are recoloured at load time by swapping exact palette colours.
+import { SHAPES } from '../shared/words.js';
 import { formId } from '../shared/classes.js';
 const base = new URL('../assets/', import.meta.url);
 const cache = new Map();
@@ -68,8 +69,10 @@ export const heroRamps = (form, sx) => json(`heroes/${form}_${sx}.json`);
 // A small canvas with one frame of a sheet, for portraits and previews.
 export function drawFrame(g, s, key, x, y, k = 1) { const f = s.meta.frames[key]; if (f) g.drawImage(s.img, f[0], f[1], f[2], f[3], x + f[4] * k, y + f[5] * k, f[2] * k, f[3] * k); }
 
+// a spell that somebody wrote borrows its picture from one in the book
+const wordIcon = (id) => { const q = SHAPES[id.split('.')[1]]; return q ? q.ic : ''; };
 const iconCache = new Map();
 export function icon(key, cls = '') {
-  const e = document.createElement('span'); e.className = `ic ${cls}`; const p = A.icons && A.icons.i[key];
+  const e = document.createElement('span'); e.className = `ic ${cls}`; if (key && key.startsWith('s:own.')) key = `s:${wordIcon(key.slice(2))}`; const p = A.icons && A.icons.i[key];
   if (p) { if (!iconCache.has('u')) iconCache.set('u', assetUrl('world/icons.webp')); e.style.backgroundSize = `${A.icons.w * 40}px auto`; e.style.backgroundImage = `url("${iconCache.get('u')}")`; e.style.backgroundPosition = `${-p[0] * 40}px ${-p[1] * 40}px`; } return e;
 }

@@ -1,3 +1,4 @@
+import { spellOf } from './words.js';
 import { MORE } from './skills2.js';
 import { EXTRA, FULL } from './skills3.js';
 // Per class line: 6 skills for the first form, and 5 for every later form on either road. The first of them are here; the ones that came later are in skills2.js and skills3.js. Values are [at level 1, per extra level].
@@ -123,7 +124,8 @@ const T = {
   ],
 };
 
-export const SKILLS = {};
+// a spell that a hero has written is not in the book: it is read out of its own name when somebody asks for it (see words.js)
+export const SKILLS = Object.create(new Proxy({}, { get: (_, k) => (typeof k === 'string' && k.startsWith('own.') ? spellOf(k) : Reflect.get(Object.prototype, k)) }));
 export const LINE_SKILLS = {};
 const COST = [[8, 1], [20, 2], [34, 3], [46, 4], [60, 5]]; // SP by form, for rows that do not say
 const THRIFT = { arcanist: [1, 1], acolyte: [1, 0.6], caller: [1, 1], summoner: [1, 1], changer: [0.45, 0.45], minstrel: [0.65, 0.65], novice: [0.55] }, cost = (line, br, t) => COST[t - 1].map((n) => Math.round(n * (THRIFT[line] || [0.5, 0.5])[br] * 10) / 10); // those who fight with their hands have a far smaller pool

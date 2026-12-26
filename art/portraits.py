@@ -408,7 +408,7 @@ if __name__ == "__main__":
     import backfolk  # noqa: F401  Behind the Scenery
     import digfolk  # noqa: F401  Further Down
     import busfolk  # noqa: F401  the Night Bus
-    import clubfolk  # noqa: F401  five more errands
+    import wordfolk  # noqa: F401  five more errands
     import shopfolk  # noqa: F401  Tallow & Nobody
     import cloakfolk  # noqa: F401  the Cloakroom
     import hidebeasts  # noqa: F401  what a Changeling turns into
