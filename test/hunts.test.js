@@ -1,0 +1,27 @@
+// The Forty: somebody who has understood the rule wins every one of these hunts. Somebody who only stands there hitting does not get nearly as far.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { World, newChar } from '../shared/world.js';
+import { TALES, HUNT_IDS } from '../shared/tales/index.js';
+import { QUESTS } from '../shared/quests.js';
+
+const rng = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export function fight(id, seed, wise = true, most = 420) {
+  const old = Math.random; Math.random = rng(seed);
+  try {
+    const w = new World({ dev: true }), T = TALES[id], c = newChar({ name: 'Hunter', line: 'vanguard', sex: 'f', hair: 0, dye: 0 }), out = [], p = w.join(c, (m) => out.push(...[m].flat())); p.recv({ t: 'dev', lv: Math.max(3, T.lv), tier: T.lv > 40 ? 3 : T.lv > 20 ? 2 : 1, job: 30 }); p.out = out;
+    p.c.quests[T.q] = QUESTS[T.q].goals.map(() => 0); p.recv({ t: 'scene', a: 'start', id }); const S = p.z.stage; let t = 0, began = 0, hits = 0, hurt = 0, hp = p.hp, go = 0, end = null, left = 1, still = 0, was = null, open = 0, stop = 0;
+    while (t < most + 200) {
+      w.tick(0.1); t += 0.1; if (p.hp < hp) hurt += (hp - p.hp) / p.hpMax; if (!p.dead && p.hp < p.hpMax * 0.5) p.hp = p.hpMax; hp = p.hp; end = out.find((m) => m.t === 'sc' && m.a === 'end'); if (end || S.closed) break; if (out.length > 3000) out.splice(0, 2000);
+      const E = S.hunt, q = S.wait; if (!E || !E.rule) { if (q !== was) { was = q; still = 0; } else still += 0.1; if (q && !S.over && still > 0.35 && q.auto && Math.floor(still * 10) % 5 === 0) q.auto(Math.random()); continue; }
+      if (!began) began = t; stop = t; left = E.left; if (E.rule.lit ? E.rule.lit() : E.open) open += 0.1; if (t - began > most) break; if (p.dead || S.z.hold) continue; const a = wise ? E.rule.bot() : { at: [E.x, E.y], hit: 1 }, foe = a.foe || E.B, gap = a.gap || 1;
+      if (a.use && a.use.use && Math.hypot(a.use.x - p.x, a.use.y - p.y) < 2.4) { a.use.on(a.use); continue; }
+      if (a.hit && t - hits > 0.5 && Math.hypot(foe.x - p.x, foe.y - p.y) < 2.4) { hits = t; w.hurt(p, foe, foe.hpMax * 0.045); }
+      const to = a.way || a.at; if (to && t > go) { go = t + 0.2; const x = E.C.X + to[0], y = E.C.Y + to[1], d = Math.hypot(x - p.x, y - p.y); if (d > (a.hit || a.gap ? gap : 0.25)) p.recv({ t: 'move', x, y }); else w.halt(p); } else if (a.still) w.halt(p);
+    }
+    return { won: !!end, left, time: stop - began, hurt, open: open / Math.max(1, stop - began), fails: S.fails, paid: c.done.includes(T.q) || (c.quests[T.q] || [])[0] === 1 };
+  } finally { Math.random = old; }
+}
+if (process.env.TABLE) for (const id of process.env.TABLE === '1' ? HUNT_IDS : process.env.TABLE.split(',')) { const r = [1, 2, 3].map((s) => fight(id, s * 71)), d = fight(id, 5, false, 90), f = (v) => v.toFixed(1); console.log(id.padEnd(11), r.map((q) => `${q.won ? 'won ' : `LOST ${q.left.toFixed(2)}`} ${q.time.toFixed(0)}s hurt ${f(q.hurt)} f${q.fails}`).join(' | '), '|| dumb', d.won ? 'WON' : d.left.toFixed(2), `${d.time.toFixed(0)}s hurt ${f(d.hurt)}`); }
+else { test('there are forty of them', () => { assert.equal(HUNT_IDS.length, 40); assert.equal(new Set(HUNT_IDS.map((k) => TALES[k].hunt)).size, 40, 'no monster is hunted twice'); });
+  for (const id of HUNT_IDS) test(`hunt: ${TALES[id].name}`, () => { for (const s of [71, 142]) { const r = fight(id, s); assert.ok(r.won && r.paid, `${id} was not won: ${JSON.stringify(r)}`); assert.ok(r.time > 20, `${id} is over at once: ${r.time}`); } }); }
