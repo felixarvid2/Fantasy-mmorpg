@@ -59,7 +59,7 @@ export function buyTool(x, id) { if (!has(TOOLS, id)) return false; const c = co
 export const whole = (x, b) => PARTS.every((_, p) => x.bones.includes(partId(b, p)));
 export function kitOf(x) {
   const u = (k) => x.up[k] || 0, on = (k) => { const i = BEASTS.findIndex((b) => b[k]); return whole(x, i) ? BEASTS[i][k] : 0; };
-  return { power: 1 + 0.3 * u('pick'), oil: 130 + 20 * u('lamp') + on('oil'), step: 45 + on('step'), bag: 6 + 2 * u('bag') + on('bag'), run: 7 * u('boots') + on('run'), pegs: 3 + u('pegs'), brush: 0.62 + 0.2 * u('brush'), pocket: u('pocket'), canary: u('canary'), ear: u('ear'), dry: on('dry') || 1, calm: on('calm') || 1, luck: on('luck'), egg: on('egg'), nose: on('nose') };
+  return { power: 1 + 0.3 * u('pick'), oil: 115 + 20 * u('lamp') + on('oil'), step: 25 + on('step'), bag: 6 + 2 * u('bag') + on('bag'), run: 7 * u('boots') + on('run'), pegs: 3 + u('pegs'), brush: 0.62 + 0.2 * u('brush'), pocket: u('pocket'), canary: u('canary'), ear: u('ear'), dry: on('dry') || 1, calm: on('calm') || 1, luck: on('luck'), egg: on('egg'), nose: on('nose') };
 }
 
 // ---- one layer. t: what every step is: '.' open, e earth, b wall, s stone, x rock, o buttons, h bone, f a bundle, q oil, n a nest, w water, g gas
@@ -76,7 +76,7 @@ export function makeLayer(L, rnd = Math.random) {
   put('w', Q.w); put('g', Q.g); put('n', Q.nests); put('h', 4); put('f', 2); put('q', 3); put('o', 13); return { L, t, shaft, stair: rooms[0].m, rooms };
 }
 export const HARD = { e: 2, o: 2, h: 2, f: 2, q: 2, n: 2, w: 2, g: 2, b: 3, s: 5, x: 1e9 };
-export const hardOf = (Q, ch) => (Q.ice && 'eohfqnwg'.includes(ch) ? 4 : HARD[ch]);
+export const hardOf = (Q, ch, L = 1) => (Q.ice && 'eohfqnwg'.includes(ch) ? 4 : HARD[ch] || 2) * (1 + 0.28 * Math.min(11, L - 1)); // the deeper, the longer it has been lying there
 export const seenAs = (ch, open) => (ch === '.' ? '.' : ch === 'x' ? 'x' : ch === 'u' ? 'u' : !open ? 'e' : 'bsoh'.includes(ch) ? ch : 'e'); // what one can see from the outside. `open`: there is air beside it
 export const clue = (t, i) => { let w = 0, g = 0; for (const j of near8(i)) { if (t[j] === 'w') w++; if (t[j] === 'g') g++; } return [w, g]; };
 // the way to somewhere through the earth: open ground is cheap, stone is dear, a peg is a peg
