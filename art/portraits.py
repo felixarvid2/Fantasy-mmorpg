@@ -408,7 +408,7 @@ if __name__ == "__main__":
     import backfolk  # noqa: F401  Behind the Scenery
     import digfolk  # noqa: F401  Further Down
     import busfolk  # noqa: F401  the Night Bus
-    import gatefolk  # noqa: F401  five more errands
+    import hallfolk  # noqa: F401  five more errands
     import shopfolk  # noqa: F401  Tallow & Nobody
     import cloakfolk  # noqa: F401  the Cloakroom
     import hidebeasts  # noqa: F401  what a Changeling turns into
@@ -416,7 +416,7 @@ if __name__ == "__main__":
     import hotel  # noqa: F401  the Hotel Below, and those who cannot leave it
     if sys.argv[1:2] == ["beasts"]:
         out, names = sys.argv[2], sys.argv[3:]
-        import backfolk, busfolk, digfolk, errfolk, longfolk, gatefolk, darks, ebb, frontier, hidebeasts, hotel, morrow, overmorrow, toys  # noqa: E401, F401
+        import backfolk, busfolk, digfolk, errfolk, longfolk, hallfolk, darks, ebb, frontier, hidebeasts, hotel, morrow, overmorrow, toys  # noqa: E401, F401
         import monsters as M
         names = names or [*M.SPECIES]
         A = Image.new("RGBA", (W * 18, H * -(-len(names) // 18)), (60, 44, 92, 255))

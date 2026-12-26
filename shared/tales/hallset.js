@@ -1,0 +1,3 @@
+// The Palace of Nearly from the inside: a stage, two wings full of things, and rows of seats that somebody has borrowed.
+import { strip } from '../craft/sets.js';
+strip('mh_hall', 'The Palace of Nearly', 12, 8, 'boards', 'carpet', { sea: 'void', ambient: [0.92, 0.8, 0.84], air: 'dust', more: [['bk_curtain', -7, -7.6], ['bk_curtain2', -3.4, -7.6], ['bk_curtain', 0.2, -7.6], ['bk_curtain2', 3.8, -7.6], ['bk_curtain', 7.4, -7.6], ['lamp', -11, -1.4], ['lamp', 11, -1.4], ...[2.4, 4.4, 6.4].flatMap((y, r) => [-8.4, -4.8, 4.2, 7.8].map((x) => ['bk_seats', x + (r % 2) * 0.6, y]))], f: (x, y) => (Math.abs(x) < 1.2 && y > 0 ? ',' : y < 0 ? '.' : Math.abs(y) < 1 ? ',' : '.') });
