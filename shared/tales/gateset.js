@@ -1,0 +1,3 @@
+// The west gate of Haven on the night of the storm: a wall, a road, and four carts that somebody has left standing. Behind each of them there is a little less wind.
+import { strip } from '../craft/sets.js';
+strip('gt_gate', 'The West Gate', 17, 7, 'cobble', 'path', { sea: 'void', ambient: [0.5, 0.54, 0.84], air: 'rain', more: [...[-6.5, -5.3, -4.1, -2.9, 2.9, 4.1, 5.3, 6.5].map((y) => ['wall_k', -5, y]), ['lamp', -7, -3.6], ['lamp', -7, 3.6], ['dr_booth', -8.4, -4.6], ['cart', -1, -1.6], ['cart', 3.6, -0.4], ['cart', 8, -1.8], ['cart', 12.4, -0.6], ['crate', -13, 4.4], ['crate', -12, 5.2], ['ca_barrow', -14, -4.4]], f: (x, y) => (Math.abs(y) < 2 ? ',' : '.') });
