@@ -9,6 +9,7 @@ import { ASKED } from './riddles.js';
 import { more } from './happen2.js';
 import { streets } from './happen3.js';
 import { skies } from './happen4.js';
+import { more8 } from './happen8.js';
 import { more7 } from './happen7.js';
 import { crowds } from './happen5.js';
 import { chores } from './happen6.js';
@@ -160,7 +161,7 @@ export const HAPPENINGS = {
     },
   },
 };
-Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }), skies({ R, pick, walkable }), crowds({ R, pick, D, walkable }), chores({ R, pick, mix, D, walkable }), more7({ R, pick, mix, D, walkable }));
+Object.assign(HAPPENINGS, more({ kin, R, pick, mix, D, walkable }), streets({ R, pick, D, walkable }), skies({ R, pick, walkable }), crowds({ R, pick, D, walkable }), chores({ R, pick, mix, D, walkable }), more7({ R, pick, mix, D, walkable }), more8({ R, pick, mix, D, walkable }));
 export const HAP_IDS = Object.keys(HAPPENINGS);
 export const HAP_OPS = { haps(p) { const h = p.c.x2.hap || {}; p.send({ t: 'haps', l: HAP_IDS.map((k) => { const H = HAPPENINGS[k], n = Number.isInteger(h[k]) ? h[k] : 0; return [H.name, H.maps || null, n ? H.won.replace('%', 'the place') : '', n]; }) }); } };
 

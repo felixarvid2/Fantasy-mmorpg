@@ -9,7 +9,7 @@ export const WORD_OPS = {
   wd(p, m) {
     const c = p.c, x = (c.x2.wd ||= fresh()), i = m.i; if (!Number.isInteger(i) || i < 0 || i >= pagesAt(c.level)) return; const was = x.s[i];
     if (m.a === 'drop') { if (!was) return; x.s[i] = null; c.hot = c.hot.map((q) => (q === was ? null : q)); p.dirty = true; p.me(); return; }
-    if (m.a !== 'write' || !mayWrite(c, m.k) || x.s.includes(m.k)) return; if (p.castNow && p.castNow.k === was) return;
+    if (m.a !== 'write' || !mayWrite(c, m.k) || x.s.includes(m.k)) return; if (was && p.castNow && p.castNow.k === was) { p.note('Finish saying it first.', 'info'); return; }
     if (was && p.cds[was] > p.w.now) p.cds[m.k] = Math.max(p.cds[m.k] || 0, p.cds[was]); // a new sentence does not make anybody less out of breath
     x.s[i] = m.k; x.n++; if (was && c.hot.includes(was)) c.hot = c.hot.map((q) => (q === was ? m.k : q)); else if (!c.hot.includes(m.k)) { const at = c.hot.findIndex((q, j) => !q && j < 18); if (at >= 0) c.hot[at] = m.k; else p.note('There is no room on your bar. Drag it there yourself.', 'info'); }
     count(p, 'wdMade'); known(p); p.dirty = true; p.me();

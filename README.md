@@ -85,7 +85,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - **A garden on that island**: sixteen beds, twelve kinds of flowers in eight colours. Let two of them bloom side by side, pick one, and you get a seed that is something of both. Six kinds only exist because somebody put the right two next to each other, and red, yellow and blue in the same flower turn into a night sky.
 - **Rockets**: all 96 flowers are fireworks as well, each with its own shape. Fuse Wetherby in Haven lends you three tubes and thirty-two moments to make a show with, and your name can stand in the sky at the end. On New Year's Eve there is a show in Haven every ten minutes, a countdown, and one very large one at midnight by the clock of your own computer (or of the server, if you play on one).
 - **Postcards**: every ending leaves you a picture of how it looked. They go in a shoebox, and the best ones on an easel at home
-- **Happenings**: 30 small events that start by themselves out in the world, for whoever is there, and a page that remembers which ones you were there for
+- **Happenings**: 33 small events that start by themselves out in the world, for whoever is there, and a page that remembers which ones you were there for
 - **The Nine Forty**, a night train for one to six people: five random carriages, tickets that change how you fight, and an engine that is afraid of arriving
 - **The wanted board**: twelve outlaws, each with a clue to solve instead of a mark on the map
 - **The Haven Gazette**: go out with the photo mode, and your own picture is printed on the front page
