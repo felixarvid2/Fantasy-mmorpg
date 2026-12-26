@@ -5,7 +5,7 @@ ramps, with the real props of the game standing on it, rendered small. `python w
 import re
 
 import kit
-from giantprops import base
+from digprops import base
 from terrain import ramp
 from kit import *
 from scipy import ndimage
@@ -37,6 +37,7 @@ LAND = {
     "frost": ((232, (0.68, 0.99), 0.035), [("pine_a", G), ("pine_b", G), ("rock_i", 0.17)], [("pine_a", 0.26, -10, 2), ("cry_big", 0.22, 10, 3)]),
     "foundry": ((30, (0.2, 0.5), 0.06), [("rock_v", 0.18), ("brazier", 0.18), ("cry_r", 0.16)], [("forge", 0.25, -8, 3), ("tower_b", 0.2, 11, 0)]),
     "ebb": ((75, (0.5, 0.86), 0.05), [("eb_kelp", 0.17), ("eb_tree", 0.17), ("eb_tree2", 0.16)], [("eb_light", 0.2, -11, 1), ("eb_house2", 0.22, 9, 1)]),
+    "backstage": ((330, (0.3, 0.62), 0.05), [("bk_tree", 0.17), ("bk_tree2", 0.17), ("bk_back", 0.17)], [("bk_curtain", 0.22, -9, 2), ("bk_sun", 0.24, 11, 3)]),
     "willow": ((258, (0.7, 0.98), 0.03), [("wl_tree", 0.17), ("wl_tree2", 0.17), ("wl_bush", 0.2)], [("wl_house", 0.24, -9, 1), ("wl_pagoda", 0.21, 12, 2)]),
     "verdigris": ((172, (0.36, 0.7), 0.07), [("vd_tree", 0.15), ("fern", 0.18), ("jungle_a", 0.15)], [("vd_arch", 0.22, -6, 0), ("vd_stela", 0.22, 14, 5)]),
     "gloam": ((312, (0.26, 0.56), 0.08), [("gl_tree", 0.16), ("gl_cross", 0.18), ("gl_hay", 0.17)], [("gl_house", 0.2, -10, 2), ("gl_mill", 0.18, 12, 0)]),
@@ -200,7 +201,7 @@ def main():
     # ---- roads
     roads = [tuple(q.split("-")) for q in """haven-meadow haven-hall8 haven-crucible haven-keep meadow-rustwood meadow-coast rustwood-mire rustwood-glowcap rustwood-copper copper-comb mire-dunes dunes-underhull dunes-frost dunes-vael dunes-salt
         frost-foundry frost-gloam gloam-willow isles-ebb foundry-verdigris vael-reliquary vael-dome vael-warrens vael-yule vael-derby vael-lastlight dome-inkwood lastlight-leftover lastlight-nightglass lastlight-hush nightglass-hush coast-choir
-        foundry-orbit orbit-core core-dream orbit-morrow vael-isles""".split()]
+        foundry-orbit orbit-core core-dream dream-backstage orbit-morrow vael-isles""".split()]
     for k, (a_, b_) in enumerate(roads):
         p, q = np.array(POS[a_], f32), np.array(POS[b_], f32)
         n = int(np.hypot(*(q - p)))

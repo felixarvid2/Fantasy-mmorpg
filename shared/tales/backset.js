@@ -1,0 +1,9 @@
+// Behind the Scenery: six places that nobody has bought a ticket for. The grid, a sky laid flat, the wardrobe, the stage, the dark, and the other side of the curtain.
+import { isle, room } from '../craft/sets.js';
+const hash = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
+isle('b_grid', 'The Prompt Side, Before Dawn', 13, 11, 'stagef', 'boards', { sea: 'void', deco: 'bk_back bk_tree bk_hamper bk_ladder crate', p: 0.5, ambient: [0.5, 0.48, 0.74], air: 'motes', f: (x, y) => (x * x + y * y < 0.4 ? ',' : '.'), more: [['bk_curtain', -8, -7], ['bk_curtain2', 7, -8], ['f_tape', 0, 0]] });
+isle('b_sky', 'The Sky, on the Floor', 12, 12, 'skycloth', 'stagef', { sea: 'void', deco: 'bk_paint bk_ladder bk_cloud bk_star', p: 0.4, ambient: [0.98, 0.94, 0.96], air: 'motes', f: (x, y) => (x * x + y * y > 0.5 ? ',' : '.'), more: [['f_splat', 7, 3], ['f_splat', -7, -2]] });
+room('b_robe', 'The Wardrobe', 19, 15, 'stagef', 'carpet', 'b', { deco: 'bk_table bk_moons rack', p: 0.3, ambient: [0.62, 0.52, 0.66], air: 'motes', f: (i, j) => (i > 3 && i < 15 && j > 3 && j < 11 ? ',' : '.') });
+isle('b_stage', 'The Stage, on a Saturday', 13, 11, 'boards', 'stagef', { sea: 'void', deco: 'bk_tree bk_tree2 bk_pins', p: 0.35, ambient: [1.02, 0.9, 0.8], air: 'motes', f: (x, y) => (x * x + y * y > 0.62 ? ',' : '.'), more: [['bk_house', -6, -6], ['bk_house2', 4, -8], ['bk_curtain', -10, 1], ['bk_curtain', 1, -10]] });
+isle('b_dark', 'Where the Scenery Is Kept', 15, 13, 'stagef', 'stagef', { sea: 'void', dim: true, deco: 'bk_wave bk_cloud2 bk_ghost2 bk_hamper crate', p: 0.3, ambient: [0.26, 0.24, 0.42], air: 'motes', f: (x, y, i, j) => (hash(i >> 1, j >> 1) < 0.2 ? ',' : '.') });
+room('b_house', 'The House', 27, 19, 'carpet', 'stagef', 'b', { ambient: [0.5, 0.36, 0.5], air: 'motes', f: (i, j) => (j < 6 ? ',' : '.') });

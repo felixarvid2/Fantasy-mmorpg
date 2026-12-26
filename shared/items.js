@@ -191,6 +191,7 @@ relic('r_tenpast', 'Ticket to Somewhere', 'acc', 22, { movep: 6, agi: 3, vit: 3,
 relic('r_queen', 'Amber Coronet', 'head', 34, { def: 20, hpp: 6, matk: 20, atk: 20, res: { light: 12 } }, 'helm:4', 'It hums when you are about to be late.');
 relic('r_moon', 'The Other Moon', 'offhand', 44, { matk: 30, atk: 24, mdef: 16, spp: 6, res: { frost: 14 } }, 'cell:cyan', 'Quite small, close to. It is sorry about all of that.');
 relic('r_stop', 'Last Word', 'acc', 52, { critdmg: 16, atkp: 5, matkp: 5 }, 'ring:6', 'You get it. Every time. People have begun to complain.');
+relic('r_exmachina', 'The Rope That Lowers It', 'cloak', 74, { def: 40, mdef: 40, hpp: 9, atkp: 5, matkp: 5, movep: 4 }, 'cloak:5', 'Pull it when nobody can think of anything else.');
 relic('r_fathom', 'The Plug, on Its Chain', 'acc', 57, { hpp: 7, atkp: 4, matkp: 4, spp: 5, res: { frost: 20 } }, 'gear:5', 'As long as you have got this, it cannot all run out.');
 relic('r_forbest', 'The Lid of the Good Tureen', 'head', 68, { def: 36, mdef: 30, hpp: 6, atkp: 5, matkp: 5, dmgred: 3, res: { light: 20 } }, 'helm:6', 'It has been worn once now. It turns out that this is allowed.');
 relic('r_coil', 'Feathers of the Live Wire', 'cloak', 64, { def: 32, mdef: 26, aspdp: 7, castp: 7, res: { volt: 25 } }, 'cloak:6', 'Do not wear it in the bath.');
@@ -202,7 +203,7 @@ relic('r_doorman', 'The Right Shoes', 'boots', 74, { def: 36, movep: 13, flee: 1
 relic('r_twelve', 'The Second Hand', 'acc', 75, { aspdp: 10, castp: 10, cdp: 6, dex: 6 }, 'gear:5', 'It goes round quicker than the others, and it gets just as far.');
 relic('r_monday', 'A Clean Shirt', 'armor', 74, { def: 62, mdef: 40, hpp: 10, dmgred: 4 }, 'plate:4', 'Ironed. It will not last, but nobody will be able to say that you did not try.');
 relic('r_nevermind', 'Her Blanket', 'cloak', 78, { def: 46, mdef: 46, hpp: 10, atkp: 8, matkp: 8, hpregen: 1 }, 'cloak:0', 'She said that you might need it. She said that she was not cold any more.');
-export const BOSS_RELIC = { thunderhead: 'r_crown', birthday: 'r_birthday', undertow: 'r_undertow', shush: 'r_shush', doorman: 'r_doorman', twelve: 'r_twelve', monday: 'r_monday', nevermind: 'r_nevermind',  tenpastnine: 'r_tenpast', queenbee: 'r_queen', drownedmoon: 'r_moon', fullstop: 'r_stop', quetzalcoil: 'r_coil', fathom: 'r_fathom', forbest: 'r_forbest', autopilot: 'r_autopilot', nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
+export const BOSS_RELIC = { thunderhead: 'r_crown', birthday: 'r_birthday', undertow: 'r_undertow', shush: 'r_shush', doorman: 'r_doorman', twelve: 'r_twelve', monday: 'r_monday', nevermind: 'r_nevermind',  tenpastnine: 'r_tenpast', queenbee: 'r_queen', drownedmoon: 'r_moon', fullstop: 'r_stop', quetzalcoil: 'r_coil', fathom: 'r_fathom', exmachina: 'r_exmachina', forbest: 'r_forbest', autopilot: 'r_autopilot', nineforty: 'r_nineforty', bramble: 'r_bramble', mothergulp: 'r_gulp', sandmaw: 'r_sandmaw', warden: 'r_warden', aurorawyrm: 'r_aurora', vulkar: 'r_vulkar', nhalzur: 'r_hollow', tidemaw: 'r_tide', lumora: 'r_lumora', orrery: 'r_orrery', rootfather: 'r_root', oneiros: 'r_dream', basso: 'r_basso', manekitron: 'r_maneki', pumpkinregent: 'r_regent', grimbuck: 'r_grimbuck', windrose: 'r_windrose' };
 
 // ---- costumes: headgear worn over your own hair. Tiny bonuses, big opinions.
 export const COSTUMES = {
@@ -292,6 +293,7 @@ export const SHOPS = {
   kitemaker: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'blinkchip', 'beacon', 'stim', 'aetherore', 'staralloy', 'mnt_basket'],
   candler: ['potion_l', 'potion_x', 'ether_m', 'ether_l', 'tonic', 'scrubber', 'beacon', 'stim', 'aetherore', 'staralloy', 'cos_witch'],
   noodler: ['nd_miso', 'nd_volt', 'nd_void', 'potion_l', 'potion_x', 'ether_m', 'ether_l', 'stim', 'scrubber', 'beacon', 'cos_neon'],
+  tacker: ['potion_x', 'potion_l', 'ether_l', 'tonic', 'beacon', 'blinkchip', ...upTo(6, (i) => i.tier >= 5)],
   limpet: ['potion_l', 'ether_l', 'tonic', 'beacon', 'blinkchip', ...upTo(5, (i) => i.tier >= 4)],
   steep: ['potion_l', 'ether_l', 'tonic', 'beacon', 'blinkchip', ...upTo(6, (i) => i.tier >= 5)],
   weatherman: ['potion_s', 'potion_m', 'ether_s', 'tonic', 'beacon', 'blinkchip', ...upTo(2, (i) => i.tier === 1 || i.tier === 2 && i.slot === 'weapon')],

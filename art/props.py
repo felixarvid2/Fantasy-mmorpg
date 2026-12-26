@@ -587,7 +587,7 @@ def main(only=None, out=None):
     only = None if keep else only
     W_ = 1024 if only else 2048
     x = y = sh = 0
-    meta, sheet = {}, Image.new("RGBA", (W_, 4096))
+    meta, sheet = {}, Image.new("RGBA", (W_, 8192))
     for n, (im, ox, oy) in sorted(ims.items(), key=lambda q: -q[1][0].height):
         if x + im.width + 1 > W_:
             x, y, sh = 0, y + sh + 1, 0
@@ -606,5 +606,5 @@ def main(only=None, out=None):
 
 
 if __name__ == "__main__":
-    import giantprops as village                                # registers the later sets and renders everything
+    import digprops as village                                # registers the later sets and renders everything
     village.base.main(sys.argv[1:])

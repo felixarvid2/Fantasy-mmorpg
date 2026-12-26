@@ -469,6 +469,40 @@ def dreamfloor(seed):
     return img
 
 
+def stagefloor(seed):
+    """Boards that have been walked on by everybody who ever pretended to be somebody."""
+    img = boards(seed)
+    img = (img * 0.62 + np.array([10, 6, 14])).astype(np.uint8)
+    g = np.random.default_rng(seed)
+    a, b = U % 2, Vv % 2
+    chalk, tape = np.array([214, 206, 190]), np.array([232, 178, 74])
+    rub = tnoise(40, 30, seed + 4, 1)
+    m = (np.abs(np.hypot(a - 0.7, b - 1.3) - 0.42) < 0.014) & (rub > 0.4)
+    img[m] = (img[m] * 0.5 + chalk * 0.5).astype(np.uint8)
+    m = (np.abs(a - b * 0.5 - 0.9) < 0.012) & (b > 0.2) & (b < 0.9) & (rub > 0.35)
+    img[m] = (img[m] * 0.55 + chalk * 0.45).astype(np.uint8)
+    for x, y in ((1.5, 0.45), (0.35, 0.5)):
+        m = ((np.abs(a - x) < 0.022) & (np.abs(b - y) < 0.1)) | ((np.abs(b - y) < 0.022) & (np.abs(a - x) < 0.1))
+        img[m] = tape
+    del g
+    return img
+
+
+def cloth(seed, hue, hue2, light, clouds_=False):
+    """Painted canvas, laid out flat. From the tenth row it is a meadow."""
+    a, b = ramp(hue, 8, light, 0.12), ramp(hue2, 7, (light[0] + 0.12, min(1.0, light[1] + 0.12)), 0.06 if clouds_ else 0.13)
+    stroke = tnoise(5, 70, seed, 2) * 0.6 + tnoise(9, 5, seed + 1, 2) * 0.4
+    img = paint(np.clip(0.16 + 0.72 * stroke, 0, 0.99), a)
+    n = tnoise(5, 4, seed + 2, 3) if clouds_ else tnoise(26, 7, seed + 2, 2)
+    m = n > (0.58 if clouds_ else 0.66)
+    img[m] = paint(np.clip((n - 0.5) * 2.2, 0, 0.99), b)[m]
+    seam = (np.abs(U % 2 - 1) < 0.012)
+    img[seam] = (img[seam] * 0.6).astype(np.uint8)
+    st = (np.abs(np.abs(U % 2 - 1) - 0.035) < 0.01) & ((Vv * 10 % 1) < 0.5)
+    img[st] = np.array([236, 226, 204])
+    return img
+
+
 CY = (92, 226, 240)
 TEX = {
     "meadow": lambda: grass(138, 1, (0.37, 0.72), 0.12, dots=(244, 226, 120), dry=122), "moss": lambda: grass(162, 2, (0.28, 0.58), 0.09, dots=(150, 240, 225), dry=145), "rustgrass": lambda: grass(100, 3, (0.32, 0.64), 0.09, dots=(236, 130, 70), dry=62),
@@ -490,6 +524,7 @@ TEX = {
     "dewgrass": lambda: grass(146, 90, (0.4, 0.76), 0.125, dots=(168, 208, 255), dry=118), "rainsoil": lambda: sprinkle(soil(40, 91, (0.24, 0.52), 0.05, 40, 0.3), 92, 110, (215, 230, 245), 1),
     "crayboard": lambda: crayon_(93, "board", 74, 52), "crayrug": lambda: crayon_(94, "rug", 8, 40), "craytile": lambda: crayon_(95, "tile", 225, 200), "craynight": lambda: crayon_(96, "night", 268, 92), "drawing": lambda: crayon_(97, "bare", 230, 230),
     "felt": lambda: felt(101), "glaze": lambda: glaze(102), "delft": lambda: delft(103), "kintsugi": lambda: glaze(104, True), "biscuit": lambda: biscuit(105), "doily": lambda: doily(106),
+    "stagef": lambda: stagefloor(108), "lawncloth": lambda: cloth(109, 142, 126, (0.42, 0.7)), "skycloth": lambda: cloth(110, 238, 230, (0.5, 0.78), True),
 }
 
 

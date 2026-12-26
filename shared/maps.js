@@ -16,7 +16,7 @@ import './tales/casesets.js';
 import './tales/panesets.js';
 import './tales/talksets.js';
 import './tales/golfset.js';
-import './tales/willowsets.js'; import './tales/ebbset.js'; import './tales/giantset.js';
+import './tales/willowsets.js'; import './tales/backset.js'; import './tales/ebbset.js'; import './tales/giantset.js';
 import './tales/island.js';
 import './cheesefield.js';
 import './vault/rooms.js';
@@ -24,8 +24,8 @@ import './vault/playroom.js';
 import './tales/doors.js';
 import './tales/coach.js';
 import './tales/isle.js';
-import './tales/hotelset.js'; import './tales/lampset.js';
-export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof', 'strata', 'ballast', 'comb', 'waxf', 'saltpan', 'mirrorpan', 'page', 'inked', 'verdgrass', 'patina', 'shipdeck', 'runner', 'partygrass', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'dewgrass', 'rainsoil', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing', 'felt', 'glaze', 'delft', 'kintsugi', 'biscuit', 'doily'];
+import './tales/hotelset.js'; import './tales/lampset.js'; import './tales/digset.js';
+export const TERRAIN = ['meadow', 'moss', 'rustgrass', 'bog', 'dirt', 'path', 'mud', 'sand', 'redsand', 'cobble', 'flag', 'plaza', 'deck', 'deckrust', 'chrome', 'grate', 'snow', 'ice', 'ash', 'basalt', 'basaltc', 'voidf', 'voidtile', 'crystalf', 'marble', 'brickf', 'cave', 'litter', 'boards', 'dreamf', 'wetsand', 'azure', 'asphalt', 'tilework', 'mosaic', 'reef', 'keepstone', 'gloamgrass', 'gravesoil', 'oldcobble', 'field', 'skygrass', 'skystone', 'carpet', 'coachroof', 'strata', 'ballast', 'comb', 'waxf', 'saltpan', 'mirrorpan', 'page', 'inked', 'verdgrass', 'patina', 'shipdeck', 'runner', 'partygrass', 'gingham', 'nightglass', 'glassrime', 'hushf', 'chalkf', 'dewgrass', 'rainsoil', 'crayboard', 'crayrug', 'craytile', 'craynight', 'drawing', 'felt', 'glaze', 'delft', 'kintsugi', 'biscuit', 'doily', 'stagef', 'lawncloth', 'skycloth'];
 export const LIQUIDS = ['water', 'swamp', 'lava', 'coolant', 'void', 'sea', 'clouds', 'honey', 'ink', 'brine', 'tea'];
 export const LIQ0 = 100;
 const tid = (n) => { const i = TERRAIN.indexOf(n); return i >= 0 ? i : LIQ0 + LIQUIDS.indexOf(n); };
@@ -45,7 +45,7 @@ export const MAPS = {
       { id: 'orla', name: 'Orla Tidewell, Harbour Clerk', sprite: 'sk_orla', x: 36, y: 45, d: 1, role: 'harbour', late: 1 },
       { id: 'lostprop', name: 'Leopold Umber, Lost Property', sprite: 'lp_clerk', x: 45, y: 31, d: 1, role: 'lostprop', late: 1 },
       { id: 'ottilie', name: 'General Ottilie Brack, Retired', sprite: 'tw_ottilie', x: 35, y: 25, d: 1, role: 'table' },
-      { id: 'hob', name: 'Hob Tallow, Curiosities', sprite: 'cs_hob', x: 43, y: 36, d: 1, role: 'curios' }, { id: 'wick', name: 'Old Wick, with a Ladder', sprite: 'lm_wick', x: 29, y: 23, d: 1, role: 'lamps' },
+      { id: 'hob', name: 'Hob Tallow, Curiosities', sprite: 'cs_hob', x: 43, y: 36, d: 1, role: 'curios' }, { id: 'digby', name: 'Professor Digby-Downe', sprite: 'dg_prof', x: 48, y: 34, d: 1, role: 'dig' }, { id: 'wick', name: 'Old Wick, with a Ladder', sprite: 'lm_wick', x: 29, y: 23, d: 1, role: 'lamps' },
       { id: 'perpetua', name: 'Miss Bell, Lift Attendant', sprite: 'ht_bell', x: 18, y: 22, d: 1, role: 'hotel' },
       { id: 'halla', name: 'Halla of Lower Street', sprite: 'sb_halla', x: 18, y: 36, d: 7, role: 'snow' },
       { id: 'rough', name: 'Perpetua Rough, Greenkeeper', sprite: 'gf_rough', x: 30, y: 47, d: 1, role: 'golf' },

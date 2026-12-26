@@ -104,6 +104,10 @@ export const ODD = {
     ['forge', 0.6, 'A Very Small Forge', 'For very small swords.', 'Everything is here: anvil, tongs, bellows, all of it as big as a walnut. On the wall there are eleven swords, each the length of a pin. One hook is empty. Something has been stealing your socks, and now you know what it is armed with.'],
     ['st_bucket', 1, 'A Bucket of Cold Water', 'It is the bravest bucket in the world.', 'It is standing all alone at the edge of a lake of fire. Someone has written on the side: "In case." It has not evaporated. It would not dream of it.'],
     ['statue', 0.6, 'The Unknown Stoker', 'He is only resting.', 'It is a statue of a man asleep on a shovel. The plate reads: "He said that he would be five minutes." You go closer. It is quite a good likeness. It is snoring.']],
+  backstage: [
+    ['bk_moons', 1.2, 'The Moons', 'Eight of them, on hooks.', 'There is a label under each one. "New." "Nearly new." "Not new." The full one has been mended with tape, on the back, where it does not show. Somebody has written on the tape: "Good night, everybody. W. C." It looks as if it is written again every month.'],
+    ['bk_table', 1, 'The Table with the Lamps', 'Somebody has left their face on it.', 'It is in a jar, with a lid. The label says "Me, going to buy bread". Beside it there is another: "Me, when nobody is looking". That jar is empty, and very clean, and has never been used.'],
+    ['bk_ghost', 0.8, 'The Lamp That Is Left On', 'It burns when everybody has gone home.', 'There is a card: "This light is for whoever is here when nobody is. You need not say who you are. Please do not move the piano." You look round. There is no piano. There are four dents in the floor, where one has been standing, and they are new.']],
   ebb: [
     ['eb_note', 1, 'The Note', 'It is pinned up at the high water mark.', '"Back in five minutes." It is in a good round hand, and the ink has run, of course. Under it, in pencil: "Take your time." And under that, in a different pencil: "Not THIS much." And under that somebody has drawn a very small boat.'],
     ['eb_tub', 0.9, 'A Bath, Ready', 'Somebody has put out a towel.', 'It is empty, and it is very clean. There is soap, and a towel, folded. A card is standing on the edge: "For the sea, when it comes home, in case it is tired."'],
@@ -147,7 +151,7 @@ export const ODD = {
 };
 export const ODD_MAPS = Object.keys(ODD), ODD_IDS = ODD_MAPS.flatMap((m) => ODD[m].map((_, i) => `${m}${i}`));
 export const oddOf = (id) => { const m = id.replace(/\d$/, ''), q = Object.hasOwn(ODD, m) && ODD[m][+id.slice(-1)]; return q ? { map: m, i: +id.slice(-1), prop: q[0], size: q[1], name: q[2], hint: q[3], text: q[4] } : null; };
-export const LAST = { name: 'The Hundredth', text: 'You close the notebook, and you see that something has been written on the back of it. "Ninety-nine odd things," it says, "and one person who went and looked at all of them. That makes a hundred." Underneath, in a different pen: "Then the porcelain came, with three more, and then the sea went out, and there were three more under that. I am not having the badge done again."' };
+export const LAST = { name: 'The Hundredth', text: 'You close the notebook, and you see that something has been written on the back of it. "Ninety-nine odd things," it says, "and one person who went and looked at all of them. That makes a hundred." Underneath, in a different pen: "Then the porcelain came, with three more, and then the sea went out, and there were three more under that. I am not having the badge done again. (Three more, behind the scenery. I had the badge done again.)"' };
 
 let count = () => {}; export const useOddCount = (f) => { count = f; };
 // where they are: the same places every day, off the road, and as far from each other as the land allows

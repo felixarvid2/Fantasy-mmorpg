@@ -70,12 +70,12 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 ![Every form: the Wakeling on top, then the eleven classes with their two roads](docs/forms.png)
 
 **A world**
-- **266 kinds of monster**, 33 of them bosses that draw every attack on the ground first. Each boss has a trick of its own, with a rule: stand still, hide, catch the lights, take the parcel back. See through it, and it loses its balance. Each has its own card, habits of its own in a fight, and eight-direction animation
-- **37 areas and eleven guild halls**: two cities, fields, an orchard where weather grows on trees, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a harbour on the bottom of a sea that went out for five minutes and has not come back, a country of porcelain that nobody is allowed to touch, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
+- **276 kinds of monster**, 34 of them bosses that draw every attack on the ground first. Each boss has a trick of its own, with a rule: stand still, hide, catch the lights, take the parcel back. See through it, and it loses its balance. Each has its own card, habits of its own in a fight, and eight-direction animation
+- **38 areas and eleven guild halls**: two cities, fields, an orchard where weather grows on trees, dungeons, a drowned cathedral, a snowed-in toy village, islands on kites, a dream, a copper canyon with a dead railway, a hive as big as a town, a salt flat that is a mirror, a wood that is still being written, a green city in a jungle, a harbour on the bottom of a sea that went out for five minutes and has not come back, a country of porcelain that nobody is allowed to touch, the back of the scenery, where somebody has to shake the thunder, a second ship, and what lies past the edge of the map. Day and night, weather, townsfolk with somewhere to be
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 409 **tales** with 693 endings, the 103 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 416 **tales** with 707 endings, the 103 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The Sunday House**: rooms for a big one and a small one. Alone you are both of them, and change over whenever you like; with a friend you are one each. Press plates, squeeze through mouse holes, push blocks, hide from tin cats behind somebody bigger, and throw the small one over whatever is in the way. Fifteen rooms with a story, and then a drawer with 64 more, one of which is today's. Or draw a room yourself: the table tells you whether it can be done, you try it with your own feet, and then you send it to somebody as a line of text
@@ -127,6 +127,8 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **The Hotel Below**: a lift that only goes down, and a night that is never the same twice. Before each of fifteen floors you choose a button: who sends you a present, or what else is up there. Eight guests give away 48 powers, and 8 more that only two of them can give together. Three managers run the place, with their own rules. What you carry home are keys, which make the next night a little easier, and every time that you get all the way down, one of the guests finds the way out. After that there are eight stars to put on the door.
 
+**Further Down**: there is a Haven under Haven, and another one under that, and each of them thinks that it is the top one. Take the rope down, point at the earth, and dig: every trip is laid out anew. Drops and yellow wisps on the floor say how many of the blocks round that step are full of water or gas, and a number says how far it is to where it is hollow. Brush out bones without cracking them, talk to the people who live there, mind the lady downstairs with the broom, and be back at the rope before the lamp goes out. Forty-five bones make nine animals, thirty-two things were left behind by somebody, and at the bottom is the answer to who was there first. Under that there is a town that has not happened yet, and it goes on.
+
 **Tallow & Nobody, Curiosities**: a shop for things that nobody has asked for. Its owner has gone up to the attic for twelve days, and you stand behind the counter. Every morning a crate of odd things, some of them copies; then seventeen regulars with habits of their own, who never say straight out what they want. Watch their hands, name a price, and see how close you can get. There is rent, a kettle, a cat, forty things to sell, and a jar with paper round it that is not for sale. What is left in the till buys eight things for yourself from behind the counter, and they are nowhere else.
 
 **A quarter of a minute, again**: the last of what comes back to Hob's shop is a watch that gives you the last quarter of a minute again, with yourself still in it. Hold a gate open for yourself, walk through it, and then carry a bed with a sleeping grandmother in it the length of a street, one at each corner, all four of you.
@@ -143,7 +145,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **Relief & Daughter, Temporary Monsters**: bosses need a day off as well, so you put on the costume, and the heroes come in through the door. Ten shifts as ten of the bosses, with their own moves, a speech, and a party that has booked: beginners, thieves, two healers who heal each other, people who are in a hurry, and a boy on his forty-first try. Sometimes you are supposed to lose. Afterwards you get to read what they wrote about you
 
-**Fishing**: 72 kinds, four for every water, by day, by night or in the rain. Hold on to reel, let go when it runs. Eighteen of them are legends. There is a book to fill, a tank at home for the best six, and an old man on a pier who has been after the same fish for fifty years
+**Fishing**: 76 kinds, four for every water, by day, by night or in the rain. Hold on to reel, let go when it runs. Nineteen of them are legends. There is a book to fill, a tank at home for the best six, and an old man on a pier who has been after the same fish for fifty years
 
 **Crooked golf**: eighteen holes, and something the matter with every one of them: a mill, a frozen pond, two cows who were there first, a cup that would rather not, small planets that attract. Pull back from the ball and let go, with a mouse, a finger, the keys or a gamepad. Alone, against four members of the club, or two to four of you with each a ball. Three stars a hole, three holes of the day, and a man who has been on the eighteenth for forty years.
 
@@ -190,7 +192,7 @@ Every sprite is sculpted and rendered in code with [PixelForge](https://github.c
 cd art
 pip install -r requirements.txt
 python heroes.py && python arms.py && python headgear.py && python mounts.py && python folk.py && python props.py && python terrain.py && python icons.py
-for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk fellows weather sleuths kin tenants; do python $book.py; done
+for book in monsters depths bestiary yule lantern gloam farm kites rails overmorrow lastfolk fellows weather sleuths kin tenants backfolk digfolk; do python $book.py; done
 node ../tools/unique-art.js && python icons.py
 ```
 

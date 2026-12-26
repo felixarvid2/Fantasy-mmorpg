@@ -69,6 +69,7 @@ export const AREA_TEXT = {
   comb: 'A hive as big as a town, and a Queen with forty thousand children. The guards are very strict about the dance.',
   salt: 'The sea left four hundred years ago and forgot its things. The ground is a mirror here, and what looks back at you is not always in time.',
   inkwood: 'A wood that somebody is still writing. The tigers are folded, the hogs have opinions, and the Author would like some advice.',
+  backstage: 'The other side of everything. The forest is held up with sandbags, the moon hangs on a hook in eight sizes, and somebody has to shake the thunder. It comes on every morning before you wake up, and it is a great deal of work.',
   ebb: 'The sea went out eleven years ago, and left a note: back in five minutes. The harbour has moved down on to the sea floor, and lives in its boats, and the ferry still leaves at a quarter past nine.',
   willow: 'A country made of porcelain, and saved for best. Nobody has ever been good enough to use it, and the cups have begun to mind.',
   verdigris: 'A green copper city with a jungle in it, and a king who has not moved for four centuries. His understudy does the talking.',
