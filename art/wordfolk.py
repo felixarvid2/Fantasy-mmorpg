@@ -8,6 +8,7 @@ from folk import one, GREY, STRAW, RUST, INK, PLUM  # noqa: F401
 
 FOLK = {
     "wd_blott": one((262, (0.3, 0.62), 0.16), (42, (0.72, 0.98), 0.1), INK, hat="beret", fhair="bun", outfit="robe", glow=205),
+    "wd_winter": one((205, (0.42, 0.9), 0.12), (200, (0.7, 0.98), 0.12), GREY, hat="hood", fhair="long", outfit="coat", glow=195),
 }
 M.NPCS.update(FOLK)
 
