@@ -167,7 +167,7 @@ const OFF = {
     ['matryoshka', 'It Goes on Getting Smaller', 76, 'rose.gold', 'crown@0,0*.4', { int: 10 }, [iff({ type: ['hit', 'field', 'heal'] }, skill(20, 5, ['again', 50])), iff({ type: 'summon' }, skill(100, 8, ['buff', 15, { sump: 20 }]))], 'The smallest one is not empty. It is only very quiet.'],
     ['godsegg', 'Egg of the Next Universe', 80, 'white.violet', 'orb.violet@0,0*.55', { matkp: 9, spp: 8 }, [nth('skill', 12, C('theedge', 1)), skill(14, 3, ['cds', 1.5])], 'Keep it warm. Speak to it nicely. It is listening for what is important.'],
   ] },
-  bracer: { lines: ['strider', 'shade', 'minstrel', 'gunner'], g: 'bracer', L: [
+  bracer: { lines: ['strider', 'shade', 'minstrel', 'gunner', 'changer'], g: 'bracer', L: [
     ['rubberbands', 'A Great Many Rubber Bands', 12, 'rose.amber', 'hoop.rose@0,0*.5', { atk: 4 }, [hit(10, 2, ['twin', 50])], 'Nobody knows where they come from. They live in the drawer.'],
     ['snapbracelet', 'Friendship Bracelet', 26, 'cyan.rose', 'heart.rose@0,0*.5', { crit: 3 }, [per('ally', 5, { atkp: 3, crit: 2 }), pet(10, 2, ['frenzy'])], 'Made at camp. It is a bit tight now. It is not coming off.'],
     ['sleeveace', 'Fifth Ace', 38, 'white.rose', 'card@0,0*.55', { crit: 5, luk: 6 }, [crit(12, 4, C('callingcard', 1))], 'There are only four. Count them again.'],

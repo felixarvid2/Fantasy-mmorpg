@@ -23,3 +23,4 @@ isle('l_bridge', 'The Bridge of the Morrow', 12, 10, 'shipdeck', 'runner', { sea
 strip('l_land', 'The Flats, on the First Morning', 19, 6, 'saltpan', 'mirrorpan', { sea: 'void', deco: 'sl_heap sl_spire2', p: 0.15, ambient: [0.66, 0.62, 0.9], air: 'motes', f: (x, y) => (Math.abs(y) < 2 ? ',' : '.') });
 strip('l_ward', 'Corridor Nine, at Night', 17, 5, 'shipdeck', 'runner', { sea: 'void', dim: true, deco: 'mo_pod0 mo_pod0 mo_col', p: 0.5, ambient: [0.58, 0.64, 0.94], air: 'motes', f: (x, y) => (Math.abs(y) < 1 ? ',' : '.') });
 room('l_mess', 'The Officers\' Mess, Laid for Nine', 16, 11, 'marble', 'runner', LINER, { deco: 'mo_palm mo_buffet mo_col', p: 0.4, ambient: [0.86, 0.8, 0.94], air: 'motes' });
+isle('l_fitting', 'The Clearing on the Ticket', 12, 10, 'gloamgrass', 'carpet', { sea: 'void', dim: true, deco: 'tree_c fu_dummy st_mirror_b gl_candle', p: 0.45, ambient: [0.72, 0.66, 0.9], air: 'fireflies', f: (x, y) => (x * x + y * y < 0.26 ? ',' : '.') });

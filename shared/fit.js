@@ -31,7 +31,7 @@ export function outfit(c, inv, equip = c.equip) {
 }
 
 // Which stats a road leans on: the first two are what the class window says about it, the third keeps it alive.
-const ROADS = 'str vit agi|str agi vit|int dex vit|int dex vit|dex agi vit|dex agi vit|str agi vit|str luk agi|int vit dex|str agi vit|str vit dex|str dex vit|dex agi vit|dex agi vit|int dex vit|int vit dex|dex agi vit|dex luk agi|int vit dex|int dex vit'.split('|').map((s) => s.split(' '));
+const ROADS = 'str vit agi|str agi vit|int dex vit|int dex vit|dex agi vit|dex agi vit|str agi vit|str luk agi|int vit dex|str agi vit|str vit dex|str dex vit|dex agi vit|dex agi vit|int dex vit|int vit dex|dex agi vit|dex luk agi|int vit dex|int dex vit|str vit agi|str agi luk'.split('|').map((s) => s.split(' '));
 export const leans = (c) => (c.line === 'novice' ? ['str', 'vit', 'agi'] : ROADS[LINE_IDS.indexOf(c.line) * 2 + (c.br ? 1 : 0)]);
 const NAMES = { str: 'Strength', agi: 'Agility', vit: 'Vitality', int: 'Intellect', dex: 'Dexterity', luk: 'Luck' };
 export const suits = (line, br = 0) => (line === 'novice' ? 'A little of everything' : leans({ line, br }).slice(0, 2).map((k) => NAMES[k]).join(' and '));

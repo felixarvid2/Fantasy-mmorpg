@@ -45,11 +45,11 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 
 ## What is in it
 
-**Everybody starts as a Wakeling**, who uses any weapon and knows six small skills. In Haven there is a gate to the Hall of Ten Doors, and behind each door is the guild of one class. At base level 8 and job level 8 its master will let you try. Pass the trial and you are in, or take none of them and walk the Eleventh Road, the Wakeling's own.
+**Everybody starts as a Wakeling**, who uses any weapon and knows six small skills. In Haven there is a gate to the Hall of Eleven Doors, and behind each door is the guild of one class. At base level 8 and job level 8 its master will let you try. Pass the trial and you are in, or take none of them and walk the Eleventh Road, the Wakeling's own.
 
 **Every class divides into two roads** at level 20, and each road has four evolutions, at levels 20, 40, 55 and 70. The choice is for good. Each step brings a new look and five new skills. With the six from the first form that is 26 on each road, and 490 in the whole game.
 
-**Every single form is earned in a scripted quest of its own**, 94 of them, each written for that one form and played in a place made for it. A Vanguard holds a gate, a Minstrel plays for an inn that hates music, a Grifter runs a con, a Homunculist raises something in a pot, a Gunhand spends an evening trying not to draw, a Summoner has to spell somebody's name correctly. Each guild has a master for the way in and a teacher for each road.
+**Every single form is earned in a scripted quest of its own**, 103 of them, each written for that one form and played in a place made for it. A Vanguard holds a gate, a Minstrel plays for an inn that hates music, a Grifter runs a con, a Homunculist raises something in a pot, a Gunhand spends an evening trying not to draw, a Summoner has to spell somebody's name correctly. Each guild has a master for the way in and a teacher for each road.
 
 | Class | First road | Second road |
 | --- | --- | --- |
@@ -63,10 +63,11 @@ There is a `Dockerfile`. Mount a volume for `data/`, and put a TLS proxy that fo
 | **Wildcaller** | Beastbinder → Astral Shepherd → Warden of the Herd → Constellation Keeper | Gravecaller → Wraithwarden → Soul Lantern → The Ferrier |
 | **Gunhand** | Quickdraw → Bullet Dancer → Deadeye → High Noon | Rifleer → Nightscope → Siegebreaker → The Last Round |
 | **Summoner** | Pactmaker → Drakebinder → Eidolon Sovereign → The Open Door | Inkcaller → Page Marshal → Legion Scribe → The Whole Library |
+| **Changeling** | Wolfcoat → Bearheart → Stormmane → The Old Animal | Facetaker → Skin Broker → Hundredfold → Somebody Else |
 
-The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero → Small Wonder. After the first of them they may also learn the first six skills of all ten classes.
+The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero → Small Wonder. After the first of them they may also learn the first six skills of all eleven classes.
 
-![Every form: the Wakeling on top, then the ten classes with their two roads](docs/forms.png)
+![Every form: the Wakeling on top, then the eleven classes with their two roads](docs/forms.png)
 
 **A world**
 - **266 kinds of monster**, 33 of them bosses that draw every attack on the ground first. Each boss has a trick of its own, with a rule: stand still, hide, catch the lights, take the parcel back. See through it, and it loses its balance. Each has its own card, habits of its own in a fight, and eight-direction animation
@@ -74,7 +75,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 - Six stats, HIT and FLEE, seven elements, base and job levels to 80 and 20, card slots, refining to +10
 
 **Stories instead of errands**
-- 409 **tales** with 693 endings, the 94 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
+- 409 **tales** with 693 endings, the 103 trials of the callings among them: scripted quests with cutscenes, choices, companions, stealth, chases, puzzles, duels at cards and more than one ending. People remember what you did
 - **Presents under the ground**: five vaults in the old manner, with locked doors, small keys and a big one, a map that fills in, blocks to push, lamps to light, beams of light to bend, boards that come and go, and a big toy at the end of each. Every vault gives you a tool, and the tools open fifteen small presents out in the world. Twenty hearts on wind-up keys to find, for people who like to look everywhere
 - **Nine cases for Inspector Moth**: look for evidence, listen to people, and find what does not fit. A casebook keeps it all together
 - **The Sunday House**: rooms for a big one and a small one. Alone you are both of them, and change over whenever you like; with a friend you are one each. Press plates, squeeze through mouse holes, push blocks, hide from tin cats behind somebody bigger, and throw the small one over whatever is in the way. Fifteen rooms with a story, and then a drawer with 64 more, one of which is today's. Or draw a room yourself: the table tells you whether it can be done, you try it with your own feet, and then you send it to somebody as a line of text
@@ -100,7 +101,7 @@ The **Wakeling** has four evolutions too: Odd-Jobber → Allhand → Everyhero �
 
 **After level 80**
 - **Lastlight**, a town at the edge of the map, and three areas behind it. Eight more chapters of the story
-- **Weapons that show what they are**: from +4 they shine, a +10 lights up the street, and unique ones burn, crackle, drip or snow according to what they do. The light follows the blade through every frame of all 95 hero forms, and a swing leaves a stroke in the air
+- **Weapons that show what they are**: from +4 they shine, a +10 lights up the street, and unique ones burn, crackle, drip or snow according to what they do. The light follows the blade through every frame of all 104 hero forms, and a swing leaves a stroke in the air
 - **258 unique weapons and pieces of armour**, each with an effect of its own: a toaster that casts Fire Bolt when it hits, a doorbell that casts Cold Hand, boots that leave a trail of fire. Eleven sets, a cabinet that remembers every one you have held, and five steps of waking them
 - **Star ranks**: 140 of them, and a map of ten constellations to spend them on
 - **Unspent Days**: eight minutes in a day that never happened, with random errands, a boss, and more wrong with it on every page

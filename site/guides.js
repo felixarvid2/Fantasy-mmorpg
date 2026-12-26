@@ -37,9 +37,9 @@ ${table(['Key', 'What it does'], [
 </ul>`,
   },
   {
-    id: 'evolution', title: 'Choosing a class and evolving', lead: 'Ten doors, two roads behind each, and a quest of its own for every form.',
+    id: 'evolution', title: 'Choosing a class and evolving', lead: 'Eleven doors, two roads behind each, and a quest of its own for every form.',
     body: ({ d, table, n, item, link, area, guilds, trials }) => `
-<h2>The ten doors</h2>
+<h2>The eleven doors</h2>
 <p>A gate in Haven leads to ${area('hall8')}, and behind each door is the guild of one class. Look round in all of them, as often as you like. At level ${d.CALL.lv} and job level ${d.CALL.job}, the master of a guild will let you try: a scripted quest of its own, in a place of its own. Afterwards you go back to the master, and only then do you decide.</p>
 ${table(['Class', 'Guild', 'Master', 'The quest'], guilds)}
 <p>When you join one:</p>
@@ -48,7 +48,7 @@ ${table(['Class', 'Guild', 'Master', 'The quest'], guilds)}
 <li>your job level starts again at 1, but your base level stays,</li>
 <li>you get a weapon and armour that fit, if you have none. Whatever no longer fits goes into your bag.</li>
 </ul>
-<p>Choosing none is also an answer. A ${link('classes/novice.html', 'Wakeling')} has an evolution path of their own, and a teacher on the Eleventh Road, behind the eleventh door. The other doors stay open until your first evolution.</p>
+<p>Choosing none is also an answer. A ${link('classes/novice.html', 'Wakeling')} has an evolution path of their own, and a teacher on the Twelfth Road, behind the twelfth door. The other doors stay open until your first evolution.</p>
 <h2>Where the road divides</h2>
 <p>At level ${d.EVOLVE_BASE[1]} your class divides into two roads. <b>The choice is for good</b>, so look at both first. Each road has its own teacher in the guild. The roads share the six skills of the first form. After that everything is different: the looks, twenty skills, and sometimes the reach, speed and HP as well.</p>
 <h2>The trials</h2>

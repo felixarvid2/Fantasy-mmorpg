@@ -1,6 +1,6 @@
 // Load test: node tools/bots.js [count] [seconds] [url]. Every bot is a real WebSocket client that walks and fights.
 import { WebSocket } from 'ws';
-const [count = 50, secs = 30, url = 'ws://localhost:8080/ws'] = process.argv.slice(2), lines = ['vanguard', 'arcanist', 'strider', 'shade', 'acolyte', 'tinker', 'minstrel', 'caller', 'gunner', 'summoner'], run = Date.now().toString(36).slice(-5); let bytes = 0, msgs = 0, pings = [], inWorld = 0;
+const [count = 50, secs = 30, url = 'ws://localhost:8080/ws'] = process.argv.slice(2), lines = ['vanguard', 'arcanist', 'strider', 'shade', 'acolyte', 'tinker', 'minstrel', 'caller', 'gunner', 'summoner', 'changer'], run = Date.now().toString(36).slice(-5); let bytes = 0, msgs = 0, pings = [], inWorld = 0;
 for (let i = 0; i < +count; i++) setTimeout(() => {
   const ws = new WebSocket(url), send = (m) => ws.readyState === 1 && ws.send(JSON.stringify(m)), n = `Load${run}${i}`, mobs = new Map(); let me = null;
   ws.on('open', () => send({ t: 'register', u: n, p: `pw-${run}-${i}-x` })); ws.on('error', (e) => console.error(e.message));

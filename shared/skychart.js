@@ -54,6 +54,7 @@ export const ORDERS = {
   vanguard: { n: 'Brace!', d: 'For five seconds hardly anything gets through, and whatever you ram is sorry.', cd: 24 }, arcanist: { n: 'Fire from the Masthead', d: 'Three balls of fire that find their own way.', cd: 20 }, strider: { n: 'Harpoon', d: 'Into the nearest one. It cannot get away, and it cannot turn.', cd: 20 },
   shade: { n: 'Smoke', d: 'For five seconds you were never here. The next broadside counts double.', cd: 26 }, acolyte: { n: 'Mend', d: 'A quarter of the hull remembers what it was like to be whole.', cd: 32 }, tinker: { n: 'Deck Gun', d: 'It aims for itself for ten seconds.', cd: 28 },
   minstrel: { n: 'Shanty', d: 'Eight seconds of singing. Everything goes faster, the guns too.', cd: 26 }, caller: { n: 'Name the Wind', d: 'It comes when it is called, and it blows everybody else away from you.', cd: 24 }, gunner: { n: 'Grapeshot', d: 'Nine small ones to each side.', cd: 18 },
+  changer: { n: 'Everybody Overboard!', d: 'For six seconds the ship is a whale. It rams like a whale, and nothing gets through.', cd: 26 },
   summoner: { n: 'Something in the Clouds', d: 'It takes hold of the nearest one for five seconds, and it squeezes.', cd: 28 }, novice: { n: 'Everybody Do Something!', d: 'And everybody does.', cd: 22 },
 };
 

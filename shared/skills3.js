@@ -5,7 +5,9 @@
 //   far: up to this many % more, the further away the target is     still: % more for somebody who has stood still for a second
 //   sic: every creature of yours jumps on the target as well, each worth this much     pop: every creature of yours goes off, each worth this much
 //   mend: your creatures get this share of their HP back     reach: how far a creature can shoot     atonce: how many come at one call
-import { P, H, G, A, F, B, D, L, U, M, mag, any } from './skills2.js';
+//   skin: % more while you are not looking like yourself     suit: [in these shapes, % more]     elskin: takes the element of what you are     shed: the shape comes off (and heals this share of max HP)
+//   shapep: stronger shapes, %     spare: a blow that would have killed you takes the shape instead, and leaves you with this % of your HP
+import { P, H, G, A, F, B, D, L, U, M, S, mag, any } from './skills2.js';
 
 export const EXTRA = {
   vanguard: [[
@@ -236,5 +238,55 @@ export const FULL = {
     ['theend', 'The End', H(11, [5.6, 0.98], 'pages3:light beam:light boom:void jolt', 'You turn the page. There is not another page. Everybody you have called helps to turn it.', { ...mag, range: 9, cast: 0.8, el: 'void', aoe: 2.4, sic: [0.7, 0.1] })],
     ['readaloud', 'Read Aloud', B('party', 85, 25, { matkp: [12, 4], atkp: [12, 4], sump: [26, 7], hpregen: [1.5, 0.4] }, 'pages!:gold waves!:light ring3!:void', 'You do all the voices.')],
     ['overduebooks', 'Never Returned', P({ sump: [14, 6], matkp: [5, 3], cdp: [3, 2] }, 'The fine is enormous. Stronger creatures, more MATK, shorter cooldowns.')],
+  ]],
+  changer: [[
+    ['rake', 'Rake', H(0.6, [1.12, 0.145], 'claws:light', 'Four lines, very close together. Harder while you are in another shape.', { max: 10, skin: 15 })],
+    ['dogshape', 'Dog Shape', S({ form: 'cg_dog', mods: { atkp: [7, 2], movep: [12, 3], flee: [8, 4], aspdp: [4, 2] }, v: 'smoke!:light rise!:gold ring!:gold' }, 'You are a dog now. Quicker feet, quicker teeth. Use it again to be yourself.')],
+    ['pounce', 'Pounce', D(6, [1.9, 0.3], 7, 'dust! claws2:gold ring:gold', 'All four feet at the same time. Lands on whoever you point at.', { skin: 20, status: ['stun', [0.25, 0.06], 1] })],
+    ['thickhide', 'Thick Hide', P({ hpp: [4, 2], def: [4, 4] }, 'It is under the shirt. More HP and DEF.')],
+    ['lickwounds', 'Lick Your Wounds', M('self', 14, { pct: [0.12, 0.035] }, 'rise!:heal ring!:heal', 'It works. Do not do it in company.')],
+    ['bristle', 'Bristle', B('self', 24, 20, { atkp: [7, 3], dmgred: [4, 2] }, 'spikes8!:gold ring2!:blood', 'Everything you have got stands on end. More ATK, less damage.')],
+  ], [
+    ['wolfshape', 'Wolf Shape', S({ form: 'cg_wolf', mods: { atkp: [12, 3], aspdp: [8, 3], crit: [5, 2], movep: [12, 2] }, v: 'smoke!:void rise!:cyan ring2!:cyan' }, 'You are a wolf now. Harder, faster, and more criticals.')],
+    ['hamstring', 'Hamstring', H(5, [2.5, 0.4], 'claws2:blood burst:blood', 'Low, from the side. They will not be running anywhere.', { suit: [['wolfshape', 'oldanimal'], 30], status: ['bleed', [0.7, 0.07], 7] })],
+    ['scent', 'On the Scent', P({ crit: [2, 1.5], hit: [4, 3], movep: [1, 1] }, 'You know what they had for breakfast. More critical hits, more HIT.')],
+    ['answermoon', 'Answer the Moon', B('party', 40, 25, { atkp: [6, 3], matkp: [6, 3], movep: [6, 2] }, 'waves!:cyan ring3!:light', 'It asked first. The party hits harder and runs faster.')],
+    ['worry', 'Like a Slipper', H(7, [1.05, 0.17], 'claws4:blood dust', 'You get hold of it, and you do not let go. Four bites.', { hits: 4, suit: [['wolfshape', 'oldanimal'], 25], drain: [8, 2] })],
+    ['bearshape', 'Bear Shape', S({ form: 'cg_bear', sc: 1.02, mods: { hpp: [18, 4], defp: [14, 5], dmgred: [6, 2], atkp: [9, 2], movep: [-6, 1] }, v: 'smoke!:terra boom!:terra ring2!:gold jolt' }, 'You are a bear now. A great deal more HP, and very little gets through.')],
+    ['maul', 'Maul', H(4, [3.2, 0.54], 'claws3:gold boom:terra jolt', 'A paw the size of a tea tray.', { aoe: 2.4, suit: [['bearshape', 'oldanimal'], 30], el: 'terra' })],
+    ['winterfat', 'Something Put By', P({ hpp: [5, 3], hpregen: [0.4, 0.2], shapep: [5, 3] }, 'For the winter. More HP, some of it comes back by itself, and all of your shapes are stronger.')],
+    ['whoseporridge', 'Who Has Been Eating My Porridge', { ...B('self', 16, 8, { dmgred: [8, 3], reflect: [6, 4] }, 'waves!:gold ring3!:blood jolt', 'Everybody turns round. Every enemy near you comes for you, and it hurts them to do it.'), lure: [5, 0.6] }],
+    ['standup', 'Stand Up', A(8, [3.8, 0.65], 3.8, 'boom!:terra spikes12!:terra ring2!:gold jolt', 'Until now they had only seen you on four legs.', { el: 'terra', suit: [['bearshape', 'oldanimal'], 30], status: ['stun', [0.5, 0.07], 1.6] })],
+    ['stagshape', 'Thunder Stag Shape', S({ form: 'cg_stag', mods: { atkp: [20, 4], crit: [8, 2], critdmg: [8, 4], movep: [18, 3], endow: 'volt' }, v: 'bolt3!:volt smoke!:volt ring3!:volt jolt' }, 'You are a storm with legs now. Volt blows, long strides, terrible criticals.')],
+    ['antlersdown', 'Antlers Down', D(7, [4.2, 0.72], 9, 'dust! bolt2:volt boom:volt', 'You can see what they are pointing at.', { aoe: 2.4, el: 'volt', suit: [['stagshape', 'oldanimal'], 30], kb: 2 })],
+    ['skyhoof', 'Hooves on the Roof', G(9, [4, 0.7], 3.2, 8, 'bolt4:volt boom:volt ring2:volt jolt', 'Rain, people say, and turn over.', { el: 'volt', suit: [['stagshape', 'oldanimal'], 30], status: ['stun', [0.35, 0.08], 1.4] })],
+    ['underneath', 'Somebody Underneath', P({ spare: [25, 7], atkp: [4, 3], shapep: [5, 3] }, 'A blow that would have killed you takes the shape instead, and there you are, in your scarf. Once in 90 seconds.')],
+    ['offwithit', 'Off with It', A(18, [5.4, 0.95], 4.2, 'smoke!:light boom!:light ring3!:gold jolt', 'You leave the shape all at once, in every direction, and feel much better.', { skin: 40, shed: [0.18, 0.04], kb: 2 })],
+    ['oldanimal', 'The Old Animal', S({ form: 'cg_old', sc: 1.05, mods: { atkp: [26, 5], hpp: [18, 4], aspdp: [10, 3], crit: [6, 2], dmgred: [6, 1], movep: [14, 2], lifesteal: [1.5, 0.5] }, v: 'beam!:gold smoke!:light spikes12!:terra ring3!:heal jolt' }, 'You are what they were all copied from. A little of every shape, and more of it.')],
+    ['firstroar', 'The First Loud Noise', A(14, [6, 1.05], 5, 'waves!:gold boom!:gold ring3!:light jolt', 'Before it, everything was quiet. Nobody has slept properly since.', { suit: [['oldanimal'], 25], status: ['stun', [0.5, 0.08], 2], kb: 1.5 })],
+    ['everytooth', 'Every Tooth You Ever Had', H(8, [1.35, 0.23], 'claws5:light claws5:blood boom:blood jolt', 'Five bites: dog, wolf, bear, stag, and the other one.', { hits: 5, skin: 25, crit: [10, 3], execute: 0.3 })],
+    ['fiveseasons', 'A Whole Year at Once', F(20, [1.5, 0.25], 4.6, 6, 0.5, 0, 'snow petals:rose flames:fire feathers', 'They follow you about. They have not got anybody else.', { elskin: 1, status: ['slow', [0.4, 0.1], 2] })],
+    ['alwayswas', 'It Always Was', P({ shapep: [12, 6], atkp: [5, 3], critdmg: [6, 4] }, 'The shapes were never the pretending part. Much stronger shapes, more ATK.')],
+  ], [
+    ['borrowshape', 'Borrow a Face', { ...S({ borrow: 1, v: 'target:rose smoke!:void rise!:rose' }, 'Point at a monster. You are one of those now: its element in your claws, and what its kind is good at. It goes in the wardrobe.'), aim: 'enemy', range: 8, cd: 5 }],
+    ['sametoyou', 'And the Same to You', H(4, [2.6, 0.42], 'claws2:rose ring:rose', 'Exactly what they were about to do, only sooner.', { elskin: 1, skin: 30, range: 5 })],
+    ['quickhands', 'Borrowed Hands', P({ crit: [2, 1.4], aspdp: [2, 1.5], flee: [4, 3] }, 'Somebody else\'s, originally. Faster claws, more critical hits.')],
+    ['onlyabarrel', 'Only a Barrel', { ...B('self', 20, 8, { movep: [-30, 6] }, 'smoke!:terra dust!', 'There is nobody here. There is only a barrel. The next hit is a critical.'), stealth: true, prop: 'barrel' }],
+    ['quickchange', 'Quick Change', D(8, [2.8, 0.46], 7, 'smoke!:rose claws2:rose', 'Out of one pair of shoes, into another, behind them.', { behind: true, elskin: 1, skin: 25 })],
+    ['wearagain', 'The Wardrobe', { ...S({ closet: 1, v: 'smoke!:gold rise!:gold ring!:rose' }, 'Opens the wardrobe. Everything that you have ever been hangs in there. Put one on, wherever you are.'), cd: 3 }],
+    ['twoofme', 'Two of Me', U('spiritwolf', 'other me', 18, [0.62, 0.08], 1, 5.6, 'ghosts!:rose smoke!:rose', 'You have a word with yourself. It agrees with you, and it looks like whatever you look like.', { self: 1, count: 1, hpk: 0.8 })],
+    ['pickpocketface', 'Your Money or Your Face', H(6, [3.4, 0.56], 'claws2:gold coins ring:gold', 'They usually choose wrong.', { aoe: 1.8, steal: [25, 8], skin: 25, status: ['blind', [0.6, 0.08], 4] })],
+    ['bigwardrobe', 'A Bigger Wardrobe', P({ shapep: [8, 4], hpp: [3, 2], atkp: [3, 2] }, 'It goes back a long way. If you feel snow, turn round. Stronger shapes, more HP and ATK.')],
+    ['trustme', 'Trust Me, I Am Your Mother', G(12, [2, 0.33], 3.2, 8, 'petals:rose ring2:rose', 'You do her voice. They lie down. It is not very nice of you.', { status: ['sleep', [0.6, 0.08], 4], elskin: 1 })],
+    ['threefaces', 'Three Faces', H(5, [1.6, 0.27], 'claws3:rose claws3:light ring2:rose', 'One is laughing, one is crying, and one has got something in its hand.', { hits: 3, elskin: 1, skin: 30, range: 3 })],
+    ['standin', 'Stand-In', { ...B('self', 30, 12, { wall: [16, 4], flee: [12, 6] }, 'ghosts!:light spikes8!:rose', 'Somebody else can take the next few.') }],
+    ['impression', 'A Very Good Impression', A(9, [4.3, 0.74], 3.8, 'smoke!:rose boom!:rose ring2!:gold jolt', 'You do all of them at once. The timing is excellent.', { elskin: 1, skin: 30, status: ['mark', [0.6, 0.08], 6] })],
+    ['secondskin', 'Second Skin', P({ spare: [28, 8], dmgred: [2, 1], shapep: [5, 3] }, 'A blow that would have killed you takes the shape instead. It was not yours anyway. Once in 90 seconds.')],
+    ['turnedaround', 'Inside Out', A(16, [5, 0.88], 4, 'smoke!:void boom!:rose ring3!:rose jolt', 'The shape goes one way, and you go the other. Whoever is in between has a bad time.', { skin: 40, shed: [0.16, 0.04], elskin: 1 })],
+    ['bossshape', 'Somebody Important', P({ shapep: [10, 5], atkp: [5, 3] }, 'Now you can borrow a face from a boss as well. They are a bit big in the shoulders. Stronger shapes.')],
+    ['crowdofme', 'A Crowd of One', U('spiritwolf', 'other me', 30, [0.6, 0.085], 1.1, 5.8, 'ghosts!:rose smoke!:rose ring3!:light', 'They have all got the same opinion. Three of them.', { self: 1, count: 3, atonce: 3, hpk: 0.5, dur: [60, 12] })],
+    ['whichone', 'Which One Is It', H(8, [5.6, 0.98], 'ghosts!:rose claws5:light boom:void jolt', 'It was the one behind you. It was always going to be the one behind you.', { elskin: 1, skin: 30, crit: [15, 4], execute: 0.35, bonus: [['mark', 'sleep', 'blind'], 25] })],
+    ['madeyoulook', 'Made You Look', F(18, [1.45, 0.24], 4.4, 5, 0.5, 8, 'ghosts:rose slash:light smoke:void', 'A square full of people, and all of them are you.', { elskin: 1, status: ['blind', [0.35, 0.08], 3] })],
+    ['everybodyelse', 'Everybody Else', B('self', 85, 25, { atkp: [18, 5], aspdp: [12, 4], crit: [8, 2], critdmg: [15, 5], dmgred: [6, 2] }, 'beam!:rose ghosts!:light ring3!:rose jolt', 'You stop pretending to be one person.')],
   ]],
 };

@@ -3,7 +3,7 @@ import { ITEMS } from './items.js';
 import { SKILLS } from './skills.js';
 import { elOf } from './procs.js';
 const FROM = { bleed: 'blood', poison: 'terra', slow: 'frost', stun: 'volt', sleep: 'void', burn: 'fire', mark: 'gold', freeze: 'frost' }, DOES = { gold: 'gold', leech: 'blood', reap: 'blood', frenzy: 'blood', heal: 'light', mend: 'light', cheer: 'light', shield: 'light', hush: 'void', hide: 'void', pull: 'void', again: 'volt', twin: 'volt', step: 'volt', cds: 'volt', ready: 'volt' };
-const LINE = { strider: 'wind', caller: 'wind', shade: 'blood', gunner: 'gold', tinker: 'gold', acolyte: 'light', summoner: 'void', arcanist: 'void' }, seen = new Map();
+const LINE = { strider: 'wind', caller: 'wind', shade: 'blood', gunner: 'gold', tinker: 'gold', acolyte: 'light', summoner: 'void', changer: 'fire', arcanist: 'void' }, seen = new Map();
 export function nature(id) { // of a kind of weapon
   if (seen.has(id)) return seen.get(id); const I = ITEMS[id]; let k = I.glow || (I.proc && I.proc.el) || ''; if ((!k || k === 'neutral') && Array.isArray(I.fx)) for (const f of I.fx) if (f.do && (!k || k === 'neutral')) { const [a, b] = f.do[0], el = elOf(f); k = el !== 'neutral' ? el : a === 'status' ? FROM[b] || '' : a === 'cast' ? LINE[SKILLS[b].line] || '' : DOES[a] || ''; }
   k = k && k !== 'neutral' ? k : 'steel'; seen.set(id, k); return k;

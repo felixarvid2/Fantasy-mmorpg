@@ -1,4 +1,4 @@
-// Eleven weapons that talk, part two. See one.js for how to read it.
+// Twelve weapons that talk, part two. See one.js for how to read it.
 import { hit, crit, kill, hurt, skill, pet, every, low, dodge, nth, when, per, C } from '../fxkit.js';
 
 export const TWO = {
@@ -92,6 +92,29 @@ export const TWO = {
       rain: ['Close me. CLOSE me!'], night: ['This is where most people fall asleep over it. It is a compliment, really.'],
       idle: ['The baker did it. ...I am sorry. I thought that you had finished that one.', 'Page 301 and 302. No. Nothing. They stick together. That is all.', 'Do you want to know how it ends? No? Nobody ever does. They always ask, and they never do.', 'I have been borrowed forty times. I have been brought back once. You might think about that.', 'You are mentioned, you know. I shall not say where. It is quite a nice sentence.', 'I know the number of your days. It is a long number. Now eat something.'],
       sit: ['Comfortable? Good. Chapter four.'], fish: ['It is the fish\'s point of view that nobody ever asks for.'], refine: ['I have been re-bound. By an AMATEUR.'], uq: ['Oh, that one. It has got a prophecy. They all have got a prophecy.'], rich: ['It will be gone by Friday. On hats.'], poor: ['On page 140 you find four credits in an old coat. Look forward to that.'], ship: ['I looked up "shipwreck". There are three entries. I am only telling you.'], wish: ['Correct.', 'That... is not in here. I had something else written. Yours is better.'], ready: ['The story divides here. I have read both. Choose the one that you like, and I shall act surprised.'],
+    },
+  },
+  changer: {
+    name: 'Righty & Lefty', full: 'Righty and Lefty', what: 'A pair of gloves, who do not agree', desc: 'One of them is always right. The other one is what is left. They were lost at a fair, by somebody very small, and each of them says that it was the other one\'s fault.',
+    steps: [
+      [['Something to hold', 'Defeat twenty-five foes. Righty will count. Lefty will count as well. You will not get the same number.', 'count', 'kills', 25], ['Clean hands', 'Pick ten herbs. With LEFTY. Righty did it last time.', 'count', 'herb', 10],
+        ['The Old One-Two', 'One of them hits. Then the other one has got to.', nth('hit', 6, ['twin', 80])], ['Under One Blanket', 'They will not say who started it.', hit(9, 5, ['heal', 2.5])]],
+      [['A present', 'Bring them three rations. One and a half each. Somebody will have to CUT it.', 'give', 'ration', 3], ['Hold hands', 'Stand in the rain for forty seconds. It was raining when they were lost. They want to do it properly this time.', 'hold', 'rain', 40],
+        ['You Take That Side', 'Lefty always goes the long way round.', nth('hit', 9, ['back', 60])], ['No, YOU Take That Side', 'So does Righty.', crit(22, 4, ['spread', 'slow', 2.5, 3])]],
+      [['Somebody bigger', 'Defeat three bosses. They want to have hold of one arm each.', 'count', 'bosses', 3], ['Handiwork', 'Make three things. Lefty holds. Righty also holds. It takes a while.', 'count', 'craft', 3],
+        ['Mittens', 'Inside, it is quite roomy. There is more of you in there than one would think.', when('skin', { atkp: 9, dmgred: 5 })], ['Which Hand Is It In?', 'Neither. It is in your pocket.', per('foe', 5, { crit: 2, aspdp: 2 })]],
+      [['To see the world', 'Visit six different areas. They were in a box for a very long time.', 'maps', 6], ['Clap', 'Finish three tales, and then clap. They need to practise doing something together.', 'count', 'tales', 3],
+        ['Agreed', 'Now and then. Not often. It is terrible when it happens.', nth('hit', 11, C('everytooth', 1))], ['Fingers Crossed', 'All of them. On both.', low(45, ['shield', 14], ['buff', 8, { atkp: 14 }])]],
+    ],
+    sign: ['On Three', 'One. Two. (They had never got as far as three before. One of them had always been too early.)', nth('hit', 10, ['twin', 140], ['cheer', 6, { atkp: 6, aspdp: 6 }])],
+    says: {
+      in: ['"I am Righty." "I am Lefty." "I was going to SAY that."', '"Fingers in." "Not THAT one."'], out: ['"Are we being taken off?" "YOU are."'], back: ['"We did not talk while you were gone." "We did not talk to EACH OTHER."'],
+      kill: ['"I got him." "I got him FIRST."', '"That was my knuckle."', '"Eleven." "Nine." "Eleven!"', '"One each." "There was one."'], boss: ['"We did that." "...We did, did we not?"', '"High five!" "How?"'], crit: ['"OW." "That was YOU?"', '"Did you see that?" "I was holding the other end."'],
+      low: ['"Hold on!" "I AM holding on!"', '"Do not you dare let go."'], down: ['"You dropped them." "YOU dropped them." "...Wake up."'], level: ['"We have grown." "You have SHRUNK."'],
+      town: ['"Wave." "You wave."', '"Is there a tailor?" "Why? What is wrong with me?"'], cold: ['"NOW they want us."', '"This is what we are FOR."'], hot: ['"It is damp in here." "It is damp in HERE."'], dark: ['"Hold my hand." "...All right."'], sky: ['"Do not look down." "We have not got eyes on that side."'],
+      rain: ['"It rained that day, too."'], night: ['"Are you asleep?" "Yes."'],
+      idle: ['"Left." "Right." "LEFT."', '"Whose turn is it to hold the thing?" "Yours. Since Tuesday."', '"There was a fair. There were lights." "You let go." "YOU let go."', '"I had a thumb before you did."', '"She had very small hands." "Do not."', '"What if they get a hook?" "Which of us?"'],
+      sit: ['"Fold us." "Not on top of HIM."'], fish: ['"It is slippery!" "Then use BOTH of us!"'], refine: ['"I have been darned." "It suits you." "...What do you want?"'], uq: ['"Who is that?" "I do not like them." "Nor me." "...Did we just agree?"'], rich: ['"I can hold more than you can."'], poor: ['"There is a hole." "That is where your FINGER goes."'], ship: ['"Hold the rail." "I have got the rail. What have YOU got?" "You."'], wish: ['"I thanked them first."', '"That was nice." "It was. Do not tell anybody."'], ready: ['"We have thought of two things." "Mine is better." "You may pick. Mine is better."'],
     },
   },
   novice: {

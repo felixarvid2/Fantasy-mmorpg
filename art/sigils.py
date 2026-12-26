@@ -372,11 +372,29 @@ def bags(m, a="straw"):
         m.capsule((0.3, y, z - 0.1), (0.3, y, z + 0.1), 0.04, None, "wood")
 
 
+def rips(m, a="steel", n=3):  # what a paw leaves behind
+    n = int(n)
+    for i in range(n):
+        o = (i - (n - 1) / 2) * 0.42
+        for q in (1, -1):
+            m.capsule((0, o * 0.7, -o * 0.7), (0, o * 0.7 + 0.66 * q, -o * 0.7 + 0.5 * q), 0.13, 0.02, a, k=0.03)
+
+
+def claw(m, a="steel", b="wood"):  # a glove that has got ideas
+    m.ellipsoid((0, -0.34, -0.16), (0.24, 0.36, 0.4), b)
+    m.cyl((0, -0.6, -0.3), (0, -0.92, -0.5), 0.3, b, r2=0.36)
+    m.torus((0, -0.6, -0.3), 0.32, 0.07, "gold", axis=(0, 0.84, 0.54))
+    for i, (y, z, l) in enumerate(((0.06, -0.42, 0.62), (0.12, -0.08, 0.76), (-0.02, 0.22, 0.62))):
+        m.sphere((0.08, y - 0.12, z), 0.15, b)
+        m.capsule((0.1, y, z), (0.1, y + l * 0.62, z + l * 0.28), 0.115, 0.08, a, k=0.03)
+        m.capsule((0.1, y + l * 0.62, z + l * 0.28), (0.1, y + l * 0.8, z + l * 0.78), 0.08, 0.015, a, k=0.03)
+
+
 def bell(m, a="gold", b="amber"):
     I.g_bell(m, a, b)
 
 
-G = dict(card=card, cards=cards, fan=fan, petals=petals, mask=mask, flask=flask, bird=bird, boat=boat, coin=coin, cone=cone, crown=crown, door=door, wall=wall, snow=snow, sun=sun, moon=moon, cloud=cloud, lamp=lamp, pan=pan, lid=lid,
+G = dict(rips=rips, claw=claw, card=card, cards=cards, fan=fan, petals=petals, mask=mask, flask=flask, bird=bird, boat=boat, coin=coin, cone=cone, crown=crown, door=door, wall=wall, snow=snow, sun=sun, moon=moon, cloud=cloud, lamp=lamp, pan=pan, lid=lid,
          stick=stick, box=box, rope=rope, dice=dice, soup=soup, links=links, stone=stone, antlers=antlers, jar=jar, planet=planet, drone=drone, arms=arms, cat=cat,
          gun=gun, rifle=rifle, shell=shell, tome=tome, ink=ink, page=page, quill=quill, candle=candle, throne=throne, drake=drake, hat=hat, keg=keg, bags=bags, turret=I.turret, magnet=I.magnet,
          sword=I.g_sword, dagger=I.g_dagger, staff=I.g_staff, mace=I.g_mace, hammer=I.g_hammer, bow=lambda m, a="wood", b="steel": I.g_bow(m, a, b), shield=I.g_shield, plate=I.g_plate, helm=I.g_helm, boots=I.g_boots, cloak=I.g_cloak, book=I.g_book, ring=I.g_ring,
@@ -420,6 +438,16 @@ NEW = dict(
     crownnight="crown.dark.violet", alittlenothing="hoop.violet*.9 orb.dark*.7", emberburst="flame.fire*.75 star.amber.6*1.05", rimeline="shard.cyan arrow.cyan^-.2", warmcoat="cloak.steel.fire flame.fire@-.4,.45*.45", weatherglass="orb.cyan cloud.white*.6 hoop.gold",
     passingspark="links.amber bolt.amber@.45,-.4*.5", whiteout="snow.cyan cloud.white@-.5,.4*.5", reaction="flame.fire@0,-.4*.6 shard.cyan@0,.4*.6 star.white.6*.4", eyeforweather="eye.cyan bolt.amber@.6,.5*.4", prism="shard.white star.rose.4@.4,-.5*.3 star.amber.4@.5,.5*.35 star.lime.4@-.4,.55*.3", seaoffire="flame.fire@-.15,-.5*.6 flame.fire@0,0*.85 flame.fire@-.15,.5*.6",
     facets="shard.rose hoop.gold", refraction="eye.violet star.white.4@.5,.5*.4", oldweather="cone.navy.amber bolt.amber@-.1,.45*.7 cloud.white@-.55,-.2*.5", absolutezero="snow.cyan hoop.white*1.05", skyfall="meteor planet.fire.amber@-.3,-.3*.65", elderhat="cone.violet.gold star.amber@.0,.1*.35",
+    # Changeling
+    rake="rips.white.4 star.amber.4@.6,.6*.35", dogshape="beast.amber*.95", pounce="paw.amber@.2,0*.8 up.white@-.55,0*.5", thickhide="leather.wood shield.steel.amber@.35,-.35*.5", lickwounds="drop.rose@-.2,0*.8 plus.lime@.45,.4*.5", bristle="star.wood.10 eye.rose*.5",
+    wolfshape="moon.straw@.3,.3*.8 beast.steel@-.2,-.2*.8", hamstring="boots.wood.dark rips.rose.2*.8", scent="cloud.lime@.35,-.35*.55 eye.amber@-.15,.15*.7", answermoon="moon.white*.9 waves.cyan@-.4,-.3*.5", worry="boots.rose.white@.1,0*.8 rips.steel.3*.7",
+    bearshape="paw.wood*1.05", maul="paw.wood@-.15,.1*.75 rips.rose.3@.2,-.1*.85", winterfat="jar.amber.gold", whoseporridge="soup.wood.straw waves.rose@.6,0*.5", standup="paw.wood@.3,0*.7 quake",
+    stagshape="antlers.white bolt.amber@-.4,0*.55", antlersdown="antlers.steel^3.14 star.amber.6@-.6,0*.45", skyhoof="bolt.amber@.35,-.45*.55 boots.wood.dark@0,.1*.75", underneath="mask.wood.dark@.25,-.25*.75 mask.white.rose@-.25,.3*.7", offwithit="cloak.wood.amber star.white.8@-.2,0*.55",
+    oldanimal="antlers.gold@.3,0*.8 eye.amber@-.35,0*.65", firstroar="waves.amber sun.gold.amber@-.35,0*.5", everytooth="rips.white.5 drop.rose@-.55,.5*.4", fiveseasons="snow.cyan@.35,-.4*.45 petals.rose@.35,.4*.45 sun.amber.gold@-.4,-.4*.45 leaf.wood@-.4,.4*.45", alwayswas="paw.gold*.8 halo.amber",
+    borrowshape="mask.white.rose target.rose*.95", sametoyou="mask.white.rose@0,-.4*.65 mask.violet.dark@0,.4*.65^3.14", quickhands="hand.skin coin.gold.amber@.45,.45*.4 arc.cyan", onlyabarrel="keg.wood.steel eye.amber@.1,0*.4", quickchange="boots.rose.white@.2,-.3*.65 swirl.white@-.2,.35*.65",
+    wearagain="door.wood.gold mask.white.rose@0,0*.5", twoofme="hood.violet.white@.1,-.4*.7 hood.rose.white@-.1,.4*.7", pickpocketface="mask.white.dark@.15,-.2*.75 coin.gold.amber@-.4,.45*.5", bigwardrobe="cloak.rose.gold@0,-.45*.65 cloak.cyan.gold@0,.1*.65 cloak.lime.gold@0,.6*.6", trustme="heart.rose mask.white.dark*.55",
+    threefaces="mask.amber.rose@.35,0*.6 mask.cyan.dark@-.3,-.45*.6 mask.rose.dark@-.3,.45*.6", standin="hood.steel.dark shield.rose.gold@-.3,.35*.55", impression="mask.gold.rose star.amber.8@.5,.5*.45", secondskin="cloak.skin.rose plus.lime@.4,.4*.45", turnedaround="swirl.rose mask.white.rose*.6^3.14",
+    bossshape="mask.white.rose@-.2,0*.8 crown.gold.rose@.5,0*.55", crowdofme="hood.violet.white@.3,0*.6 hood.rose.white@-.25,-.45*.6 hood.cyan.white@-.25,.45*.6", whichone="mask.white.rose@0,-.5*.55 mask.white.rose@0,.5*.55 eye.amber@-.1,0*.45", madeyoulook="eye.cyan@.2,-.2*.8 mask.rose.dark@-.35,.45*.5", everybodyelse="mask.white.rose*.8 halo.white star.gold.8@-.6,0*.4",
     # Strider
     foundyou="target.cyan star.rose.4@.5,.5*.35", heavydraw="bow.gold.white star.amber.4@.4,.5*.4", fallingstars="star.amber@.4,-.4*.4 star.white@0,.1*.5 star.amber@-.45,.5*.4 arrow.steel@.1,0*.8^-1.6", steadyhand="hand.skin target.rose@.1,.1*.45", longshot="arrow.cyan*1.1 hoop.amber@.2,.2*.45 hoop.amber@-.3,-.3*.3", everyarrow="arrow.steel^.45 arrow.amber^.15 arrow.steel^-.15 arrow.amber^-.45",
     alreadyhappened="clock.gold arrow.rose*.8", patience="moon.straw arrow.steel*.7", callfalcon="bird.wood.gold", dive="bird.wood.gold^-.9 star.rose.4@-.55,-.5*.35", gustshot="arrow.cyan swirl.white*.8", quickstring="bow.wood.lime up.lime@.35,.5*.45",

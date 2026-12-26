@@ -126,7 +126,7 @@ const T = {
 export const SKILLS = {};
 export const LINE_SKILLS = {};
 const COST = [[8, 1], [20, 2], [34, 3], [46, 4], [60, 5]]; // SP by form, for rows that do not say
-const THRIFT = { arcanist: [1, 1], acolyte: [1, 0.6], caller: [1, 1], summoner: [1, 1], minstrel: [0.65, 0.65], novice: [0.55] }, cost = (line, br, t) => COST[t - 1].map((n) => Math.round(n * (THRIFT[line] || [0.5, 0.5])[br] * 10) / 10); // those who fight with their hands have a far smaller pool
+const THRIFT = { arcanist: [1, 1], acolyte: [1, 0.6], caller: [1, 1], summoner: [1, 1], changer: [0.45, 0.45], minstrel: [0.65, 0.65], novice: [0.55] }, cost = (line, br, t) => COST[t - 1].map((n) => Math.round(n * (THRIFT[line] || [0.5, 0.5])[br] * 10) / 10); // those who fight with their hands have a far smaller pool
 const add = (line, rows, tier, br, per = 4) => rows.forEach(([id, name, def], i) => {
   if (SKILLS[id]) throw new Error(`Two skills are called ${id}.`);
   SKILLS[id] = { id, name, line, tier: tier + Math.floor(i / per), br, req: {}, dmg: 'phys', aim: 'none', ...(def.type === 'passive' || def.sp ? {} : { sp: cost(line, br, tier + Math.floor(i / per)) }), ...def }; (LINE_SKILLS[line] = LINE_SKILLS[line] || []).push(id);

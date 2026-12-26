@@ -27,7 +27,7 @@ TRAITS = {k: v.split() for k, v in dict(
     aeronaut="tash", gravekeeper="old", warmaster="scar", fk_sailor="beard", gm_arcanist="beard old", rm_fist="tash old", rm_machine="tash", rm_dark="specs lips", rm_flask="specs freckles", artificer="freckles", kid="freckles", ov_boy="freckles",
     fl_tilly="freckles", toymaker="specs freckles", conductor="tash", magistrate="old specs", ghostlord="tash", duchess="lips", rm_dance="lips", rm_trick="lips", rm_storm="scar", cp_marshal="freckles scar", qs_general="tash", qs_drakemum="freckles",
     ov_groom="tash", ov_judge="old specs", qc_boiler="tash", qc_king="beard", qc_clerk="specs", editor="specs", fk_student="specs", fk_baker="freckles", fk_nurse="lips", cantor="lips", ll_nan="old", candler="lips", gm_tinker="freckles",
-    wo_grower="freckles", wo_pedlar="tash", vd_explorer="freckles", thief="freckles", ranger="freckles", gm_vanguard="scar old", gm_gunner="scar", rm_elem="lips", rm_lantern="lips old", harbormaster="lips", fk_dandy="lips", gm_summoner="specs tash",
+    wo_grower="freckles", wo_pedlar="tash", vd_explorer="freckles", thief="freckles", ranger="freckles", gm_vanguard="scar old", gm_gunner="scar", gm_changer="lips old", rm_fur="beard old", rm_face="tash", cg_painter="freckles", rm_elem="lips", rm_lantern="lips old", harbormaster="lips", fk_dandy="lips", gm_summoner="specs tash",
     fl_amble="beard", fl_solveig="scar", fl_ingrith="freckles scar", qg_nell="lips freckles", qg_black="scar", cb_apiarist="specs old", sl_salter="freckles", qc_plumb="tash", qc_storm="beard", qc_ferry="old", lo_magician="tash lips",
     ca_basil="freckles", ca_gran="old specs", ca_saw="tash scar", ca_pell="tash", ca_nils="beard", ca_agaric="old lips", ca_spore="specs beard", ca_silas="tash", ca_isidor="beard", ca_osk="freckles", ca_runa="freckles", ca_zahra="lips", ca_clerk="specs", ca_klang1="freckles", ca_stella="lips",
     raider="scar", dunechief="scar", pyromancer="lips", wrecker="freckles", sexton="old", skycorsair="scar", inspector="tash").items()}
@@ -406,11 +406,13 @@ if __name__ == "__main__":
     import china  # noqa: F401  Willowware, and who lives on it
     import ebb  # noqa: F401  the Long Ebb
     import shopfolk  # noqa: F401  Tallow & Nobody
+    import cloakfolk  # noqa: F401  the Cloakroom
+    import hidebeasts  # noqa: F401  what a Changeling turns into
     import darks  # noqa: F401  what comes up Lamplighter's Lane, and who stands in the way
     import hotel  # noqa: F401  the Hotel Below, and those who cannot leave it
     if sys.argv[1:2] == ["beasts"]:
         out, names = sys.argv[2], sys.argv[3:]
-        import darks, ebb, frontier, hotel, morrow, overmorrow, toys  # noqa: E401, F401
+        import darks, ebb, frontier, hidebeasts, hotel, morrow, overmorrow, toys  # noqa: E401, F401
         import monsters as M
         names = names or [*M.SPECIES]
         A = Image.new("RGBA", (W * 18, H * -(-len(names) // 18)), (60, 44, 92, 255))

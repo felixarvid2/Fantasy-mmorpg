@@ -174,10 +174,25 @@ def stick(m):  # Twig: a stick. It has not been told
     return "straw", (0.44, 0.08, 0), 1.72
 
 
+def claw(m):  # Righty and Lefty: a pair of gloves, sewn together at the thumbs. They were not asked
+    m.ellipsoid((0, 0.05, 0), (0.42, 0.72, 0.62), "bark", k=0.12)
+    for z, l in ((-0.42, 0.62), (-0.14, 0.86), (0.16, 0.84), (0.44, 0.60)):   # fingers
+        m.capsule((0, 0.52, z), (0, 0.55 + l * 0.6, z * 1.25), 0.17, 0.15, "bark", k=0.06)
+        m.capsule((0.02, 0.60 + l * 0.6, z * 1.27), (0.06, 0.92 + l * 0.72, z * 1.5), 0.10, 0.015, "white")
+    m.capsule((0, -0.05, 0.56), (0.02, 0.36, 0.98), 0.18, 0.14, "bark", k=0.06)
+    m.cyl((0, -0.60, 0), (0, -1.05, 0), 0.52, "straw", r2=0.60)                # a woolly cuff
+    m.torus((0, -0.62, 0), 0.54, 0.08, "straw")
+    m.ellipsoid((0.16, 0.0, 0), (0.33, 0.56, 0.50), "straw")
+    for d in (-0.06, 0.06):                                                    # a stitch
+        m.capsule((0.45, -0.46 + d, -0.24), (0.45, -0.46 - d, 0.02), 0.03, None, "fire")
+    m.capsule((0.1, -0.98, 0.42), (0.16, -1.42, 0.62), 0.09, 0.06, "fire")      # the end of a red scarf
+    return "straw", (0.44, 0.03, 0), 1.72
+
+
 TAU12 = 6.2832 / 12
 WHO = dict(vanguard=(sword, "f", 250, ("old",)), arcanist=(staff, "m", 60, ("tash",)), strider=(bow, "m", 140, ()), shade=(dagger, "m", 300, ()), acolyte=(mace, "f", 40, ("old", "lips")), tinker=(hammer, "m", 245, ()),
-           minstrel=(lute, "f", 150, ("lips",)), caller=(bell, "f", 95, ("freckles",)), gunner=(gun, "m", 60, ("old",)), summoner=(tome, "m", 265, ("old",)), novice=(stick, "m", 140, ("freckles",)))
-VOICE = dict(vanguard="O", arcanist="o", strider="k", shade="k", acolyte="O", tinker="r", minstrel="f", caller="f", gunner="o", summoner="o", novice="k")
+           minstrel=(lute, "f", 150, ("lips",)), caller=(bell, "f", 95, ("freckles",)), gunner=(gun, "m", 60, ("old",)), summoner=(tome, "m", 265, ("old",)), changer=(claw, "f", 35, ("freckles",)), novice=(stick, "m", 140, ("freckles",)))
+VOICE = dict(vanguard="O", arcanist="o", strider="k", shade="k", acolyte="O", tinker="r", minstrel="f", caller="f", gunner="o", summoner="o", changer="f", novice="k")
 BROW = dict(steel="dark", cyan="ink", bark="straw", leaf="bark", paper="ink", amber="fire", straw="bark", brass="bark")
 
 
@@ -242,7 +257,7 @@ NAMES = [f"tk_{k}" for k in WHO]
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["see"]:
-        im = Image.new("RGBA", (W * 11, H * 4), (222, 214, 196, 255))
+        im = Image.new("RGBA", (W * 12, H * 4), (222, 214, 196, 255))
         for i, (n, parts, _, _) in enumerate(parallel(cut, NAMES)):
             for j, e in enumerate(("calm", "talk", "cross", "glad")):
                 for q in dict.fromkeys(("calm", e)):

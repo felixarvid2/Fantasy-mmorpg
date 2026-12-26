@@ -243,6 +243,9 @@ const M = {
   strawbaker: ['Straw Baker', 12, 'plant', 'neutral', 'M', { hid: 1, spd: 0.7 }, ['accessory', { luk: 1 }]],
   strawbig: ['Lance Corporal Heap', 12, 'plant', 'neutral', 'L', { hid: 1, spd: 0.9 }, ['cloak', { hp: 90 }]],
   colonel: ['Colonel Straw', 12, 'plant', 'neutral', 'L', { hid: 1, spd: 0.9 }, ['head', { hit: 3 }]],
+  // the shapes a Changeling knows by heart. They are heroes, so nobody ever meets one in the grass
+  cg_dog: ['Somebody\'s Dog', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.3 }, ['weapon', { crit: 1 }]], cg_wolf: ['Somebody\'s Wolf', 22, 'beast', 'neutral', 'M', { hid: 1, spd: 1.3 }, ['weapon', { crit: 2 }]], cg_bear: ['Somebody\'s Bear', 42, 'beast', 'neutral', 'L', { hid: 1 }, ['armor', { hp: 90 }]],
+  cg_stag: ['The Thunder Stag', 62, 'beast', 'volt', 'L', { hid: 1, spd: 1.3 }, ['weapon', { crit: 3 }]], cg_old: ['The Old Animal', 80, 'beast', 'light', 'L', { hid: 1, spd: 1.2 }, ['armor', { hpp: 3 }]],
   cat: ['Cat', 12, 'beast', 'neutral', 'S', { hid: 1, spd: 1.4 }, ['weapon', { crit: 1 }]],
   // The Hollow Dream
   lullsheep: ['Lullsheep', 61, 'spirit', 'light', 'M', { hp: 1.2, st: ['slow', 0.4, 3] }, ['cloak', { hpregen: 0.4, spregen: 20 }]],

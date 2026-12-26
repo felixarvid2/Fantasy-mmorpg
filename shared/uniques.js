@@ -124,13 +124,25 @@ const ARMS = {
     ['dramatis', 'List of Characters', 76, 'gold.violet', 'throne@-.45,.45*.45', { sump: 25 }, [every(30, C('calleidolon', 1)), pet(10, 3, C('royalorder', 1))], 'In order of appearance. You are not at the top. You are not at the bottom, either.'],
     ['blankpage', 'Everything That Has Not Happened', 80, 'white.white', 'star.violet.4@-.45,.45*.5', { int: 12, sump: 15 }, [skill(12, 5, C('finalclause', 1)), nth('skill', 9, C('opendoor', 1))], 'It is nearly full.'],
   ],
+  claw: [
+    ['ovengloves', 'Oven Gloves, Matching', 10, 'rose.white', 'flame.fire@-.45,.5*.4', { vit: 2, res: { fire: 15 } }, [hurt(18, 4, ['burst', 'fire', 0.7, 2])], 'One of them says HOME. The other one says SWEET.'],
+    ['scratchingpost', 'Scratching Post, Portable', 20, 'wood.lime', 'paw@-.45,.5*.45', { agi: 3 }, [nth('hit', 9, ['frenzy'])], 'It does them good. It did not do the sofa any good.'],
+    ['backscratcher', 'A Little to the Left', 30, 'gold.rose', 'hand.skin@-.45,.5*.45', { aspdp: 6 }, [hit(12, 2, ['back', 40], ['heal', 1.5])], 'There. No. Up a bit. THERE. Oh, you are an angel.'],
+    ['falsenails', 'Nails, Painted, Still Wet', 38, 'rose.gold', 'drop.rose@-.45,.5*.45', { crit: 6 }, [crit(22, 2, ['status', 'bleed', 5]), when('calm', { crit: 10 })], 'Do not touch anything for ten minutes. TEN.'],
+    ['crabclaws', 'The Crab Would Like Them Back', 46, 'fire.white', 'waves.cyan@-.45,.5*.45', { def: 14 }, [hurt(20, 4, ['shield', 9]), hit(10, 3, ['status', 'root', 1.5])], 'He walks past your window every evening. Sideways. Slowly.'],
+    ['catburglar', 'Nine Tenths of the Law', 54, 'dark.gold', 'coin.gold.amber@-.45,.5*.4', { dropp: 6, agi: 5 }, [kill(12, ['gold', 30]), dodge(30, 3, ['buff', 5, { crit: 14 }])], 'The other tenth is running.'],
+    ['sharedbirthday', 'Two Left Hands', 61, 'violet.cyan', 'hand.skin@-.45,.5*.45', { aspdp: 9 }, [nth('hit', 5, ['twin', 80])], 'They have never agreed about anything, except you.'],
+    ['fullmoon', 'Full Moon, on Prescription', 67, 'white.cyan', 'moon.white@-.45,.5*.5', { shapep: 10, crit: 5 }, [when('night', { atkp: 14, movep: 6 }), kill(2, ['buff', 8, { atkp: 3 }, 5])], 'Two a day, with food. Not with sheep.'],
+    ['familytree', 'Your Mother\'s Side of the Family', 74, 'wood.dark', 'antlers@-.45,.5*.5', { shapep: 14, vit: 8 }, [low(50, ['ready'], ['buff', 10, { atkp: 20, dmgred: 10 }]), hit(8, 4, ['leech', 30])], 'She did say that you had her hands.'],
+    ['lastmask', 'The Face Under All of Them', 80, 'gold.white', 'mask@-.45,.5*.45', { shapep: 18, critdmg: 15 }, [nth('hit', 40, C('whichone', 1)), hit(9, 5, C('threefaces', 2))], 'It looks tired. It looks kind. It looks as if it has been waiting for you to finish.'],
+  ],
 };
 
 // base attack grows with the level that an item asks for
 const LV = [1, 8, 16, 26, 36, 46, 55, 64, 72, 80], AT = [18, 36, 58, 84, 114, 150, 196, 246, 292, 340];
 export const curve = (l, A = AT) => { let i = 0; while (i < LV.length - 2 && LV[i + 1] <= l) i++; return A[i] + (A[i + 1] - A[i]) * ((l - LV[i]) / (LV[i + 1] - LV[i])); };
-const SHAPE = { sword: 1, staff: 0.4, bow: 1, dagger: 0.86, mace: 0.55, hammer: 1.14, lute: 0.94, bell: 0.45, gun: 0.96, tome: 0.4 }, MAG = { staff: 1.02, mace: 0.9, bell: 0.94, tome: 0.96 };
-export function armsOf(w, l) { const a = curve(l) * 1.02, t = l / 10, r = Math.round, m = { atk: r(a * SHAPE[w]) }; if (MAG[w]) m.matk = r(a * MAG[w]); if (w === 'dagger') m.crit = r(2 + t); if (w === 'bow') m.hit = r(2 + t * 2); if (w === 'mace') m.healp = r(3 + t * 3); if (w === 'lute') Object.assign(m, { spregen: r(4 + t * 3), healp: r(2 + t * 2) }); if (w === 'bell') m.sump = r(3 + t * 3); if (w === 'gun') Object.assign(m, { crit: r(1 + t), hit: r(2 + t) }); if (w === 'tome') Object.assign(m, { sump: r(2 + t * 2), spp: r(1 + t) }); return m; }
+const SHAPE = { sword: 1, staff: 0.4, bow: 1, dagger: 0.86, mace: 0.55, hammer: 1.14, lute: 0.94, bell: 0.45, gun: 0.96, tome: 0.4, claw: 0.9 }, MAG = { staff: 1.02, mace: 0.9, bell: 0.94, tome: 0.96 };
+export function armsOf(w, l) { const a = curve(l) * 1.02, t = l / 10, r = Math.round, m = { atk: r(a * SHAPE[w]) }; if (MAG[w]) m.matk = r(a * MAG[w]); if (w === 'dagger') m.crit = r(2 + t); if (w === 'bow') m.hit = r(2 + t * 2); if (w === 'mace') m.healp = r(3 + t * 3); if (w === 'lute') Object.assign(m, { spregen: r(4 + t * 3), healp: r(2 + t * 2) }); if (w === 'bell') m.sump = r(3 + t * 3); if (w === 'claw') Object.assign(m, { aspdp: r(1 + t / 2), crit: r(1 + t) }); if (w === 'gun') Object.assign(m, { crit: r(1 + t), hit: r(2 + t) }); if (w === 'tome') Object.assign(m, { sump: r(2 + t * 2), spp: r(1 + t) }); return m; }
 export const plus = (a, b) => { const o = { ...a }; for (const k in b) o[k] = k === 'res' || k === 'vs' ? { ...o[k], ...b[k] } : +(((o[k] || 0) + b[k]).toFixed(1)); return o; };
 
 export const UNIQUES = {};

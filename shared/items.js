@@ -109,6 +109,7 @@ const NAMES = {
   bell: ['Shepherd\'s Bell', 'Glass Chime', 'Rune Bell', 'Dune Crook', 'Static Bell', 'Winterbell', 'Astral Crook', 'Last Alarm'],
   gun: ['Rusty Peacemaker', 'Copper Repeater', 'Rune Revolver', 'Glassroad Carbine', 'Coil Longarm', 'Frostbite Special', 'Nova Repeater', 'Six Good Dreams'],
   tome: ['Exercise Book', 'Inkstained Primer', 'Bound Contracts', 'Sandpaper Codex', 'Humming Ledger', 'Winter Almanac', 'Atlas of Elsewhere', 'Book of the Sleeper'],
+  claw: ['Garden Mittens', 'Brass Talons', 'Rune Claws', 'Sandglass Hooks', 'Static Paws', 'Icicle Claws', 'Comet Nails', 'Paws of the Sleeper'],
   plate: ['Watch Cuirass', 'Riveted Plate', 'Rune Plate', 'Chrome Harness', 'Bulkhead Armour', 'Frostforged Plate', 'Aegis Shell', 'Mirrorplate'],
   leather: ['Trail Jacket', 'Wolfhide Vest', 'Mire Leathers', 'Dune Duster', 'Phase Suit', 'Stalker Coat', 'Orbit Skinsuit', 'Nightmare Hide'],
   robe: ['Novice Robe', 'Prism Robe', 'Mirelight Robe', 'Mirage Vestment', 'Circuit Mantle', 'Aurora Robe', 'Nebula Raiment', 'Cloth of Slumber'],
@@ -116,9 +117,9 @@ const NAMES = {
 const W_ATK = [18, 36, 58, 84, 114, 150, 196, 246];
 const D_BODY = [10, 18, 28, 40, 53, 67, 84, 103];
 const lineOf = (k, v) => Object.keys(LINES).filter((l) => LINES[l][k] === v);
-for (const w of ['sword', 'staff', 'bow', 'dagger', 'mace', 'hammer', 'lute', 'bell', 'gun', 'tome']) {
+for (const w of ['sword', 'staff', 'bow', 'dagger', 'mace', 'hammer', 'lute', 'bell', 'gun', 'tome', 'claw']) {
   NAMES[w].forEach((name, t) => {
-    const mag = w === 'staff' || w === 'mace' || w === 'bell' || w === 'tome', a = W_ATK[t], x = { sword: 1, staff: 0.4, bow: 1, dagger: 0.86, mace: 0.55, hammer: 1.14, lute: 0.94, bell: 0.45, gun: 0.96, tome: 0.4 }[w];
+    const mag = w === 'staff' || w === 'mace' || w === 'bell' || w === 'tome', a = W_ATK[t], x = { sword: 1, staff: 0.4, bow: 1, dagger: 0.86, mace: 0.55, hammer: 1.14, lute: 0.94, bell: 0.45, gun: 0.96, tome: 0.4, claw: 0.9 }[w];
     const mods = { atk: Math.round(a * x) };
     if (mag) mods.matk = Math.round(a * { staff: 1.02, mace: 0.9, bell: 0.94, tome: 0.96 }[w]);
     if (w === 'dagger') mods.crit = 2 + t;
@@ -127,6 +128,7 @@ for (const w of ['sword', 'staff', 'bow', 'dagger', 'mace', 'hammer', 'lute', 'b
     if (w === 'lute') Object.assign(mods, { spregen: 4 + t * 3, healp: 2 + t * 2 });
     if (w === 'bell') mods.sump = 3 + t * 3;
     if (w === 'gun') Object.assign(mods, { crit: 1 + t, hit: 2 + t });
+    if (w === 'claw') Object.assign(mods, { aspdp: 1 + Math.floor(t / 2), crit: 1 + t });
     if (w === 'tome') Object.assign(mods, { sump: 2 + t * 2, spp: 1 + t });
     add(`w_${w}_${t + 1}`, { name, kind: 'gear', slot: 'weapon', wtype: w, tier: t, lvl: TIER_LV[t], lines: lineOf('weapon', w), price: TIER_COST[t], mods, cards: t < 2 ? 1 : 2, icon: `${w}:${t}` });
   });
@@ -149,7 +151,7 @@ pre.forEach((p, t) => {
   add(`c_${t + 1}`, { ...base, name: `${p} Cloak`, slot: 'cloak', mods: { def: Math.round(d * 0.7), flee: 2 + t, mdef: 2 + t }, icon: `cloak:${t}` });
   add(`s_shield_${t + 1}`, { ...base, name: `${p} Bulwark`, slot: 'offhand', lines: ['vanguard'], mods: { def: Math.round(d * 1.7), dmgred: 1 + Math.floor(t / 2) }, icon: `shield:${t}` });
   add(`s_focus_${t + 1}`, { ...base, name: `${p} Focus`, slot: 'offhand', lines: ['arcanist', 'acolyte', 'caller', 'summoner'], mods: { matk: 5 + t * 7, sp: 8 + t * 12 }, icon: `book:${t}` });
-  add(`s_bracer_${t + 1}`, { ...base, name: `${p} Bracer`, slot: 'offhand', lines: ['strider', 'shade', 'minstrel', 'gunner'], mods: { atk: 4 + t * 5, crit: 1 + t }, icon: `bracer:${t}` });
+  add(`s_bracer_${t + 1}`, { ...base, name: `${p} Bracer`, slot: 'offhand', lines: ['strider', 'shade', 'minstrel', 'gunner', 'changer'], mods: { atk: 4 + t * 5, crit: 1 + t }, icon: `bracer:${t}` });
   add(`s_reactor_${t + 1}`, { ...base, name: `${p} Reactor`, slot: 'offhand', lines: ['tinker'], mods: { atk: 3 + t * 4, hp: 20 + t * 55 }, icon: `gear:${t}` });
 });
 [['ring_str', 'Ring of Might', { str: 3 }], ['ring_agi', 'Ring of Haste', { agi: 3 }], ['ring_vit', 'Ring of Iron', { vit: 3 }], ['ring_int', 'Ring of Insight', { int: 3 }],
@@ -319,7 +321,7 @@ export const canWear = (it, c) => it.kind === 'gear' && c.level >= it.lvl && (!i
 export const MOD_NAME = {
   str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK', atk: 'ATK', matk: 'MATK', def: 'DEF', mdef: 'MDEF', hp: 'Max HP', sp: 'Max SP', hpp: 'Max HP %', spp: 'Max SP %', atkp: 'ATK %', matkp: 'MATK %',
   hit: 'HIT', flee: 'FLEE', crit: 'Critical %', critdmg: 'Critical damage %', aspdp: 'Attack speed %', movep: 'Move speed %', castp: 'Cast time -%', dmgred: 'Damage taken -%', xpp: 'Experience %', dropp: 'Drop chance %', reflect: 'Reflect %', lifesteal: 'Life steal %',
-  hpregen: 'HP regen %', spregen: 'SP regen %', healp: 'Healing %', sump: 'Spirit power %', range: 'Range', defp: 'DEF %', cdp: 'Skill cooldowns -%', spc: 'SP costs -%', rage: 'Damage when badly hurt %', dbl: 'Chance to strike twice %', wall: 'Barrier, share of max HP %', nott: 'Gets up again with HP %',
+  hpregen: 'HP regen %', spregen: 'SP regen %', healp: 'Healing %', sump: 'Spirit power %', range: 'Range', defp: 'DEF %', cdp: 'Skill cooldowns -%', spc: 'SP costs -%', rage: 'Damage when badly hurt %', dbl: 'Chance to strike twice %', wall: 'Barrier, share of max HP %', shapep: 'Stronger shapes %', spare: 'The shape dies instead of you, HP left %', nott: 'Gets up again with HP %',
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export function describeMods(mods) {

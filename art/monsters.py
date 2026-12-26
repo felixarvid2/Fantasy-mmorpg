@@ -929,7 +929,7 @@ MATS2 = {
     "b": Material("b", gain=1.0, bias=0.05, spec=0.12),
     "c": Material("c", gain=1.0, bias=0.06, spec=0.12),
     "wing": Material("glow", gain=0.7, bias=0.3),
-    **{k: chibi.MATS[k] for k in ("metal", "gold", "glow", "eye", "white")},
+    **{k: chibi.MATS[k] for k in ("metal", "gold", "glow", "eye", "white", "scarf")},
 }
 
 DK, LT = (0.2, 0.52), (0.46, 0.95)
@@ -1089,7 +1089,7 @@ def pal_species(d):
         "white": dict(hue=250, n=4, light=(0.62, 0.98), chroma=0.02),
         "metal": dict(hue=x.get("metal", 245), n=6, light=x.get("mlight", (0.3, 0.95)), chroma=0.03 if "metal" not in x else 0.09),
         "gold": dict(hue=80, n=5, light=(0.42, 0.93), chroma=0.125, shift_dark=30),
-        "glow": dict(hue=glow, n=4, light=(0.55, 0.96), chroma=0.17, shift_dark=10, shift_light=0)})
+        "glow": dict(hue=glow, n=4, light=(0.55, 0.96), chroma=0.17, shift_dark=10, shift_light=0), **({"scarf": chibi.SCARF} if x.get("scarf") else {})})
 
 
 # Skin, from pale to very dark. The first one is what the palette of every body starts from.

@@ -1,5 +1,6 @@
 // Everything around the fighting: companions, trades and crafting, champions, rifts, the Endless Spire,
 // contracts, guilds, achievements. world.js calls the hooks; OPS2 holds the client messages.
+import { undress } from './shape.js';
 import { dawnMods } from './dawn.js';
 import { chartDrop, hoardKill } from './charts.js';
 import { tickWanted, wantedKill, tellWanted } from './wanted.js';
@@ -195,7 +196,7 @@ export const OPS2 = {
   },
   mount(p, m, now) {
     const x = p.c.x2; if (m.a === 'learn') { const I = has(ITEMS, m.i) ? ITEMS[m.i] : null; if (!I || I.kind !== 'mount' || !p.count(I.id)) return; if (p.c.level < I.lvl) return p.note(`Needs level ${I.lvl}.`, 'warn'); if (x.mounts.includes(I.mount)) return p.note('You already ride one of those.', 'warn'); p.take(I.id, 1); x.mounts.push(I.mount); x.ride = I.mount; p.note(`You can now ride the ${I.name}. Press U.`, 'good'); p.bag(); return sendExt(p); }
-    const k = m.k && x.mounts.includes(m.k) ? m.k : x.ride; if (p.mount && (!m.k || m.k === p.mount)) return unmount(p); if (!k || p.dead) return p.note('You have nothing to ride yet. Tailor Perrin Lisle in Vael sells a leaf.', 'info'); if (p.z.inst || (p.z.def.pvp && !p.z.keep)) return p.note('Not here.', 'warn'); if (now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn');
+    const k = m.k && x.mounts.includes(m.k) ? m.k : x.ride; if (p.mount && (!m.k || m.k === p.mount)) return unmount(p); if (!k || p.dead) return p.note('You have nothing to ride yet. Tailor Perrin Lisle in Vael sells a leaf.', 'info'); if (p.z.inst || (p.z.def.pvp && !p.z.keep)) return p.note('Not here.', 'warn'); if (now - p.lastHit < 4) return p.note('Not in the middle of a fight.', 'warn'); undress(p);
     if (p.sit) p.setSit(false); endWork(p); x.ride = k; p.mount = k; p.recompute(true); tellLook(p); p.z.near(p, { t: 'fx', k: 'mount', i: p.id, b: 0, x: p.x, y: p.y }); sendExt(p);
   },
   title(p, m) { const f = m.id && has(FEAT, m.id) ? FEAT[m.id] : null, x = p.c.x2; if (f && (!f.title || !x.ach.includes(f.id))) return; x.title = f ? f.id : ''; tellLook(p); sendExt(p); },

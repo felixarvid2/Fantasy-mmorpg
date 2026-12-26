@@ -26,7 +26,7 @@ export const sideOf = (W, p) => (W.team[0].includes(p) ? 0 : W.team[1].includes(
 const say = (W, k, who) => { const now = W.z.w.now; if (now - (W.said || -9) < 4 && !['go', 'tea', 'teaoff', 'geese', 'hill', 'over'].includes(k)) return; W.said = now; all(W, { s: 'say', m: one(MAGDA[k]).replace('%s', who || '') }); };
 export function warHostile(a, b) { const W = a.z.war, x = own(a), y = own(b); if (x.k !== 'p' || y.k !== 'p') return null; const i = sideOf(W, x), j = sideOf(W, y); return W.s === 'on' && !(W.tea > a.z.w.now) && i >= 0 && j >= 0 && i !== j && !y.dead && !b.hidden && !(y.grace > a.z.w.now); }
 const young = (W) => clamp((60 - W.lv) / 48, 0, 1); // beginners hit softly and miss often, so their cheese is a lighter one
-const PACE = 22, STURDY = { vanguard: 0.6, tinker: 0.6, shade: 0.68, acolyte: 0.78 }, BITE = { tinker: 1.5, vanguard: 1.15, acolyte: 1.1, minstrel: 0.9, arcanist: 0.9, gunner: 0.92 }; // seconds for one to bring down another, and who has to stand closest to it
+const PACE = 22, STURDY = { vanguard: 0.6, tinker: 0.6, shade: 0.68, acolyte: 0.78, changer: 0.72 }, BITE = { tinker: 1.5, vanguard: 1.15, acolyte: 1.1, minstrel: 0.9, arcanist: 0.9, gunner: 0.92, changer: 1.1 }; // seconds for one to bring down another, and who has to stand closest to it
 export const warAllies = (p) => p.z.war.team[Math.max(0, sideOf(p.z.war, p))].filter((q) => q.z === p.z && !q.dead && far(p, q) < 16);
 export function warScale(a, b) { const W = a.z.war, x = own(a), k = `${x.id}:${b.id}`, now = a.z.w.now; let q = W.even.get(k); if (!q || q[1] < now) W.even.set(k, q = [pace(x, b, PACE - 6 * young(W)) * (STURDY[b.c && b.c.line] || 1) * (BITE[x.c.line] || 1), now + 20]); return q[0] * (a.k === 's' ? 0.45 : 1); }
 

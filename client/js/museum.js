@@ -9,7 +9,7 @@ const pic = (k, s = 30, t = '') => { const c = canvas(s * 2, s * 2), g = c.getCo
 // how high up the eyes are, for each kind of furniture
 const EYES = { chair: 0.62, palm: 0.2, vase: 0.5, armour: 0.8, clock: 0.79, lamp: 0.72 };
 export function drawGuise(r, e, X, Y) { // somebody who is a piece of furniture at the moment
-  const f = A.props[`hb_${e.gz}`], g = r.g; if (!f) return false; const go = e.anim === 'walk' || !!e.path, t = (e.dist || 0) * 5.2, up = go ? 5 + Math.abs(Math.sin(t)) * 4 : 0, lean = go ? Math.sin(t) * 0.07 : 0, mine = e.i === r.own; g.save(); g.globalAlpha = (e.fade ?? 1) * (e.dead ? 0.5 : 1);
+  const f = (A.props[`hb_${e.gz}`] || A.props[e.gz]), g = r.g; if (!f) return false; const go = e.anim === 'walk' || !!e.path, t = (e.dist || 0) * 5.2, up = go ? 5 + Math.abs(Math.sin(t)) * 4 : 0, lean = go ? Math.sin(t) * 0.07 : 0, mine = e.i === r.own; g.save(); g.globalAlpha = (e.fade ?? 1) * (e.dead ? 0.5 : 1);
   g.fillStyle = '#0e0a28'; g.globalAlpha *= 0.34; g.beginPath(); g.ellipse(X, Y, 15, 7.5, 0, 0, T2); g.fill(); g.globalAlpha = (e.fade ?? 1) * (e.dead ? 0.5 : 1);
   if (go) for (const s of [-1, 1]) { const q = Math.sin(t + (s > 0 ? Math.PI : 0)), x = X + s * 7 + q * 3, y = Y - Math.max(0, q) * 4; g.fillStyle = '#e8b890'; g.fillRect(Math.round(x) - 2, Math.round(y) - 9, 4, 8); g.fillStyle = '#3a2444'; g.beginPath(); g.ellipse(Math.round(x), Math.round(y), 5.5, 3.2, 0, 0, T2); g.fill(); }
   g.translate(X, Math.round(Y - up)); g.rotate(lean); g.drawImage(A.propImg, f[0], f[1], f[2], f[3], f[4], f[5], f[2], f[3]);

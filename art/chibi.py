@@ -10,6 +10,7 @@ from kit import *
 from pixelforge.rig import ik, walk_feet
 
 import irons
+import hides
 import regalia
 
 Y = V(0, 1, 0)
@@ -553,7 +554,7 @@ def hats(m, J, L, hat):
         m.ellipsoid(H(0.06, 0.0, 0), (0.215, 0.15, 0.215), "visor", R=Rh)
         m.torus(H(-0.01, -0.2, 0), 0.16, 0.035, "c1", axis=Rh @ Y)
     elif hat:
-        if not irons.hat(m, J, L, hat):
+        if not hides.hat(m, J, L, hat) and not irons.hat(m, J, L, hat):
             regalia.hat(m, J, L, hat)
 
 
@@ -634,10 +635,10 @@ def back(m, J, L):
             m.sphere(b, 0.052, "c1")
             m.box(c, (0.07, 0.045, 0.045), "c1", R=R, r=0.02)
             m.sphere(c + R @ V(0.075, 0, 0), 0.028, "glow")
-    elif kind and not irons.back(m, J, L, kind):
+    elif kind and not hides.back(m, J, L, kind) and not irons.back(m, J, L, kind):
         regalia.back(m, J, L, kind)
     for e in L.get("extra", ()):
-        if not irons.extra(m, J, L, e):
+        if not hides.extra(m, J, L, e) and not irons.extra(m, J, L, e):
             regalia.extra(m, J, L, e)
 
 
@@ -874,7 +875,7 @@ def arms_items(m, J, L):
         m.box(hl - fa * 0.03, (0.105, 0.08, 0.08), "c1", R=basis(fa), r=0.03)
         m.sphere(hl + fa * 0.075, 0.036, "glow")
         m.torus(hl - fa * 0.12, 0.066, 0.018, "metal", axis=fa)
-    if not irons.weapon(m, J, L, w):
+    if not hides.weapon(m, J, L, w) and not irons.weapon(m, J, L, w):
         regalia.weapon(m, J, L, w)
     if not irons.off(m, J, L, o):
         regalia.off(m, J, L, o)
@@ -916,7 +917,9 @@ MATS = {
     "gold": Material("gold", gain=0.92, bias=0.06, spec=0.9, shine=20),
     "glow": Material("glow", gain=0.6, bias=0.32, spec=0.3),
     "visor": Material("visor", gain=0.7, bias=0.0, spec=1.2, shine=20),
+    "scarf": Material("scarf", gain=1.0, bias=0.06, spec=0.05),
 }
+SCARF = dict(hue=22, n=5, light=(0.34, 0.72), chroma=0.2, shift_dark=20)
 
 
 def palette(L):
@@ -934,6 +937,8 @@ def palette(L):
         "glow": dict(hue=glow, n=4, light=(0.55, 0.96), chroma=0.17, shift_dark=10, shift_light=0),
         "visor": dict(hue=glow, n=4, light=(0.14, 0.6), chroma=0.09),
     }
+    if "redscarf" in L.get("extra", ()):
+        spec["scarf"] = SCARF
     pal = Palette.generated(spec)
     seen = set()                                          # every colour unique, so the client can swap ramps
     for name, cols in pal.ramps.items():

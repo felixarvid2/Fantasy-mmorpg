@@ -17,5 +17,5 @@ test('level 60 against level 8 is a fight, both ways', () => {
 test('the computer-run heroes say yes, and fight', () => {
   const w = new World({ dev: true }), think = addBots(w, 8), out = {}; for (let i = 0; i < 100; i++) { think(); w.tick(0.1); }
   for (const q of [...w.players.values()].filter((p) => p.bot && !p.shop)) { const a = mk(w, `Agda${q.c.line.slice(0, 5)}`, 'vanguard', 30); q.enter('haven', 31, 35); a.enter('haven', 32, 36); w.now += 5; for (let i = 0; i < 40 && !a.duel; i++) { a.lastHit = q.lastHit = -99; if (i % 20 === 0) { w.now += 5; a.recv({ t: 'duel', a: 'ask', n: q.c.name }); } think(); w.tick(0.1); } if (!a.duel) continue; let least = a.hpMax; for (let i = 0; i < 1700 && a.duel; i++) { think(); w.tick(0.1); least = Math.min(least, a.duel ? a.hp : least); } assert.ok(!a.duel); out[q.c.line] = least / a.hpMax; w.leave(a); }
-  assert.ok(Object.keys(out).length >= 5, JSON.stringify(out)); assert.ok(Object.values(out).filter((v) => v < 0.75).length >= Object.keys(out).length - 1, JSON.stringify(out)); assert.ok(LINE_IDS.length === 10);
+  assert.ok(Object.keys(out).length >= 5, JSON.stringify(out)); assert.ok(Object.values(out).filter((v) => v < 0.75).length >= Object.keys(out).length - 1, JSON.stringify(out)); assert.ok(LINE_IDS.length === 11);
 });

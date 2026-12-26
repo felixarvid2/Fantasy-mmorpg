@@ -98,15 +98,24 @@ export const LINES = {
       { name: 'The Page', blurb: 'Ink and paper, and a great many small opinions. A crowd that swarms, stands guard, and goes off with a bang.',
         forms: ['Inkcaller', 'Page Marshal', 'Legion Scribe', 'The Whole Library'], lore: ['It was only a blot. Then it blinked.', 'Forty sheets of paper, all standing up straight.', 'Has never been alone since. Has never found a clean cup, either.', 'Everybody who was ever written down is standing behind you, and somebody has brought a lamp.'] }],
   },
+  changer: {
+    forms: ['Changeling', 'Wolfcoat', 'Bearheart', 'Stormmane', 'The Old Animal'], weapon: 'claw', armor: 'leather', range: 1.7, color: '#ff9a4a',
+    hp: 1.08, sp: 0.95, pow: 0.3, aspd: 1.05, start: { str: 9, agi: 8, vit: 6, int: 1, dex: 4, luk: 2 },
+    blurb: 'Two claws, a red scarf, and no fixed address inside. Turns into animals, and later on into anybody at all.',
+    lore: ['Was a coat stand until teatime. Nobody noticed.', 'The neighbours have asked about the howling. So has the moon.', 'Large, warm, and between you and the door.', 'Eleven points on each antler, and there is weather in all of them.', 'It was here before the names. It has heard some of the names, and it was very polite about them.'],
+    roads: [{ name: 'The Big Shapes', blurb: 'Dog, wolf, bear, stag, and the one that was here first. Each is a different way to fight, and all of them bite.' },
+      { name: 'Other People\'s Faces', blurb: 'Point at a monster and be one. Every kind that you have ever been stays in the wardrobe.',
+        forms: ['Facetaker', 'Skin Broker', 'Hundredfold', 'Somebody Else'], lore: ['Only borrows them. Always brings them back, mostly.', 'Buys, sells, exchanges. No refunds on noses.', 'Has forgotten which one was the first. It was probably not important.', 'Takes off the last mask. There is a mirror, and it is you. Hello.'] }],
+  },
   novice: {
     forms: ['Wakeling', 'Odd-Jobber', 'Allhand', 'Everyhero', 'Small Wonder'], weapon: 'sword', armor: 'leather', range: 1.6, color: '#a9d8ff',
     hp: 1.05, sp: 1, pow: 0.25, aspd: 1.05, start: { str: 5, agi: 5, vit: 5, int: 5, dex: 5, luk: 5 },
     blurb: 'Fresh off the ferry, with a stick and a pot lid. Uses any weapon the way its owners do, and borrows a little from everybody.',
     lore: ['Fell out of a boat. It has gone quite well since.', 'Can hold a ladder, a lantern and a grudge.', 'A bow, a book, a bell, a hammer and a saucepan.', 'No calling. They call you, instead.', 'You kept the stick. It turned out to be a very good stick.'],
-    roads: [{ name: 'Your Own Way', blurb: 'No calling at all. Any weapon, any armour, and the first skills of all ten classes to choose from.' }],
+    roads: [{ name: 'Your Own Way', blurb: 'No calling at all. Any weapon, any armour, and the first skills of all eleven classes to choose from.' }],
   },
 };
-export const LINE_IDS = Object.keys(LINES).filter((l) => l !== 'novice'); // the ten callings
+export const LINE_IDS = Object.keys(LINES).filter((l) => l !== 'novice'); // the eleven callings
 export const ALL_LINES = ['novice', ...LINE_IDS];
 const second = (tr) => tr > 10;
 export const trOf = (c) => (c.br && c.tier > 1 ? c.tier + 10 : c.tier);
@@ -123,7 +132,7 @@ export function traits(c) {
   const W = byWeapon[w] || LINES.vanguard; return (KIND[`n${w}`] = { ...LINES.novice, range: W.range, magic: W.magic, dexAtk: W.dexAtk, aspd: (1.05 + W.aspd) / 2 });
 }
 // Against monsters some roads used to be worth twice as much as others. This evens the worst of it out, from the second form on (measured over ten minutes of fighting at levels 30, 48, 62 and 78). Duels have a scale of their own.
-const DEAL = { vanguard: [1.3, 1.1], arcanist: [0.92, 1], strider: [1.25, 1.3], shade: [1.25, 1.3], acolyte: [1.35, 1], tinker: [0.88, 0.75], minstrel: [1.15, 1.3], caller: [1, 1], gunner: [1, 0.88], summoner: [0.72, 0.9], novice: [1.12, 1.12] };
+const DEAL = { vanguard: [1.3, 1.1], arcanist: [0.92, 1], strider: [1.25, 1.3], shade: [1.25, 1.3], acolyte: [1.35, 1], tinker: [0.88, 0.75], minstrel: [1.15, 1.3], caller: [1, 1], gunner: [1, 0.88], summoner: [0.72, 0.9], changer: [1, 1], novice: [1.12, 1.12] };
 export const dealOf = (c) => (c.tier < 2 ? 1 : DEAL[c.line][c.br ? 1 : 0]);
 export const HAIR_COLORS = ['Chestnut', 'Gold', 'Raven', 'Crimson', 'Silver', 'Azure', 'Mint', 'Violet'];
 export const DYE_COLORS = ['Class', 'Scarlet', 'Amber', 'Moss', 'Teal', 'Cobalt', 'Violet', 'Rose'];

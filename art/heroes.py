@@ -1,4 +1,4 @@
-"""The 95 playable looks, two body types each: the Wakeling and its four evolutions, and ten classes with one first form and two roads of four evolutions.
+"""The 104 playable looks, two body types each: the Wakeling and its four evolutions, and eleven classes with one first form and two roads of four evolutions.
 
 `vanguard4` is the fourth form on the first road, `vanguard4b` the fourth form on the second.
 """
@@ -232,6 +232,25 @@ LOOKS.update({
                     pads="mantle", bare=True, trim="c2", core=True, hem_w=0.22, fhair="long"),
     "summoner5b": W(style="tome", outfit="robe", c1=(232, (0.24, 0.66), 0.13), c2=(20, (0.32, 0.72), 0.16), glow=200, hat="library", sleeve="c1", off="lastbook", weapon="grandquill", back="bookwheel", extra=("paperbirds",),
                     pads="mantle", bare=True, trim="gold", core=True, hem_w=0.23, metal=80, mlight=(0.4, 0.96), fhair="long"),
+    # ---- Changeling: the big shapes
+    "changer1": W(style="dual", outfit="tunic", c1=(48, (0.36, 0.84), 0.16), c2=(165, (0.24, 0.56), 0.07), glow=150, hat="foxhood", weapon="mitts", extra=("foxtail", "redscarf"), arm="c2", trim=None, strap="leather",
+                  bootcuff="leather", fhair="bob"),
+    "changer2": W(style="dual", outfit="coat", c1=(262, (0.27, 0.72), 0.04), c2=(262, (0.2, 0.5), 0.09), glow=205, hat="wolfhood", weapon="wolfclaws", back="pelt", extra=("redscarf",), arm="c2", trim="leather", strap="leather",
+                  bootcuff="leather", fhair="tail"),
+    "changer3": W(style="dual", outfit="tunic", c1=(45, (0.26, 0.64), 0.09), c2=(28, (0.3, 0.66), 0.14), glow=75, hat="bearhood", weapon="bearclaws", back="pelt", extra=("redscarf",), pads="mantle", arm="skin", trim="gold", strap="leather",
+                  bootcuff="gold", fhair="twin"),
+    "changer4": W(style="dual", outfit="coat", c1=(245, (0.26, 0.74), 0.12), c2=(258, (0.18, 0.48), 0.09), glow=95, hat="staghood", weapon="stormclaws", back="stormmane", extra=("redscarf",), pads="small", trim="gold", metal=240,
+                  mlight=(0.35, 0.97), core=True, boot="metal", fhair="long"),
+    "changer5": W(style="dual", outfit="coat", c1=(75, (0.44, 0.96), 0.08), c2=(165, (0.2, 0.52), 0.07), glow=165, hat="oldmask", weapon="oldclaws", back="oldtails", extra=("redscarf",), pads="mantle", trim="gold", core=True, boot="metal",
+                  fhair="long"),
+    # ---- Changeling: somebody else's face
+    "changer2b": W(style="dual", outfit="tunic", c1=(320, (0.28, 0.7), 0.13), c2=(85, (0.5, 0.92), 0.12), glow=330, hat="halfmask", weapon="sleevepins", extra=("redscarf",), back="cape", cape="c1", trim="c2", bootcuff="c2", fhair="bob"),
+    "changer3b": W(style="dual", outfit="coat", c1=(170, (0.24, 0.62), 0.09), c2=(330, (0.24, 0.58), 0.12), glow=85, hat="brokerhat", weapon="brokerhooks", extra=("redscarf",), back="coatrack", trim="gold", strap="leather", boot="metal",
+                   metal=85, mlight=(0.4, 0.95), fhair="tail"),
+    "changer4b": W(style="dual", outfit="coat", c1=(300, (0.22, 0.6), 0.14), c2=(80, (0.46, 0.94), 0.12), glow=330, hat="maskcrown", weapon="manyhands", extra=("redscarf",), back="facecape", trim="gold", pads="small", core=True, boot="metal",
+                   metal=82, mlight=(0.45, 0.98), fhair="twin"),
+    "changer5b": W(style="dual", outfit="coat", c1=(280, (0.16, 0.5), 0.06), c2=(250, (0.6, 0.99), 0.02), glow=200, hat="noface", weapon="mirrorclaws", extra=("redscarf",), back="facecape", trim="gold", pads="grand", core=True, boot="metal",
+                   metal=250, mlight=(0.42, 0.99), fhair="long"),
 })
 ANIMS = {"idle": 4, "walk": 8, "attack": 6, "cast": 2, "hurt": 1, "sit": 1, "dead": 1}
 CELL, FOOT = (124, 124), 34

@@ -36,13 +36,13 @@ import { reactGame } from './reactions.js';
 import { setGame } from './sets.js';
 import { fellowGame } from './fellows.js';
 import { homeGame } from './home.js';
-import { hatEvent } from './livehats.js'; import { hatterGame } from './hatter.js'; import { talkerGame } from './talker.js'; import { sailGame, drawSea, drawShots } from './sail.js'; import { isleGame } from './village.js'; import { gardenGame } from './garden.js'; import { rocketGame } from './rockets.js'; import { paperGame } from './envelope.js';
+import { hatEvent } from './livehats.js'; import { hatterGame } from './hatter.js'; import { shapeGame } from './shape.js'; import { talkerGame } from './talker.js'; import { sailGame, drawSea, drawShots } from './sail.js'; import { isleGame } from './village.js'; import { gardenGame } from './garden.js'; import { rocketGame } from './rockets.js'; import { paperGame } from './envelope.js';
 import { islandMap } from '../shared/tales/island.js'; import { setOut } from '../shared/vault/envelope.js';
 import { stageGame, stageMap } from './stage.js';
 import { afterGame } from './after.js';
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const said = (s) => { const v = s.v || ''; return /shell|boom/.test(v) && s.line === 'gunner' ? 'boom' : /bullets[4-9]/.test(v) ? 'volley' : /bullets/.test(v) || (s.line === 'gunner' && /chain/.test(v)) ? 'gun' : s.line === 'gunner' && /rail/.test(v) ? 'rifle' : /pages|ink/.test(v) ? 'paper' : null; }; // what a gun or a book sounds like
+const said = (s) => { const v = s.v || ''; return /shell|boom/.test(v) && s.line === 'gunner' ? 'boom' : /bullets[4-9]/.test(v) ? 'volley' : /bullets/.test(v) || (s.line === 'gunner' && /chain/.test(v)) ? 'gun' : s.line === 'gunner' && /rail/.test(v) ? 'rifle' : /pages|ink/.test(v) ? 'paper' : s.type === 'shape' ? 'poof' : s.line === 'changer' && /claws/.test(v) ? 'crit' : null; }; // what a gun or a book sounds like
 export class Game {
   constructor(net, cv, over) { this.net = net; this.r = new Renderer(cv, over); this.ents = new Map(); this.me = null; this.my = null; this.inv = []; this.eq = {}; this.cds = {}; this.keys = new Set(); this.mouse = null; this.ui = null; this.buffs = {}; this.playing = false; this.over = over; this.pets = new Map(); this.ext = null; this.bind(); }
   send(m) { this.net.send(m); }
@@ -187,5 +187,5 @@ export class Game {
     if (c === 'Space') { e.preventDefault(); if (this.fight) { this.keys.add(c); this.haul(1); } else if (this.kit) this.loot(); else if (this.hb) this.hbThrow(); else if (!this.reel(true)) this.attackNearest(); } else if (c === 'Tab') { e.preventDefault(); const f = this.foes(), i = f.findIndex((q) => q.i === this.target); if (f.length) { this.target = f[(i + 1) % f.length].i; this.ui.target(); } } else if (c === 'KeyZ') this.loot(); else if (this.vt && c === 'KeyU') this.vtUse(); else if (this.vt && c === 'KeyJ') this.vtNext(); else if (c === 'KeyV') this.send({ t: 'sit' }); else if (c === 'Escape') { if (this.aim) { this.aim = null; this.ui.slots(); } else this.ui.escape(); }
   }
 }
-Object.assign(Game.prototype, tideGame, passGame, curioGame, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, golfGame, stintGame, tableGame, hotelGame, lampGame, hopGame, fishGame, hapGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
+Object.assign(Game.prototype, shapeGame, tideGame, passGame, curioGame, gameMixin, paperGame, padGame, signGame, oddGame, kitGame, burglarGame, yardGame, snowGame, golfGame, stintGame, tableGame, hotelGame, lampGame, hopGame, fishGame, hapGame, newsGame, fellowGame, reactGame, setGame, overGame, homeGame, stageGame, afterGame, buskGame, encoreGame, ninesGame, rumpGame, chartGame, derbyGame, photoGame, guideGame, wantedGame, pressGame, watchGame, postGame, duelGame, cupGame, isleGame, gardenGame, rocketGame, hatterGame, talkerGame, sailGame, albumGame, warGame, vaultGame, duoGame);
 export { D as dist, A };

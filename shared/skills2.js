@@ -12,6 +12,7 @@ export const D = (cd, mult, range, v, desc, o = {}) => ({ type: 'dash', aim: 'en
 export const L = (cd, mult, range, aoe, v, desc, o = {}) => ({ type: 'dash', aim: 'ground', blink: true, max: 5, cd, mult, range, aoe, v, desc, ...o }); // a leap
 export const U = (spirit, nm, cd, mult, rate, walk, v, desc, o = {}) => ({ type: 'summon', aim: 'self', max: 5, cd, mult, spirit, nm, rate, walk, dur: [90, 20], hpk: 0.7, v, desc, ...o });
 export const M = (aim, cd, o, v, desc) => ({ type: 'heal', aim, max: 5, cd, v, desc, ...o });
+export const S = (o, desc) => ({ type: 'shape', aim: 'self', max: 5, cd: 6, dur: [180, 60], ...o, desc }); // the hero turns into something. Again: turns back
 export const mag = { dmg: 'mag' }, any = { dmg: 'any' };
 
 export const MORE = {

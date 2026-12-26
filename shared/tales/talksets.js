@@ -13,6 +13,7 @@ room('tkstage', 'The Grand, from the Stage', 18, 13, 'boards', 'carpet', 'a', { 
 isle('tkfield', 'The Top Field', 14, 10, 'meadow', 'field', { deco: 'flower_c bush_a gl_hay fence', p: 0.35, ambient: DUSK, air: 'pollen', f: (x, y) => (x > 0.35 ? ',' : '.') });
 strip('tknoon', 'The Street Where It Did Not Happen', 16, 5, 'redsand', 'path', { sea: 'void', deco: 'barrel cp_cactus crate', p: 0.3, ambient: [1.12, 1.0, 0.82], air: 'sand', f: (x, y) => (Math.abs(y) < 2 ? ',' : '.') });
 isle('tkmargin', 'Between Page 300 and Page 303', 13, 10, 'page', 'inked', { sea: 'void', deco: 'ik_type0 ik_type1 ik_ball ik_pencil2', p: 0.35, ambient: [1.0, 0.96, 0.92], air: 'motes', f: (x, y) => (Math.abs(x) < 0.12 ? ',' : '.') });
+isle('tkfair', 'The Lost Children\'s Tent, at the Fair', 12, 9, 'meadow', 'path', { deco: 'tent yl_gift gl_lamp planter', p: 0.4, ambient: DUSK, air: 'petals', f: (x, y) => (Math.abs(y) < 0.1 ? ',' : '.') });
 isle('tktree', 'The Tree on the Common', 12, 10, 'meadow', 'moss', { deco: 'flower_c flower_r fern bush_b', p: 0.35, ambient: [1.0, 0.98, 0.94], air: 'pollen', f: (x, y) => (x * x + (y + 0.3) * (y + 0.3) < 0.12 ? ',' : '.') });
 // and three for the Rumpus League
 strip('rpquay', 'Behind the Fish Market', 16, 7, 'boards', 'sand', { sea: 'water', deco: 'barrel crate planter', p: 0.35, ambient: [1.02, 0.98, 0.94], air: 'motes', f: (x, y) => (x * x * 0.3 + y * y < 9 ? ',' : '.') });
