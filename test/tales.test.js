@@ -30,7 +30,7 @@ test('tales are well formed', () => {
 });
 test('what is left behind when a tale is over', async () => {
   const { GUESTS, GOSSIP } = await import('../shared/tales/after.js'), npcs = Object.values(MAPS).flatMap((m) => m.npcs).map((n) => n.id), ends = (t) => TALES[t].ends.map((e) => e[0]);
-  for (const [t, es, map, x, y, s] of GUESTS) { for (const e of es) assert.ok(ends(t).includes(e), `${t} ${e}`); const m = buildMap(map); assert.ok(walkable(m, x, y), `${t} at ${map} ${x},${y}`); assert.ok(!m.npcs.some((n) => Math.hypot(n.x + 0.5 - x, n.y + 0.5 - y) < 1), `${t} stands on somebody`); if (s) assert.ok(existsSync(asset(`npcs/${s}.png`)), s); }
+  for (const [t, es, map, x, y, s, , , o] of GUESTS) { if (o && o.b) assert.ok(existsSync(asset(`monsters/${o.b}.png`)), o.b); for (const e of es) assert.ok(ends(t).includes(e), `${t} ${e}`); const m = buildMap(map); assert.ok(walkable(m, x, y), `${t} at ${map} ${x},${y}`); assert.ok(!m.npcs.some((n) => Math.hypot(n.x + 0.5 - x, n.y + 0.5 - y) < 1), `${t} stands on somebody`); if (s) assert.ok(existsSync(asset(`npcs/${s}.png`)), s); }
   for (const id in GOSSIP) { assert.ok(npcs.includes(id), id); for (const [t, e] of GOSSIP[id]) assert.ok(ends(t).includes(e), `${id}: ${t} ${e}`); }
 });
 for (const n of [2, 3, 4]) test(`a tale for ${n}`, () => { const r = playOnce('hands', 40 + n, n); assert.ok(r.end); });

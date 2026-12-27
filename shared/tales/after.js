@@ -1,5 +1,6 @@
 // What is left behind when a tale is over: people who turn up in the world, and things that are said about you.
 // GUESTS: [tale, endings, map, x, y, sprite, name, lines, extra looks]. GOSSIP: npc -> [tale, ending, line].
+import { HUNT_GUESTS, HUNT_GOSSIP } from './afterhunt.js';
 export const GUESTS = [
   ['shy', ['alone'], 'dome', 24.5, 36.5, null, 'A Sign, by a Gap in the Hedge', ['"PLEASE LOOK AT YOUR SHOES."', '(Behind the hedge, somebody is humming. It stops. It goes on again, when you have turned away.)', '(There is a frog on the sign. It has been told, too.)'], { prop: 'se_rock' }],
   ['hpbar', ['one'], 'nightglass', 44.5, 40.5, null, 'A Red Tile, under a Glass Bell', ['"ONE."', '(It is a tiny bit bigger than it was. Somebody has dusted it.)', '(It has gone round a chair. One can see the marks.)'], { prop: 'eb_bell' }],
@@ -77,6 +78,7 @@ export const GUESTS = [
   ['moth', ['hold'], 'dome', 23.5, 33.5, null, 'The Last Daisy', ['(There is a chair beside the glass. The chair is warm.)', '(It turns its face to you. It may be the light.)'], { prop: 'flower_c' }],
   ['certainly', ['first'], 'derby', 19.5, 20.5, null, 'Certainly Not', ['(He is wearing what is left of a wreath. He turns his back on you, very slowly, so that you will see it.)', '(You tell him that he is a dreadful horse. He looks extremely pleased.)'], { b: 'nightmare' }],
   ['certainly', ['flower'], 'derby', 19.5, 20.5, null, 'Certainly Not', ['(He has got a flower behind one ear. Nobody has dared to mention it.)', '(He sits down. After a while you sit down as well.)'], { b: 'nightmare' }],
+  ...HUNT_GUESTS,
 ];
 export const GOSSIP = {
   editor: [['photo', 'empty', 'I have been asked forty times who the seventh one is. I say: look at the picture.'], ['photo', 'in', 'You blinked, you know. On the best plate of the whole day! ...I have hung it over my desk.']],
@@ -180,5 +182,6 @@ export const GOSSIP = {
   groom: [['certainly', 'first', 'I tell him every morning that he will never win again. We have got nine cups now.'], ['certainly', 'flower', 'We have changed his training. In the mornings we lie in the grass. He is getting really good at it.']],
   kestrel_foundry: [['points', 'siding', 'PLATFORM FOUR HAS BEEN RETURNED TO THE TIMETABLE. ONE TRAIN A YEAR. IT IS NEVER LATE.'], ['points', 'through', 'AN UNSCHEDULED TRAIN PASSED ME AT 02:14. EVERY WINDOW WAS LIT. I WAVED. I DO NOT KNOW WHY I HAVE WAVED.']],
 };
+for (const [k, L] of Object.entries(HUNT_GOSSIP)) (GOSSIP[k] = GOSSIP[k] || []).push(...L.map(([t, e, m]) => [`hu_${t}`, e, m]));
 export const gossipFor = (id, tale = {}) => (GOSSIP[id] || []).filter(([t, e]) => tale[t] && tale[t][e]).map((g) => g[2]);
 export const guestsOn = (map, tale = {}) => GUESTS.filter(([t, es, m, , , , , , o]) => m === map && tale[t] && es.some((e) => tale[t][e]) && !(o && o.until && tale[o.until]));
