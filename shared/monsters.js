@@ -249,6 +249,7 @@ const M = {
   heldbreath: ['The Moment', 65, 'spirit', 'frost', 'M', { hid: 1, hp: 6, atk: 1, spd: 1 }, ['armor', { def: 1 }]],
   abacus: ['The Auditor', 66, 'machine', 'neutral', 'M', { hid: 1, hp: 6, atk: 1, spd: 1 }, ['armor', { def: 1 }]],
   moonwolf: ['Tethered', 72, 'beast', 'frost', 'M', { hid: 1, hp: 6, atk: 1, spd: 1 }, ['armor', { def: 1 }]],
+  thebill: ['The Bill', 78, 'spirit', 'neutral', 'M', { hid: 1, hp: 6, atk: 1, spd: 1 }, ['armor', { def: 1 }]],
   lastentry: ['Number Forty', 76, 'spirit', 'neutral', 'M', { hid: 1, hp: 6, atk: 1, spd: 1 }, ['armor', { def: 1 }]],
   rightmitt: ['The Right One', 37, 'spirit', 'neutral', 'M', { hid: 1, hp: 6, atk: 1, spd: 1 }, ['armor', { def: 1 }]],
   coatpup: ['A Wolf, Probably', 19, 'beast', 'neutral', 'M', { hid: 1, hp: 6, atk: 1, spd: 1 }, ['armor', { def: 1 }]],

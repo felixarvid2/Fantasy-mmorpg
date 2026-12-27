@@ -6,7 +6,7 @@ import { TWISTS, dayHunt, huntDay } from '../shared/tales/huntkit.js';
 import { placeOf } from './casebook.js';
 import { monsterSheet } from './assets.js';
 
-const L = HUNT_IDS.slice().sort((a, b) => TALES[a].lv - TALES[b].lv), clock = (s) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`);
+const LATE = 'hu_bill', L = HUNT_IDS.slice().sort((a, b) => TALES[a].lv - TALES[b].lv), clock = (s) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`);
 export const huntUi = ({ h, btn, figure }) => ({
   huntRow() { const x = (this.g.ext && this.g.ext.tale) || {}, n = L.filter((k) => x[k]).length; return h('div', { class: 'casetag' }, h('button', { type: 'button', onclick: () => this.open('hunts', 'The hunting book') }, h('b', {}, 'The hunting book'), h('span', {}, n ? `${n} of the Forty beaten` : 'Forty monsters, and only one of each'))); },
   w_hunts() {
@@ -20,7 +20,7 @@ export const huntUi = ({ h, btn, figure }) => ({
             : h('p', {}, `${this.npcName(T.npc)}${to ? `, ${MAPS[to].name}` : ''}${on ? '. You have promised' : ''}`),
           done ? h('div', { class: 'row' }, btn('Meet it again', play(k, 0), 'sm'), btn('In a bad mood', play(k, 1), 'sm')) : !low && h('div', { class: 'row' }, btn('Show me the way', () => { this.close('hunts', true); this.showWay(`t_${k}`); }, 'sm'))));
     };
-    const S = L.filter(keep), D = dayHunt(x), got = e.hud === huntDay();
+    const S = [...L, ...(n === 40 ? [LATE] : [])].filter(keep), D = dayHunt(x), got = e.hud === huntDay();
     return [h('p', { class: 'mut' }, `${n} of 40 beaten, ${all} of 80 endings, ${cross} of 40 in a bad mood. In a bad mood everything is quicker and hurts more, and the first time there is something extra in it for you.`),
       D && h('div', { class: 'preyday' }, h('div', { class: 'preypic', 'aria-hidden': 'true' }, figure(() => monsterSheet(TALES[D.id].hunt), 'idle1', 72, D.twist === 'tiny' ? 0.45 : 0.75, 0.92)), h('div', { class: 'preytx' }, h('b', {}, `The hunt of the day: ${MOBS[TALES[D.id].hunt].name}`), h('p', {}, `${TWISTS[D.twist][0]}. ${TWISTS[D.twist][1]}`), h('div', { class: 'row' }, btn(got ? 'Once more, for fun' : 'Go', play(D.id, 2), got ? 'sm' : 'sm pri')))),
       h('div', { class: 'tabs' }, [['all', 'All'], ['now', 'Ready for you'], ['done', 'Beaten']].map(([k, m]) => h('button', { type: 'button', class: F === k ? 'on' : '', onclick: () => { this.huntF = k; this.refresh('hunts'); } }, m))),

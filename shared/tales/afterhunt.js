@@ -35,6 +35,8 @@ const L = [
   ['abacus', 'up', 'The Auditor, Counting Up', ['Nine thousand and four! And FIVE!', 'I have used up my beads. I am borrowing buttons.', 'I lost count this morning. I began again. I LIKED it.'], { b: 'abacus' }],
   ['vent', 'show', 'Monty and Gerald (or the Other Way Round)', ['"Who is talking now?" "You are." "Oh. I thought that I recognised it."', '"We have got a tour!" "I have packed." "He has packed ME."'], { b: 'ventman' }],
   ['moon', 'howl', 'The One Who Is Not Very Good', ['Awoo? ...Was that higher or lower?', 'They let me have the last verse. Everybody has got their fingers in their ears. It is a TRADITION.'], { b: 'moonwolf', scale: 0.85 }],
+  ['bill', 'seat', 'The Bill, Off Duty', ['I have got a CHAIR now. It has got my name on it. It says "Bill".', 'I have been asked what I would like. Nobody has ever asked me that. I am still thinking.', 'It is on the house. (It listens to how that sounds.) It is on the HOUSE!'], { b: 'thebill' }],
+  ['bill', 'thanks', 'A Folded Piece of Paper', ['Do you want to read it? The other side. Everybody wants to see the other side.', 'The goose signed with its foot. That is the best one.', 'I still come in at the end. But now they clap.'], { b: 'thebill' }],
 ];
 export const HUNT_GUESTS = L.map(([t, e, n, lines, o]) => [`hu_${t}`, [e], ...HUNT_SPOTS[t], null, n, lines, o]);
 export const HUNT_GOSSIP = {

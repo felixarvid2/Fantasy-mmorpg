@@ -458,6 +458,19 @@ def lastentry(s):
     D_ = unit(V(0.6, 0.9, -0.2)); e = P(0.44 + 0.35 * max(g, 0), 0.02 + 0.55 * max(-g, 0), -0.7); m.cyl(e - D_ * 0.3, e + D_ * 0.42, 0.045, "gold"); m.cyl(e + D_ * 0.42, e + D_ * 0.52, 0.045, "eye", r2=0.005); m.ellipsoid(V(x - 0.02, 0.06, 0), (0.42, 0.06, 0.46), "white"); m.sphere(P(0.16, -0.62, 0.1), 0.1, "c"); m.hd, m.bk = (P(0, 1.05, 0), R, 0.24), (P(-0.15, 0.5, 0), R, 0.35); return m
 
 
+
+def thebill(s):  # paper that has come out of a till, and kept on coming. A coin for each eye, a bow tie, and a dish to put things on
+    m, x, y, R, P = body(s, 0.86, 0.3, 0.03, 0.5, 0.16); g = swing(s)
+    for q in range(11): u = q / 10; w = 0.13 * math.sin(TAU * (s.t - u * 0.9)); m.box(P(-0.04 + w * 0.7, 0.66 - 1.36 * u, 0), (0.035, 0.09, 0.34 + 0.05 * u), "white", R=R @ rot(pitch=0.6 * math.cos(TAU * (s.t - u * 0.9))), r=0.015); m.box(P(0.02 + w * 0.7, 0.66 - 1.36 * u, 0.1), (0.012, 0.02, 0.15 + 0.03 * (q % 3)), "eye", R=R); m.box(P(0.02 + w * 0.7, 0.66 - 1.36 * u, -0.22), (0.012, 0.02, 0.06), "c", R=R)
+    for q in range(9): z = -0.32 + 0.08 * q; m.capsule(P(-0.03, 0.72, z), P(-0.03, 0.82 + 0.05 * (q % 2), z), 0.045, 0.01, "white")
+    Q = frame(P(0.0, 0.52, 0), R)
+    for z in (-1, 1): m.cyl(Q(0.05, 0.05, 0.16 * z), Q(0.11, 0.05, 0.16 * z), 0.125, "gold"); m.sphere(Q(0.13, 0.05, 0.14 * z), 0.05, "eye"); m.capsule(Q(0.1, 0.23, 0.27 * z), Q(0.13, 0.17, 0.07 * z), 0.028, 0.028, "eye"); m.capsule(P(0.13, 0.2, 0.0), P(0.12, 0.2 + 0.08 * z, 0.17), 0.05, 0.075, "c"); m.capsule(P(0.13, 0.2, 0.0), P(0.12, 0.2 + 0.08 * z, -0.17), 0.05, 0.075, "c")
+    m.sphere(P(0.16, 0.2, 0), 0.055, "gold"); m.box(P(0.09, 0.34, 0), (0.03, 0.03 + 0.09 * max(s.atk, 0), 0.17), "eye", R=R)
+    e = P(0.5 + 0.2 * g, -0.02 + 0.25 * g, 0.5); m.capsule(P(0, 0.2, 0.34), P(0.12, 0.0, 0.6), 0.06, 0.05, "b"); m.capsule(P(0.12, 0.0, 0.6), e, 0.05, 0.05, "b"); m.sphere(e, 0.085, "white"); m.cyl(e + V(0, 0.08, 0), e + V(0, 0.12, 0), 0.36, "metal"); m.torus(e + V(0, 0.13, 0), 0.34, 0.025, "gold"); [m.cyl(e + V(0.13 * math.cos(q * 2.1), 0.12 + 0.03 * q, 0.13 * math.sin(q * 2.1)), e + V(0.13 * math.cos(q * 2.1), 0.15 + 0.03 * q, 0.13 * math.sin(q * 2.1)), 0.09, "gold") for q in range(3)]
+    h = P(0.34 + 0.4 * max(g, 0), 0.05 + 0.5 * max(-g, 0), -0.62); D_ = unit(V(0.5, 0.9, -0.1)); m.capsule(P(0, 0.2, -0.34), P(0.08, 0.02, -0.6), 0.06, 0.05, "b"); m.capsule(P(0.08, 0.02, -0.6), h, 0.05, 0.05, "b"); m.sphere(h, 0.085, "white"); m.cyl(h - D_ * 0.2, h + D_ * 0.34, 0.035, "eye"); m.cyl(h + D_ * 0.34, h + D_ * 0.44, 0.035, "gold", r2=0.005)
+    m.ellipsoid(V(x - 0.04, 0.06, 0), (0.4, 0.06, 0.44), "white"); m.cyl(V(x + 0.3, 0.06, 0.16), V(x + 0.3, 0.14, 0.16), 0.13, "white"); m.hd, m.bk = (P(0, 0.86, 0), R, 0.24), (P(-0.15, 0.4, 0), R, 0.35); return m
+
+
 W = (0.55, 0.98); L = (0.42, 0.9); D = (0.2, 0.55); N = (0.3, 0.76)
 NEW = {
     "gategoose": sp(gategoose, (230, W, 0.02), (55, L, 0.16), (225, (0.45, 0.88), 0.04), glow=60), "unpaid": sp(unpaid, (150, N, 0.07), (55, D, 0.06), (75, L, 0.08), glow=30), "moleking": sp(moleking, (300, (0.2, 0.55), 0.05), (10, L, 0.1), (330, N, 0.05), glow=60, k=1.1), "kettlehead": sp(kettlehead, (28, (0.3, 0.78), 0.18), (260, D, 0.03), glow=60),
@@ -471,6 +484,7 @@ NEW = {
     "nestdoll": sp(nestdoll, (22, (0.34, 0.76), 0.19), (150, (0.28, 0.62), 0.11), (355, L, 0.16), glow=95, k=1.1), "ashhen": sp(ashhen, (25, (0.3, 0.72), 0.17), (45, L, 0.17), (80, W, 0.12), glow=55, k=1.05), "chesshorse": sp(chesshorse, (75, W, 0.05), (45, N, 0.08), glow=25, k=1.1), "teacupstorm": sp(teacupstorm, (270, (0.3, 0.66), 0.06), (285, D, 0.07), (350, L, 0.13), glow=100, k=1.05),
     "hungryhouse": sp(hungryhouse, (60, L, 0.08), (20, N, 0.13), (5, L, 0.15), glow=85, k=1.15), "ventman": sp(ventman, (300, D, 0.07), (65, W, 0.05), (20, N, 0.18), glow=20), "ventdoll": sp(ventdoll, (140, N, 0.12), (55, L, 0.09), (30, N, 0.16), glow=250), "heldbreath": sp(heldbreath, (15, L, 0.13), (260, D, 0.08), glow=20, k=1.1),
     "abacus": sp(abacus, (150, N, 0.13), (45, D, 0.08), (15, N, 0.17), glow=250, k=1.1), "moonwolf": sp(moonwolf, (265, (0.26, 0.66), 0.07), (0, N, 0.1), (230, L, 0.05), glow=100, k=1.2), "lastentry": sp(lastentry, (290, (0.16, 0.44), 0.09), (30, D, 0.1), (20, N, 0.18), glow=30, k=1.2),
+    "thebill": sp(thebill, (45, W, 0.02), (230, D, 0.05), (355, L, 0.17), glow=45, k=1.1),
 }
 M.SPECIES.update(NEW)
 
